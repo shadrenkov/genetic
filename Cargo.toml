@@ -1,0 +1,22 @@
+[package]
+name = "genetic"
+version = "0.1.0"
+edition = "2024"
+description = "Architecture diagrams from a JSON spec: automatic layout by genetic search, clean interactive SVG"
+license = "MIT"
+readme = "README.md"
+keywords = ["diagram", "architecture", "svg", "layout", "c4"]
+categories = ["command-line-utilities", "visualization"]
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+cpu-time = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+toml = "0.9"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

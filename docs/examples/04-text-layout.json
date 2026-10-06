@@ -1,0 +1,129 @@
+{
+  "format_version": 1,
+  "engine_version": "0.1.0",
+  "spec_hash": "3a1d428bdee3",
+  "random_seed": 1,
+  "score": {
+    "total": 61.22,
+    "parts": {
+      "length": 40.0,
+      "bends": 0.0,
+      "labels": 4.0,
+      "area": 2.22,
+      "rows": 15.0
+    }
+  },
+  "stats": {
+    "evaluations": 17052,
+    "generations": 15,
+    "milliseconds": 2263,
+    "cpu_milliseconds": 3665,
+    "threads": 4,
+    "stopped_because": "best score unchanged for 15 generations"
+  },
+  "genes": {
+    "row": [
+      0,
+      0,
+      0
+    ],
+    "column": [
+      0,
+      1,
+      2
+    ],
+    "extra_column_rails": [],
+    "extra_row_rails": [],
+    "routing_order": "degree-first",
+    "routing_seed": 4159151403,
+    "avoided_sides": {},
+    "split_fans": []
+  },
+  "routing": {
+    "grid_width": 79,
+    "grid_height": 11,
+    "column_starts": [
+      2,
+      32,
+      58
+    ],
+    "row_starts": [
+      2
+    ],
+    "routes": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            20,
+            5
+          ],
+          [
+            32,
+            5
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            50,
+            5
+          ],
+          [
+            58,
+            5
+          ]
+        ]
+      }
+    ],
+    "hub_paths": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            9,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            11,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "nodes": [
+      "editor",
+      "catalog",
+      "search"
+    ],
+    "edges": [
+      "editor>catalog#1",
+      "catalog>search#1"
+    ]
+  }
+}

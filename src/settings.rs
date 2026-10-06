@@ -1,0 +1,384 @@
+//! Engine settings: the built-in `settings.toml` and an optional caller file on top of it.
+//! The caller file sets only changed keys: tables merge by key.
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::Path;
+
+const DEFAULT_SETTINGS_TOML: &str = include_str!("../settings.toml");
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Settings {
+    pub search: SearchSettings,
+    pub placement: PlacementSettings,
+    pub score: ScoreSettings,
+    pub routing: RoutingSettings,
+    pub labels: LabelSettings,
+    pub sizes: SizeSettings,
+    pub compaction: CompactionSettings,
+    pub render: RenderSettings,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchSettings {
+    pub cpu_budget_seconds: f64,
+    pub wall_budget_seconds: f64,
+    pub max_evaluations: usize,
+    pub stop_after_stagnant_generations: usize,
+    pub random_seed: u32,
+    pub threads: usize,
+    pub initial_population: usize,
+    pub children_per_generation: usize,
+    pub lineages: usize,
+    pub members_per_lineage: usize,
+    pub lineage_grace_generations: usize,
+    pub improvement_window_generations: usize,
+    pub min_improvement_share: f64,
+    pub leaders: usize,
+    pub twins_lose_members: bool,
+    pub twin_grace_generations: usize,
+    pub distinct_seed_compositions: bool,
+    pub defects_considered: usize,
+    pub defects_per_parent: usize,
+    pub max_variants_per_operator: usize,
+    pub random_move_chance: f64,
+    pub random_swap_containers: RandomCall,
+    pub random_swap_containers_chance: f64,
+    pub random_flow_kind: RandomCall,
+    pub random_flow_kind_chance: f64,
+    pub fan_spine_clearance: i32,
+    pub max_rerouted_edges: usize,
+    pub max_reroute_candidates: usize,
+    pub inserted_rails: [i32; 2],
+    pub max_extra_rails: i32,
+    pub finalists: usize,
+    pub chain_depth: usize,
+    pub chain_beam: usize,
+    pub chain_leaders: usize,
+    pub compact_chain_depth: usize,
+    pub random_compact_chance: f64,
+    pub compact_reroute_near: bool,
+    pub clear_avoided_on_move: bool,
+    /// Weight of each defect kind in the search's choice of a defect to fix, by kind name; a missing kind weighs 1,
+    /// weight 0 leaves the kind out of the choice.
+    #[serde(default)]
+    pub defect_weights: BTreeMap<String, f64>,
+    /// Settings of the moves that answer defects.
+    #[serde(default)]
+    pub unified: UnifiedMoves,
+}
+
+/// Settings of the moves that answer defects: optional moves and the share of fallbacks.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct UnifiedMoves {
+    /// `compact outer` from a defect: a fallback of the `containerEmpty` defect pushes inward the outermost line of the
+    /// layout on which the defect's frame has both a node and an empty cell.
+    #[serde(default)]
+    pub compact_outer: bool,
+    /// The search answers a defect with the main move of its row of the `DEFECTS` table; this is the chance that it
+    /// takes one of the row's fallbacks instead.
+    pub fallback_chance: f64,
+    /// `fallback_chance` of single rows, by the row's name — a defect kind or a kind with its case,
+    /// `fan loose`. The case name wins over the kind name.
+    pub fallback_chances: BTreeMap<String, f64>,
+}
+
+/// How the search calls a random move — one no defect asks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RandomCall {
+    /// The move is not called.
+    Off,
+    /// A child of any parent makes the move with the move's chance.
+    Chance,
+}
+
+impl SearchSettings {
+    /// Weight of a defect kind in the search's choice.
+    pub fn defect_weight(&self, kind: &str) -> f64 {
+        self.defect_weights.get(kind).copied().unwrap_or(1.0)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlacementSettings {
+    pub sparse_chance: [f64; 2],
+    pub fan_row_chance: f64,
+    pub fan_row_max: usize,
+    pub order_noise: f64,
+    pub keep_random_order_chance: f64,
+    pub margin_cells: i32,
+    pub sink_bias: f64,
+    pub fan_below_chance: f64,
+    pub temporary_fan_chance: f64,
+    pub main_path_chance: f64,
+    pub uniform_frames_chance: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScoreSettings {
+    pub primary_multiplier: f64,
+    pub secondary_multiplier: f64,
+    pub bend_progression: f64,
+    pub soft_bends: usize,
+    pub detour_allowance: f64,
+    pub secondary_flow_factor: f64,
+    pub secondary_against_flow: f64,
+    pub scc_direction_factor: f64,
+    pub fan_trunk_ratio: f64,
+    pub label_bad_threshold: f64,
+    /// Every score term yields a defect whose penalty is its share of the term; false — the defects of change 46.
+    pub complete_defects: bool,
+    pub frame_min_gap: f64,
+    pub costs: ScoreCosts,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScoreCosts {
+    pub unrouted: f64,
+    pub length: f64,
+    pub bend: f64,
+    pub too_many_bends: f64,
+    pub detour: f64,
+    pub crossing: f64,
+    pub junction: f64,
+    pub reverse: f64,
+    pub same_column: f64,
+    pub upward: f64,
+    pub rising: f64,
+    pub falling: f64,
+    pub arrow_left: f64,
+    pub arrow_up: f64,
+    pub arrow_down: f64,
+    pub split_misaligned: f64,
+    pub mixed_port: f64,
+    pub shared_port: f64,
+    pub parallel_shared_port: f64,
+    pub shared_length: f64,
+    pub fan_spread: f64,
+    pub fan_gap: f64,
+    pub fan_no_trunk: f64,
+    pub fan_comb: f64,
+    pub fan_center: f64,
+    pub fan_sides: f64,
+    pub fan_split: f64,
+    pub label: f64,
+    pub label_missing: f64,
+    /// A fan's shared label off the root of the fan's tree, per label; 0 — free, and the label takes its best piece.
+    pub fan_label_leaf: f64,
+    pub frame_collision: f64,
+    pub frame_bottom_shared: f64,
+    pub frame_crossing: f64,
+    pub container_empty: f64,
+    pub frame_align: f64,
+    pub frame_size: f64,
+    pub flow_size: f64,
+    pub flow_gap: f64,
+    pub area: f64,
+    pub per_row: f64,
+    pub expansion: f64,
+    pub columns: SizeCosts,
+    pub rows: SizeCosts,
+}
+
+/// Progressive penalty on the number of columns or rows: free up to comfort, soft × n² up to limit, hard × n² beyond.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SizeCosts {
+    pub comfort: f64,
+    pub limit: f64,
+    pub soft: f64,
+    pub hard: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RoutingSettings {
+    pub hub_paths: usize,
+    pub inherit_shifted: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LabelSettings {
+    pub shared_port_zone: f64,
+    pub ambiguity_distance: f64,
+    pub max_candidates: usize,
+    pub min_run_for_label: f64,
+    pub end_inset: f64,
+    pub long_run: f64,
+    pub label_gap: f64,
+    pub costs: LabelCosts,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LabelCosts {
+    pub ambiguity: f64,
+    pub horizontal: f64,
+    pub vertical: f64,
+    pub center: f64,
+    pub source: f64,
+    pub target: f64,
+    pub below: f64,
+    pub overhang_per_rail: f64,
+    pub length_bonus: f64,
+    pub extra_line: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SizeSettings {
+    pub rail_pixels: f64,
+    pub node_height_pixels: f64,
+    pub node_width_min_pixels: f64,
+    pub node_width_max_pixels: f64,
+    pub column_gap_rails: i32,
+    pub row_gap_rails: i32,
+    pub margin_rails: i32,
+    pub route_clearance_rails: i32,
+    pub frame_gap_rails: f64,
+    pub frame_clearance_pixels: f64,
+    pub port_straight_rails: i32,
+    pub min_run_rails: i32,
+    pub frame_pad_step_pixels: f64,
+    pub frame_pad_variants_pixels: Vec<f64>,
+    pub label_clearance_pixels: f64,
+    /// A circle around a leading step number `N. ` of a relation label; the label plate grows to hold it.
+    pub step_badges: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompactionSettings {
+    pub min_gap_rails: i32,
+    pub label_inset_rails: f64,
+    pub arrow_rails: f64,
+    pub label_gap_rails: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RenderSettings {
+    pub canvas_margin_pixels: f64,
+    pub legend_gap_pixels: f64,
+    pub legend_title: String,
+    pub label_background: LabelBackground,
+    pub label_overlap_margin_pixels: f64,
+    pub container_fill_opacity: f64,
+    /// Node types by the spec's `type`: legend order, label, icon, theme colours. They are read by
+    /// the engine folder (`home.rs`) from `node.types.toml`, not by this file.
+    #[serde(default)]
+    pub node_types: BTreeMap<String, NodeTypeStyle>,
+}
+
+/// Background plate under frame titles and relation labels.
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum LabelBackground {
+    /// Every frame title and relation label gets a plate.
+    Always,
+    /// No plates.
+    Never,
+    /// A relation label gets a plate only where it lies over something; frame titles get none.
+    Auto,
+}
+
+/// Node type: everything that distinguishes the type in the picture. Geometry carries its nodes' types, so the SVG
+/// is drawn from ready geometry without settings.
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+pub struct NodeTypeStyle {
+    /// Legend position: smaller is further left.
+    pub order: i32,
+    pub legend: String,
+    /// Icon file: an SVG in a 16 × 16 square. A relative path starts at the folder of the file that sets it.
+    pub icon: String,
+    /// Icon markup inside the root `<svg>`: read from `icon` by the engine folder (`home.rs`).
+    #[serde(default)]
+    pub icon_svg: String,
+    pub light: ThemeColors,
+    pub dark: ThemeColors,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+pub struct ThemeColors {
+    pub fill: String,
+    pub stroke: String,
+}
+
+impl Settings {
+    /// Built-in settings, overlaid by the caller's file if given.
+    pub fn load(overrides_file: Option<&Path>) -> Result<Settings, String> {
+        let mut merged: toml::Table = DEFAULT_SETTINGS_TOML
+            .parse()
+            .map_err(|error| format!("built-in settings: {error}"))?;
+        if let Some(file) = overrides_file {
+            let text = std::fs::read_to_string(file)
+                .map_err(|error| format!("{}: {error}", file.display()))?;
+            let overrides: toml::Table = text
+                .parse()
+                .map_err(|error| format!("{}: {error}", file.display()))?;
+            merge_tables(&mut merged, overrides);
+        }
+        toml::Value::Table(merged)
+            .try_into()
+            .map_err(|error| format!("settings: {error}"))
+    }
+
+    /// Built-in settings and node types from the engine folder: for tests.
+    #[cfg(test)]
+    pub fn for_tests() -> Settings {
+        let mut settings = Settings::load(None).unwrap();
+        settings.render.node_types = crate::home::tests::home().node_types(None).unwrap();
+        settings
+    }
+}
+
+/// Merges a table over a table: nested tables by key, other values are replaced.
+pub(crate) fn merge_tables(base: &mut toml::Table, overrides: toml::Table) {
+    for (key, value) in overrides {
+        match (base.get_mut(&key), value) {
+            (Some(toml::Value::Table(base_table)), toml::Value::Table(override_table)) => {
+                merge_tables(base_table, override_table)
+            }
+            (_, value) => {
+                base.insert(key, value);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_settings_parse() {
+        let settings = Settings::load(None).unwrap();
+        assert_eq!(settings.sizes.rail_pixels, 12.0);
+        assert!(settings.render.node_types.is_empty());
+    }
+
+    #[test]
+    fn overrides_replace_only_given_keys() {
+        let mut base: toml::Table = DEFAULT_SETTINGS_TOML.parse().unwrap();
+        let overrides: toml::Table =
+            "[render]\nlegend_title = \"Key\"\n[search]\nlineages = 3\n"
+                .parse()
+                .unwrap();
+        merge_tables(&mut base, overrides);
+        let settings: Settings = toml::Value::Table(base).try_into().unwrap();
+        assert_eq!(settings.render.legend_title, "Key");
+        assert_eq!(settings.render.canvas_margin_pixels, 24.0);
+        assert_eq!(settings.render.label_background, LabelBackground::Auto);
+        assert_eq!(settings.render.container_fill_opacity, 0.3);
+        assert_eq!(settings.search.lineages, 3);
+        assert_eq!(settings.search.members_per_lineage, 4);
+    }
+}

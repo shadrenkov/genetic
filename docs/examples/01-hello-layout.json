@@ -1,0 +1,94 @@
+{
+  "format_version": 1,
+  "engine_version": "0.1.0",
+  "spec_hash": "fe4cc85a2327",
+  "random_seed": 1,
+  "score": {
+    "total": 23.52,
+    "parts": {
+      "length": 8.0,
+      "bends": 0.0,
+      "labels": -0.8,
+      "area": 1.32,
+      "rows": 15.0
+    }
+  },
+  "stats": {
+    "evaluations": 16404,
+    "generations": 15,
+    "milliseconds": 239,
+    "cpu_milliseconds": 752,
+    "threads": 4,
+    "stopped_because": "best score unchanged for 15 generations"
+  },
+  "genes": {
+    "row": [
+      0,
+      0
+    ],
+    "column": [
+      0,
+      1
+    ],
+    "extra_column_rails": [],
+    "extra_row_rails": [],
+    "routing_order": "degree-first",
+    "routing_seed": 11749833,
+    "avoided_sides": {},
+    "split_fans": []
+  },
+  "routing": {
+    "grid_width": 49,
+    "grid_height": 11,
+    "column_starts": [
+      2,
+      28
+    ],
+    "row_starts": [
+      2
+    ],
+    "routes": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            20,
+            5
+          ],
+          [
+            28,
+            5
+          ]
+        ]
+      }
+    ],
+    "hub_paths": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            7,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "nodes": [
+      "web",
+      "api"
+    ],
+    "edges": [
+      "web>api#1"
+    ]
+  }
+}

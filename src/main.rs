@@ -1,0 +1,463 @@
+//! Genetic — architecture diagram engine: genetic layout search on a rail grid, geometry and SVG.
+//!
+//! Stages: spec (spec) → graph (graph) → layout search (evolution: placement, mutations, workers;
+//! each candidate is evaluated in evaluation: grid, router, labels, score) → compaction (compaction) →
+//! pixel geometry (geometry) → SVG (svg, icons). File formats — files. Node types, their icons and brands
+//! live in the engine folder (home). The engine knows nothing about where diagrams live or how they link:
+//! links, icons and texts come in the spec and settings.
+
+mod bench;
+mod check;
+mod compaction;
+mod defects;
+mod evaluation;
+mod evolution;
+mod fans;
+mod files;
+mod flows;
+mod genes;
+mod geometry;
+mod graph;
+mod grid;
+mod home;
+mod hub_paths;
+mod hubs;
+mod icons;
+mod labels;
+mod mutations;
+mod pipeline;
+mod placement;
+mod preview;
+mod previous;
+mod rails;
+mod random;
+mod router;
+mod score;
+mod settings;
+mod sizes;
+mod spec;
+mod svg;
+mod text;
+mod trace;
+mod workers;
+
+use clap::{Args, Parser, Subcommand};
+use home::Home;
+use pipeline::{LayoutRequest, OutputNames, run_layout, run_redraw};
+use settings::Settings;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+#[derive(Parser)]
+#[command(
+    name = "genetic",
+    version,
+    about = "Architecture diagram engine: layout, geometry and SVG from a spec"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Layout search for a spec; writes <name>-layout.json and <name>.svg.
+    Layout {
+        /// Spec file.
+        spec: PathBuf,
+        #[command(flatten)]
+        common: CommonOptions,
+        #[command(flatten)]
+        search: SearchOptions,
+        /// Search report folder: index.html and snapshots of improvements.
+        #[arg(long)]
+        trace: Option<PathBuf>,
+        /// Do not print search progress.
+        #[arg(long)]
+        quiet: bool,
+        /// Previous layout <name>-layout.json: carried onto the spec, it becomes one of the search lineages.
+        #[arg(long)]
+        previous: Option<PathBuf>,
+    },
+    /// Geometry and SVG from a ready layout, no search: after editing texts or render settings.
+    Redraw {
+        spec: PathBuf,
+        /// Layout file <name>-layout.json.
+        #[arg(long)]
+        layout: PathBuf,
+        /// Write the exact score here: total and terms, for scripts that compare layouts.
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[command(flatten)]
+        common: CommonOptions,
+    },
+    /// One move applied to a ready layout, no search: for debugging moves.
+    Try {
+        spec: PathBuf,
+        /// Layout file <name>-layout.json with its routes. Without it the move starts from the initial placement of
+        /// seed 1 with no fan split.
+        #[arg(long)]
+        layout: Option<PathBuf>,
+        /// Split this fan before the move; repeat for several fans.
+        #[arg(long)]
+        split: Vec<String>,
+        /// Put a node into a cell: id=row,column; repeat for several nodes.
+        #[arg(long)]
+        put: Vec<String>,
+        /// Search move by name; its targets (node, relation, fan or container ids) follow in --target.
+        /// `move-unit` takes the unit kind — node, fan or container — then its id, then for a node the goals: cells
+        /// or trade.
+        /// `reroute` without targets routes every relation anew; with targets the first one is the restriction —
+        /// edges, near, sides, fan-side, rails+ or rails- — and the second its relation, fan or node.
+        #[arg(long, conflicts_with = "put")]
+        op: Option<String>,
+        /// Target of --op; repeat for a second target.
+        #[arg(long)]
+        target: Vec<String>,
+        /// Keep only variants of --op whose operation name is this text or starts with it and a space.
+        #[arg(long)]
+        variant: Option<String>,
+        /// With --put: every relation is routed anew, not only those of the moved nodes.
+        #[arg(long)]
+        fresh: bool,
+        /// The search's own choice: the layout's defects and every move that fits them; the best child wins.
+        #[arg(long, conflicts_with_all = ["put", "op"])]
+        defects: bool,
+        #[command(flatten)]
+        common: CommonOptions,
+    },
+    /// Preview page with inline SVGs and a theme toggle: several SVGs, or a Markdown document with its SVG images.
+    Preview {
+        svg: Vec<PathBuf>,
+        /// Markdown document to render; its SVG images are inlined.
+        #[arg(long, conflicts_with = "svg")]
+        markdown: Option<PathBuf>,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Defect table: score terms, the defect each yields, its main move and fallback moves.
+    DefectsTable {
+        /// Print the table as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Self-check of the engine on specs: invariants of the placement, the routes, the score and the moves.
+    Check {
+        specs: Vec<PathBuf>,
+        /// Number of initial placements to build, seeds from 1.
+        #[arg(long, default_value = "39")]
+        placements: u32,
+        /// A saved layout <name>-layout.json of the single spec: its defects must add up to its score.
+        #[arg(long)]
+        layout: Option<PathBuf>,
+        /// Only the initial placements: nothing is routed or scored.
+        #[arg(long, conflicts_with_all = ["layout", "search"])]
+        placements_only: bool,
+        /// Also run short searches: the winner does not depend on the cut-off or on the thread count.
+        #[arg(long)]
+        search: bool,
+        /// Print the report as JSON.
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        settings: Option<PathBuf>,
+        /// Engine folder with node.types.toml and assets/; defaults to the one found from the binary upwards.
+        #[arg(long)]
+        home: Option<PathBuf>,
+    },
+    /// Search benchmark: score, evaluations and time on specs across seeds.
+    Bench {
+        specs: Vec<PathBuf>,
+        /// Comma-separated seeds.
+        #[arg(long, default_value = "1", value_delimiter = ',')]
+        seeds: Vec<u32>,
+        #[command(flatten)]
+        search: SearchOptions,
+        #[arg(long)]
+        settings: Option<PathBuf>,
+        /// JSON file with results.
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+}
+
+#[derive(Args)]
+struct CommonOptions {
+    /// TOML settings file on top of the built-in one.
+    #[arg(long)]
+    settings: Option<PathBuf>,
+    /// Output folder; defaults to the spec's folder.
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Diagram name in file names; defaults to the spec name without -spec and .json.
+    #[arg(long)]
+    name: Option<String>,
+    /// Engine folder with node.types.toml and assets/; defaults to the one found from the binary upwards.
+    #[arg(long)]
+    home: Option<PathBuf>,
+    /// TOML file with node types on top of node.types.toml: only named fields are merged.
+    #[arg(long)]
+    node_types: Option<PathBuf>,
+    /// Source version label: the engine stores it in the layout and the SVG (data-source-version).
+    #[arg(long)]
+    source_version: Option<String>,
+}
+
+#[derive(Args)]
+struct SearchOptions {
+    /// Search seed.
+    #[arg(long)]
+    seed: Option<u32>,
+    /// CPU time budget of all threads, seconds.
+    #[arg(long)]
+    budget: Option<f64>,
+    /// Evaluation limit; without a time limit the result does not depend on machine load.
+    #[arg(long)]
+    evaluations: Option<usize>,
+    /// Thread count; defaults to half of the cores.
+    #[arg(long)]
+    threads: Option<usize>,
+}
+
+impl CommonOptions {
+    /// Settings on top of the built-in ones and node types from the engine folder.
+    fn load(&self) -> Result<(Settings, Home), String> {
+        let home = Home::locate(self.home.as_deref())?;
+        let mut settings = Settings::load(self.settings.as_deref())?;
+        settings.render.node_types = home.node_types(self.node_types.as_deref())?;
+        Ok((settings, home))
+    }
+}
+
+impl SearchOptions {
+    fn apply(&self, settings: &mut Settings) {
+        if let Some(seed) = self.seed {
+            settings.search.random_seed = seed;
+        }
+        if let Some(budget) = self.budget {
+            settings.search.cpu_budget_seconds = budget;
+        }
+        if let Some(evaluations) = self.evaluations {
+            settings.search.max_evaluations = evaluations;
+            settings.search.cpu_budget_seconds = f64::INFINITY;
+            settings.search.wall_budget_seconds = f64::INFINITY;
+        }
+        if let Some(threads) = self.threads {
+            settings.search.threads = threads;
+        }
+    }
+}
+
+fn run(cli: Cli) -> Result<(), String> {
+    match cli.command {
+        Command::Layout {
+            spec,
+            common,
+            search,
+            trace,
+            quiet,
+            previous,
+        } => {
+            let (mut settings, home) = common.load()?;
+            search.apply(&mut settings);
+            prepare_output(common.out.as_deref())?;
+            if let Some(trace) = &trace {
+                prepare_output(Some(trace))?;
+            }
+            let request = LayoutRequest {
+                spec_file: &spec,
+                settings: &settings,
+                outputs: OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref()),
+                icons: home.brands(),
+                quiet,
+                source_version: common.source_version.as_deref(),
+                trace_folder: trace.as_deref(),
+                previous_layout: previous.as_deref(),
+            };
+            let (outcome, _) = run_layout(&request)?;
+            println!(
+                "{} → {}, {}",
+                spec.display(),
+                request.outputs.layout.display(),
+                request.outputs.svg.display()
+            );
+            println!("  score {}", outcome.best.summary.score.summary());
+            let stats = &outcome.stats;
+            println!(
+                "  evaluations {}, generations {}, threads {}, {:.1} s, cpu {:.1} s, seed {}{}",
+                stats.evaluations,
+                stats.generations,
+                stats.threads,
+                stats.milliseconds as f64 / 1000.0,
+                stats.cpu_milliseconds as f64 / 1000.0,
+                settings.search.random_seed,
+                stats
+                    .stopped_because
+                    .as_ref()
+                    .map(|reason| format!("; stopped: {reason}"))
+                    .unwrap_or_default()
+            );
+            Ok(())
+        }
+        Command::Redraw {
+            spec,
+            layout,
+            json,
+            common,
+        } => {
+            let (settings, home) = common.load()?;
+            prepare_output(common.out.as_deref())?;
+            let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
+            let (_, score) = run_redraw(
+                &spec,
+                &layout,
+                &settings,
+                &outputs,
+                &home.brands(),
+                common.source_version.as_deref(),
+            )?;
+            println!("{} → {}", layout.display(), outputs.svg.display());
+            println!("  score {}", score.summary());
+            if let Some(json) = json {
+                let parts: serde_json::Map<String, serde_json::Value> = score
+                    .parts
+                    .iter()
+                    .map(|(name, value)| (name.to_string(), serde_json::json!(value)))
+                    .collect();
+                files::write_json(&json, &serde_json::json!({"total": score.total, "parts": parts}))?;
+            }
+            Ok(())
+        }
+        Command::Try {
+            spec,
+            layout,
+            put,
+            op,
+            target,
+            variant,
+            defects,
+            fresh,
+            split,
+            common,
+        } => {
+            let (settings, home) = common.load()?;
+            prepare_output(common.out.as_deref())?;
+            let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
+            let moves = match op {
+                _ if defects => pipeline::TryMove::Defects(variant),
+                Some(op) => pipeline::TryMove::Op(op, target, variant),
+                None => pipeline::TryMove::Put(
+                    put.iter()
+                        .map(|item| {
+                            let (id, cell) = item.split_once('=').ok_or_else(|| format!("--put {item}: id=row,column"))?;
+                            let (row, column) = cell.split_once(',').ok_or_else(|| format!("--put {item}: id=row,column"))?;
+                            Ok((
+                                id.to_string(),
+                                row.parse::<i32>().map_err(|error| format!("--put {item}: {error}"))?,
+                                column.parse::<i32>().map_err(|error| format!("--put {item}: {error}"))?,
+                            ))
+                        })
+                        .collect::<Result<Vec<_>, String>>()?,
+                    fresh,
+                ),
+            };
+            let (_, score, operation) = pipeline::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &home.brands())?;
+            println!("{operation} → {}", outputs.svg.display());
+            println!("  score {}", score.summary());
+            Ok(())
+        }
+        Command::Preview { svg, markdown, output } => {
+            match markdown {
+                Some(markdown) => preview::write_markdown_page(&markdown, &output)?,
+                None => {
+                    let files: Vec<&Path> = svg.iter().map(PathBuf::as_path).collect();
+                    preview::write_preview_page(&files, &output)?;
+                }
+            }
+            println!("Page: {}", output.display());
+            Ok(())
+        }
+        Command::DefectsTable { json } => {
+            // The rows as the built-in settings leave them.
+            let search = Settings::load(None)?.search;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&defects::table_json(&search)).map_err(|error| error.to_string())?);
+            } else {
+                print!("{}", defects::table_text(&search));
+            }
+            Ok(())
+        }
+        Command::Check { specs, placements, placements_only, layout, search, json, settings, home } => {
+            if layout.is_some() && specs.len() != 1 {
+                return Err("--layout goes with one spec".to_string());
+            }
+            let mut loaded_settings = Settings::load(settings.as_deref())?;
+            loaded_settings.render.node_types = Home::locate(home.as_deref())?.node_types(None)?;
+            let mut reports = Vec::new();
+            for spec in &specs {
+                let report = check::run_check(&check::CheckRequest {
+                    spec_file: spec,
+                    settings: &loaded_settings,
+                    placements,
+                    placements_only,
+                    layout: layout.as_deref(),
+                    search,
+                })?;
+                if !json {
+                    println!(
+                        "{}: {}, valid placements {} of {}",
+                        report.spec,
+                        if report.failures.is_empty() { "ok" } else { "FAILED" },
+                        report.valid_placements,
+                        report.placements
+                    );
+                    for failure in &report.failures {
+                        println!("  {failure}");
+                    }
+                }
+                reports.push(report);
+            }
+            if json {
+                println!("{}", serde_json::to_string_pretty(&reports).map_err(|error| error.to_string())?);
+            }
+            match reports.iter().map(|report| report.failures.len()).sum::<usize>() {
+                0 => Ok(()),
+                broken => Err(format!("{broken} broken invariants")),
+            }
+        }
+        Command::Bench {
+            specs,
+            seeds,
+            search,
+            settings,
+            json,
+        } => {
+            let mut loaded_settings = Settings::load(settings.as_deref())?;
+            search.apply(&mut loaded_settings);
+            let files: Vec<&Path> = specs.iter().map(PathBuf::as_path).collect();
+            let rows = bench::run_bench(&files, &seeds, &loaded_settings)?;
+            if let Some(json) = json {
+                files::write_json(&json, &rows)?;
+            }
+            Ok(())
+        }
+    }
+}
+
+fn prepare_output(folder: Option<&Path>) -> Result<(), String> {
+    match folder {
+        Some(folder) => std::fs::create_dir_all(folder)
+            .map_err(|error| format!("{}: {error}", folder.display())),
+        None => Ok(()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run(Cli::parse()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("ERROR: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}

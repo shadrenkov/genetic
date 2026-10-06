@@ -1,0 +1,133 @@
+/*
+Styles of Genetic diagrams. Selectors, classes and variables match Archify 2.17.0-dev.1: an Archify rule
+is carried over by copying. The source of each block is in docs/archify-map.md. Archify style presets
+(signal-flow, blueprint, editorial) and viewer panel styles are not carried over.
+The JetBrains Mono font is a separate file fonts.css; the renderer embeds both files into the SVG.
+*/
+
+/* Font */
+svg { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+
+/* Themes. Light is the default. Dark — via the data-theme="dark" attribute, or via the system theme without the attribute.
+      Difference from Archify: backgrounds and plates of the light theme are white, like a printed page. */
+svg, svg[data-theme="light"] { --bg: #ffffff; --grid: #e2e8f0; --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8; --text-faint: #64748b; --panel: #ffffff; --panel-border: #e2e8f0; --arrow: #94a3b8; --arrow-emphasis: #059669; --mask: #ffffff; --region-stroke: #d97706; --security-line: #e11d48; --dashed-line: #7c3aed; --dashed-label: #ea580c; --glow-out: #0891b2; --glow-in: #7c3aed; --edge-technology: #9aabc6; }
+svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; }
+@media (prefers-color-scheme: dark) {
+  svg:not([data-theme]) { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; }
+}
+
+/* Canvas. Difference from Archify: no grid. */
+.c-canvas { fill: var(--bg); }
+
+/* Plates and text. Node type colours — classes .c-<type>, .t-<type>, .s-<type> — are built by the renderer from
+      node.types.toml; here only colours that do not depend on node types. */
+.c-mask { fill: var(--mask); stroke: none; }
+.t-primary { fill: var(--text); }
+.t-muted { fill: var(--text-muted); }
+.t-dim { fill: var(--text-dim); }
+.t-frame { fill: var(--region-stroke); }
+.t-emphasis { fill: var(--arrow-emphasis); }
+.t-security-line { fill: var(--security-line); }
+/* Difference from Archify: relation technology is the bottom label line. Its colour is paler than the label text, with a cool tint: the technology does not compete with the label for attention. */
+.t-edge-technology { fill: var(--edge-technology); }
+/* Step badge: a circle around a leading step number of a relation label, in the technology colour. */
+.step-badge { fill: none; stroke: var(--edge-technology); stroke-width: 1; }
+
+/* Frames */
+.c-security-group { fill: transparent; stroke: var(--security-line); stroke-dasharray: 4, 4; }
+.c-region { fill: rgba(251, 191, 36, 0.05); stroke: var(--region-stroke); }
+/* Difference from Archify: the line style is set by the spec — the line field of a node, container and relation. */
+svg .line-dashed { stroke-dasharray: 8, 4; }
+svg path.line-dashed { stroke-dasharray: 5, 4; }
+svg .line-dotted { stroke-dasharray: 0.1, 4; stroke-linecap: round; }
+
+/* Node type icon */
+svg .semantic-sigil { fill: none; stroke: currentcolor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; opacity: 0.76; pointer-events: none; }
+svg .semantic-sigil > * { vector-effect: non-scaling-stroke; }
+svg .semantic-sigil .sigil-fill { fill: currentcolor; stroke: none; }
+svg .s-muted { color: var(--text-muted); }
+
+/* Brand icon */
+svg .brand-mark { pointer-events: none; }
+svg .brand-mark-badge { fill: rgb(255, 255, 255); stroke: none; }
+svg .brand-mark-frame { fill: none; stroke: rgb(203, 213, 225); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+svg .brand-mark-fallback { fill: none; stroke: rgb(71, 85, 105); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Relations and arrowheads */
+.a-default { stroke: var(--arrow); fill: none; }
+.a-emphasis { stroke: var(--arrow-emphasis); fill: none; }
+.a-security { stroke: var(--security-line); fill: none; stroke-dasharray: 5, 5; }
+.m-default { fill: var(--arrow); }
+.m-emphasis { fill: var(--arrow-emphasis); }
+.m-security { fill: var(--security-line); }
+
+/* Node or frame link */
+a.diagram-link { cursor: pointer; }
+/* Frame link: only the title — the label and the type icon — is the link, the frame line and its fill are not.
+      Link cursor and glow over a title with a link; a title without one keeps the regular cursor. */
+svg [data-frame-title] { cursor: default; user-select: none; transition: filter 0.18s; }
+svg [data-frame-title][data-has-link] { cursor: pointer; }
+svg [data-frame-title][data-has-link]:hover, svg a.diagram-link:focus-visible > [data-frame-title] { filter: url(#glow-frontend-3); }
+svg a.diagram-link:focus-visible { outline: none; }
+
+/* Highlight glow — SVG filters glow-<colour>-<radius> from <defs>: Safari does not draw CSS drop-shadow inside SVG.
+      Difference from Archify: it uses drop-shadow with the same colours and radii. */
+.glow-frontend { flood-color: var(--glow-out); }
+.glow-database { flood-color: var(--glow-in); }
+.glow-emphasis { flood-color: var(--arrow-emphasis); }
+.glow-dim { flood-color: var(--text-dim); }
+
+/* Hover: node. With a link (data-has-link) — link cursor and bright glow; without a link — regular
+      cursor and a thin dimmed outline. Neighbour highlighting is the same. */
+svg [data-node-id] { cursor: default; transition: opacity 0.18s, filter 0.18s; }
+svg [data-node-id][data-has-link] { cursor: pointer; }
+svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
+svg [data-node-id]:focus-visible { outline: none; }
+svg [data-node-id][data-has-link]:hover, svg [data-node-id][data-has-link]:focus-visible { filter: url(#glow-frontend-7); }
+svg [data-node-id]:not([data-has-link]):hover, svg [data-node-id]:not([data-has-link]):focus-visible { filter: url(#glow-dim-2); }
+svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
+svg[data-focus-active] [data-focus-match] { opacity: 1; }
+svg[data-focus-active] [data-focus-selected][data-has-link] { filter: url(#glow-frontend-10); }
+svg[data-focus-active] [data-focus-selected]:not([data-has-link]) { filter: url(#glow-dim-2); }
+
+/* Running dots along the selected node's relations: outgoing — interface colour, incoming — storage colour.
+      Difference from Archify: the animation repeats while the cursor is on the node. */
+.semantic-lens-overlay { pointer-events: none; }
+.semantic-lens-flow { fill: none; stroke-width: 3.05; stroke-linecap: round; stroke-dasharray: 0.075 0.925; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0.9; animation: genetic-semantic-lens-flow 1.35s linear infinite both; }
+.semantic-lens-flow[data-direction="out"] { stroke: var(--glow-out); filter: url(#glow-frontend-3); }
+.semantic-lens-flow[data-direction="in"] { stroke: var(--glow-in); filter: url(#glow-database-3); }
+@keyframes genetic-semantic-lens-flow {
+  0% { opacity: 0.2; stroke-dashoffset: 0; }
+  12%, 78% { opacity: 0.9; }
+  100% { opacity: 0; stroke-dashoffset: -1; }
+}
+
+/* Hover: relation. A wide invisible rail catches the cursor. */
+.relationship-hit-overlay { pointer-events: none; }
+.relationship-hit-rail { fill: none; stroke: transparent; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: default; }
+/* A relation label catches the cursor like the rail: same highlight and same link. Link cursor only for a relation with a link. */
+g[data-edge-id] { cursor: default; user-select: none; }
+.relationship-hit-rail[data-has-link], g[data-edge-id][data-has-link] { cursor: pointer; }
+svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
+svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
+/* A relation with a link glows and thickens; without a link — only slightly thicker, no glow. */
+svg[data-relationship-preview-active] [data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
+svg[data-relationship-preview-active] path[data-relationship-preview][data-has-link] { stroke-width: 2.75; }
+svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
+svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
+svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
+.relationship-pulse-overlay { pointer-events: none; }
+.relationship-flow-pulse { fill: none; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; filter: url(#glow-emphasis-4); animation: genetic-relationship-pulse 1.2s linear infinite both; }
+.relationship-flow-pulse:not([data-has-link]) { stroke: var(--arrow); stroke-width: 2.4; filter: none; }
+@keyframes genetic-relationship-pulse {
+  0% { opacity: 0.18; stroke-dashoffset: 0; }
+  10%, 76% { opacity: 0.98; }
+  100% { opacity: 0; stroke-dashoffset: -1; }
+}
+
+/* No animation when the system asks for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; filter: none; }
+  .relationship-pulse-overlay { display: none; }
+  svg [data-node-id], svg [data-edge-from] { transition: none; }
+}

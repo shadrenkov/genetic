@@ -1,0 +1,91 @@
+{
+  "title": "Scenario: steps, conditions and exceptions",
+  "nodes": [
+    {
+      "id": "s1",
+      "name": "1. Receive freight order",
+      "type": "step"
+    },
+    {
+      "id": "s2",
+      "name": "2. Reserve hold space",
+      "type": "subscenario"
+    },
+    {
+      "id": "c",
+      "name": "Hold free?",
+      "type": "condition"
+    },
+    {
+      "id": "s3",
+      "name": "3. Charge credits",
+      "type": "step"
+    },
+    {
+      "id": "s4",
+      "name": "4. Launch cargo",
+      "type": "step"
+    },
+    {
+      "id": "e",
+      "name": "Hold is full",
+      "type": "exception"
+    },
+    {
+      "id": "db",
+      "name": "Freight ledger",
+      "type": "database"
+    }
+  ],
+  "relations": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "role": "main"
+    },
+    {
+      "from": "s2",
+      "to": "c",
+      "role": "main"
+    },
+    {
+      "from": "c",
+      "to": "s3",
+      "label": "yes",
+      "role": "main"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "role": "main"
+    },
+    {
+      "from": "c",
+      "to": "e",
+      "label": "no"
+    },
+    {
+      "from": "s1",
+      "to": "db",
+      "label": "booking"
+    },
+    {
+      "from": "s4",
+      "to": "db",
+      "label": "status"
+    }
+  ],
+  "flows": [
+    {
+      "id": "steps",
+      "kind": "left-to-right-top-to-bottom",
+      "items": [
+        "s1",
+        "s2",
+        "c",
+        "s3",
+        "s4"
+      ]
+    }
+  ]
+}

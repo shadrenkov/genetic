@@ -1,0 +1,233 @@
+# Default settings of the Genetic engine. The binary embeds this file; a file passed with --settings
+# overrides individual values: list only the keys you change.
+#
+# Units: a rail is the layout grid step, a pixel is the picture's viewBox unit.
+
+[search]
+# Genetic search by lineages. A lineage is one composition: an initial layout and its descendants.
+# Stop — CPU time of all threads, a fallback wall-clock limit or an evaluation count; early — on stagnation.
+cpu_budget_seconds = 300          # CPU time of all threads together: five minutes of one thread
+wall_budget_seconds = 1800        # fallback wall-clock limit
+max_evaluations = 0               # 0 — no limit
+stop_after_stagnant_generations = 15   # stop if the best score has not changed for this many generations; 0 — never
+random_seed = 1
+threads = 0                       # 0 — half of the cores
+initial_population = 600          # random initial layouts; the best distinct ones become lineages
+children_per_generation = 1000    # children per generation, split evenly between lineages
+lineages = 80                     # lineages
+members_per_lineage = 4           # best members a lineage keeps
+lineage_grace_generations = 5     # grace period of a new lineage
+improvement_window_generations = 5
+min_improvement_share = 0.01      # a lineage dies if it improved less than this share over the window and is not a leader
+leaders = 5                       # leading lineages; the best member of each tries every unit one cell left and up each generation (the unit scope of compact)
+twins_lose_members = true         # a twin loses only the members of the composition a better lineage owns and goes on from the best of the rest; false — the whole twin lineage dies
+twin_grace_generations = 3        # with twins_lose_members: from the generation after this one a twin lineage dies whole again; 0 — never
+distinct_seed_compositions = true    # initial lineages are the best layouts of distinct compositions; false — distinct pairs of composition and score
+# Directed moves answer defects. Every score term yields a defect; a child takes defects_per_parent of the parent's
+# defects_considered heaviest defects (by penalty × weight from [search.defect_weights]) and answers each with the main
+# move of its row of the defect table (`genetic defects-table`) or, with search.unified.fallback_chance, with a fallback.
+defects_considered = 8            # how many of the parent's worst defects are considered
+defects_per_parent = 2            # how many parent defects one child fixes
+max_variants_per_operator = 2
+# Random moves — no defect asks for them, their names start with random_: random_move (a random node goes to a near
+# cell, a neighbour's line, along the flow or to the neighbours' centre), random_swap_containers, random_flow_kind and
+# random_compact (random_compact_chance below). How random_swap_containers and random_flow_kind are called:
+# "off" — never; "chance" — a child of any parent makes the move with the move's chance.
+random_move_chance = 0.15         # random_move; 0 — off
+random_swap_containers = "chance"       # swap of two whole containers of one parent
+random_swap_containers_chance = 0.3     # with "chance"; diagrams without such pairs do not roll
+random_flow_kind = "chance"             # another kind of an auto flow
+random_flow_kind_chance = 0.15          # with "chance"; diagrams without auto flows do not roll
+fan_spine_clearance = 2           # corridor reserve for a fan spine, rails
+max_rerouted_edges = 5
+max_reroute_candidates = 2
+inserted_rails = [2, 4]           # how many rails a corridor widening adds: from and to
+max_extra_rails = 12
+finalists = 4                     # best members of leading lineages, fully evaluated at the end
+chain_depth = 6                   # chain: steps of a variable-depth descent for leaders each generation; 0 — off
+chain_beam = 4                    # chain: best layouts kept after each step, worse ones included
+chain_leaders = 8                 # chain: leading lineages whose best member starts a chain each generation
+# `compact` — the one compaction move: units of a scope move a cell towards a side; an occupied cell is freed by a
+# chain or only free cells are taken. Scopes: empty (empty lines go), all (every unit as far as free cells let it),
+# outer (the outermost line goes inward), unit (one unit, one cell). Calls: the excessSpace defect — empty and all from
+# four sides, once per layout, the best child stays; the leaders' probe — unit left and up; the random move
+# random_compact — outer.
+random_compact_chance = 0.1       # random_compact: a child pushes the outermost line of a random side of its parent inward: the outer scope of compact; 0 — off
+compact_chain_depth = 3           # compact: how many nodes deep an occupied cell is freed by moving its node a cell further; 0 — free cells only
+compact_reroute_near = true       # compact: relations passing next to the moved nodes are routed anew too
+clear_avoided_on_move = true      # a move of nodes drops forbidden port sides of the relations it routes anew
+
+[search.defect_weights]
+# Weight of a defect kind in the search's choice of a defect to fix, as kind = weight; a missing kind weighs 1,
+# 0 leaves the kind out of the choice. Kind names: `genetic defects-table`.
+# The kinds below are present in every layout: at weight 1 they crowd out the rest.
+direction = 0.3
+length = 0.3
+excessSpace = 0.5
+
+[search.unified]
+# The moves that answer defects: `move_unit` (a node, a whole fan block or a whole container goes to target cells; nodes
+# of the taken cells go to the cells the unit freed), `reroute` (relations anew under a restriction: near, sides,
+# fan-side, rails+, rails-), `place_fan` (a fan as a block beside its shared node, reversed, or in one line) and
+# `compact`. Here: the share of fallbacks and the experimental `compact outer` from a defect, off by default.
+# The search answers a defect with the main move of its row of the defect table (`genetic defects-table`) and with one
+# of the row's fallbacks only with fallback_chance.
+# fallback_chances: fallback_chance of single rows by the row's name, a defect kind or a kind with its case:
+# { "fan loose" = 0.5, crossing = 0.3 }.
+fallback_chance = 0.2
+fallback_chances = {}
+# `compact outer` from a defect: one more fallback of the containerEmpty defect. The outermost line of the layout on
+# which the defect's frame has both a node and an empty cell goes inward: its units move to the next lines, as in
+# random_compact, but the side comes from the defect, not from chance. Each variant is also routed anew in every routing
+# order: the lines kept from the wider layout may not fit the narrower one. false — only the random call pushes a line.
+compact_outer = false
+
+[placement]
+# Initial layout on cells. Columns follow graph layers; column order, empty cells and fan block
+# orientation are random.
+sparse_chance = [0.15, 0.6]       # chance of an empty cell between blocks: from and to
+fan_row_chance = 0.3              # fan block as a row if it has at most fan_row_max targets
+fan_row_max = 4
+order_noise = 1.5
+keep_random_order_chance = 0.2
+margin_cells = 0
+sink_bias = 1.0                   # the more incoming relations a node has, the lower it sits in its column
+fan_below_chance = 0.8            # fan as a row: outgoing below the shared node, incoming above
+temporary_fan_chance = 0.5        # an initial placement puts free relations of one node in one direction as a block; 0 — off
+main_path_chance = 0.3            # an initial placement puts the main path in one row, first in its columns; 0 — off
+uniform_frames_chance = 0.7       # share of initial placements where frames of one parent get one shape: a random one of the smallest that hold the largest frame (2x3, 3x2, ...), nodes laid into it in flow order; 0 — off
+
+[score]
+# Layout score: a sum of "metric × cost" terms from [score.costs]; lower is better.
+primary_multiplier = 2            # importance factor of a main relation
+secondary_multiplier = 1
+bend_progression = 0.5            # each next bend costs this share more
+soft_bends = 6
+detour_allowance = 6              # detours shorter than this many rails are free
+secondary_flow_factor = 0.5
+secondary_against_flow = 1        # a secondary relation pays upward and rising times this on top of its flow factor; 0 — free
+scc_direction_factor = 0.3        # a relation inside a cycle going against the flow is penalised less
+fan_trunk_ratio = 0.95
+label_bad_threshold = 25
+complete_defects = true           # every score term yields a defect with its share of the term; false — only the rows of `genetic defects-table` without the [complete_defects] mark
+frame_min_gap = 1
+
+[score.costs]
+unrouted = 5000
+length = 1
+bend = 8
+too_many_bends = 40
+detour = 2
+crossing = 40
+junction = 60                     # lines meet from all four sides and one turns: a fork and a merge in one point; 0 — free
+reverse = 60
+same_column = 40
+upward = 60                       # a target in the same column above the source: against the flow; 40 — same as same_column
+rising = 30                       # a target to the right and above: partly against the flow; 0 — free
+falling = 10                      # a main relation to a target right and below: right reads better than down; 0 — free
+arrow_left = 20
+arrow_up = 20
+arrow_down = 5
+split_misaligned = 40             # relations of one port turn off a shared segment in one cell but on different rails
+mixed_port = 200
+shared_port = 0                   # each extra exit or entry group at one port; 60 brings back the old penalty
+parallel_shared_port = 60         # same, for relations of one pair of nodes: together they read as one relation
+shared_length = 0                 # each extra group on a segment shared by lines of one port, per rail; 1 — old count
+fan_spread = 60
+fan_gap = 10
+fan_no_trunk = 40
+fan_comb = 50
+fan_center = 10
+fan_sides = 50
+fan_split = 150
+label = 1
+label_missing = 400
+fan_label_leaf = 30               # a fan's shared label off the root of the fan's tree; a fan without a root and a split fan pay nothing; below fan_no_trunk; 0 — free, the label takes the piece with the lowest label penalty
+frame_collision = 60
+frame_bottom_shared = 20
+frame_crossing = 80
+container_empty = 16                 # per empty cell inside a frame; raised from 12 so that a frame with holes is not cheaper than a detour of one secondary link
+frame_align = 40                  # sibling frames one above the other (side by side): each left/right (top/bottom) border off the line
+frame_size = 40                   # sibling frames: per cell of width and height difference; above container_empty: one size of sibling frames matters more than an empty cell
+flow_size = 15                    # per cell of size difference between neighbouring flow containers without same_size
+flow_gap = 40                     # per squared gap between neighbouring flow items: empty cells along the axis and offset across
+area = 0.005
+per_row = 15                      # every used row of cells; 0 — height is free up to rows.comfort
+expansion = 2
+
+# Progressive size: free within comfortable limits, then grows quadratically.
+[score.costs.columns]
+comfort = 5
+limit = 9
+soft = 100
+hard = 150
+
+[score.costs.rows]
+comfort = 6
+limit = 10
+soft = 10
+hard = 120
+
+[routing]
+hub_paths = 3                     # how many hub paths a relation tries if a path does not fit onto rails
+inherit_shifted = true            # a child on a moved grid keeps the parent's routes of untouched relations, moved with the cells
+
+[labels]
+# Relation labels.
+shared_port_zone = 1              # no-label zone at a shared port beyond the straight piece, rails
+ambiguity_distance = 1            # a foreign line closer than this makes a label ambiguous
+max_candidates = 36
+min_run_for_label = 2
+end_inset = 0.5
+long_run = 20
+label_gap = 0.3
+
+[labels.costs]
+ambiguity = 15                    # a foreign line closer than ambiguity_distance
+horizontal = 0
+vertical = 8
+center = 0
+source = 1
+target = 2
+below = 0.5
+overhang_per_rail = 4
+length_bonus = 0.1
+extra_line = 3                    # each wrapped line beyond the first
+
+[sizes]
+# Sizes in pixels and rails. Node width is one per diagram: the smallest that fits all labels.
+rail_pixels = 12
+node_height_pixels = 72
+node_width_min_pixels = 210
+node_width_max_pixels = 264
+column_gap_rails = 5
+row_gap_rails = 4
+margin_rails = 2
+route_clearance_rails = 1
+frame_gap_rails = 1
+frame_clearance_pixels = 12
+port_straight_rails = 2           # straight piece at a port
+min_run_rails = 2                 # shortest inner line segment
+frame_pad_step_pixels = 36        # frame padding = step × nesting height
+frame_pad_variants_pixels = [24]  # tighter paddings tried by compaction
+label_clearance_pixels = 4.5
+step_badges = false               # a circle around a leading step number "N. " of a relation label
+
+[compaction]
+# Compaction of the found layout around the routed relations.
+min_gap_rails = 2
+label_inset_rails = 0.5
+arrow_rails = 1
+label_gap_rails = 0.2             # gap between labels that compaction re-centres on their pieces
+
+[render]
+# Picture: canvas margin, legend. A caller settings file replaces the legend texts.
+canvas_margin_pixels = 24
+legend_gap_pixels = 28
+legend_title = "Legend"
+# Background plate under frame titles and relation labels: "always", "never" or "auto".
+# "auto": a relation label gets a plate only where it lies over a line, a frame border, a node or
+# another label; frame titles get none.
+label_background = "auto"
+container_fill_opacity = 0.3       # a typed container is filled with its type's node fill at this share of opacity
+label_overlap_margin_pixels = 1.5  # "auto": room around a relation label that still counts as lying over

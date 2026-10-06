@@ -1,0 +1,109 @@
+/*
+Hover highlighting of the diagram. The renderer embeds the script into the SVG; the script works within its own diagram.
+    * Cursor on a node: the node is selected, its neighbours and relations are bright, the rest is dimmed; dots run along the relations.
+    * Cursor on a relation or its label: the relation and both its nodes are bright, the rest is dimmed; a pulse runs along the relation.
+Attributes and classes follow the Archify viewer (Archify.focus), styles are in style.css. Source map — docs/archify-map.md.
+*/
+(function () {
+  var script = document.currentScript;
+  var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+  if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var current = null;
+
+  function all(selector) { return Array.prototype.slice.call(svg.querySelectorAll(selector)); }
+  function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+  function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+  function mark(el, name) { if (el) el.setAttribute(name, ''); }
+
+  // A copy of the relation line over the diagram with a running dot: path length 1, animation via styles.
+  function flow(layer, cls, edgeId, direction) {
+    var path = edgePath(edgeId);
+    if (!path) return;
+    var copy = document.createElementNS(NS, 'path');
+    // A line with crossing gaps keeps its whole path in data-flow-d: the dot runs along one line.
+    copy.setAttribute('d', path.getAttribute('data-flow-d') || path.getAttribute('d'));
+    copy.setAttribute('pathLength', '1');
+    copy.setAttribute('class', cls);
+    if (direction) copy.setAttribute('data-direction', direction);
+    if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+    layer.appendChild(copy);
+  }
+  function overlay(cls) {
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', cls);
+    g.setAttribute('data-hover-overlay', '');
+    svg.appendChild(g);
+    return g;
+  }
+
+  function clear() {
+    current = null;
+    ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+    ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
+      'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+      all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+    });
+    all('[data-hover-overlay]').forEach(function (el) { el.remove(); });
+  }
+
+  function focusNode(id) {
+    mark(svg, 'data-focus-active');
+    var node = nodeEl(id);
+    mark(node, 'data-focus-selected');
+    mark(node, 'data-focus-match');
+    var layer = overlay('semantic-lens-overlay');
+    var seen = {};
+    all('[data-edge-from][data-edge-to]').forEach(function (el) {
+      var from = el.getAttribute('data-edge-from');
+      var to = el.getAttribute('data-edge-to');
+      if (from !== id && to !== id) return;
+      mark(el, 'data-focus-match');
+      mark(nodeEl(from === id ? to : from), 'data-focus-match');
+      var edgeId = el.getAttribute('data-edge-id');
+      if (seen[edgeId]) return;
+      seen[edgeId] = true;
+      flow(layer, 'semantic-lens-flow', edgeId, from === id ? 'out' : 'in');
+    });
+  }
+
+  function focusEdge(id) {
+    mark(svg, 'data-relationship-direct-active');
+    mark(svg, 'data-relationship-preview-active');
+    var path = edgePath(id);
+    if (!path) return;
+    all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+    var from = nodeEl(path.getAttribute('data-edge-from'));
+    var to = nodeEl(path.getAttribute('data-edge-to'));
+    mark(from, 'data-relationship-preview-node');
+    mark(from, 'data-relationship-preview-source');
+    mark(to, 'data-relationship-preview-node');
+    mark(to, 'data-relationship-preview-target');
+    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id);
+  }
+
+  // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.
+  function target(el) {
+    var node = el.closest && el.closest('[data-node-id]');
+    if (node) return 'node:' + node.getAttribute('data-node-id');
+    var rail = el.closest && el.closest('.relationship-hit-rail');
+    if (rail) return 'edge:' + rail.getAttribute('data-hit-edge');
+    var label = el.closest && el.closest('g[data-edge-id]');
+    if (label) return 'edge:' + label.getAttribute('data-edge-id');
+    return null;
+  }
+  function show(key) {
+    if (key === current) return;
+    clear();
+    if (!key) return;
+    current = key;
+    var id = key.slice(5);
+    if (key.indexOf('node:') === 0) focusNode(id);
+    else focusEdge(id);
+  }
+
+  svg.addEventListener('pointerover', function (e) { show(target(e.target)); });
+  svg.addEventListener('pointerleave', function () { show(null); });
+  svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+  svg.addEventListener('focusout', function () { show(null); });
+})();

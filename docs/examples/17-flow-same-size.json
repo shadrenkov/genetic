@@ -1,0 +1,106 @@
+{
+  "title": "Flow of containers with one size",
+  "nodes": [
+    {
+      "id": "src",
+      "name": "Deep-space probes",
+      "type": "external"
+    },
+    {
+      "id": "in",
+      "name": "Signal intake",
+      "type": "backend"
+    },
+    {
+      "id": "check",
+      "name": "Noise filter",
+      "type": "backend"
+    },
+    {
+      "id": "enrich",
+      "name": "Star mapping",
+      "type": "backend"
+    },
+    {
+      "id": "store",
+      "name": "Star catalogue",
+      "type": "database",
+      "icon": "clickhouse"
+    },
+    {
+      "id": "dash",
+      "name": "Navigator screens",
+      "type": "frontend",
+      "icon": "grafana"
+    }
+  ],
+  "containers": [
+    {
+      "id": "ingest",
+      "label": "1. Listen",
+      "contains": [
+        "in",
+        "check"
+      ]
+    },
+    {
+      "id": "process",
+      "label": "2. Decode",
+      "contains": [
+        "enrich"
+      ]
+    },
+    {
+      "id": "serve",
+      "label": "3. Chart",
+      "contains": [
+        "store",
+        "dash"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "src",
+      "to": "in",
+      "label": "raw pings",
+      "role": "main"
+    },
+    {
+      "from": "in",
+      "to": "check",
+      "label": "accepted",
+      "role": "main"
+    },
+    {
+      "from": "check",
+      "to": "enrich",
+      "label": "clean signals",
+      "role": "main"
+    },
+    {
+      "from": "enrich",
+      "to": "store",
+      "label": "mapped stars",
+      "role": "main"
+    },
+    {
+      "from": "store",
+      "to": "dash",
+      "label": "queries",
+      "role": "main"
+    }
+  ],
+  "flows": [
+    {
+      "id": "stages",
+      "kind": "left-to-right",
+      "items": [
+        "ingest",
+        "process",
+        "serve"
+      ],
+      "same_size": true
+    }
+  ]
+}

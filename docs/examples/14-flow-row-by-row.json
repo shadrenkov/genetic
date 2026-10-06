@@ -1,0 +1,87 @@
+{
+  "title": "Flow: row-by-row",
+  "nodes": [
+    {
+      "id": "s1",
+      "name": "1. Seal the hatches",
+      "type": "step"
+    },
+    {
+      "id": "s2",
+      "name": "2. Charge the reactor",
+      "type": "step"
+    },
+    {
+      "id": "s3",
+      "name": "3. Release the clamps",
+      "type": "step"
+    },
+    {
+      "id": "s4",
+      "name": "4. Lift off",
+      "type": "step"
+    },
+    {
+      "id": "s5",
+      "name": "5. Clear the ring",
+      "type": "step"
+    },
+    {
+      "id": "s6",
+      "name": "6. Plot the jump",
+      "type": "step"
+    },
+    {
+      "id": "s7",
+      "name": "7. Enter hyperspace",
+      "type": "step"
+    }
+  ],
+  "relations": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "role": "main"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "role": "main"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "role": "main"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "role": "main"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "role": "main"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "role": "main"
+    }
+  ],
+  "flows": [
+    {
+      "id": "steps",
+      "kind": "row-by-row",
+      "items": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7"
+      ]
+    }
+  ]
+}

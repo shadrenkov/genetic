@@ -1,0 +1,92 @@
+{
+  "title": "Node types and brand icons",
+  "nodes": [
+    {
+      "id": "ui",
+      "name": "Cargo exchange",
+      "description": "cargo listings for captains",
+      "technology": "React",
+      "type": "frontend",
+      "icon": "react"
+    },
+    {
+      "id": "auth",
+      "name": "Customs gate",
+      "description": "pilot licences and permits",
+      "technology": "Keycloak",
+      "type": "security"
+    },
+    {
+      "id": "svc",
+      "name": "Freight orders",
+      "description": "freight order lifecycle",
+      "technology": "Go",
+      "type": "backend",
+      "icon": "go"
+    },
+    {
+      "id": "bus",
+      "name": "Freight events",
+      "description": "freight order events",
+      "technology": "Kafka",
+      "type": "messagebus",
+      "icon": "apache-kafka"
+    },
+    {
+      "id": "db",
+      "name": "Freight ledger",
+      "description": "bookings and cargo items",
+      "technology": "PostgreSQL",
+      "type": "database",
+      "icon": "postgresql"
+    },
+    {
+      "id": "cloud",
+      "name": "Manifest vault",
+      "description": "cargo manifests as PDF",
+      "technology": "S3",
+      "type": "cloud",
+      "icon": "minio"
+    },
+    {
+      "id": "ext",
+      "name": "Galactic Credit Union",
+      "description": "credits and refunds",
+      "type": "external"
+    }
+  ],
+  "relations": [
+    {
+      "from": "ui",
+      "to": "auth",
+      "label": "shows the licence"
+    },
+    {
+      "from": "ui",
+      "to": "svc",
+      "label": "books freight",
+      "role": "main"
+    },
+    {
+      "from": "svc",
+      "to": "db",
+      "label": "records"
+    },
+    {
+      "from": "svc",
+      "to": "bus",
+      "label": "announces"
+    },
+    {
+      "from": "svc",
+      "to": "cloud",
+      "label": "files the manifest"
+    },
+    {
+      "from": "svc",
+      "to": "ext",
+      "label": "charges credits",
+      "role": "main"
+    }
+  ]
+}

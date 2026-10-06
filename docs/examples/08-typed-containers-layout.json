@@ -1,0 +1,726 @@
+{
+  "format_version": 1,
+  "engine_version": "0.1.0",
+  "spec_hash": "a68d0dbbb0cc",
+  "random_seed": 1,
+  "score": {
+    "total": 2991.3333333333335,
+    "parts": {
+      "length": 330.0,
+      "sharedLength": 0.0,
+      "bends": 96.0,
+      "detour": 12.0,
+      "direction": 150.0,
+      "arrow": 5.0,
+      "fanComb": 5.0,
+      "labels": 116.4,
+      "containerEmpty": 32.0,
+      "frameAlign": 720.0,
+      "frameSize": 1360.0,
+      "area": 74.93333333333334,
+      "rows": 90.0
+    }
+  },
+  "stats": {
+    "evaluations": 72424,
+    "generations": 54,
+    "milliseconds": 24927,
+    "cpu_milliseconds": 71607,
+    "threads": 4,
+    "stopped_because": "best score unchanged for 15 generations"
+  },
+  "genes": {
+    "row": [
+      5,
+      5,
+      4,
+      4,
+      3,
+      3,
+      4,
+      4,
+      3,
+      4,
+      3,
+      2,
+      2,
+      5,
+      1,
+      0,
+      0,
+      1
+    ],
+    "column": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      0,
+      1,
+      0,
+      4,
+      2,
+      2,
+      3,
+      3
+    ],
+    "extra_column_rails": [
+      0,
+      0
+    ],
+    "extra_row_rails": [
+      0,
+      0
+    ],
+    "routing_order": "fans-first",
+    "routing_seed": 577683091,
+    "avoided_sides": {},
+    "split_fans": []
+  },
+  "routing": {
+    "grid_width": 165,
+    "grid_height": 99,
+    "column_starts": [
+      11,
+      45,
+      78,
+      105,
+      135
+    ],
+    "row_starts": [
+      8,
+      22,
+      37,
+      57,
+      72,
+      88
+    ],
+    "routes": [
+      {
+        "edge": "r0",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            20,
+            88
+          ],
+          [
+            20,
+            78
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            29,
+            91
+          ],
+          [
+            45,
+            91
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            29,
+            75
+          ],
+          [
+            45,
+            75
+          ]
+        ]
+      },
+      {
+        "edge": "r3",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            63,
+            75
+          ],
+          [
+            78,
+            75
+          ]
+        ]
+      },
+      {
+        "edge": "r4",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            54,
+            72
+          ],
+          [
+            54,
+            63
+          ]
+        ]
+      },
+      {
+        "edge": "r5",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            54,
+            72
+          ],
+          [
+            54,
+            66
+          ],
+          [
+            87,
+            66
+          ],
+          [
+            87,
+            63
+          ]
+        ]
+      },
+      {
+        "edge": "r6",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            54,
+            72
+          ],
+          [
+            54,
+            66
+          ],
+          [
+            114,
+            66
+          ],
+          [
+            114,
+            72
+          ]
+        ]
+      },
+      {
+        "edge": "r7",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            54,
+            72
+          ],
+          [
+            54,
+            66
+          ],
+          [
+            114,
+            66
+          ],
+          [
+            114,
+            60
+          ],
+          [
+            135,
+            60
+          ]
+        ]
+      },
+      {
+        "edge": "r8",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            144,
+            63
+          ],
+          [
+            144,
+            72
+          ]
+        ]
+      },
+      {
+        "edge": "r9",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            29,
+            60
+          ],
+          [
+            38,
+            60
+          ],
+          [
+            38,
+            75
+          ],
+          [
+            45,
+            75
+          ]
+        ]
+      },
+      {
+        "edge": "r10",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            54,
+            57
+          ],
+          [
+            54,
+            43
+          ]
+        ]
+      },
+      {
+        "edge": "r11",
+        "source_side": 2,
+        "source_offset": 3,
+        "target_side": 0,
+        "target_offset": 3,
+        "points": [
+          [
+            45,
+            40
+          ],
+          [
+            29,
+            40
+          ]
+        ]
+      },
+      {
+        "edge": "r12",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            144,
+            78
+          ],
+          [
+            144,
+            88
+          ]
+        ]
+      },
+      {
+        "edge": "r13",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            87,
+            57
+          ],
+          [
+            87,
+            28
+          ]
+        ]
+      },
+      {
+        "edge": "r14",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "points": [
+          [
+            87,
+            22
+          ],
+          [
+            87,
+            14
+          ]
+        ]
+      },
+      {
+        "edge": "r15",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            96,
+            11
+          ],
+          [
+            105,
+            11
+          ]
+        ]
+      },
+      {
+        "edge": "r16",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            114,
+            14
+          ],
+          [
+            114,
+            22
+          ]
+        ]
+      }
+    ],
+    "hub_paths": [
+      {
+        "edge": "r0",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "steps": [
+          [
+            111,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            123,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            101,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r3",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            103,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r6",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "steps": [
+          [
+            91,
+            3
+          ],
+          [
+            92,
+            0
+          ],
+          [
+            93,
+            0
+          ],
+          [
+            94,
+            0
+          ],
+          [
+            95,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r7",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            91,
+            3
+          ],
+          [
+            92,
+            0
+          ],
+          [
+            93,
+            0
+          ],
+          [
+            94,
+            0
+          ],
+          [
+            95,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            85,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r8",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "steps": [
+          [
+            97,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r9",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            79,
+            0
+          ],
+          [
+            90,
+            1
+          ],
+          [
+            101,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r10",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "steps": [
+          [
+            69,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r11",
+        "source_side": 2,
+        "source_offset": 3,
+        "target_side": 0,
+        "target_offset": 3,
+        "steps": [
+          [
+            57,
+            2
+          ]
+        ]
+      },
+      {
+        "edge": "r12",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "steps": [
+          [
+            119,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r13",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "steps": [
+          [
+            71,
+            3
+          ],
+          [
+            60,
+            3
+          ],
+          [
+            49,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r14",
+        "source_side": 3,
+        "source_offset": 9,
+        "target_side": 1,
+        "target_offset": 9,
+        "steps": [
+          [
+            27,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r15",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            17,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r16",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "steps": [
+          [
+            29,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "nodes": [
+      "console",
+      "map",
+      "gate",
+      "dock",
+      "droids",
+      "tugs",
+      "ledger",
+      "cache",
+      "events",
+      "relay",
+      "probe",
+      "guild",
+      "bank",
+      "moon",
+      "fuel",
+      "seal",
+      "sky",
+      "storm"
+    ],
+    "edges": [
+      "console>gate#1",
+      "console>map#1",
+      "gate>dock#1",
+      "dock>ledger#1",
+      "dock>droids#1",
+      "dock>tugs#1",
+      "dock>cache#1",
+      "dock>events#1",
+      "events>relay#1",
+      "probe>dock#1",
+      "droids>guild#1",
+      "guild>bank#1",
+      "relay>moon#1",
+      "tugs>fuel#1",
+      "fuel>seal#1",
+      "seal>sky#1",
+      "sky>storm#1"
+    ]
+  }
+}

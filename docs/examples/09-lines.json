@@ -1,0 +1,67 @@
+{
+  "title": "Line styles",
+  "nodes": [
+    {
+      "id": "api",
+      "name": "Dock control",
+      "type": "backend"
+    },
+    {
+      "id": "new",
+      "name": "Jump planner",
+      "description": "planned",
+      "type": "backend",
+      "line": "dashed"
+    },
+    {
+      "id": "legacy",
+      "name": "Old pilot registry",
+      "description": "being retired",
+      "type": "external",
+      "line": "dotted"
+    },
+    {
+      "id": "db",
+      "name": "Freight ledger",
+      "type": "database"
+    }
+  ],
+  "containers": [
+    {
+      "id": "core",
+      "label": "Solid frame",
+      "contains": [
+        "api",
+        "db"
+      ],
+      "line": "solid"
+    },
+    {
+      "id": "future",
+      "label": "Dotted frame",
+      "contains": [
+        "new"
+      ],
+      "line": "dotted"
+    }
+  ],
+  "relations": [
+    {
+      "from": "api",
+      "to": "db",
+      "label": "solid"
+    },
+    {
+      "from": "api",
+      "to": "new",
+      "label": "dashed",
+      "line": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "legacy",
+      "label": "dotted",
+      "line": "dotted"
+    }
+  ]
+}

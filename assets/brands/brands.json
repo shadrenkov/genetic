@@ -1,0 +1,177 @@
+{
+ "_comment": "Product brand dictionary. icon — icon name (the file `file` in this folder); keywords — words in a product name or technology that point to the brand. Add a new brand by hand: an SVG from Simple Icons (https://simpleicons.org) or a PNG from the product site. The engine does not read this file; callers use it to pick an icon.",
+ "brands": [
+  {
+   "icon": "apache-kafka",
+   "file": "apache-kafka.svg",
+   "keywords": [
+    "Kafka"
+   ]
+  },
+  {
+   "icon": "postgresql",
+   "file": "postgresql.svg",
+   "keywords": [
+    "PostgreSQL",
+    "Postgres"
+   ]
+  },
+  {
+   "icon": "mysql",
+   "file": "mysql.svg",
+   "keywords": [
+    "MySQL"
+   ]
+  },
+  {
+   "icon": "clickhouse",
+   "file": "clickhouse.svg",
+   "keywords": [
+    "ClickHouse"
+   ]
+  },
+  {
+   "icon": "go",
+   "file": "go.svg",
+   "keywords": [
+    "Go",
+    "Golang"
+   ]
+  },
+  {
+   "icon": "react",
+   "file": "react.svg",
+   "keywords": [
+    "React"
+   ]
+  },
+  {
+   "icon": "python",
+   "file": "python.svg",
+   "keywords": [
+    "Python"
+   ]
+  },
+  {
+   "icon": "typescript",
+   "file": "typescript.svg",
+   "keywords": [
+    "TypeScript"
+   ]
+  },
+  {
+   "icon": "javascript",
+   "file": "javascript.svg",
+   "keywords": [
+    "JavaScript"
+   ]
+  },
+  {
+   "icon": "helm",
+   "file": "helm.svg",
+   "keywords": [
+    "Helm"
+   ]
+  },
+  {
+   "icon": "redis",
+   "file": "redis.svg",
+   "keywords": [
+    "Redis"
+   ]
+  },
+  {
+   "icon": "grafana",
+   "file": "grafana.svg",
+   "keywords": [
+    "Grafana"
+   ]
+  },
+  {
+   "icon": "prometheus",
+   "file": "prometheus.svg",
+   "keywords": [
+    "Prometheus"
+   ]
+  },
+  {
+   "icon": "kubernetes",
+   "file": "kubernetes.svg",
+   "keywords": [
+    "Kubernetes"
+   ]
+  },
+  {
+   "icon": "redpanda",
+   "file": "redpanda.png",
+   "keywords": [
+    "RedPanda",
+    "Redpanda",
+    "RedPanda Connect"
+   ]
+  },
+  {
+   "icon": "apache-apisix",
+   "file": "apache-apisix.png",
+   "keywords": [
+    "APISIX",
+    "Apache APISIX"
+   ]
+  },
+  {
+   "icon": "cube",
+   "file": "cube.png",
+   "keywords": [
+    "Cube",
+    "CubeJS",
+    "Cube.js"
+   ]
+  },
+  {
+   "icon": "tilt",
+   "file": "tilt.png",
+   "keywords": [
+    "Tilt"
+   ]
+  },
+  {
+   "icon": "aerospike",
+   "file": "aerospike.svg",
+   "keywords": [
+    "Aerospike"
+   ]
+  },
+  {
+   "icon": "minio",
+   "file": "minio.svg",
+   "keywords": [
+    "MinIO",
+    "Minio"
+   ]
+  },
+  {
+   "icon": "victoriametrics",
+   "file": "victoriametrics.svg",
+   "keywords": [
+    "VictoriaMetrics",
+    "Victoria Metrics"
+   ]
+  },
+  {
+   "icon": "graylog",
+   "file": "graylog.svg",
+   "keywords": [
+    "Graylog"
+   ]
+  },
+  {
+   "icon": "temporal",
+   "file": "temporal.svg",
+   "keywords": [
+    "Temporal",
+    "Temporalio",
+    "temporalio"
+   ]
+  }
+ ]
+}

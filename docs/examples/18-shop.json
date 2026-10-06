@@ -1,0 +1,195 @@
+{
+  "title": "Starport cargo exchange",
+  "nodes": [
+    {
+      "id": "customer",
+      "name": "Captain",
+      "description": "books freight from the bridge and tracks it on a wrist comm",
+      "type": "external",
+      "technology": "Browser, iOS, Android"
+    },
+    {
+      "id": "web",
+      "name": "Cargo exchange",
+      "description": "cargo listings, hold booking and checkout rendered on the server",
+      "technology": "React, Next.js",
+      "type": "frontend",
+      "icon": "react"
+    },
+    {
+      "id": "gw",
+      "name": "Customs gate",
+      "description": "checks pilot licences, limits request rates and routes calls",
+      "technology": "APISIX",
+      "type": "security",
+      "icon": "apache-apisix"
+    },
+    {
+      "id": "orders",
+      "name": "Freight orders",
+      "description": "creates bookings, reserves hold space and takes credits",
+      "technology": "Go",
+      "type": "backend",
+      "icon": "go"
+    },
+    {
+      "id": "catalog",
+      "name": "Cargo catalogue",
+      "description": "goods, prices and availability for the exchange",
+      "technology": "Python, FastAPI",
+      "type": "backend",
+      "icon": "python"
+    },
+    {
+      "id": "db",
+      "name": "Freight ledger",
+      "technology": "PostgreSQL",
+      "type": "database",
+      "icon": "postgresql",
+      "description": "bookings, captains, payments and launch status"
+    },
+    {
+      "id": "cache",
+      "name": "Catalogue cache",
+      "technology": "Redis",
+      "type": "database",
+      "icon": "redis",
+      "description": "hot cargo cards and current prices"
+    },
+    {
+      "id": "bus",
+      "name": "Freight events",
+      "technology": "Kafka",
+      "type": "messagebus",
+      "icon": "apache-kafka",
+      "description": "booked, paid, launched and cancelled freight events"
+    },
+    {
+      "id": "mail",
+      "name": "Captain's mail",
+      "description": "booking confirmations by subspace mail and wrist comm",
+      "type": "backend",
+      "technology": "Go"
+    },
+    {
+      "id": "bi",
+      "name": "Trade stats",
+      "description": "trade and route dashboards for the port master",
+      "technology": "ClickHouse",
+      "type": "database",
+      "icon": "clickhouse"
+    },
+    {
+      "id": "pay",
+      "name": "Galactic Credit Union",
+      "description": "credits, wallets, refunds and chargebacks",
+      "type": "external",
+      "technology": "REST API"
+    }
+  ],
+  "containers": [
+    {
+      "id": "cloud",
+      "label": "Orbital ring",
+      "contains": [
+        "edge",
+        "core",
+        "data"
+      ]
+    },
+    {
+      "id": "edge",
+      "label": "Outer dock",
+      "contains": [
+        "web",
+        "gw"
+      ]
+    },
+    {
+      "id": "core",
+      "label": "Port services",
+      "contains": [
+        "orders",
+        "catalog",
+        "mail"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Archives",
+      "contains": [
+        "db",
+        "cache",
+        "bus",
+        "bi"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "customer",
+      "to": "web",
+      "label": "1. browses the cargo and books freight",
+      "role": "main",
+      "technology": "HTTPS"
+    },
+    {
+      "from": "web",
+      "to": "gw",
+      "label": "2. calls the port API with the pilot licence",
+      "technology": "HTTPS, JSON",
+      "role": "main"
+    },
+    {
+      "from": "gw",
+      "to": "orders",
+      "label": "3. forwards the booking",
+      "role": "main",
+      "technology": "gRPC"
+    },
+    {
+      "from": "gw",
+      "to": "catalog",
+      "label": "loads goods and prices for pages",
+      "technology": "gRPC"
+    },
+    {
+      "from": "catalog",
+      "to": "cache",
+      "label": "reads cargo cards and refreshes stale ones",
+      "technology": "RESP"
+    },
+    {
+      "from": "orders",
+      "to": "db",
+      "label": "4. stores the booking and its cargo",
+      "technology": "SQL",
+      "role": "main"
+    },
+    {
+      "from": "orders",
+      "to": "pay",
+      "label": "charges credits and handles refunds",
+      "technology": "REST"
+    },
+    {
+      "from": "orders",
+      "to": "bus",
+      "label": "5. announces freight booked",
+      "role": "main",
+      "technology": "Kafka protocol"
+    },
+    {
+      "from": "bus",
+      "to": "mail",
+      "label": "sends the confirmation to the captain",
+      "technology": "consumer group"
+    },
+    {
+      "from": "bus",
+      "to": "bi",
+      "label": "loads events into trade tables",
+      "technology": "Kafka engine"
+    }
+  ]
+}

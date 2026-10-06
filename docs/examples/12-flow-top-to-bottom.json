@@ -1,0 +1,54 @@
+{
+  "title": "Flow: top-to-bottom",
+  "nodes": [
+    {
+      "id": "s1",
+      "name": "1. Seal the hatches",
+      "type": "step"
+    },
+    {
+      "id": "s2",
+      "name": "2. Charge the reactor",
+      "type": "step"
+    },
+    {
+      "id": "s3",
+      "name": "3. Release the clamps",
+      "type": "step"
+    },
+    {
+      "id": "s4",
+      "name": "4. Lift off",
+      "type": "step"
+    }
+  ],
+  "relations": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "role": "main"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "role": "main"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "role": "main"
+    }
+  ],
+  "flows": [
+    {
+      "id": "steps",
+      "kind": "top-to-bottom",
+      "items": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    }
+  ]
+}

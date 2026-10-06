@@ -1,0 +1,165 @@
+# Algorithm
+
+How Genetic builds a diagram, stage by stage. File map — [`files.md`](files.md). All numbers — `settings.toml`.
+
+Pipeline: spec → graph → layout search (each candidate: grid → routes → labels → score) → compaction → pixel geometry → SVG.
+
+## Terms
+
+- **Rail** — layout grid step, 12 px. Everything before geometry is measured in rails.
+- **Cell** — (row, column) slot of a node. Corridors between node columns and rows have their own rail counts.
+- **Group** — routing unit on the grid: one relation, or all relations of a fan. A group occupies a segment as one line.
+- **Genes** — what the search changes. Everything else is computed from genes.
+- **Score** — sum of `metric × cost` terms from `[score.costs]`, lower is better. **Defect** — the share of a score term with named culprits; every term yields one, and defects drive the directed moves.
+- **Lineage** — one composition (relative order of nodes by rows and columns): an initial layout and its descendants.
+
+## 1. Input
+
+- `spec.rs`: parse JSON, check references.
+- `graph.rs`: container tree, strongly connected components (Tarjan), flow layers from main relations (all relations if none are main), fans. A fan is a block candidate if its targets differ, the shared node is not a target and all targets share a container.
+- `sizes.rs`, `text.rs`: one node width per diagram — the smallest multiple of two rails that fits all names and three-line descriptions. Relation labels get up to three wrap variants (1, 2, 3 lines, balanced; a variant is kept only if narrower); the technology of a relation or a fan is always the bottom line. Corridor room and fan spine offsets use the most compact variant.
+
+## 2. Genes (`genes.rs`)
+
+Node cells; extra rails per corridor; routing strategy and seed; forbidden port sides per relation; split fans (routed relation by relation); flow kinds for `auto` flows.
+
+## 3. Search (`evolution.rs`)
+
+1. **Seeding** (`placement.rs`): `initial_population` random layouts. Columns follow flow layers; column order is random or by neighbour barycentres with noise; empty cells are inserted at 15–60%; fan blocks stand as a column or a row; a share of layouts (`main_path_chance`, not for diagrams with flows) puts the longest chain of main relations in one row, first in its columns, with fans touching it split; a random part of temporary fans (relations of one node in one direction outside fans, `temporary_fan_chance`) stands as blocks too — only in this placement, routing and score never see them; containers are blocks of cells; in a share of layouts (`uniform_frames_chance`) sibling frames get one shape — a random one of the smallest that hold the largest of them (2 × 3, 3 × 2, …), the nodes of each laid into it in flow order; a frame with nested frames, or one whose fan block would fall apart, stays as built, and a placement the reshaping makes invalid is built again without it; flow chains are placed in order; a rigid group of strict flows stands as one ready block.
+2. **Previous layout** (`previous.rs`, `--previous`): genes carried onto the new spec by names. Removed nodes vanish, kept nodes take their old cells, new nodes land near placed neighbours (free cell, else an inserted row or column). It always gets a lineage and then competes on equal terms.
+3. **Lineages**: the best distinct seeds form `lineages` lineages; each keeps `members_per_lineage` best distinct members. Seeds are distinct by composition (`distinct_seed_compositions`; off — by the pair of composition and rounded score), so every lineage starts from its own composition and there may be fewer lineages than `lineages`.
+4. **Generation**: `children_per_generation` children split between lineages; parents are members in turn. A child (`offspring`) answers `defects_per_parent` of the parent's defects with directed moves and, with their chances, makes random moves — see "Defects" and "Moves" below. Two more ways call the same moves each generation: the leaders' probe and chains — see "Ways to call a move".
+5. **Evaluation** runs in parallel (`workers.rs`); results do not depend on the thread count. A child whose score without labels plus the smallest possible label contribution exceeds the worst member of a full lineage is cut off before labels.
+6. **Selection**: a lineage keeps the best distinct of members and children. One composition with one rounded score and one set of `auto` flow kinds is one candidate: a child that only changed a flow kind is not its parent's duplicate, it stays next to the parent and the next move starts from it. Outside the leaders, a lineage dies after the grace period if it improved less than `min_improvement_share` over the window. Shares of dead lineages go to survivors.
+   - **Twin rule.** A twin is a lineage whose best member has the composition of the best member of a better lineage. With `twins_lose_members` a twin loses only its members of compositions owned by better lineages and goes on from the best of the rest; it dies when nothing is left. For that a lineage keeps a reserve: the best candidates of compositions other than its best member's that did not fit among the members. The stagnation rule then judges a lineage by the score it goes on with. `twin_grace_generations` limits this to the first generations: after them a twin dies whole, so the shares of twins return to the leaders; 0 — no limit. With `twins_lose_members = false` a twin dies at once.
+7. **Stop**: CPU budget of all threads, wall-clock fallback, evaluation limit, or `stop_after_stagnant_generations` without improvement.
+8. **Winner**: the best of the best members of `finalists` leading lineages.
+
+### Defects (`defects.rs`, `score.rs`)
+
+Every score term yields a defect: a penalty with named culprits — nodes, relations, containers, a fan. The penalty of a defect is its share of the term. Only the lower bound of area and rows for the spec and the best possible label penalty stay outside the defects (`Score::unattributed`); a test checks that defects and this remainder add up to the score.
+
+One table, `DEFECTS`, maps score terms to defects and defects to moves. A row is a defect kind, sometimes with a case (`fan loose`): the score terms it covers, its culprits, one **main move** and **fallback moves**, each with the reason it is kept. The search, `genetic try --defects` and `genetic defects-table` read this one table; `genetic defects-table` prints it, `--json` adds the reasons.
+
+| Score terms | Defect (case) | Main move | Fallbacks |
+|---|---|---|---|
+| `unrouted` | `unrouted` | `move_unit` of a culprit | `reroute rails+`, `reroute near` |
+| `bends`, `detour`, `frameCrossing` | `complexRoute` | `move_unit` of a culprit | `reroute sides`, `reroute near` |
+| `bends` | `step` | `move_unit` of a culprit | `reroute sides` |
+| `crossings`, `junction` | `crossing` | `move_unit` of an end, every goal | `reroute near`, `place_fan` of an end's block |
+| `direction` | `reverse` | `move_unit` of a culprit, every goal | `place_fan` of an end's block |
+| `direction` | `direction` | `move_unit` of a culprit, every goal | — |
+| `arrow` | `arrow` | `reroute sides` | `reroute near` |
+| `sharedPort`, `parallelSharedPort`, `mixedPort` | `sharedPort` | `move_unit` of an end | `reroute sides` of any relation, `reroute near` |
+| `splitMisaligned` | `splitMisaligned` | `reroute near` | `reroute sides` of any relation |
+| `fan`, `fanComb`, `fanSides` | `fan` (block) | `place_fan` of the block | `move_unit` of the block |
+| `fan`, `fanComb`, `fanSides`, `fanSplit` | `fan` (blockable) | `place_fan` beside the shared node | `place_fan line`, `move_unit` of a culprit |
+| `fan`, `fanComb`, `fanSides` | `fan` (loose) | `place_fan line` | `move_unit` of a culprit, `reroute near`, `reroute fan-side` |
+| `length` | `farFan` (block) | `place_fan` of the block | `move_unit` of the block |
+| `length` | `farFan` (loose) | `move_unit` of a culprit | — |
+| `length`, `sharedLength` | `length` | `move_unit` of a culprit | `place_fan` of an end's block, `compact` |
+| `labelMissing` | `label` | `reroute rails+` | `reroute near`, `reroute sides`, `move_unit` of a culprit |
+| `labels` | `labelPoor` | `move_unit` of a culprit | `reroute near`, `reroute rails+` |
+| `fanLabelLeaf` | `fanLabelLeaf` | `reroute near` | `reroute rails+`, `reroute fan-side`, `move_unit` of a culprit |
+| `frames`, `frameAlign`, `frameSize`, `flowSize` | `frame` | `move_unit` of a container | `move_unit` of a node of the container |
+| `containerEmpty`, `size` | `containerEmpty` | `move_unit` of a culprit | `compact` |
+| `flowGap` | `flowGap` (containers) | `move_unit` of a container | `move_unit` of a culprit, `compact` |
+| `flowGap` | `flowGap` (nodes) | `move_unit` of a culprit, every goal | `compact` |
+| `area`, `rows`, `size`, `expansion` | `excessSpace` (rails) — the layout has added rails | `reroute rails-` | `compact`, `move_unit` of a culprit |
+| `area`, `rows`, `size`, `expansion` | `excessSpace` | `compact` | `move_unit` of a culprit |
+
+The defects `direction` (not to the left), `step` (one or two bends), `arrow`, `length` (per group of lines), `farFan` (a fan block lines away from its shared node: the rails between) and `excessSpace` (area, rows and size above the lower bound of the spec, added rails) exist only with `score.complete_defects`, on by default; without it these terms have no defect and `size` is a `containerEmpty` defect.
+
+**Choice of a defect.** The search takes the `defects_considered` heaviest defects of the parent by penalty × kind weight and draws one by that weight, `defects_per_parent` times. `search.defect_weights` weighs the kinds: a missing kind weighs 1, weight 0 leaves the kind out. Defaults: `direction` 0.3, `length` 0.3, `excessSpace` 0.5 — these kinds are present in every layout and at weight 1 crowd out the rest.
+
+**Choice of a move.** The search answers a defect with the main move of its row; with `search.unified.fallback_chance` it takes one of the row's fallbacks instead, the fallbacks sharing that chance equally. `fallback_chances` sets the chance of single rows by the row's name: a defect kind or a kind with its case (`fan loose`). A main move that gives no children gives way to a fallback. A row whose main move does not fit the layout shares the whole chance between its fallbacks. `genetic try --defects` prints the same choice: the defects in the search's order, the main move and the chance of every move, the best child of each.
+
+A main move is chosen by the winners' paths, not by how often its children beat the parent: a move that changes the composition rarely beats the parent at once and still stands on the path to the best layout. With `GENETIC_STATS` `bench` prints the tally of the picked row moves (`picks`), the improvements of the best score and the winner's path of moves; `GENETIC_MAIN="<row>=<move>;…"` names the main move of rows for a debugging run.
+
+### Moves (`mutations.rs`)
+
+Moves are of two classes. A **directed** move answers a defect: it is the main move or a fallback of a table row and takes its target from the defect's culprits. A **random** move answers no defect and brings variety; its name starts with `random_`. A directed move is one procedure with modes; the mode is the second word of the operation name, and the search statistics keep the modes apart.
+
+Directed moves:
+
+- `move_unit` carries a unit — a node outside fan blocks and rigid groups, a whole fan block, a whole container or a whole rigid group of strict flows — into target cells; the nodes of the taken cells go to the cells the unit freed, by a chain: a displaced node goes to the old cell of the node that took its place. A node has five goals: `near` — a neighbouring cell; `line` — the row or column of a linked neighbour; `flow` — the cell before a target or after a source; `centre` — the neighbours' barycentre; `trade` — the cell of a node of the same container in the same row or column. A table row asks either for the first four goals or for every goal. The children are ranked by a rough estimate of the moved nodes' relations and the best stay. A fan block, a container and a rigid group shift by a cell. A node of a fan block moves as its block, a node of a rigid group — as its group; a displaced node is never a node of a rigid group. A shifted fan block is repaired for flow order; relations of nodes displaced by a container are routed anew. Operation names are `move_unit <goal> node|fan|container|group …`; a group is named by its first node.
+- `reroute` keeps the cells and routes relations anew under a restriction: `near` — the defect's relations and those running next to or crossing them; `sides` — a relation with its exit side, entry side or both forbidden; `fan-side` — the branches of a fan with every side forbidden but one; `rails+` — more rails in a corridor next to the defect's nodes; `rails-` — fewer added rails in a corridor. One more mode, `edges` — given relations with another seed and order — is the baseline of `genetic try --op reroute`; the search does not call it.
+- `place_fan` puts the members of a fan as a block beside the shared node (`right`, `left`, `below`, `above`) or into the block's own cells in reverse order (`reverse`), and the fan is no longer split; `line` lines the members up in one column or row and leaves the fan as it is. The search never splits a fan: split fans come only from seeding.
+- `compact` moves a set of units — nodes outside fan blocks and whole fan blocks — one cell towards a side, the unit nearest to the side first. The layout never grows. The scope names the set: `empty` — no unit, empty rows and columns disappear; `all` — every unit, repeating the step into free cells while there are any; `outer` — the units of the outermost line opposite the side, each must leave it and may take the nearest cell across; `unit` — one unit, one step. In the `outer` and `unit` scopes a cell taken by a node outside the set is freed by a chain: that node moves one cell further, up to `compact_chain_depth` nodes deep; a variant with free cells only is tried too. With `compact_reroute_near` relations passing next to the moved nodes are routed anew. As the answer to a defect `compact` has no random choice: it gives `empty` and `all` from all four sides, a layout gets each compaction once — after that the row's other moves are drawn — and of the compactions of one parent only the best child stays. A layout with no defects is compacted the same way.
+
+Random moves:
+
+- `random_move` — `move_unit` of a random node to the goals `near`, `line`, `flow`, `centre` (`random_move_chance`).
+- `random_swap_containers` — two whole containers of one parent swap places; it jumps over the pit where one container would have to drive through the other.
+- `random_flow_kind` — another kind of an `auto` flow.
+- `random_compact` — the `outer` scope of `compact` on a random side: the outermost line goes inward (`random_compact_chance`).
+
+The settings `random_swap_containers` and `random_flow_kind` say how the move is called: `off` — never, `chance` — a child of any parent makes it with the move's chance (`…_chance`). A diagram with nothing to swap or no `auto` flow does not roll the chance.
+
+Ways to call a move, besides one child of one parent:
+
+- **Leaders' probe.** Each generation the best member of each of the `leaders` leading lineages tries every unit one cell left and up into free cells — the `unit` scope of `compact` — and all these children enter the lineage: an obvious improving shift does not depend on chance.
+- **Chains.** The best members of `chain_leaders` leading lineages start chains: a variable-depth descent of `chain_depth` steps. The first step fixes a defect picked by weight; every next step fixes the defect that grew most against the start — the damage of the previous step. A step answers its defect as a child does: the main move of the row or a fallback. Each step keeps a beam of `chain_beam` best layouts, worse ones included, so a chain can pass through a worse layout to a better one; the best layout met on the way joins the lineage if it beats the start.
+
+One experimental part, off by default. It is kept under its setting; the default value gives the scores without it.
+
+- `compact outer` from a defect (`search.unified.compact_outer`) is one more fallback of `containerEmpty`: the outermost line of the layout on which the defect's frame has both a node and an empty cell goes inward, with a chain and by free cells — the `outer` scope of `compact`, the side named by the defect instead of chance. Each variant is given as `compact` leaves it and with every relation routed anew in each routing order: the order kept from the wider layout may lose a label on the narrower one. The compaction memory covers it: a layout gets each of these children once.
+
+Every move returns only valid children. A child that breaks flow order is repaired (see §6) and reroutes all relations.
+
+## 4. Candidate evaluation (`evaluation.rs`)
+
+1. **Fan blocks** (`fans.rs`): orientation, target side facing the shared node, spine offset; corridor room for spines and labels. With `score.costs.fan_label_leaf` above 0 (30 by default) the corridor of a block whose fan has a shared label to draw also keeps room for that label on the root, between the shared node and the spine (`root_room_for_label`).
+2. **Grid** (`grid.rs`): columns and rows cover the cells of the nodes and of the container rectangles. Corridor width = max(gap + extra rails, frame room, spine and label room). Crossing flags: `BLOCKED` (node, frame title, frame corner), `HORIZONTAL_FRAME_BAND`, `VERTICAL_FRAME_BAND`. One port per node side, in the middle, with a straight piece of `port_straight_rails`.
+3. **Order** (`routing_order`): by gene strategy — main first, fans first, long first, by node degree or random. Relations of a fan go together, farthest target first.
+4. **Inheritance**: if the grid matches the parent's, hub paths of untouched relations are reused (`HubPath::rebind`); rail placement is always redone. A fan block never inherits. Once a move routes one relation of a block anew, every relation of the block's shared node and of its targets is routed anew too: a path kept from the parent would otherwise sit in the port the block's trunk needs now.
+5. **Hub routing**:
+   - `hubs.rs`: bands are corridors and column/row interiors; a hub is a band crossing outside nodes; edge capacity = rails spanning the whole stretch minus `min_run − 1`.
+   - `hub_paths.rs`: Dijkstra over (hub, direction) from source side hubs to target side hubs; cost = length + bends with their growth (the bend count is part of the state) + entry arrow, with the score costs, weighted by importance. An edge full for foreign groups is closed.
+   - `rails.rs`: the path is cut into straight pieces; end pieces lie on port lines, a middle piece picks one of up to 12 rails near the band middle. Dynamic programming over pairs of neighbouring pieces; every segment is checked by router rules; checks are memoised per rail line.
+   - On failure the offending edge is closed and the next path is tried, up to `routing.hub_paths`; then once more without forbidden sides.
+   - A fan block: the trunk is a hub path to the hub at the spine; spine and branches are fixed geometry (`route_fan_block`).
+6. **Router rules** (`router.rs`): a segment belongs to one group, except the shared exit or entry of one port; the router prices steps, bends, crossings, entry arrows and shared ports with `[score.costs]`; a step along the own fan trunk or along a line of another relation of the same port costs one rail; turns only on free crossings (or the shared crossing of the own port); no straight pass through a foreign turn; no running along a frame band, crossing it only straight; no passing through nodes, frame titles or foreign port pieces; inner segments at least `min_run`. Once split from a shared path, a relation never rejoins it; entry and exit at one port are forbidden.
+7. **Forks** (`realign_splits`): when two relations of one port turn off a shared segment in the same cell on neighbouring rails, the straight one moves its turn onto the fork rail, else the neighbour moves.
+8. **Labels** (`labels.rs`): candidates above, below or beside route pieces at the start, middle and end, per wrap variant; each extra line costs `extra_line`. Assign labels with the fewest candidates first, then repair by swapping with one neighbour. A fan's shared label sits on the root when it has a place there: the root is the path all relations of the fan share, from the shared node's port to the first branch. With `score.costs.fan_label_leaf` above 0 (30 by default) the root's straight pieces give candidates as whole pieces and are tried first; a shared label off the root — on the spine past the first branch or on a leaf — costs the fixed `fan_label_leaf` (term `fanLabelLeaf`, defect `fanLabelLeaf`, main move — the relations at the root routed again together); a fan without a root — its relations leave the shared node on several sides — and a split fan pay nothing, so a slightly longer root with the label on it wins. With 0 the term and the `fanLabelLeaf` defect do not appear: the label takes the piece with the lowest label penalty, and the root, cut at the end of the port's straight piece, rarely holds it. Only the shared label is priced: a label of a single relation of the fan sits on that relation's own branch. A shared label that no relation can carry — every relation of the fan has its own — is not drawn; with the price above 0 it is not placed either.
+9. **Score** (`score.rs`): `score_routing` computes everything except labels — this is the lower bound for cut-off; `finish_score` inserts label terms. Terms: unrouted relations, length (a segment shared by several relations once, with the largest importance factor; each further group adds `shared_length`), bends with growing cost, detours, extra frame crossings, line crossings, junctions (lines meet at a crossing from all four sides and one turns there — `junction`), direction against the flow (by block cells: a target to the left — `reverse`, above in the same column — `upward`, right and above — `rising`; for a main relation below in the same column — `same_column`, right and below — `falling`; a secondary relation pays the upward costs times `secondary_against_flow`), arrows not pointing right, shared ports (`shared_port`, and `parallel_shared_port` for relations of one pair of nodes; entry and exit at one port — `mixed_port`), forks on neighbouring rails, split fans and fan shape, labels and missing labels, close frames, empty cells in frames, sibling frames off one line (`frame_align`) and of different size (`frame_size`), flow container size difference, flow gaps, area, column and row count, added rails. Main relations weigh `primary_multiplier` times more. Among the frame terms a cell of size difference between sibling frames (`frame_size`, 40) costs more than an empty cell inside a frame (`container_empty`, 16): frames of one size with a hole or two beat tight frames of different sizes, and a frame with holes is still dearer than a detour of one secondary relation.
+
+## 5. After the search (`pipeline.rs`)
+
+1. Write `-layout.json`: genes, score, search stats, `routing` (grid, routes, hub paths of the winner), `ids`.
+2. Draw: evaluate the winner with its saved routes → compaction (`compaction.rs`: tightest frame padding that does not obstruct routes, remove rails holding nothing needed; a label along a piece moves to the centre of the compacted piece without touching nodes or other labels) → pixel geometry (`geometry.rs`) → SVG (`svg.rs`).
+3. `redraw` evaluates the saved genes with the saved paths and routes and repeats the same picture.
+
+## 6. Flows (`flows.rs`)
+
+- An item is a node (one cell) or a container (the rectangle of its nodes' cells). Order is part of validity: `placement_is_valid` rejects a placement with an item out of place.
+- Seeding places consecutive flow items that are blocks of one group as a chain, each in the allowed band after the previous one. Items at different nesting levels are placed normally and ordered by repair. A fan whose targets are flow items is not a block.
+- Repair moves an offending item into the band right after the previous one, freeing it by inserting empty rows or columns. Insertion is monotonic and keeps other relations intact. An unrepairable seed is dropped.
+- `auto` is the gene `flow_kinds`: random at seeding, changed by the `random_flow_kind` move; the score picks the best kind.
+- Size: without `same_size`, `flow_size` per cell of size difference (left-to-right — height, top-to-bottom — width, else both). With `same_size`, rectangles stretch to a common size and take part in validity, grid, frames and compaction; ancestors grow with them. In `left-to-right` and `top-to-bottom` the rectangles share a band inside the cells of their nodes; in the other kinds each grows right and down from its top-left corner and may end past the last node — the grid then gets columns and rows that hold no node.
+- Gap: `flow_gap` × gap², where gap = empty cells along the flow axis + offset across it; in `row-by-row` a line break counts only empty rows.
+
+### Strict flows and rigid groups
+
+- The kinds `column` and `row` are strict: the next item stands in the next cell of the line. Their items are nodes of one container.
+- **Unfolding** (`unfold_strict`) runs when the spec is read. Strict flows that share items form a group. The root of a group is a flow whose first item belongs to no other strict flow; among such flows — or among all, when there is none — the one from whose items the most other flows start; then the first in spec order. The root lays its items from cell (0, 0). Then, again and again, the next flow is the first one in spec order whose first item already has a cell — a child hanging on its parent — and only when there is none, the first one with any item placed; it lays its items from that item along its line. The result is the row and column of every node relative to the top-left corner of the group (`DiagramGraph::rigid_groups`, `rigid_of_node`). The cells do not depend on the order of unfolding; the order decides which flow an error names.
+- Unfolding errors stop the run: a cycle of rows or of columns, an item that gets two different cells, two items in one cell. A row and a column crossing in a shared item, and a closed grid, are valid.
+- Validity: the order check of a strict flow demands the exact cell step between its placed items, so a valid layout holds every rigid group in its relative cells; the group may stand anywhere as a whole.
+- Seeding puts a rigid group into the layout as one ready block; free nodes and other flows are placed around it as before. A frame with a rigid group is not reshaped.
+- The rigid group is a unit of movement. `move_unit` shifts the whole group by a cell, and a move aimed at one of its nodes becomes a move of the group. No move takes a single node of a group: it is not a target of `trade`, not displaced by another unit, not pushed by a compaction chain. `compact` moves the group as one unit. A fan with a target in a rigid group is not blockable, and `place_fan` leaves it alone. The kind of a strict flow never changes: `random_flow_kind` touches `auto` flows only.
+- Repair puts a broken group back as a whole: its first node keeps its cell, the group stands in empty columns inserted at its left edge. A soft flow repair that moves a node of a group moves the whole group. With the moves above the search itself never breaks a group; repair serves the layouts that come from outside, `--previous` and `try --put`.
+
+## 7. Determinism
+
+Same seed and evaluation limit → same result on any machine and thread count. `BTreeMap` is used where ties must break the same way. With a time budget the number of generations depends on machine speed.
+
+## 8. Known limitations
+
+1. The score depends on history: a child reuses the parent's hub paths, so the same genes evaluated from scratch may route differently. `redraw` is exact only thanks to the paths saved in `-layout.json`.
+2. Hub edge capacity is coarse (per stretch between hub centres, in groups), so rail placement fails often on dense diagrams and triggers new path searches.
+3. At most 12 rails per piece near the band middle are tried.
+4. The hub path heuristic is weak: on large diagrams the search expands most of the graph.
+5. Forks are fixed after routing and depend on relation order.
+6. Labels are placed after routes; routes know about labels only through corridor room, so labels can be lost on dense diagrams.
+7. `finalists` only picks the best of the leaders' best members; it does not re-evaluate them.
+8. The hub graph and grid are rebuilt for every candidate even when the grid equals the parent's.
