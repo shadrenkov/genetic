@@ -1,6 +1,6 @@
 # Algorithm
 
-How Genetic builds a diagram, stage by stage. File map — [`files.md`](files.md). All numbers — `settings.toml`.
+How Genetic builds a diagram, stage by stage. File map — [`files.md`](files.md). All numbers — `assets/model.toml`, §9. Spec format and the commands of a diagram author — [`reference.md`](reference.md).
 
 Pipeline: spec → graph → layout search (each candidate: grid → routes → labels → score) → compaction → pixel geometry → SVG.
 
@@ -163,3 +163,67 @@ Same seed and evaluation limit → same result on any machine and thread count. 
 6. Labels are placed after routes; routes know about labels only through corridor room, so labels can be lost on dense diagrams.
 7. `finalists` only picks the best of the leaders' best members; it does not re-evaluate them.
 8. The hub graph and grid are rebuilt for every candidate even when the grid equals the parent's.
+
+## 9. The model file (`assets/model.toml`)
+
+The model file is the engine's own tuning: it is for people who develop the engine, not for people who draw diagrams. A diagram author changes the spec, the node types and the brands — see [`reference.md`](reference.md).
+
+`assets/model.toml` holds every number of the engine with comments: search, initial placement, score, router, labels, sizes, compaction, rendering. It is embedded at build time. `--settings <file>` overrides only the keys it names; an unknown key stops the run.
+
+Costs live in two tables. `[score.costs]` prices the picture and compares layouts. The router prices a route with the same `[score.costs]`: length, bends with their growth, crossings, arrows, shared ports; it has no costs of its own. `[labels.costs]` prices label places. Every behaviour is tuned by costs alone: for example, `score.costs.shared_port = 60`, `score.costs.shared_length = 1` and `placement.temporary_fan_chance = 0` give back separate lines with a penalty at a shared port; `search.chain_depth = 0` and `placement.main_path_chance = 0` turn off chains and the main path seeding. `score.costs.upward = 40` makes a main relation to a block above in the same column cost as much as one to a block below. `rising`, `falling`, `frame_align`, `frame_size` and `score.secondary_against_flow` set to 0 turn off the flow and frame refinements. Sibling frames of one size matter more than tight frames: `score.costs.frame_size` (40 per cell of width or height difference) outweighs `score.costs.container_empty` (16 per empty cell inside a frame), and `placement.uniform_frames_chance` (0.7) is the share of initial layouts where sibling frames start with one common shape; 0 turns that seeding off.
+
+```toml
+[render]
+legend_title = "Key"
+```
+
+### Render settings
+
+`render.label_background` sets the background plate under frame titles and relation labels. A plate has the canvas colour and hides what lies under the text.
+
+| Value | Plates |
+|---|---|
+| `"auto"` | Default. A relation label gets a plate only where it lies over something: a relation line (its own included), a frame border, a node, another relation label or a frame title. Frame titles get none. |
+| `"always"` | Every frame title and relation label. |
+| `"never"` | None. |
+
+`render.label_overlap_margin_pixels` is the room around a relation label that still counts as lying over in `"auto"`. A label without a plate keeps an invisible rectangle of the same size, so hover highlighting and links work over the same area in every mode. The setting changes the picture only: the score and the layout do not depend on it.
+
+`render.container_fill_opacity` (default `0.3`) is the share of opacity a typed container keeps of its type's node fill: `1` fills the frame like a node, `0` leaves it empty. Each theme uses its own colours of the type. Nested typed frames add up, so every level stays visible. Node colours do not depend on the frames around them: every node has an opaque plate under its fill.
+
+### Search settings
+
+The search is driven by defects; the mechanism is described in §3.
+
+| Setting | Meaning |
+|---|---|
+| `search.defects_considered`, `search.defects_per_parent` | How many of the parent's heaviest defects are considered and how many one child answers. |
+| `[search.defect_weights]` | Weight of a defect kind in the choice of a defect, as `kind = weight`; a missing kind weighs 1, 0 leaves the kind out. Kind names — `genetic defects-table`. |
+| `search.unified.fallback_chance`, `fallback_chances` | A defect is answered with the main move of its table row; with this chance — with one of the row's fallbacks. `fallback_chances` sets the chance of single rows: `{ "fan loose" = 0.5, crossing = 0.3 }`. |
+| `score.complete_defects` | Every score term yields a defect. `false` leaves only the rows without the `[complete_defects]` mark in `genetic defects-table`. |
+| `search.random_move_chance`, `search.random_compact_chance` | Chances of the random moves `random_move` and `random_compact`; 0 — off. |
+| `search.random_swap_containers`, `search.random_flow_kind` with `…_chance` | How the random move is called: `"off"` or `"chance"`. |
+| `search.leaders` | Leading lineages; the best member of each tries every unit one cell left and up each generation. |
+| `search.chain_depth`, `chain_beam`, `chain_leaders` | Chains of defect moves for the leaders; `chain_depth = 0` — off. |
+| `search.compact_chain_depth`, `compact_reroute_near` | The `compact` move: how deep an occupied cell is freed by a chain; whether relations next to the moved nodes are routed anew. |
+| `search.twins_lose_members`, `twin_grace_generations` | Twin rule: a lineage whose best member repeats the composition of a better lineage loses only those members during the first generations instead of dying whole. |
+| `search.distinct_seed_compositions` | Initial lineages are the best layouts of distinct compositions. |
+
+Experimental settings, off by default — the default value gives the scores without the feature: `search.unified.compact_outer`.
+
+### Fan label
+
+A shared label off the root costs `score.costs.fan_label_leaf` (30 by default) when the fan has a root — not when its relations leave the shared node on several sides, and not for a split fan; with 0 the label takes the piece of the fan's lines with the lowest label penalty.
+
+## 10. Developer commands
+
+Commands for work on the engine itself. Drawing a diagram needs none of them: the commands of a diagram author are in [`reference.md`](reference.md).
+
+| Command | What it does |
+|---|---|
+| `genetic check <specs…> [--placements N] [--placements-only] [--layout <file>] [--search] [--json] [--settings <toml>] [--home <dir>]` | Self-check of the engine on the specs: initial placements of seeds 1…N (39 by default) keep the flows and the rigid groups, routes are orthogonal and end on node sides, defects add up to the score, every move keeps the placement valid. `--placements-only` stops after the placements. `--layout` adds a saved layout of the single spec to the score check. `--search` runs short searches: the winner does not depend on the cut-off or on the thread count, and its geometry is sound. `--json` prints the report: valid placements, rigid groups, broken invariants. The exit code is non-zero when an invariant is broken — that is a bug of the engine, not of the spec. |
+| `genetic bench <specs…> [--seeds 1,2,3] [--evaluations N \| --timeout <s>] [--threads N] [--settings <toml>] [--json <file>]` | Score, evaluations and time per spec and seed. |
+| `genetic defects-table [--json]` | The defect table: score terms, the defect each yields, its main move and fallback moves; `--json` adds the culprits, the reason of every move and `fallback_chance` of every row. |
+| `genetic try <spec> [--layout <file>] [--split <fan>…] (--op <move> [--target <id>…] \| --put <node>=<row>,<column>… [--fresh] \| --defects) [--variant <name>]` | One move on a layout without a search: prints every variant with its score, writes the best one. Without `--layout` the move starts from the initial placement of seed 1 with no split fan; `--split <fan>` splits a fan before the move. Moves of `--op`: `move-unit`, `reroute`, `place-fan`, `compact`, `swap-containers`, `flow-kind`. `--op move-unit` takes the unit kind and its id as targets — `node <node>`, `fan <fan>`, `container <container>`, `group <node>` (the rigid group of strict flows the node stands in) — and for a node an optional third target, the goals: `cells` (near, line, flow, centre) or `trade`; without it — every goal. `--op reroute` without targets routes every relation anew; with targets the first is the restriction and the second its object: `edges <relation>`, `near <relation>`, `sides <relation>`, `fan-side <fan>`, `rails+ <node>`, `rails-`. `--op place-fan --target <fan>` gives every place of the fan. `--op compact` without targets gives every scope from every side and every unit; with targets the first is the scope — `empty`, `outer <side>`, `all <side>`, `unit <node> <side>` — and the side is `right`, `down`, `left` or `up`: the side the units move towards. `--op swap-containers` and `--op flow-kind` are the random moves of the search. `--put` puts nodes into cells; with `--fresh` every relation is routed anew, not only those of the moved nodes. `--defects` is the search's own choice: it prints the layout's defects in the search's order with their table rows, every move that fits them with its chance, and the best child of each move; `--defects --variant "<row>\|<move>"` keeps the best child of that move for the heaviest defect of the row. `--variant` with `--op` keeps only the variants whose operation name is the given text or starts with it and a space. |
+
+`--settings <toml>` on any command lays a file over the model file for one run: a trial of new numbers without a rebuild.

@@ -1,6 +1,6 @@
 //! Engine formats: the layout file `<name>-layout.json` and in-memory geometry.
 //! The layout keeps the best candidate's genes and routes: geometry and SVG can be rebuilt from them without search.
-//! Geometry holds the picture in pixels: the renderer computes nothing. Field reference — docs/spec.md.
+//! Geometry holds the picture in pixels: the renderer computes nothing. Field reference — docs/reference.md.
 
 use crate::evolution::SearchStats;
 use crate::genes::Genes;

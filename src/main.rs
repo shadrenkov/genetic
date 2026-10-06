@@ -27,7 +27,6 @@ mod labels;
 mod mutations;
 mod pipeline;
 mod placement;
-mod preview;
 mod previous;
 mod rails;
 mod random;
@@ -61,8 +60,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Layout search for a spec; writes <name>-layout.json and <name>.svg.
-    Layout {
+    /// Draws a diagram from a spec: searches for a layout, writes <name>-layout.json and <name>.svg.
+    Draw {
         /// Spec file.
         spec: PathBuf,
         #[command(flatten)]
@@ -79,7 +78,7 @@ enum Command {
         #[arg(long)]
         previous: Option<PathBuf>,
     },
-    /// Geometry and SVG from a ready layout, no search: after editing texts or render settings.
+    /// Draws the diagram again from a saved layout, no search: after editing texts, links, types or icons.
     Redraw {
         spec: PathBuf,
         /// Layout file <name>-layout.json.
@@ -125,15 +124,6 @@ enum Command {
         defects: bool,
         #[command(flatten)]
         common: CommonOptions,
-    },
-    /// Preview page with inline SVGs and a theme toggle: several SVGs, or a Markdown document with its SVG images.
-    Preview {
-        svg: Vec<PathBuf>,
-        /// Markdown document to render; its SVG images are inlined.
-        #[arg(long, conflicts_with = "svg")]
-        markdown: Option<PathBuf>,
-        #[arg(long)]
-        output: PathBuf,
     },
     /// Defect table: score terms, the defect each yields, its main move and fallback moves.
     DefectsTable {
@@ -208,9 +198,9 @@ struct SearchOptions {
     /// Search seed.
     #[arg(long)]
     seed: Option<u32>,
-    /// CPU time budget of all threads, seconds.
+    /// Time limit of the search: CPU time of all threads together, seconds.
     #[arg(long)]
-    budget: Option<f64>,
+    timeout: Option<f64>,
     /// Evaluation limit; without a time limit the result does not depend on machine load.
     #[arg(long)]
     evaluations: Option<usize>,
@@ -234,8 +224,8 @@ impl SearchOptions {
         if let Some(seed) = self.seed {
             settings.search.random_seed = seed;
         }
-        if let Some(budget) = self.budget {
-            settings.search.cpu_budget_seconds = budget;
+        if let Some(timeout) = self.timeout {
+            settings.search.cpu_budget_seconds = timeout;
         }
         if let Some(evaluations) = self.evaluations {
             settings.search.max_evaluations = evaluations;
@@ -250,7 +240,7 @@ impl SearchOptions {
 
 fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
-        Command::Layout {
+        Command::Draw {
             spec,
             common,
             search,
@@ -364,17 +354,6 @@ fn run(cli: Cli) -> Result<(), String> {
             let (_, score, operation) = pipeline::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &home.brands())?;
             println!("{operation} → {}", outputs.svg.display());
             println!("  score {}", score.summary());
-            Ok(())
-        }
-        Command::Preview { svg, markdown, output } => {
-            match markdown {
-                Some(markdown) => preview::write_markdown_page(&markdown, &output)?,
-                None => {
-                    let files: Vec<&Path> = svg.iter().map(PathBuf::as_path).collect();
-                    preview::write_preview_page(&files, &output)?;
-                }
-            }
-            println!("Page: {}", output.display());
             Ok(())
         }
         Command::DefectsTable { json } => {

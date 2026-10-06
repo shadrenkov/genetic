@@ -1,5 +1,5 @@
 //! Search progress report: HTML with a score chart by generation, lineages, mutations and an improvement feed
-//! with a snapshot of each new best layout. Written with `layout --trace <folder>`.
+//! with a snapshot of each new best layout. Written with `draw --trace <folder>`.
 
 use crate::compaction::compact_layout;
 use crate::evaluation::{EvaluationContext, evaluate};

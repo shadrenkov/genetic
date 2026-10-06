@@ -8,6 +8,17 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
   var script = document.currentScript;
   var svg = script && script.closest ? script.closest('svg') : document.documentElement;
   if (!svg) return;
+
+  // A picture opened as a document of its own takes its theme from the address: picture.svg#dark or picture.svg#light.
+  // A page that shows the picture in <object> switches the theme this way.
+  function themeFromAddress() {
+    var theme = location.hash.slice(1);
+    if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+  }
+  if (svg === document.documentElement) {
+    themeFromAddress();
+    window.addEventListener('hashchange', themeFromAddress);
+  }
   var NS = 'http://www.w3.org/2000/svg';
   var current = null;
 

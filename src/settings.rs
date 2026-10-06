@@ -1,11 +1,11 @@
-//! Engine settings: the built-in `settings.toml` and an optional caller file on top of it.
+//! Engine settings: the built-in `assets/model.toml` and an optional caller file on top of it.
 //! The caller file sets only changed keys: tables merge by key.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-const DEFAULT_SETTINGS_TOML: &str = include_str!("../settings.toml");
+const DEFAULT_SETTINGS_TOML: &str = include_str!("../assets/model.toml");
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]

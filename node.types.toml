@@ -1,10 +1,15 @@
-# Node types: a spec names the type in the `type` field of a node or a container. A typed container takes the type's
-# stroke for its frame and title and a pale tint of the type's fill (render.container_fill_opacity in settings.toml). A type sets its legend position, legend label,
-# icon and light and dark theme colours. The icon is an SVG file in a 16 × 16 square: lines are drawn in the stroke
-# colour, elements with class sigil-fill in the fill colour. A relative icon path starts at the folder of the file
-# that sets it. A new type is added here plus an icon file, no code changes.
-# A caller file (flag --node-types) sets only changed fields: types merge by key.
+# Node types: a spec names the type in the `type` field of a node or a container. This file is the one list of
+# types: the comment above a section says what the type is for.
+#
+# A type sets its legend position, legend label, icon and light and dark theme colours. A typed container takes the
+# type's stroke for its frame and title and a pale tint of the type's fill. The icon is an SVG file in a 16 × 16
+# square: lines are drawn in the stroke colour, elements with class sigil-fill in the fill colour. A relative icon
+# path starts at the folder of the file that sets it. A new type is added here plus an icon file, no code changes.
+# A caller file (flag --node-types) sets only changed fields and may add types of its own: types merge by key.
 
+# Architecture types.
+
+# A user interface: a web app, a mobile app, a console.
 [frontend]
 order = 1
 legend = "Frontend"
@@ -12,6 +17,7 @@ icon = "assets/icons/frontend.svg"
 light = { fill = "rgba(34, 211, 238, 0.15)", stroke = "#0891b2" }
 dark = { fill = "rgba(8, 51, 68, 0.4)", stroke = "#22d3ee" }
 
+# A running process: a service, a worker, a pipeline. The default type of a node.
 [backend]
 order = 2
 legend = "Service"
@@ -19,6 +25,7 @@ icon = "assets/icons/backend.svg"
 light = { fill = "rgba(52, 211, 153, 0.18)", stroke = "#059669" }
 dark = { fill = "rgba(6, 78, 59, 0.4)", stroke = "#34d399" }
 
+# Where data rests: a database, a cache, a file store.
 [database]
 order = 3
 legend = "Storage"
@@ -26,6 +33,7 @@ icon = "assets/icons/database.svg"
 light = { fill = "rgba(167, 139, 250, 0.2)", stroke = "#7c3aed" }
 dark = { fill = "rgba(76, 29, 149, 0.4)", stroke = "#a78bfa" }
 
+# A platform or a group of services shown as one block.
 [cloud]
 order = 4
 legend = "Layer"
@@ -33,6 +41,7 @@ icon = "assets/icons/cloud.svg"
 light = { fill = "rgba(251, 191, 36, 0.18)", stroke = "#d97706" }
 dark = { fill = "rgba(120, 53, 15, 0.3)", stroke = "#fbbf24" }
 
+# A gate on the path: a gateway, an identity provider, a firewall.
 [security]
 order = 5
 legend = "Security"
@@ -40,6 +49,7 @@ icon = "assets/icons/security.svg"
 light = { fill = "rgba(251, 113, 133, 0.15)", stroke = "#e11d48" }
 dark = { fill = "rgba(136, 19, 55, 0.4)", stroke = "#fb7185" }
 
+# A topic or a queue between producers and consumers.
 [messagebus]
 order = 6
 legend = "Topic"
@@ -47,6 +57,7 @@ icon = "assets/icons/messagebus.svg"
 light = { fill = "rgba(251, 146, 60, 0.15)", stroke = "#ea580c" }
 dark = { fill = "rgba(251, 146, 60, 0.3)", stroke = "#fb923c" }
 
+# A person or a system outside the diagram's scope.
 [external]
 order = 7
 legend = "External"
@@ -54,8 +65,10 @@ icon = "assets/icons/external.svg"
 light = { fill = "rgba(148, 163, 184, 0.18)", stroke = "#64748b" }
 dark = { fill = "rgba(30, 41, 59, 0.5)", stroke = "#94a3b8" }
 
-# Scenario diagram types: step, condition and subscenario are black and white, exception is red.
+# Scenario types — a process drawn step by step: step, condition and subscenario are black and white, exception is red.
+# They mix freely with the architecture types.
 
+# One step of a scenario.
 [step]
 order = 8
 legend = "Step"
@@ -63,6 +76,7 @@ icon = "assets/icons/step.svg"
 light = { fill = "rgba(15, 23, 42, 0.03)", stroke = "#0f172a" }
 dark = { fill = "rgba(248, 250, 252, 0.05)", stroke = "#e2e8f0" }
 
+# A branch of a scenario: a question with several exits.
 [condition]
 order = 9
 legend = "Condition"
@@ -70,6 +84,7 @@ icon = "assets/icons/condition.svg"
 light = { fill = "rgba(15, 23, 42, 0.03)", stroke = "#0f172a" }
 dark = { fill = "rgba(248, 250, 252, 0.05)", stroke = "#e2e8f0" }
 
+# Another scenario called as one step.
 [subscenario]
 order = 10
 legend = "Subscenario"
@@ -77,6 +92,7 @@ icon = "assets/icons/subscenario.svg"
 light = { fill = "rgba(15, 23, 42, 0.03)", stroke = "#0f172a" }
 dark = { fill = "rgba(248, 250, 252, 0.05)", stroke = "#e2e8f0" }
 
+# A failure, a rollback or any way off the normal path.
 [exception]
 order = 11
 legend = "Exception"
@@ -84,9 +100,9 @@ icon = "assets/icons/exception.svg"
 light = { fill = "rgba(239, 68, 68, 0.12)", stroke = "#dc2626" }
 dark = { fill = "rgba(127, 29, 29, 0.45)", stroke = "#f87171" }
 
-# Product diagram types: a stage is a step of the user journey, an epic groups user stories toward one goal,
-# a story is one user goal. Their colours differ from all architecture types.
+# Product types: the user journey and its goals. Their colours differ from all architecture types.
 
+# A step of the user journey.
 [stage]
 order = 12
 legend = "Stage"
@@ -94,6 +110,7 @@ icon = "assets/icons/stage.svg"
 light = { fill = "rgba(132, 204, 22, 0.15)", stroke = "#4d7c0f" }
 dark = { fill = "rgba(54, 83, 20, 0.45)", stroke = "#a3e635" }
 
+# A group of user stories toward one goal.
 [epic]
 order = 13
 legend = "Epic"
@@ -101,6 +118,7 @@ icon = "assets/icons/epic.svg"
 light = { fill = "rgba(99, 102, 241, 0.12)", stroke = "#4f46e5" }
 dark = { fill = "rgba(49, 46, 129, 0.4)", stroke = "#818cf8" }
 
+# One user goal.
 [story]
 order = 14
 legend = "Story"

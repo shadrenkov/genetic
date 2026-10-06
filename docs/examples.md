@@ -3,12 +3,12 @@
 Every feature of Genetic, from the simplest diagram to a full system. Each example is a spec in [`examples/`](examples/) and the SVG the engine drew from it. Rebuild any of them with:
 
 ```sh
-genetic layout docs/examples/06-containers.json
+genetic draw docs/examples/06-containers.json
 ```
 
-The spec format is described in [`spec.md`](spec.md).
+The spec format, the commands and the advice on writing a spec are in [`reference.md`](reference.md).
 
-For hover animations and a theme toggle, open [`examples.html`](examples.html) in a browser and point at a node or a relation. It is built from this page with `genetic preview --markdown docs/examples.md --output docs/examples.html`.
+For hover animations and a theme toggle, open [`examples.html`](examples.html) from a copy of the repository in a browser and point at a node or a relation. The page shows the pictures of [`examples/`](examples/) from their files.
 
 ## 1. Two nodes and a relation
 
@@ -29,7 +29,7 @@ The smallest diagram. You name the nodes and the relations — Genetic finds whe
 
 ## 2. Node types and brand icons
 
-`type` picks the colour and the small icon in the top-left corner. The types of an architecture diagram are `frontend`, `backend`, `database`, `cloud`, `security`, `messagebus` and `external`. `icon` adds a product logo in the top-right corner from [`assets/brands/`](../assets/brands/). The legend lists the types in use.
+`type` picks the colour and the small icon in the top-left corner. The types and what each is for are listed in [`node.types.toml`](../node.types.toml); here are the types of an architecture diagram. `icon` adds a product logo in the top-right corner from [`assets/brands/`](../assets/brands/). The legend lists the types in use.
 
 ```json
 { "id": "db", "name": "Freight ledger", "description": "bookings and cargo items",
@@ -108,7 +108,7 @@ Spec: [`07-nested.json`](examples/07-nested.json).
 
 One diagram shows it all:
 
-- **Every type.** Each type of `node.types.toml` frames something: `frontend`, `backend`, `database`, `cloud`, `security`, `messagebus` and `external`, and the scenario types `step`, `condition`, `subscenario` and `exception` — black and white frames, a red one for the exception.
+- **Every type.** The architecture types and the scenario types of `node.types.toml` each frame something; the scenario frames are black and white, with a red one for the exception.
 - **Nesting.** "Orbital ring" holds "Dock services", which holds "Archives": three levels, each of its own type. The tints add up, so an inner frame stands out from the outer one. "Launch procedure" holds three frames of other types.
 - **Plain containers.** "Watch post" has no type and sits inside a typed frame; "Outer moons" has none and stands on its own.
 - **Lines.** `line` does not depend on the type: "Archives" and "Launch procedure" are `solid`, "Signal bus", "Weather check" and "Outer moons" are `dotted`, the rest keep the default `dashed`.

@@ -1,5 +1,8 @@
-# Default settings of the Genetic engine. The binary embeds this file; a file passed with --settings
-# overrides individual values: list only the keys you change.
+# The model of the Genetic engine: every number of the search, the score, the router, the labels and the rendering.
+# This is the tuning of the algorithm, for those who develop the engine. It is not a configuration of diagrams:
+# a diagram is changed through its spec, the node types and the brands.
+# The binary embeds this file; a file passed with --settings overrides individual values for one run: list only
+# the keys you change.
 #
 # Units: a rail is the layout grid step, a pixel is the picture's viewBox unit.
 
