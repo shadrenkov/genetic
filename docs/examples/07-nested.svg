@@ -178,21 +178,18 @@ svg a.diagram-link:focus-visible { outline: none; }
 .glow-frontend { flood-color: #0891b2; flood-color: var(--glow-out); }
 .glow-database { flood-color: #7c3aed; flood-color: var(--glow-in); }
 .glow-emphasis { flood-color: #059669; flood-color: var(--arrow-emphasis); }
-.glow-dim { flood-color: #94a3b8; flood-color: var(--text-dim); }
 svg [data-node-id] { cursor: default; transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id][data-has-link] { cursor: pointer; }
 svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id]:focus-visible { outline: none; }
-svg [data-node-id][data-has-link]:hover, svg [data-node-id][data-has-link]:focus-visible { filter: url(#glow-frontend-7); }
-svg [data-node-id]:not([data-has-link]):hover, svg [data-node-id]:not([data-has-link]):focus-visible { filter: url(#glow-dim-2); }
+svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-frontend-7); }
 svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
-svg[data-focus-active] [data-focus-selected][data-has-link] { filter: url(#glow-frontend-10); }
-svg[data-focus-active] [data-focus-selected]:not([data-has-link]) { filter: url(#glow-dim-2); }
+svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
 .semantic-lens-overlay { pointer-events: none; }
 .semantic-lens-flow { fill: none; stroke-width: 3.05; stroke-linecap: round; stroke-dasharray: 0.075 0.925; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0.9; animation: genetic-semantic-lens-flow 1.35s linear infinite both; }
-.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); filter: url(#glow-frontend-3); }
-.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); filter: url(#glow-database-3); }
+.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); }
+.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); }
 @keyframes genetic-semantic-lens-flow {
   0% { opacity: 0.2; stroke-dashoffset: 0; }
   12%, 78% { opacity: 0.9; }
@@ -204,21 +201,21 @@ g[data-edge-id] { cursor: default; user-select: none; }
 .relationship-hit-rail[data-has-link], g[data-edge-id][data-has-link] { cursor: pointer; }
 svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
 svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
-svg[data-relationship-preview-active] [data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
+svg[data-relationship-preview-active] g[data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
 svg[data-relationship-preview-active] path[data-relationship-preview][data-has-link] { stroke-width: 2.75; }
 svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
 svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
 svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
 .relationship-pulse-overlay { pointer-events: none; }
-.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; filter: url(#glow-emphasis-4); animation: genetic-relationship-pulse 1.2s linear infinite both; }
-.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; filter: none; }
+.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-relationship-pulse 1.2s linear infinite both; }
+.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; }
 @keyframes genetic-relationship-pulse {
   0% { opacity: 0.18; stroke-dashoffset: 0; }
   10%, 76% { opacity: 0.98; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; filter: none; }
+  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
   .relationship-pulse-overlay { display: none; }
   svg [data-node-id], svg [data-edge-from] { transition: none; }
 }
@@ -244,14 +241,13 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-default"/></marker>
     <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-emphasis"/></marker>
     <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-security"/></marker>
-    <filter id="glow-frontend-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-10" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-4" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-5" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-dim-2" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1" result="blur"/><feFlood class="glow-dim"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-4" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect class="c-canvas" width="100%" height="100%"/>
   <!-- Frames -->
@@ -287,7 +283,7 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     <title>Dock control</title>
     <path d="M 369.6 240 L 566.4 240 C 574.08 240 576 241.92 576 249.6 L 576 302.4 C 576 310.08 574.08 312 566.4 312 L 369.6 312 C 361.92 312 360 310.08 360 302.4 L 360 249.6 C 360 241.92 361.92 240 369.6 240 Z" class="c-mask"/>
     <path d="M 369.6 240 L 566.4 240 C 574.08 240 576 241.92 576 249.6 L 576 302.4 C 576 310.08 574.08 312 566.4 312 L 369.6 312 C 361.92 312 360 310.08 360 302.4 L 360 249.6 C 360 241.92 361.92 240 369.6 240 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(366 246) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(366 246) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <g aria-hidden="true" data-brand-mark="go" class="brand-mark" transform="translate(554 246)"><rect width="16" height="16" rx="4" class="brand-mark-badge"/><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHRpdGxlPkdvPC90aXRsZT48cGF0aCBmaWxsPSIjMDBBREQ4IiBkPSJNMS44MTEgMTAuMjMxYy0uMDQ3IDAtLjA1OC0uMDIzLS4wMzUtLjA1OWwuMjQ2LS4zMTVjLjAyMy0uMDM1LjA4MS0uMDU4LjEyOC0uMDU4aDQuMTcyYy4wNDYgMCAuMDU4LjAzNS4wMzUuMDdsLS4xOTkuMzAzYy0uMDIzLjAzNi0uMDgyLjA3LS4xMTcuMDd6TS4wNDcgMTEuMzA2Yy0uMDQ3IDAtLjA1OS0uMDIzLS4wMzUtLjA1OGwuMjQ1LS4zMTZjLjAyMy0uMDM1LjA4Mi0uMDU4LjEyOS0uMDU4aDUuMzI4Yy4wNDcgMCAuMDcuMDM1LjA1OC4wN2wtLjA5My4yOGMtLjAxMi4wNDctLjA1OC4wNy0uMTA1LjA3em0yLjgyOCAxLjA3NWMtLjA0NyAwLS4wNTktLjAzNS0uMDM1LS4wN2wuMTYzLS4yOTJjLjAyMy0uMDM1LjA3LS4wNy4xMTctLjA3aDIuMzM3Yy4wNDcgMCAuMDcuMDM1LjA3LjA4MmwtLjAyMy4yOGMwIC4wNDctLjA0Ny4wODItLjA4Mi4wODJ6bTEyLjEyOS0yLjM2Yy0uNzM2LjE4Ny0xLjIzOS4zMjctMS45NjMuNTE0LS4xNzYuMDQ2LS4xODcuMDU4LS4zNC0uMTE3LS4xNzQtLjE5OS0uMzAzLS4zMjctLjU0OC0uNDQ0LS43MzctLjM2Mi0xLjQ1LS4yNTctMi4xMTUuMTc1LS43OTUuNTE0LTEuMjA0IDEuMjc0LTEuMTkyIDIuMjIuMDExLjkzNS42NTQgMS43MDYgMS41NzcgMS44MzUuNzk1LjEwNSAxLjQ2LS4xNzUgMS45ODctLjc3LjEwNS0uMTMuMTk4LS4yNy4zMTUtLjQzNEgxMC40N2MtLjI0NSAwLS4zMDQtLjE1Mi0uMjIyLS4zNS4xNTItLjM2Mi40MzItLjk3LjU5Ni0xLjI3NGEuMzE1LjMxNSAwIDAxLjI5Mi0uMTg3aDQuMjUzYy0uMDIzLjMxNi0uMDIzLjYzMS0uMDcuOTQ3YTQuOTgzIDQuOTgzIDAgMDEtLjk1OCAyLjI5Yy0uODQxIDEuMTEtMS45NCAxLjgtMy4zMyAxLjk4Ni0xLjE0NS4xNTItMi4yMDktLjA3LTMuMTQzLS43Ny0uODY1LS42NTUtMS4zNTYtMS41Mi0xLjQ4NC0yLjU5NS0uMTUyLTEuMjc0LjIyMi0yLjQxOS45OTMtMy40MjQuODMtMS4wODYgMS45MjgtMS43NzYgMy4yNzItMi4wMiAxLjA5OC0uMiAyLjE1LS4wNyAzLjA5Ni41NzEuNjIuNDEgMS4wNjMuOTcgMS4zNTYgMS42NDguMDcuMTA1LjAyMy4xNjQtLjExNy4ybTMuODY4IDYuNDYxYy0xLjA2NC0uMDI0LTIuMDM0LS4zMjgtMi44NTItMS4wMjlhMy42NjUgMy42NjUgMCAwMS0xLjI2Mi0yLjI1NWMtLjIxLTEuMzIuMTUyLTIuNDg5Ljk0Ny0zLjUyOS44NTMtMS4xMjIgMS44ODEtMS43MDYgMy4yNzItMS45NSAxLjE5Mi0uMjEgMi4zMTQtLjA5NSAzLjMzLjU5NS45MjMuNjMgMS40OTYgMS40ODQgMS42NDggMi42MDUuMTk4IDEuNTc4LS4yNTcgMi44NjMtMS4zNDQgMy45NjItLjc3MS43ODMtMS43MTggMS4yNzMtMi44MDUgMS40OTUtLjMxNS4wNi0uNjMuMDctLjkzNC4xMDZ6bTIuNzgtNC43MmMtLjAxMS0uMTUzLS4wMTEtLjI3LS4wMzQtLjM4Ny0uMjEtMS4xNTctMS4yNzQtMS44MS0yLjM4NC0xLjU1NC0xLjA4Ny4yNDUtMS43ODguOTM1LTIuMDQ1IDIuMDMzLS4yMS45MTIuMjM0IDEuODM1IDEuMDc1IDIuMjEuNjQzLjI4IDEuMjg1LjI0NCAxLjkwNS0uMDcuOTIzLS40OCAxLjQyNS0xLjIyOCAxLjQ4NC0yLjIzM3oiLz48L3N2Zz4K" x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet"/><rect width="16" height="16" rx="4" class="brand-mark-frame"/></g>
     <text x="468" y="280" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Dock control</text>
   </g>
@@ -295,7 +291,7 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     <title>Telemetry probe</title>
     <path d="M 369.6 108 L 566.4 108 C 574.08 108 576 109.92 576 117.6 L 576 170.4 C 576 178.08 574.08 180 566.4 180 L 369.6 180 C 361.92 180 360 178.08 360 170.4 L 360 117.6 C 360 109.92 361.92 108 369.6 108 Z" class="c-mask"/>
     <path d="M 369.6 108 L 566.4 108 C 574.08 108 576 109.92 576 117.6 L 576 170.4 C 576 178.08 574.08 180 566.4 180 L 369.6 180 C 361.92 180 360 178.08 360 170.4 L 360 117.6 C 360 109.92 361.92 108 369.6 108 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(366 114) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(366 114) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <g aria-hidden="true" data-brand-mark="prometheus" class="brand-mark" transform="translate(554 114)"><rect width="16" height="16" rx="4" class="brand-mark-badge"/><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHRpdGxlPlByb21ldGhldXM8L3RpdGxlPjxwYXRoIGZpbGw9IiNFNjUyMkMiIGQ9Ik0xMiAwQzUuMzczIDAgMCA1LjM3MiAwIDEyYzAgNi42MjcgNS4zNzMgMTIgMTIgMTJzMTItNS4zNzMgMTItMTJjMC02LjYyOC01LjM3My0xMi0xMi0xMnptMCAyMi40NmMtMS44ODUgMC0zLjQxNC0xLjI2LTMuNDE0LTIuODE0aDYuODI4YzAgMS41NTMtMS41MjggMi44MTMtMy40MTQgMi44MTN6bTUuNjQtMy43NDVINi4zNnYtMi4wNDZoMTEuMjh2Mi4wNDZ6bS0uMDQtMy4wOThINi4zOTFjLS4wMzctLjA0My0uMDc1LS4wODYtLjExMS0uMTMtMS4xNTUtMS40MDEtMS40MjctMi4xMzMtMS42OS0yLjg3OS0uMDA1LS4wMjUgMS40LjI4NyAyLjM5NS41MTEgMCAwIC41MTMuMTE5IDEuMjYyLjI1NS0uNzItLjg0My0xLjE0Ny0xLjkxNS0xLjE0Ny0zLjAxIDAtMi40MDYgMS44NDUtNC41MDggMS4xOC02LjIwNy42NDguMDUzIDEuMzQgMS4zNjcgMS4zODcgMy40MjIuNjg5LS45NTEuOTc3LTIuNjkuOTc3LTMuNzU1IDAtMS4xMDMuNzI3LTIuMzg1IDEuNDU0LTIuNDI5LS42NDggMS4wNjkuMTY4IDEuOTg0Ljg5NCA0LjI1Ni4yNzIuODU0LjIzNyAyLjI5LjQ0NyAzLjIwMS4wNy0xLjg5Mi4zOTUtNC42NTIgMS41OTUtNS42MDUtLjUyOSAxLjIuMDc5IDIuNzAyLjQ5NCAzLjQyNC42NzEgMS4xNjQgMS4wNzggMi4wNDcgMS4wNzggMy43MTZhNC42NDIgNC42NDIgMCAwMS0xLjExIDIuOTk2Yy43OTItLjE0OSAxLjM0LS4yODMgMS4zNC0uMjgzbDIuNTczLS41MDJzLS4zNzQgMS41MzgtMS44MSAzLjAxOXoiLz48L3N2Zz4K" x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet"/><rect width="16" height="16" rx="4" class="brand-mark-frame"/></g>
     <text x="468" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Telemetry probe</text>
   </g>
@@ -311,7 +307,7 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     <title>Mining guild</title>
     <path d="M 369.6 384 L 566.4 384 C 574.08 384 576 385.92 576 393.6 L 576 446.4 C 576 454.08 574.08 456 566.4 456 L 369.6 456 C 361.92 456 360 454.08 360 446.4 L 360 393.6 C 360 385.92 361.92 384 369.6 384 Z" class="c-mask"/>
     <path d="M 369.6 384 L 566.4 384 C 574.08 384 576 385.92 576 393.6 L 576 446.4 C 576 454.08 574.08 456 566.4 456 L 369.6 456 C 361.92 456 360 454.08 360 446.4 L 360 393.6 C 360 385.92 361.92 384 369.6 384 Z" class="c-external" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(366 390) scale(0.69)"><rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/><path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(366 390) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
     <text x="468" y="424" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Mining guild</text>
   </g>
   </g>
@@ -357,8 +353,36 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
   function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
   function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
   function mark(el, name) { if (el) el.setAttribute(name, ''); }
+  // Glow of a line. The filters in <defs> are sized by the bounding box of the element, and a straight line has a
+  // zero-height one, so a line gets a copy of the filter with a region of its own: the line's box in user units with
+  // a margin for the blur. WebKit stops drawing an element whose filter region is above about 16 million device
+  // pixels, so a region that large — a long line on a diagram that fills a large window — gets no glow.
+  var GLOW_MARGIN = 16;
+  var GLOW_PIXELS = 12e6;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glows = 0;
+  function glow(el, name) {
+    var base = svg.querySelector('#' + name);
+    if (!base || !el || !el.getBBox) return;
+    var box = el.getBBox();
+    var ctm = el.getScreenCTM && el.getScreenCTM();
+    var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+    var width = box.width + 2 * GLOW_MARGIN;
+    var height = box.height + 2 * GLOW_MARGIN;
+    if (width * scale * height * scale > GLOW_PIXELS) return;
+    var filter = base.cloneNode(true);
+    filter.setAttribute('id', name + '-line-' + (++glows));
+    filter.setAttribute('data-hover-glow', '');
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', box.x - GLOW_MARGIN);
+    filter.setAttribute('y', box.y - GLOW_MARGIN);
+    filter.setAttribute('width', width);
+    filter.setAttribute('height', height);
+    base.parentNode.appendChild(filter);
+    el.style.filter = 'url(#' + filter.getAttribute('id') + ')';
+  }
   // A copy of the relation line over the diagram with a running dot: path length 1, animation via styles.
-  function flow(layer, cls, edgeId, direction) {
+  function flow(layer, cls, edgeId, direction, glowName) {
     var path = edgePath(edgeId);
     if (!path) return;
     var copy = document.createElementNS(NS, 'path');
@@ -369,6 +393,8 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     if (direction) copy.setAttribute('data-direction', direction);
     if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
     layer.appendChild(copy);
+    // No glow without motion: the line stands still as a whole and is drawn pale.
+    if (glowName && !still) glow(copy, glowName);
   }
   function overlay(cls) {
     var g = document.createElementNS(NS, 'g');
@@ -380,11 +406,12 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
   function clear() {
     current = null;
     ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+    all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
     ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
-    all('[data-hover-overlay]').forEach(function (el) { el.remove(); });
+    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) { el.remove(); });
   }
   function focusNode(id) {
     mark(svg, 'data-focus-active');
@@ -402,7 +429,8 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
       var edgeId = el.getAttribute('data-edge-id');
       if (seen[edgeId]) return;
       seen[edgeId] = true;
-      flow(layer, 'semantic-lens-flow', edgeId, from === id ? 'out' : 'in');
+      var out = from === id;
+      flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
     });
   }
   function focusEdge(id) {
@@ -410,14 +438,18 @@ svg .s-security { color: #e11d48; color: var(--security-stroke); }
     mark(svg, 'data-relationship-preview-active');
     var path = edgePath(id);
     if (!path) return;
-    all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+    var linked = path.hasAttribute('data-has-link');
+    all('[data-edge-id="' + id + '"]').forEach(function (el) {
+      mark(el, 'data-relationship-preview');
+      if (linked && el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+    });
     var from = nodeEl(path.getAttribute('data-edge-from'));
     var to = nodeEl(path.getAttribute('data-edge-to'));
     mark(from, 'data-relationship-preview-node');
     mark(from, 'data-relationship-preview-source');
     mark(to, 'data-relationship-preview-node');
     mark(to, 'data-relationship-preview-target');
-    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id);
+    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id, null, linked ? 'glow-emphasis-4' : null);
   }
   // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.
   function target(el) {

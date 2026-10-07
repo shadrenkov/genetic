@@ -32,8 +32,7 @@ The smallest diagram. You name the nodes and the relations — Genetic finds whe
 `type` picks the colour and the small icon in the top-left corner. The types and what each is for are listed in [`node.types.toml`](../node.types.toml); here are the types of an architecture diagram. `icon` adds a product logo in the top-right corner from [`assets/brands/`](../assets/brands/). The legend lists the types in use.
 
 ```json
-{ "id": "db", "name": "Freight ledger", "description": "bookings and cargo items",
-  "technology": "PostgreSQL", "type": "database", "icon": "postgresql" }
+{ "id": "db", "name": "Freight ledger", "type": "database", "icon": "postgresql" }
 ```
 
 ![Node types and brand icons](examples/02-node-types.svg)
@@ -176,19 +175,11 @@ Each next item is to the right or below — never to the left or above. The chai
 
 ![Flow left-to-right-top-to-bottom](examples/13-flow-sector.svg)
 
-### `row-by-row`
-
-Like text: to the right within the same rows, or anywhere in a lower row.
-
-![Flow row-by-row](examples/14-flow-row-by-row.svg)
-
 ### `auto`
 
 The search picks the kind that gives the best layout.
 
-![Flow auto](examples/15-flow-auto.svg)
-
-Specs: [`11`](examples/11-flow-left-to-right.json), [`12`](examples/12-flow-top-to-bottom.json), [`13`](examples/13-flow-sector.json), [`14`](examples/14-flow-row-by-row.json), [`15`](examples/15-flow-auto.json).
+Specs: [`11`](examples/11-flow-left-to-right.json), [`12`](examples/12-flow-top-to-bottom.json), [`13`](examples/13-flow-sector.json).
 
 ### `row` and `column`: strict lines
 
@@ -208,6 +199,8 @@ A node may stand in several strict flows. Here the folders are a `row`, and ever
 ![Strict rows and columns](examples/16-flow-strict.svg)
 
 Spec: [`16-flow-strict.json`](examples/16-flow-strict.json).
+
+Strict flows may also be nested into a tree: a row under a node, a column or one more row under each node of that row. That is how a hierarchy is drawn — an organisation chart, a tree of folders, a breakdown of a product into parts. The rules are in the [reference](reference.md#flows).
 
 ## 11. A flow of containers with one size
 
@@ -232,7 +225,7 @@ Spec: [`18-shop.json`](examples/18-shop.json).
 
 ## Links
 
-`href` on a node, a container or a relation turns it into a link: the node, the title of the frame — its type icon and label, not the frame line or its fill — or the line with its label. The cursor turns into a pointer over a link, and links glow on hover; nodes and relations without a link get a quieter outline. Links work when the SVG is embedded inline or opened directly, not inside `<img>`.
+`href` on a node, a container or a relation turns it into a link: the node, the title of the frame — its type icon and label, not the frame line or its fill — or the line with its label. The cursor turns into a pointer over a link, and a relation with a link glows on hover, while one without a link only gets slightly thicker. A node glows on hover with or without a link. Links work when the SVG is embedded inline or opened directly, not inside `<img>`.
 
 ```json
 { "id": "api", "name": "Dock control", "href": "https://example.com/docs/dock-control" }

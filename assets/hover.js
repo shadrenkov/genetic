@@ -26,9 +26,37 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
   function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
   function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
   function mark(el, name) { if (el) el.setAttribute(name, ''); }
+  // Glow of a line. The filters in <defs> are sized by the bounding box of the element, and a straight line has a
+  // zero-height one, so a line gets a copy of the filter with a region of its own: the line's box in user units with
+  // a margin for the blur. WebKit stops drawing an element whose filter region is above about 16 million device
+  // pixels, so a region that large — a long line on a diagram that fills a large window — gets no glow.
+  var GLOW_MARGIN = 16;
+  var GLOW_PIXELS = 12e6;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glows = 0;
+  function glow(el, name) {
+    var base = svg.querySelector('#' + name);
+    if (!base || !el || !el.getBBox) return;
+    var box = el.getBBox();
+    var ctm = el.getScreenCTM && el.getScreenCTM();
+    var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+    var width = box.width + 2 * GLOW_MARGIN;
+    var height = box.height + 2 * GLOW_MARGIN;
+    if (width * scale * height * scale > GLOW_PIXELS) return;
+    var filter = base.cloneNode(true);
+    filter.setAttribute('id', name + '-line-' + (++glows));
+    filter.setAttribute('data-hover-glow', '');
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', box.x - GLOW_MARGIN);
+    filter.setAttribute('y', box.y - GLOW_MARGIN);
+    filter.setAttribute('width', width);
+    filter.setAttribute('height', height);
+    base.parentNode.appendChild(filter);
+    el.style.filter = 'url(#' + filter.getAttribute('id') + ')';
+  }
 
   // A copy of the relation line over the diagram with a running dot: path length 1, animation via styles.
-  function flow(layer, cls, edgeId, direction) {
+  function flow(layer, cls, edgeId, direction, glowName) {
     var path = edgePath(edgeId);
     if (!path) return;
     var copy = document.createElementNS(NS, 'path');
@@ -39,6 +67,8 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
     if (direction) copy.setAttribute('data-direction', direction);
     if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
     layer.appendChild(copy);
+    // No glow without motion: the line stands still as a whole and is drawn pale.
+    if (glowName && !still) glow(copy, glowName);
   }
   function overlay(cls) {
     var g = document.createElementNS(NS, 'g');
@@ -51,11 +81,12 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
   function clear() {
     current = null;
     ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+    all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
     ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
-    all('[data-hover-overlay]').forEach(function (el) { el.remove(); });
+    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) { el.remove(); });
   }
 
   function focusNode(id) {
@@ -74,7 +105,8 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
       var edgeId = el.getAttribute('data-edge-id');
       if (seen[edgeId]) return;
       seen[edgeId] = true;
-      flow(layer, 'semantic-lens-flow', edgeId, from === id ? 'out' : 'in');
+      var out = from === id;
+      flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
     });
   }
 
@@ -83,14 +115,18 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
     mark(svg, 'data-relationship-preview-active');
     var path = edgePath(id);
     if (!path) return;
-    all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+    var linked = path.hasAttribute('data-has-link');
+    all('[data-edge-id="' + id + '"]').forEach(function (el) {
+      mark(el, 'data-relationship-preview');
+      if (linked && el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+    });
     var from = nodeEl(path.getAttribute('data-edge-from'));
     var to = nodeEl(path.getAttribute('data-edge-to'));
     mark(from, 'data-relationship-preview-node');
     mark(from, 'data-relationship-preview-source');
     mark(to, 'data-relationship-preview-node');
     mark(to, 'data-relationship-preview-target');
-    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id);
+    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id, null, linked ? 'glow-emphasis-4' : null);
   }
 
   // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.

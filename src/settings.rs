@@ -27,6 +27,7 @@ pub struct SearchSettings {
     pub wall_budget_seconds: f64,
     pub max_evaluations: usize,
     pub stop_after_stagnant_generations: usize,
+    pub stagnation_of: StagnationOf,
     pub random_seed: u32,
     pub threads: usize,
     pub initial_population: usize,
@@ -86,6 +87,16 @@ pub struct UnifiedMoves {
     pub fallback_chances: BTreeMap<String, f64>,
 }
 
+/// Whose stagnation stops the search after `stop_after_stagnant_generations`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StagnationOf {
+    /// The best score of the search did not change.
+    Best,
+    /// No lineage alive improved its own best score.
+    Lineages,
+}
+
 /// How the search calls a random move — one no defect asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -117,6 +128,8 @@ pub struct PlacementSettings {
     pub temporary_fan_chance: f64,
     pub main_path_chance: f64,
     pub uniform_frames_chance: f64,
+    pub compact_chance: f64,
+    pub compact_stretch: [f64; 2],
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -135,7 +148,21 @@ pub struct ScoreSettings {
     /// Every score term yields a defect whose penalty is its share of the term; false — the defects of change 46.
     pub complete_defects: bool,
     pub frame_min_gap: f64,
+    /// Temporary: what `frame_align` counts. To be removed once one behaviour is chosen.
+    pub frame_align_by: FrameAlignBy,
     pub costs: ScoreCosts,
+}
+
+/// What `frame_align` counts among sibling frames. Temporary switch: one behaviour stays, the switch goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FrameAlignBy {
+    /// A pair one above the other or side by side: each border of the pair off the line. A pair that shares no row
+    /// and no column pays nothing.
+    Pairs,
+    /// A frame against the sibling it is aligned with best: each border short of two shared ones — the left and the
+    /// right, or the top and the bottom.
+    Borders,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -202,6 +229,7 @@ pub struct SizeCosts {
 pub struct RoutingSettings {
     pub hub_paths: usize,
     pub inherit_shifted: bool,
+    pub strict_sides: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

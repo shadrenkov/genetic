@@ -28,7 +28,7 @@ pub struct DiagramSpec {
 #[derive(Debug, Clone, Deserialize)]
 pub struct SpecFlow {
     pub id: String,
-    /// left-to-right, top-to-bottom, left-to-right-top-to-bottom, row-by-row, auto, and the strict column and row.
+    /// left-to-right, top-to-bottom, left-to-right-top-to-bottom, auto, and the strict column and row.
     pub kind: String,
     /// Nodes and containers in order.
     pub items: Vec<String>,
@@ -45,7 +45,7 @@ pub struct SpecNode {
     pub description: Option<String>,
     #[serde(default)]
     pub technology: Option<String>,
-    /// Node type from node.types.toml, for example frontend, backend, database, cloud, security, messagebus, external.
+    /// Node type from node.types.toml, for example frontend, backend, api, database, cloud, security, messagebus, external, person.
     #[serde(default = "default_node_type", rename = "type")]
     pub node_type: String,
     /// Icon name in the icon folder, without extension.

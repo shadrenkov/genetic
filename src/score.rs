@@ -6,7 +6,7 @@ use crate::graph::{DiagramGraph, Fan, FanDirection};
 use crate::grid::{FrameRect, RailGrid, used_extent};
 use crate::labels::LabelPlacement;
 use crate::router::Router;
-use crate::settings::{ScoreSettings, SizeCosts};
+use crate::settings::{FrameAlignBy, ScoreSettings, SizeCosts};
 use crate::sizes::container_cell_rect;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -842,9 +842,10 @@ pub fn score_routing(
         }
     }
 
-    // Sibling containers (one parent or both top level): one above the other should share left and right borders,
-    // side by side — top and bottom ones; frame_align for each border off the line. Any two siblings should be of one
-    // size: frame_size per cell of width and height difference.
+    // Sibling containers (one parent or both top level). Alignment by pairs: one above the other should share left
+    // and right borders, side by side — top and bottom ones; frame_align for each border off the line. Any two siblings
+    // should be of one size: frame_size per cell of width and height difference.
+    let align_pairs = settings.frame_align_by == FrameAlignBy::Pairs;
     for first in 0..frames.len() {
         for second in first + 1..frames.len() {
             let (a, b) = (frames[first].container, frames[second].container);
@@ -855,7 +856,9 @@ pub fn score_routing(
             let x_overlap = fa.x1.min(fb.x1) - fa.x0.max(fb.x0);
             let y_overlap = fa.y1.min(fb.y1) - fa.y0.max(fb.y0);
             let off = |p: f64, q: f64| ((p - q).abs() > 0.5) as i32;
-            let misaligned = if x_overlap > 0.0 && y_overlap <= 0.0 {
+            let misaligned = if !align_pairs {
+                0
+            } else if x_overlap > 0.0 && y_overlap <= 0.0 {
                 off(fa.x0, fb.x0) + off(fa.x1, fb.x1)
             } else if y_overlap > 0.0 && x_overlap <= 0.0 {
                 off(fa.y0, fb.y0) + off(fa.y1, fb.y1)
@@ -895,6 +898,44 @@ pub fn score_routing(
                     )
                 });
             }
+        }
+    }
+
+    // Alignment by borders: a frame should stand in one column or in one row with some sibling — share with it the
+    // left and the right border, or the top and the bottom one — wherever the sibling stands. The frame pays
+    // frame_align for each border short of the two, counted against the sibling it is aligned with best: nothing for
+    // two shared borders, one frame_align for one, two for none. Moving a frame aside without putting it on the lines
+    // of a sibling changes nothing.
+    if !align_pairs {
+        let on_line = |p: f64, q: f64| ((p - q).abs() <= 0.5) as usize;
+        for frame in frames.iter() {
+            let parent = graph.containers[frame.container].parent;
+            let shared = frames
+                .iter()
+                .filter(|other| {
+                    other.container != frame.container && graph.containers[other.container].parent == parent
+                })
+                .map(|other| {
+                    (on_line(frame.x0, other.x0) + on_line(frame.x1, other.x1))
+                        .max(on_line(frame.y0, other.y0) + on_line(frame.y1, other.y1))
+                })
+                .max();
+            // A frame without siblings has nothing to align with.
+            let Some(shared) = shared else { continue };
+            if shared == 2 {
+                continue;
+            }
+            let penalty = (2 - shared) as f64 * costs.frame_align;
+            score.add("frameAlign", penalty);
+            score.defects.push(Defect {
+                containers: vec![frame.container],
+                ..Defect::new(
+                    DefectKind::Frame,
+                    penalty,
+                    graph.containers[frame.container].all_nodes.clone(),
+                    Vec::new(),
+                )
+            });
         }
     }
 

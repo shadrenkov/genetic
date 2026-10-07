@@ -275,6 +275,18 @@ impl<'a> Router<'a> {
         true
     }
 
+    /// Port is available to a group: its straight piece holds no foreign route and no straight piece of a port
+    /// that foreign relations use.
+    pub(crate) fn port_is_open_to(&self, port_id: usize, group: u32) -> bool {
+        self.grid.ports[port_id].stub.iter().all(|&crossing| {
+            let stub_port = self.occupancy.stub_port[crossing];
+            // The straight piece of a port across the corridor may end in the same crossing: the fan's own port.
+            let own_port = stub_port != 0
+                && self.port_uses[stub_port as usize - 1].iter().all(|port_use| port_use.group == group);
+            (stub_port == 0 || stub_port == port_id as u32 + 1 || own_port) && !self.foreign_route_at(crossing, group)
+        })
+    }
+
     /// Foreign route at a crossing.
     pub(crate) fn foreign_route_at(&self, crossing: usize, group: u32) -> bool {
         let occupancy = &self.occupancy;

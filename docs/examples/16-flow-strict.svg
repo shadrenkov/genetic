@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 852 712" width="852" height="712" role="img" aria-labelledby="diagram-title" data-spec-hash="93973d8b285f">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 700" width="816" height="700" role="img" aria-labelledby="diagram-title" data-spec-hash="93973d8b285f">
   <title id="diagram-title">Flows: strict rows and columns</title>
   <style><![CDATA[
 /* JetBrains Mono font (OFL), Google Fonts v24 subsets. License below. */
@@ -178,21 +178,18 @@ svg a.diagram-link:focus-visible { outline: none; }
 .glow-frontend { flood-color: #0891b2; flood-color: var(--glow-out); }
 .glow-database { flood-color: #7c3aed; flood-color: var(--glow-in); }
 .glow-emphasis { flood-color: #059669; flood-color: var(--arrow-emphasis); }
-.glow-dim { flood-color: #94a3b8; flood-color: var(--text-dim); }
 svg [data-node-id] { cursor: default; transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id][data-has-link] { cursor: pointer; }
 svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id]:focus-visible { outline: none; }
-svg [data-node-id][data-has-link]:hover, svg [data-node-id][data-has-link]:focus-visible { filter: url(#glow-frontend-7); }
-svg [data-node-id]:not([data-has-link]):hover, svg [data-node-id]:not([data-has-link]):focus-visible { filter: url(#glow-dim-2); }
+svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-frontend-7); }
 svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
-svg[data-focus-active] [data-focus-selected][data-has-link] { filter: url(#glow-frontend-10); }
-svg[data-focus-active] [data-focus-selected]:not([data-has-link]) { filter: url(#glow-dim-2); }
+svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
 .semantic-lens-overlay { pointer-events: none; }
 .semantic-lens-flow { fill: none; stroke-width: 3.05; stroke-linecap: round; stroke-dasharray: 0.075 0.925; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0.9; animation: genetic-semantic-lens-flow 1.35s linear infinite both; }
-.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); filter: url(#glow-frontend-3); }
-.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); filter: url(#glow-database-3); }
+.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); }
+.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); }
 @keyframes genetic-semantic-lens-flow {
   0% { opacity: 0.2; stroke-dashoffset: 0; }
   12%, 78% { opacity: 0.9; }
@@ -204,21 +201,21 @@ g[data-edge-id] { cursor: default; user-select: none; }
 .relationship-hit-rail[data-has-link], g[data-edge-id][data-has-link] { cursor: pointer; }
 svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
 svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
-svg[data-relationship-preview-active] [data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
+svg[data-relationship-preview-active] g[data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
 svg[data-relationship-preview-active] path[data-relationship-preview][data-has-link] { stroke-width: 2.75; }
 svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
 svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
 svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
 .relationship-pulse-overlay { pointer-events: none; }
-.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; filter: url(#glow-emphasis-4); animation: genetic-relationship-pulse 1.2s linear infinite both; }
-.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; filter: none; }
+.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-relationship-pulse 1.2s linear infinite both; }
+.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; }
 @keyframes genetic-relationship-pulse {
   0% { opacity: 0.18; stroke-dashoffset: 0; }
   10%, 76% { opacity: 0.98; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; filter: none; }
+  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
   .relationship-pulse-overlay { display: none; }
   svg [data-node-id], svg [data-edge-from] { transition: none; }
 }
@@ -244,14 +241,13 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-default"/></marker>
     <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-emphasis"/></marker>
     <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-security"/></marker>
-    <filter id="glow-frontend-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-10" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-4" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-5" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-dim-2" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1" result="blur"/><feFlood class="glow-dim"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-4" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect class="c-canvas" width="100%" height="100%"/>
   <!-- Frames -->
@@ -260,167 +256,167 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   </g>
   <!-- Relations -->
   <g>
-  <path data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps" d="M 168 96 L 168 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="charts" data-edge-to="coast" data-edge-id="r1" d="M 168 216 L 168 264" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="charts" data-edge-to="depths" data-edge-id="r2" d="M 60 180 L 36.8 180 C 26.56 180 24 182.56 24 192.8 L 24 383.2 C 24 393.44 26.56 396 36.8 396 L 60 396" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="charts" data-edge-to="tides" data-edge-id="r3" d="M 60 180 L 36.8 180 C 26.56 180 24 182.56 24 192.8 L 24 479.2 C 24 489.44 26.56 492 36.8 492 L 60 492" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps" d="M 276 60 L 443.2 60 C 453.44 60 456 62.56 456 72.8 L 456 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="logbook" data-edge-to="spring" data-edge-id="r5" d="M 456 216 L 456 264" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="logbook" data-edge-to="autumn" data-edge-id="r6" d="M 348 180 L 324.8 180 C 314.56 180 312 182.56 312 192.8 L 312 383.2 C 312 393.44 314.56 396 324.8 396 L 348 396" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps" d="M 276 60 L 707.2 60 C 717.44 60 720 62.56 720 72.8 L 720 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="watch" data-edge-id="r8" d="M 720 216 L 720 264" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="pay" data-edge-id="r9" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 383.2 C 576 393.44 578.56 396 588.8 396 L 612 396" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="oaths" data-edge-id="r10" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 479.2 C 576 489.44 578.56 492 588.8 492 L 612 492" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="leave" data-edge-id="r11" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 575.2 C 576 585.44 578.56 588 588.8 588 L 612 588" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends" d="M 348 180 L 324.8 180 C 314.56 180 312 182.56 312 192.8 L 312 479.2 C 312 489.44 314.56 492 324.8 492 L 348 492" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps" d="M 156 96 L 156 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="charts" data-edge-to="coast" data-edge-id="r1" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 276 C 24 285.6 26.4 288 36 288 L 48 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="charts" data-edge-to="depths" data-edge-id="r2" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 372 C 24 381.6 26.4 384 36 384 L 48 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="charts" data-edge-to="tides" data-edge-id="r3" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 468 C 24 477.6 26.4 480 36 480 L 48 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 419.2 120 C 429.44 120 432 122.56 432 132.8 L 432 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="logbook" data-edge-to="spring" data-edge-id="r5" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 275.2 C 288 285.44 290.56 288 300.8 288 L 324 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="logbook" data-edge-to="autumn" data-edge-id="r6" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 371.2 C 288 381.44 290.56 384 300.8 384 L 324 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 671.2 120 C 681.44 120 684 122.56 684 132.8 L 684 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="watch" data-edge-id="r8" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 276 C 552 285.6 554.4 288 564 288 L 576 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="pay" data-edge-id="r9" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 372 C 552 381.6 554.4 384 564 384 L 576 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="oaths" data-edge-id="r10" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 468 C 552 477.6 554.4 480 564 480 L 576 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="leave" data-edge-id="r11" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 564 C 552 573.6 554.4 576 564 576 L 576 576" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 467.2 C 288 477.44 290.56 480 300.8 480 L 324 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   </g>
   <g class="relationship-hit-overlay">
-  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 168 96 L 168 144"/>
-  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 168 216 L 168 264"/>
-  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 60 180 L 36.8 180 C 26.56 180 24 182.56 24 192.8 L 24 383.2 C 24 393.44 26.56 396 36.8 396 L 60 396"/>
-  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 60 180 L 36.8 180 C 26.56 180 24 182.56 24 192.8 L 24 479.2 C 24 489.44 26.56 492 36.8 492 L 60 492"/>
-  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 276 60 L 443.2 60 C 453.44 60 456 62.56 456 72.8 L 456 144"/>
-  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 456 216 L 456 264"/>
-  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 348 180 L 324.8 180 C 314.56 180 312 182.56 312 192.8 L 312 383.2 C 312 393.44 314.56 396 324.8 396 L 348 396"/>
-  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 276 60 L 707.2 60 C 717.44 60 720 62.56 720 72.8 L 720 144"/>
-  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 720 216 L 720 264"/>
-  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 383.2 C 576 393.44 578.56 396 588.8 396 L 612 396"/>
-  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 479.2 C 576 489.44 578.56 492 588.8 492 L 612 492"/>
-  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 612 180 L 588.8 180 C 578.56 180 576 182.56 576 192.8 L 576 575.2 C 576 585.44 578.56 588 588.8 588 L 612 588"/>
-  <path class="relationship-hit-rail" data-hit-edge="r12" d="M 348 180 L 324.8 180 C 314.56 180 312 182.56 312 192.8 L 312 479.2 C 312 489.44 314.56 492 324.8 492 L 348 492"/>
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 156 96 L 156 156"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 276 C 24 285.6 26.4 288 36 288 L 48 288"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 372 C 24 381.6 26.4 384 36 384 L 48 384"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 48 192 L 36 192 C 26.4 192 24 194.4 24 204 L 24 468 C 24 477.6 26.4 480 36 480 L 48 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 419.2 120 C 429.44 120 432 122.56 432 132.8 L 432 156"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 275.2 C 288 285.44 290.56 288 300.8 288 L 324 288"/>
+  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 371.2 C 288 381.44 290.56 384 300.8 384 L 324 384"/>
+  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 671.2 120 C 681.44 120 684 122.56 684 132.8 L 684 156"/>
+  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 276 C 552 285.6 554.4 288 564 288 L 576 288"/>
+  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 372 C 552 381.6 554.4 384 564 384 L 576 384"/>
+  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 468 C 552 477.6 554.4 480 564 480 L 576 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 564 C 552 573.6 554.4 576 564 576 L 576 576"/>
+  <path class="relationship-hit-rail" data-hit-edge="r12" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 467.2 C 288 477.44 290.56 480 300.8 480 L 324 480"/>
   </g>
   <!-- Nodes -->
   <g>
   <g id="node-harbour" data-node-id="harbour" data-node-label="Harbour office" data-node-kind="backend" tabindex="0">
     <title>Harbour office · files the papers</title>
-    <path d="M 69.6 24 L 266.4 24 C 274.08 24 276 25.92 276 33.6 L 276 86.4 C 276 94.08 274.08 96 266.4 96 L 69.6 96 C 61.92 96 60 94.08 60 86.4 L 60 33.6 C 60 25.92 61.92 24 69.6 24 Z" class="c-mask"/>
-    <path d="M 69.6 24 L 266.4 24 C 274.08 24 276 25.92 276 33.6 L 276 86.4 C 276 94.08 274.08 96 266.4 96 L 69.6 96 C 61.92 96 60 94.08 60 86.4 L 60 33.6 C 60 25.92 61.92 24 69.6 24 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(66 30) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
-    <text x="168" y="50.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Harbour office</text>
-    <text x="168" y="65" class="t-muted" font-size="9" text-anchor="middle">files the papers</text>
+    <path d="M 57.6 24 L 254.4 24 C 262.08 24 264 25.92 264 33.6 L 264 86.4 C 264 94.08 262.08 96 254.4 96 L 57.6 96 C 49.92 96 48 94.08 48 86.4 L 48 33.6 C 48 25.92 49.92 24 57.6 24 Z" class="c-mask"/>
+    <path d="M 57.6 24 L 254.4 24 C 262.08 24 264 25.92 264 33.6 L 264 86.4 C 264 94.08 262.08 96 254.4 96 L 57.6 96 C 49.92 96 48 94.08 48 86.4 L 48 33.6 C 48 25.92 49.92 24 57.6 24 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(54 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="156" y="50.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Harbour office</text>
+    <text x="156" y="65" class="t-muted" font-size="9" text-anchor="middle">files the papers</text>
   </g>
   <g id="node-charts" data-node-id="charts" data-node-label="charts/" data-node-kind="cloud" tabindex="0">
     <title>charts/ · [Folder]</title>
-    <path d="M 69.6 144 L 266.4 144 C 274.08 144 276 145.92 276 153.6 L 276 206.4 C 276 214.08 274.08 216 266.4 216 L 69.6 216 C 61.92 216 60 214.08 60 206.4 L 60 153.6 C 60 145.92 61.92 144 69.6 144 Z" class="c-mask"/>
-    <path d="M 69.6 144 L 266.4 144 C 274.08 144 276 145.92 276 153.6 L 276 206.4 C 276 214.08 274.08 216 266.4 216 L 69.6 216 C 61.92 216 60 214.08 60 206.4 L 60 153.6 C 60 145.92 61.92 144 69.6 144 Z" class="c-cloud" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(66 150) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="168" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">charts/</text>
-    <text x="168" y="208" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+    <path d="M 57.6 156 L 254.4 156 C 262.08 156 264 157.92 264 165.6 L 264 218.4 C 264 226.08 262.08 228 254.4 228 L 57.6 228 C 49.92 228 48 226.08 48 218.4 L 48 165.6 C 48 157.92 49.92 156 57.6 156 Z" class="c-mask"/>
+    <path d="M 57.6 156 L 254.4 156 C 262.08 156 264 157.92 264 165.6 L 264 218.4 C 264 226.08 262.08 228 254.4 228 L 57.6 228 C 49.92 228 48 226.08 48 218.4 L 48 165.6 C 48 157.92 49.92 156 57.6 156 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(54 162) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="156" y="196" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">charts/</text>
+    <text x="156" y="220" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
   </g>
   <g id="node-coast" data-node-id="coast" data-node-label="coastline.map" data-node-kind="database" tabindex="0">
     <title>coastline.map · [File]</title>
-    <path d="M 69.6 264 L 266.4 264 C 274.08 264 276 265.92 276 273.6 L 276 326.4 C 276 334.08 274.08 336 266.4 336 L 69.6 336 C 61.92 336 60 334.08 60 326.4 L 60 273.6 C 60 265.92 61.92 264 69.6 264 Z" class="c-mask"/>
-    <path d="M 69.6 264 L 266.4 264 C 274.08 264 276 265.92 276 273.6 L 276 326.4 C 276 334.08 274.08 336 266.4 336 L 69.6 336 C 61.92 336 60 334.08 60 326.4 L 60 273.6 C 60 265.92 61.92 264 69.6 264 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(66 270) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="168" y="304" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">coastline.map</text>
-    <text x="168" y="328" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 57.6 252 L 254.4 252 C 262.08 252 264 253.92 264 261.6 L 264 314.4 C 264 322.08 262.08 324 254.4 324 L 57.6 324 C 49.92 324 48 322.08 48 314.4 L 48 261.6 C 48 253.92 49.92 252 57.6 252 Z" class="c-mask"/>
+    <path d="M 57.6 252 L 254.4 252 C 262.08 252 264 253.92 264 261.6 L 264 314.4 C 264 322.08 262.08 324 254.4 324 L 57.6 324 C 49.92 324 48 322.08 48 314.4 L 48 261.6 C 48 253.92 49.92 252 57.6 252 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(54 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="156" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">coastline.map</text>
+    <text x="156" y="316" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-depths" data-node-id="depths" data-node-label="depth-soundings.csv" data-node-kind="database" tabindex="0">
     <title>depth-soundings.csv · [File]</title>
-    <path d="M 69.6 360 L 266.4 360 C 274.08 360 276 361.92 276 369.6 L 276 422.4 C 276 430.08 274.08 432 266.4 432 L 69.6 432 C 61.92 432 60 430.08 60 422.4 L 60 369.6 C 60 361.92 61.92 360 69.6 360 Z" class="c-mask"/>
-    <path d="M 69.6 360 L 266.4 360 C 274.08 360 276 361.92 276 369.6 L 276 422.4 C 276 430.08 274.08 432 266.4 432 L 69.6 432 C 61.92 432 60 430.08 60 422.4 L 60 369.6 C 60 361.92 61.92 360 69.6 360 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(66 366) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="168" y="400" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">depth-soundings.csv</text>
-    <text x="168" y="424" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 57.6 348 L 254.4 348 C 262.08 348 264 349.92 264 357.6 L 264 410.4 C 264 418.08 262.08 420 254.4 420 L 57.6 420 C 49.92 420 48 418.08 48 410.4 L 48 357.6 C 48 349.92 49.92 348 57.6 348 Z" class="c-mask"/>
+    <path d="M 57.6 348 L 254.4 348 C 262.08 348 264 349.92 264 357.6 L 264 410.4 C 264 418.08 262.08 420 254.4 420 L 57.6 420 C 49.92 420 48 418.08 48 410.4 L 48 357.6 C 48 349.92 49.92 348 57.6 348 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(54 354) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="156" y="388" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">depth-soundings.csv</text>
+    <text x="156" y="412" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-tides" data-node-id="tides" data-node-label="tides.txt" data-node-kind="database" tabindex="0">
     <title>tides.txt · [File]</title>
-    <path d="M 69.6 456 L 266.4 456 C 274.08 456 276 457.92 276 465.6 L 276 518.4 C 276 526.08 274.08 528 266.4 528 L 69.6 528 C 61.92 528 60 526.08 60 518.4 L 60 465.6 C 60 457.92 61.92 456 69.6 456 Z" class="c-mask"/>
-    <path d="M 69.6 456 L 266.4 456 C 274.08 456 276 457.92 276 465.6 L 276 518.4 C 276 526.08 274.08 528 266.4 528 L 69.6 528 C 61.92 528 60 526.08 60 518.4 L 60 465.6 C 60 457.92 61.92 456 69.6 456 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(66 462) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="168" y="496" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">tides.txt</text>
-    <text x="168" y="520" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 57.6 444 L 254.4 444 C 262.08 444 264 445.92 264 453.6 L 264 506.4 C 264 514.08 262.08 516 254.4 516 L 57.6 516 C 49.92 516 48 514.08 48 506.4 L 48 453.6 C 48 445.92 49.92 444 57.6 444 Z" class="c-mask"/>
+    <path d="M 57.6 444 L 254.4 444 C 262.08 444 264 445.92 264 453.6 L 264 506.4 C 264 514.08 262.08 516 254.4 516 L 57.6 516 C 49.92 516 48 514.08 48 506.4 L 48 453.6 C 48 445.92 49.92 444 57.6 444 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(54 450) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="156" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">tides.txt</text>
+    <text x="156" y="508" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-logbook" data-node-id="logbook" data-node-label="logbook/" data-node-kind="cloud" tabindex="0">
     <title>logbook/ · [Folder]</title>
-    <path d="M 357.6 144 L 554.4 144 C 562.08 144 564 145.92 564 153.6 L 564 206.4 C 564 214.08 562.08 216 554.4 216 L 357.6 216 C 349.92 216 348 214.08 348 206.4 L 348 153.6 C 348 145.92 349.92 144 357.6 144 Z" class="c-mask"/>
-    <path d="M 357.6 144 L 554.4 144 C 562.08 144 564 145.92 564 153.6 L 564 206.4 C 564 214.08 562.08 216 554.4 216 L 357.6 216 C 349.92 216 348 214.08 348 206.4 L 348 153.6 C 348 145.92 349.92 144 357.6 144 Z" class="c-cloud" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(354 150) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="456" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">logbook/</text>
-    <text x="456" y="208" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+    <path d="M 333.6 156 L 530.4 156 C 538.08 156 540 157.92 540 165.6 L 540 218.4 C 540 226.08 538.08 228 530.4 228 L 333.6 228 C 325.92 228 324 226.08 324 218.4 L 324 165.6 C 324 157.92 325.92 156 333.6 156 Z" class="c-mask"/>
+    <path d="M 333.6 156 L 530.4 156 C 538.08 156 540 157.92 540 165.6 L 540 218.4 C 540 226.08 538.08 228 530.4 228 L 333.6 228 C 325.92 228 324 226.08 324 218.4 L 324 165.6 C 324 157.92 325.92 156 333.6 156 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(330 162) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="432" y="196" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">logbook/</text>
+    <text x="432" y="220" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
   </g>
   <g id="node-spring" data-node-id="spring" data-node-label="spring-voyage.md" data-node-kind="database" tabindex="0">
     <title>spring-voyage.md · [File]</title>
-    <path d="M 357.6 264 L 554.4 264 C 562.08 264 564 265.92 564 273.6 L 564 326.4 C 564 334.08 562.08 336 554.4 336 L 357.6 336 C 349.92 336 348 334.08 348 326.4 L 348 273.6 C 348 265.92 349.92 264 357.6 264 Z" class="c-mask"/>
-    <path d="M 357.6 264 L 554.4 264 C 562.08 264 564 265.92 564 273.6 L 564 326.4 C 564 334.08 562.08 336 554.4 336 L 357.6 336 C 349.92 336 348 334.08 348 326.4 L 348 273.6 C 348 265.92 349.92 264 357.6 264 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(354 270) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="456" y="304" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">spring-voyage.md</text>
-    <text x="456" y="328" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 333.6 252 L 530.4 252 C 538.08 252 540 253.92 540 261.6 L 540 314.4 C 540 322.08 538.08 324 530.4 324 L 333.6 324 C 325.92 324 324 322.08 324 314.4 L 324 261.6 C 324 253.92 325.92 252 333.6 252 Z" class="c-mask"/>
+    <path d="M 333.6 252 L 530.4 252 C 538.08 252 540 253.92 540 261.6 L 540 314.4 C 540 322.08 538.08 324 530.4 324 L 333.6 324 C 325.92 324 324 322.08 324 314.4 L 324 261.6 C 324 253.92 325.92 252 333.6 252 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(330 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="432" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">spring-voyage.md</text>
+    <text x="432" y="316" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-autumn" data-node-id="autumn" data-node-label="autumn-voyage.md" data-node-kind="database" tabindex="0">
     <title>autumn-voyage.md · [File]</title>
-    <path d="M 357.6 360 L 554.4 360 C 562.08 360 564 361.92 564 369.6 L 564 422.4 C 564 430.08 562.08 432 554.4 432 L 357.6 432 C 349.92 432 348 430.08 348 422.4 L 348 369.6 C 348 361.92 349.92 360 357.6 360 Z" class="c-mask"/>
-    <path d="M 357.6 360 L 554.4 360 C 562.08 360 564 361.92 564 369.6 L 564 422.4 C 564 430.08 562.08 432 554.4 432 L 357.6 432 C 349.92 432 348 430.08 348 422.4 L 348 369.6 C 348 361.92 349.92 360 357.6 360 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(354 366) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="456" y="400" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">autumn-voyage.md</text>
-    <text x="456" y="424" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 333.6 348 L 530.4 348 C 538.08 348 540 349.92 540 357.6 L 540 410.4 C 540 418.08 538.08 420 530.4 420 L 333.6 420 C 325.92 420 324 418.08 324 410.4 L 324 357.6 C 324 349.92 325.92 348 333.6 348 Z" class="c-mask"/>
+    <path d="M 333.6 348 L 530.4 348 C 538.08 348 540 349.92 540 357.6 L 540 410.4 C 540 418.08 538.08 420 530.4 420 L 333.6 420 C 325.92 420 324 418.08 324 410.4 L 324 357.6 C 324 349.92 325.92 348 333.6 348 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(330 354) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="432" y="388" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">autumn-voyage.md</text>
+    <text x="432" y="412" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-crew" data-node-id="crew" data-node-label="crew/" data-node-kind="cloud" tabindex="0">
     <title>crew/ · [Folder]</title>
-    <path d="M 621.6 144 L 818.4 144 C 826.08 144 828 145.92 828 153.6 L 828 206.4 C 828 214.08 826.08 216 818.4 216 L 621.6 216 C 613.92 216 612 214.08 612 206.4 L 612 153.6 C 612 145.92 613.92 144 621.6 144 Z" class="c-mask"/>
-    <path d="M 621.6 144 L 818.4 144 C 826.08 144 828 145.92 828 153.6 L 828 206.4 C 828 214.08 826.08 216 818.4 216 L 621.6 216 C 613.92 216 612 214.08 612 206.4 L 612 153.6 C 612 145.92 613.92 144 621.6 144 Z" class="c-cloud" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(618 150) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="720" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crew/</text>
-    <text x="720" y="208" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+    <path d="M 585.6 156 L 782.4 156 C 790.08 156 792 157.92 792 165.6 L 792 218.4 C 792 226.08 790.08 228 782.4 228 L 585.6 228 C 577.92 228 576 226.08 576 218.4 L 576 165.6 C 576 157.92 577.92 156 585.6 156 Z" class="c-mask"/>
+    <path d="M 585.6 156 L 782.4 156 C 790.08 156 792 157.92 792 165.6 L 792 218.4 C 792 226.08 790.08 228 782.4 228 L 585.6 228 C 577.92 228 576 226.08 576 218.4 L 576 165.6 C 576 157.92 577.92 156 585.6 156 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(582 162) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="684" y="196" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crew/</text>
+    <text x="684" y="220" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
   </g>
   <g id="node-watch" data-node-id="watch" data-node-label="watch-roster.csv" data-node-kind="database" tabindex="0">
     <title>watch-roster.csv · [File]</title>
-    <path d="M 621.6 264 L 818.4 264 C 826.08 264 828 265.92 828 273.6 L 828 326.4 C 828 334.08 826.08 336 818.4 336 L 621.6 336 C 613.92 336 612 334.08 612 326.4 L 612 273.6 C 612 265.92 613.92 264 621.6 264 Z" class="c-mask"/>
-    <path d="M 621.6 264 L 818.4 264 C 826.08 264 828 265.92 828 273.6 L 828 326.4 C 828 334.08 826.08 336 818.4 336 L 621.6 336 C 613.92 336 612 334.08 612 326.4 L 612 273.6 C 612 265.92 613.92 264 621.6 264 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(618 270) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="720" y="304" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">watch-roster.csv</text>
-    <text x="720" y="328" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 585.6 252 L 782.4 252 C 790.08 252 792 253.92 792 261.6 L 792 314.4 C 792 322.08 790.08 324 782.4 324 L 585.6 324 C 577.92 324 576 322.08 576 314.4 L 576 261.6 C 576 253.92 577.92 252 585.6 252 Z" class="c-mask"/>
+    <path d="M 585.6 252 L 782.4 252 C 790.08 252 792 253.92 792 261.6 L 792 314.4 C 792 322.08 790.08 324 782.4 324 L 585.6 324 C 577.92 324 576 322.08 576 314.4 L 576 261.6 C 576 253.92 577.92 252 585.6 252 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="684" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">watch-roster.csv</text>
+    <text x="684" y="316" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-pay" data-node-id="pay" data-node-label="pay.csv" data-node-kind="database" tabindex="0">
     <title>pay.csv · [File]</title>
-    <path d="M 621.6 360 L 818.4 360 C 826.08 360 828 361.92 828 369.6 L 828 422.4 C 828 430.08 826.08 432 818.4 432 L 621.6 432 C 613.92 432 612 430.08 612 422.4 L 612 369.6 C 612 361.92 613.92 360 621.6 360 Z" class="c-mask"/>
-    <path d="M 621.6 360 L 818.4 360 C 826.08 360 828 361.92 828 369.6 L 828 422.4 C 828 430.08 826.08 432 818.4 432 L 621.6 432 C 613.92 432 612 430.08 612 422.4 L 612 369.6 C 612 361.92 613.92 360 621.6 360 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(618 366) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="720" y="400" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pay.csv</text>
-    <text x="720" y="424" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 585.6 348 L 782.4 348 C 790.08 348 792 349.92 792 357.6 L 792 410.4 C 792 418.08 790.08 420 782.4 420 L 585.6 420 C 577.92 420 576 418.08 576 410.4 L 576 357.6 C 576 349.92 577.92 348 585.6 348 Z" class="c-mask"/>
+    <path d="M 585.6 348 L 782.4 348 C 790.08 348 792 349.92 792 357.6 L 792 410.4 C 792 418.08 790.08 420 782.4 420 L 585.6 420 C 577.92 420 576 418.08 576 410.4 L 576 357.6 C 576 349.92 577.92 348 585.6 348 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 354) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="684" y="388" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pay.csv</text>
+    <text x="684" y="412" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-oaths" data-node-id="oaths" data-node-label="oaths-and-articles.pdf" data-node-kind="database" tabindex="0">
     <title>oaths-and-articles.pdf · [File]</title>
-    <path d="M 621.6 456 L 818.4 456 C 826.08 456 828 457.92 828 465.6 L 828 518.4 C 828 526.08 826.08 528 818.4 528 L 621.6 528 C 613.92 528 612 526.08 612 518.4 L 612 465.6 C 612 457.92 613.92 456 621.6 456 Z" class="c-mask"/>
-    <path d="M 621.6 456 L 818.4 456 C 826.08 456 828 457.92 828 465.6 L 828 518.4 C 828 526.08 826.08 528 818.4 528 L 621.6 528 C 613.92 528 612 526.08 612 518.4 L 612 465.6 C 612 457.92 613.92 456 621.6 456 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(618 462) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="720" y="496" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">oaths-and-articles.pdf</text>
-    <text x="720" y="520" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 585.6 444 L 782.4 444 C 790.08 444 792 445.92 792 453.6 L 792 506.4 C 792 514.08 790.08 516 782.4 516 L 585.6 516 C 577.92 516 576 514.08 576 506.4 L 576 453.6 C 576 445.92 577.92 444 585.6 444 Z" class="c-mask"/>
+    <path d="M 585.6 444 L 782.4 444 C 790.08 444 792 445.92 792 453.6 L 792 506.4 C 792 514.08 790.08 516 782.4 516 L 585.6 516 C 577.92 516 576 514.08 576 506.4 L 576 453.6 C 576 445.92 577.92 444 585.6 444 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 450) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="684" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">oaths-and-articles.pdf</text>
+    <text x="684" y="508" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-leave" data-node-id="leave" data-node-label="shore-leave.txt" data-node-kind="database" tabindex="0">
     <title>shore-leave.txt · [File]</title>
-    <path d="M 621.6 552 L 818.4 552 C 826.08 552 828 553.92 828 561.6 L 828 614.4 C 828 622.08 826.08 624 818.4 624 L 621.6 624 C 613.92 624 612 622.08 612 614.4 L 612 561.6 C 612 553.92 613.92 552 621.6 552 Z" class="c-mask"/>
-    <path d="M 621.6 552 L 818.4 552 C 826.08 552 828 553.92 828 561.6 L 828 614.4 C 828 622.08 826.08 624 818.4 624 L 621.6 624 C 613.92 624 612 622.08 612 614.4 L 612 561.6 C 612 553.92 613.92 552 621.6 552 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(618 558) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="720" y="592" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">shore-leave.txt</text>
-    <text x="720" y="616" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 585.6 540 L 782.4 540 C 790.08 540 792 541.92 792 549.6 L 792 602.4 C 792 610.08 790.08 612 782.4 612 L 585.6 612 C 577.92 612 576 610.08 576 602.4 L 576 549.6 C 576 541.92 577.92 540 585.6 540 Z" class="c-mask"/>
+    <path d="M 585.6 540 L 782.4 540 C 790.08 540 792 541.92 792 549.6 L 792 602.4 C 792 610.08 790.08 612 782.4 612 L 585.6 612 C 577.92 612 576 610.08 576 602.4 L 576 549.6 C 576 541.92 577.92 540 585.6 540 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 546) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="684" y="580" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">shore-leave.txt</text>
+    <text x="684" y="604" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-printer" data-node-id="printer" data-node-label="Print shop" data-node-kind="external" tabindex="0">
     <title>Print shop · binds the yearbook</title>
-    <path d="M 357.6 456 L 554.4 456 C 562.08 456 564 457.92 564 465.6 L 564 518.4 C 564 526.08 562.08 528 554.4 528 L 357.6 528 C 349.92 528 348 526.08 348 518.4 L 348 465.6 C 348 457.92 349.92 456 357.6 456 Z" class="c-mask"/>
-    <path d="M 357.6 456 L 554.4 456 C 562.08 456 564 457.92 564 465.6 L 564 518.4 C 564 526.08 562.08 528 554.4 528 L 357.6 528 C 349.92 528 348 526.08 348 518.4 L 348 465.6 C 348 457.92 349.92 456 357.6 456 Z" class="c-external" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(354 462) scale(0.69)"><rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/><path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/></g>
-    <text x="456" y="482.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Print shop</text>
-    <text x="456" y="497" class="t-muted" font-size="9" text-anchor="middle">binds the yearbook</text>
+    <path d="M 333.6 444 L 530.4 444 C 538.08 444 540 445.92 540 453.6 L 540 506.4 C 540 514.08 538.08 516 530.4 516 L 333.6 516 C 325.92 516 324 514.08 324 506.4 L 324 453.6 C 324 445.92 325.92 444 333.6 444 Z" class="c-mask"/>
+    <path d="M 333.6 444 L 530.4 444 C 538.08 444 540 445.92 540 453.6 L 540 506.4 C 540 514.08 538.08 516 530.4 516 L 333.6 516 C 325.92 516 324 514.08 324 506.4 L 324 453.6 C 324 445.92 325.92 444 333.6 444 Z" class="c-external" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(330 450) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
+    <text x="432" y="470.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Print shop</text>
+    <text x="432" y="485" class="t-muted" font-size="9" text-anchor="middle">binds the yearbook</text>
   </g>
   </g>
   <!-- Relation labels -->
   <g>
-  <g data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps"><rect x="129.5" y="107" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="146.5" y="117" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
-  <g data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps"><rect x="417.5" y="89" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="434.5" y="99" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
-  <g data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps"><rect x="567.25" y="41.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="584.25" y="51.5" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
-  <g data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends"><rect x="308" y="496.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="325" y="506.5" class="t-muted" font-size="8" text-anchor="middle">sends</text></g>
+  <g data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps"><rect x="117.5" y="136" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="134.5" y="146" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  <g data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps"><rect x="393.5" y="136" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="410.5" y="146" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  <g data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps"><rect x="537.25" y="101.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="554.25" y="111.5" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  <g data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends"><rect x="284" y="484.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="301" y="494.5" class="t-muted" font-size="8" text-anchor="middle">sends</text></g>
   </g>
   <!-- Frame titles -->
   <g>
   
   </g>
   <g data-legend="">
-    <text x="24" y="664" class="t-primary" font-size="12" font-weight="650">Legend</text>
-    <g data-legend-semantic-kind="backend"><rect x="24" y="675" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="48" y="684" class="t-muted" font-size="10" font-weight="500">Service</text></g>
-    <g data-legend-semantic-kind="database"><rect x="108" y="675" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="132" y="684" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
-    <g data-legend-semantic-kind="cloud"><rect x="192" y="675" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/><text x="216" y="684" class="t-muted" font-size="10" font-weight="500">Layer</text></g>
-    <g data-legend-semantic-kind="external"><rect x="263" y="675" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/><text x="287" y="684" class="t-muted" font-size="10" font-weight="500">External</text></g>
+    <text x="24" y="652" class="t-primary" font-size="12" font-weight="650">Legend</text>
+    <g data-legend-semantic-kind="backend"><rect x="24" y="663" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="48" y="672" class="t-muted" font-size="10" font-weight="500">Service</text></g>
+    <g data-legend-semantic-kind="database"><rect x="108" y="663" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="132" y="672" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
+    <g data-legend-semantic-kind="cloud"><rect x="192" y="663" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/><text x="216" y="672" class="t-muted" font-size="10" font-weight="500">Layer</text></g>
+    <g data-legend-semantic-kind="external"><rect x="263" y="663" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/><text x="287" y="672" class="t-muted" font-size="10" font-weight="500">External</text></g>
   </g>
   <script><![CDATA[
 (function () {
@@ -443,8 +439,36 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
   function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
   function mark(el, name) { if (el) el.setAttribute(name, ''); }
+  // Glow of a line. The filters in <defs> are sized by the bounding box of the element, and a straight line has a
+  // zero-height one, so a line gets a copy of the filter with a region of its own: the line's box in user units with
+  // a margin for the blur. WebKit stops drawing an element whose filter region is above about 16 million device
+  // pixels, so a region that large — a long line on a diagram that fills a large window — gets no glow.
+  var GLOW_MARGIN = 16;
+  var GLOW_PIXELS = 12e6;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glows = 0;
+  function glow(el, name) {
+    var base = svg.querySelector('#' + name);
+    if (!base || !el || !el.getBBox) return;
+    var box = el.getBBox();
+    var ctm = el.getScreenCTM && el.getScreenCTM();
+    var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+    var width = box.width + 2 * GLOW_MARGIN;
+    var height = box.height + 2 * GLOW_MARGIN;
+    if (width * scale * height * scale > GLOW_PIXELS) return;
+    var filter = base.cloneNode(true);
+    filter.setAttribute('id', name + '-line-' + (++glows));
+    filter.setAttribute('data-hover-glow', '');
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', box.x - GLOW_MARGIN);
+    filter.setAttribute('y', box.y - GLOW_MARGIN);
+    filter.setAttribute('width', width);
+    filter.setAttribute('height', height);
+    base.parentNode.appendChild(filter);
+    el.style.filter = 'url(#' + filter.getAttribute('id') + ')';
+  }
   // A copy of the relation line over the diagram with a running dot: path length 1, animation via styles.
-  function flow(layer, cls, edgeId, direction) {
+  function flow(layer, cls, edgeId, direction, glowName) {
     var path = edgePath(edgeId);
     if (!path) return;
     var copy = document.createElementNS(NS, 'path');
@@ -455,6 +479,8 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
     if (direction) copy.setAttribute('data-direction', direction);
     if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
     layer.appendChild(copy);
+    // No glow without motion: the line stands still as a whole and is drawn pale.
+    if (glowName && !still) glow(copy, glowName);
   }
   function overlay(cls) {
     var g = document.createElementNS(NS, 'g');
@@ -466,11 +492,12 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   function clear() {
     current = null;
     ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+    all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
     ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
-    all('[data-hover-overlay]').forEach(function (el) { el.remove(); });
+    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) { el.remove(); });
   }
   function focusNode(id) {
     mark(svg, 'data-focus-active');
@@ -488,7 +515,8 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
       var edgeId = el.getAttribute('data-edge-id');
       if (seen[edgeId]) return;
       seen[edgeId] = true;
-      flow(layer, 'semantic-lens-flow', edgeId, from === id ? 'out' : 'in');
+      var out = from === id;
+      flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
     });
   }
   function focusEdge(id) {
@@ -496,14 +524,18 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
     mark(svg, 'data-relationship-preview-active');
     var path = edgePath(id);
     if (!path) return;
-    all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+    var linked = path.hasAttribute('data-has-link');
+    all('[data-edge-id="' + id + '"]').forEach(function (el) {
+      mark(el, 'data-relationship-preview');
+      if (linked && el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+    });
     var from = nodeEl(path.getAttribute('data-edge-from'));
     var to = nodeEl(path.getAttribute('data-edge-to'));
     mark(from, 'data-relationship-preview-node');
     mark(from, 'data-relationship-preview-source');
     mark(to, 'data-relationship-preview-node');
     mark(to, 'data-relationship-preview-target');
-    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id);
+    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id, null, linked ? 'glow-emphasis-4' : null);
   }
   // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.
   function target(el) {

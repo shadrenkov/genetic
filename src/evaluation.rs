@@ -303,7 +303,16 @@ pub fn evaluate_within<'a>(
     let sizes = context.sizes;
     let settings = context.settings;
     // Fan blocks: geometry and spine room in corridors before the grid is built.
-    let fan_plan = plan_fan_blocks(graph, genes, sizes, settings);
+    let mut fan_plan = plan_fan_blocks(graph, genes, sizes, settings);
+    if settings.routing.strict_sides && !graph.strict_fans.is_empty() {
+        let (columns, rows) = crate::flows::strict_trunk_needs(graph, genes, sizes.port_straight);
+        for (needs, trunks) in [(&mut fan_plan.column_corridor_rails, columns), (&mut fan_plan.row_corridor_rails, rows)] {
+            for (corridor, rails) in trunks {
+                let need = needs.entry(corridor).or_insert(0);
+                *need = (*need).max(rails);
+            }
+        }
+    }
     let label_needs = label_corridor_needs(graph, genes, sizes, settings, &fan_plan.blocks);
     let needs = CorridorNeeds {
         fan_column_rails: &fan_plan.column_corridor_rails,
@@ -385,7 +394,13 @@ pub fn evaluate_within<'a>(
                 }
             }
             RoutingUnit::Edge(edge) => {
-                let avoided = genes.avoided_sides.get(edge);
+                // A relation of a strict fan keeps the fan's sides: they outrank the sides the search forbids.
+                let strict = if settings.routing.strict_sides {
+                    crate::flows::strict_avoided_sides(graph, genes, *edge)
+                } else {
+                    None
+                };
+                let avoided = strict.as_ref().or_else(|| genes.avoided_sides.get(edge));
                 if parent.is_some() && !changed.contains(edge) {
                     stats::add(&stats::KEPT, 1);
                 }
@@ -419,11 +434,12 @@ pub fn evaluate_within<'a>(
                         },
                     )
                     .or_else(|| {
-                        route_by_hubs(&mut router, &hubs, &mut usage, *edge, avoided, tries)
+                        route_by_hubs(&mut router, &hubs, &mut usage, *edge, avoided, strict.is_some(), tries)
                     })
                     .or_else(|| {
-                        avoided.and_then(|_| {
-                            route_by_hubs(&mut router, &hubs, &mut usage, *edge, None, tries)
+                        // The sides of a strict fan are a rule, not a wish: no route by other sides.
+                        avoided.filter(|_| strict.is_none()).and_then(|_| {
+                            route_by_hubs(&mut router, &hubs, &mut usage, *edge, None, strict.is_some(), tries)
                         })
                     });
                 if path.is_none() {
@@ -520,6 +536,7 @@ fn route_by_hubs(
     usage: &mut HubUsage,
     edge: usize,
     avoided: Option<&AvoidedSides>,
+    own_trunk: bool,
     tries: usize,
 ) -> Option<HubPath> {
     let data = &router.graph().edges[edge];
@@ -529,6 +546,7 @@ fn route_by_hubs(
         outgoing: true,
         target: HubTarget::Node(data.target),
         avoided,
+        own_trunk,
     };
     let mut closed = HashSet::new();
     for _ in 0..tries.max(1) {
@@ -580,6 +598,7 @@ fn trunk_by_hubs(
         outgoing: goal.outgoing,
         target: HubTarget::Hubs(target_hubs),
         avoided: None,
+        own_trunk: false,
     };
     let mut closed = HashSet::new();
     for _ in 0..tries.max(1) {

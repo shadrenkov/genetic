@@ -161,7 +161,8 @@ fn check_frames(graph: &DiagramGraph, sizes: &RailSizes, failures: &mut Vec<Stri
     }
 }
 
-/// Routes of the initial placements are orthogonal and end on the sides of their nodes; an unchanged child
+/// Routes of the initial placements are orthogonal and end on the sides of their nodes, the relations of strict
+/// fans on the fans' sides; an unchanged child
 /// repeats the score; the hubs of the first placement cover the grid except the nodes.
 fn check_routes_and_hubs(graph: &DiagramGraph, sizes: &RailSizes, settings: &Settings, failures: &mut Vec<String>) {
     let context = EvaluationContext::new(graph, sizes, settings);
@@ -176,6 +177,13 @@ fn check_routes_and_hubs(graph: &DiagramGraph, sizes: &RailSizes, settings: &Set
             let edge = &graph.edges[route.edge];
             if route.points.windows(2).any(|pair| pair[0].0 != pair[1].0 && pair[0].1 != pair[1].1) {
                 failures.push(format!("seed {seed}: diagonal segment in relation {}", edge.id));
+            }
+            // A relation of a strict fan leaves and enters by the fan's sides.
+            if settings.routing.strict_sides
+                && let Some(avoided) = crate::flows::strict_avoided_sides(graph, &genes, route.edge)
+                && (avoided.outgoing.contains(&route.source_side) || avoided.incoming.contains(&route.target_side))
+            {
+                failures.push(format!("seed {seed}: relation {} of a strict fan is off the fan's sides", edge.id));
             }
             for (point, node) in [(route.points[0], edge.source), (*route.points.last().unwrap(), edge.target)] {
                 let node_box = grid.node_boxes[node];

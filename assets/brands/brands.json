@@ -172,6 +172,14 @@
     "Temporalio",
     "temporalio"
    ]
+  },
+  {
+   "icon": "nginx",
+   "file": "nginx.svg",
+   "keywords": [
+    "NGINX",
+    "Nginx"
+   ]
   }
  ]
 }

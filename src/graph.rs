@@ -96,6 +96,10 @@ pub struct DiagramGraph {
     pub rigid_groups: Vec<crate::flows::RigidGroup>,
     /// Rigid group of each node, if it stands in a strict flow.
     pub rigid_of_node: Vec<Option<usize>>,
+    /// Relations of one node with several items of one strict flow: they keep one side of the items.
+    pub strict_fans: Vec<crate::flows::StrictFan>,
+    /// Strict fan of each relation, if it stands in one.
+    pub strict_fan_of_edge: Vec<Option<usize>>,
     /// Temporary fan candidates: relations of one node in one direction outside fans whose other ends may stand
     /// as a block. Only the initial placement uses them; routing and score do not see them.
     pub free_fans: Vec<Fan>,
@@ -261,23 +265,6 @@ impl DiagramGraph {
         for &component in &components {
             component_sizes[component] += 1;
         }
-        let flows = spec
-            .flows
-            .iter()
-            .map(|flow| crate::flows::Flow {
-                id: flow.id.clone(),
-                kind: crate::flows::FlowKind::parse(&flow.kind).expect("kind is validated"),
-                items: flow
-                    .items
-                    .iter()
-                    .map(|item| match node_index.get(item.as_str()) {
-                        Some(&node) => crate::flows::FlowItem::Node(node),
-                        None => crate::flows::FlowItem::Container(container_index[item.as_str()]),
-                    })
-                    .collect(),
-                same_size: flow.same_size,
-            })
-            .collect();
         let mut rigid_of_node = vec![None; node_count];
         let rigid_groups: Vec<crate::flows::RigidGroup> = crate::flows::unfold_strict(&spec.flows)?
             .into_iter()
@@ -297,7 +284,73 @@ impl DiagramGraph {
                 }
             })
             .collect();
+        let flows: Vec<crate::flows::Flow> = spec
+            .flows
+            .iter()
+            .map(|flow| {
+                let kind = crate::flows::FlowKind::parse(&flow.kind).expect("kind is validated");
+                let items: Vec<crate::flows::FlowItem> = flow
+                    .items
+                    .iter()
+                    .map(|item| match node_index.get(item.as_str()) {
+                        Some(&node) => crate::flows::FlowItem::Node(node),
+                        None => crate::flows::FlowItem::Container(container_index[item.as_str()]),
+                    })
+                    .collect();
+                // The line of a strict flow, read from the cells of its rigid group.
+                let along: Vec<i32> = if kind.is_strict() {
+                    items
+                        .iter()
+                        .filter_map(|item| match *item {
+                            crate::flows::FlowItem::Node(node) => rigid_of_node[node].map(|group| {
+                                let group: &crate::flows::RigidGroup = &rigid_groups[group];
+                                let place = group.nodes.iter().position(|&other| other == node).expect("node of the group");
+                                if kind == crate::flows::FlowKind::Column { group.cells[place].0 } else { group.cells[place].1 }
+                            }),
+                            crate::flows::FlowItem::Container(_) => None,
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                crate::flows::Flow {
+                    id: flow.id.clone(),
+                    kind,
+                    offsets: along.iter().map(|cell| cell - along[0]).collect(),
+                    items,
+                    same_size: flow.same_size,
+                }
+            })
+            .collect();
+        // Strict fans: the relations of one node with two or more items of one strict flow. A relation joins the
+        // first such flow in spec order.
+        let mut strict_fans: Vec<crate::flows::StrictFan> = Vec::new();
+        let mut strict_fan_of_edge: Vec<Option<usize>> = vec![None; edges.len()];
+        for (flow_index, flow) in flows.iter().enumerate() {
+            if !flow.kind.is_strict() {
+                continue;
+            }
+            let on_line = |node: usize| flow.items.contains(&crate::flows::FlowItem::Node(node));
+            for node in 0..node_count {
+                let fan_edges: Vec<usize> = (0..edges.len())
+                    .filter(|&edge| strict_fan_of_edge[edge].is_none())
+                    .filter(|&edge| {
+                        let (source, target) = (edges[edge].source, edges[edge].target);
+                        (source == node && target != node && on_line(target)) || (target == node && source != node && on_line(source))
+                    })
+                    .collect();
+                if fan_edges.len() < 2 {
+                    continue;
+                }
+                for &edge in &fan_edges {
+                    strict_fan_of_edge[edge] = Some(strict_fans.len());
+                }
+                strict_fans.push(crate::flows::StrictFan { node, flow: flow_index, edges: fan_edges });
+            }
+        }
         Ok(DiagramGraph {
+            strict_fans,
+            strict_fan_of_edge,
             flows,
             rigid_groups,
             rigid_of_node,
@@ -313,6 +366,20 @@ impl DiagramGraph {
             has_primary_edges,
             free_fans,
         })
+    }
+
+    /// The relations of every strict fan become one group of lines: they share a trunk and fork from it, as the
+    /// relations of a fan do.
+    pub fn join_strict_fans(&mut self) {
+        for fan in &self.strict_fans {
+            let group = self.edges[fan.edges[0]].group;
+            let joined: Vec<u32> = fan.edges.iter().map(|&edge| self.edges[edge].group).collect();
+            for edge in &mut self.edges {
+                if joined.contains(&edge.group) {
+                    edge.group = group;
+                }
+            }
+        }
     }
 
     /// Two relations join the same pair of nodes, in either direction.

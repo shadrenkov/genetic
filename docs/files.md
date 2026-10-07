@@ -55,7 +55,7 @@ Stages run in order; each reads the previous one's output and knows nothing of t
 |---|---|
 | `evolution.rs` | `search_layout`: seeding, lineages, generations, selection, twin rule, death, stop, winner; `offspring` — directed and random moves of one child; the leaders' probe; `chain_descent`; `SearchTrace`, `SearchStats`. |
 | `placement.rs` | `initial_placement`; `placement_is_valid`, `placement_is_valid_among`; `accept` (valid or repaired child); `squeeze_empty_lines`. |
-| `flows.rs` | Flow kinds, item rectangles, order check, `same_size` stretching (`container_rects`), size differences, gaps, repair. |
+| `flows.rs` | Flow kinds, unfolding of strict flows into rigid groups, item rectangles, order check, `same_size` stretching (`container_rects`), size differences, gaps, repair; strict fans: their sides and the room of their trunks. |
 | `defects.rs` | The defect table `DEFECTS`: score terms, defect kind and case, culprits, main move and fallbacks with reasons; the search's choice of defects (`search_defects`) and of a move (`move_chances`, `pick_move`); the table as text and JSON. Test: every row has one main move. |
 | `mutations.rs` | All moves: directed `move_unit`, `reroute`, `place_fan`, `compact`; random `swap_containers`, `change_flow_kind`; `apply_mutation` — a table move on a defect. |
 | `previous.rs` | Carrying a previous layout onto a new spec by names. |

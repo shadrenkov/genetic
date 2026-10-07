@@ -786,14 +786,17 @@ fn arrow_markers() -> String {
 
 /// Highlight glow via SVG filters: Safari does not draw CSS drop-shadow on elements inside SVG.
 /// Name is glow-<colour>-<radius>, radius as in Archify's drop-shadow, blur is half the radius.
-/// The filter region is the whole canvas: a straight relation has a zero-height bounding box.
+/// The filter region is the element's bounding box with margins for the blur: a node, a frame title, a relation
+/// label. A region of the whole canvas is not used: WebKit stops drawing an element whose filter region is above
+/// about 16 million device pixels — a diagram opened on the whole of a large window. A line cannot take these
+/// filters — a straight relation has a zero-height bounding box; `hover.js` gives a line a filter of its own.
 fn glow_filters() -> String {
-    [("frontend", 3), ("frontend", 7), ("frontend", 10), ("database", 3), ("database", 7), ("emphasis", 4), ("emphasis", 5), ("dim", 2)]
+    [("frontend", 3), ("frontend", 7), ("frontend", 10), ("database", 3), ("database", 7), ("emphasis", 4), ("emphasis", 5)]
         .iter()
         .map(|(color, radius)| {
             let deviation = number(*radius as f64 / 2.0);
             format!(
-                r#"<filter id="glow-{color}-{radius}" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="{deviation}" result="blur"/><feFlood class="glow-{color}"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>"#
+                r#"<filter id="glow-{color}-{radius}" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="{deviation}" result="blur"/><feFlood class="glow-{color}"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>"#
             )
         })
         .collect::<Vec<_>>()

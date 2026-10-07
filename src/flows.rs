@@ -22,8 +22,6 @@ pub enum FlowKind {
     TopToBottom,
     /// To the right or below, but never to the left or above.
     LeftToRightTopToBottom,
-    /// To the right in the same rows, or in any row below.
-    RowByRow,
     /// The search picks the kind: a flow gene.
     Auto,
     /// Strict: every next item stands in the next cell below, in the same column.
@@ -33,11 +31,10 @@ pub enum FlowKind {
 }
 
 /// Kinds `auto` chooses from.
-pub const CONCRETE_KINDS: [FlowKind; 4] = [
+pub const CONCRETE_KINDS: [FlowKind; 3] = [
     FlowKind::LeftToRight,
     FlowKind::TopToBottom,
     FlowKind::LeftToRightTopToBottom,
-    FlowKind::RowByRow,
 ];
 
 impl FlowKind {
@@ -46,7 +43,6 @@ impl FlowKind {
             "left-to-right" => FlowKind::LeftToRight,
             "top-to-bottom" => FlowKind::TopToBottom,
             "left-to-right-top-to-bottom" => FlowKind::LeftToRightTopToBottom,
-            "row-by-row" => FlowKind::RowByRow,
             "auto" => FlowKind::Auto,
             "column" => FlowKind::Column,
             "row" => FlowKind::Row,
@@ -59,7 +55,6 @@ impl FlowKind {
             FlowKind::LeftToRight => "left-to-right",
             FlowKind::TopToBottom => "top-to-bottom",
             FlowKind::LeftToRightTopToBottom => "left-to-right-top-to-bottom",
-            FlowKind::RowByRow => "row-by-row",
             FlowKind::Auto => "auto",
             FlowKind::Column => "column",
             FlowKind::Row => "row",
@@ -74,7 +69,7 @@ impl FlowKind {
 
 /// Kind names for the error about an unknown kind.
 pub const KIND_NAMES: &str =
-    "left-to-right, top-to-bottom, left-to-right-top-to-bottom, row-by-row, auto, column, row";
+    "left-to-right, top-to-bottom, left-to-right-top-to-bottom, auto, column, row";
 
 /// A rigid group: nodes joined by strict flows that share items. The cells of its nodes relative to the top-left
 /// corner of the group are fixed by the spec; a layout may only move the group as a whole.
@@ -102,7 +97,11 @@ pub struct UnfoldedGroup {
 /// only when there is none — the first one with any item placed.
 /// The cells do not depend on that order; the order decides the order of the nodes and the flow an error names.
 ///
-/// Errors: a cycle of strict flows, one item with two different cells, two items in one cell.
+/// Every item stands in the next cell of its line. When such cells collide and the flows of the group form a
+/// tree, the flows give way to what hangs on their items (`unfold_tree`).
+///
+/// Errors: a cycle of strict flows, one item with two different cells, two items in one cell, two flows of one
+/// kind from one item, a flow from the middle of a flow of its kind.
 pub fn unfold_strict(flows: &[crate::spec::SpecFlow]) -> Result<Vec<UnfoldedGroup>, String> {
     let strict: Vec<(usize, FlowKind)> = flows
         .iter()
@@ -141,77 +140,226 @@ pub fn unfold_strict(flows: &[crate::spec::SpecFlow]) -> Result<Vec<UnfoldedGrou
             next += 1;
         }
         members.sort_unstable();
-        // The root: a flow whose first item belongs to no other strict flow; among them, or among all when
-        // there is none, the one the most other flows start from; then the first in spec order.
-        let anchored = |flow: usize| flows_of_item[flows[flow].items[0].as_str()].len() > 1;
-        let children = |flow: usize| {
-            members
-                .iter()
-                .filter(|&&other| other != flow && flows[flow].items.contains(&flows[other].items[0]))
-                .count()
-        };
-        let free: Vec<usize> = members.iter().copied().filter(|&flow| !anchored(flow)).collect();
-        let candidates = if free.is_empty() { &members } else { &free };
-        let most = candidates.iter().map(|&flow| children(flow)).max().unwrap_or(0);
-        let root = candidates.iter().copied().find(|&flow| children(flow) == most).unwrap_or(members[0]);
-        // Cell and the flow that gave it, by item; items in the order they were placed.
-        let mut cell_of: HashMap<&str, ((i32, i32), usize)> = HashMap::new();
-        let mut item_at: HashMap<(i32, i32), (&str, usize)> = HashMap::new();
-        let mut order: Vec<&str> = Vec::new();
-        let mut pending: Vec<usize> = members.clone();
-        let mut current = Some(root);
-        while let Some(flow) = current {
-            pending.retain(|&other| other != flow);
+        for &flow in &members {
             done.insert(flow);
-            let items = &flows[flow].items;
-            let anchor = items.iter().position(|item| cell_of.contains_key(item.as_str()));
-            let (anchor_position, anchor_cell) = match anchor {
-                Some(position) => (position as i32, cell_of[items[position].as_str()].0),
-                None => (0, (0, 0)),
-            };
-            for (position, item) in items.iter().enumerate() {
-                let step = position as i32 - anchor_position;
-                let cell = match kind_of_flow[&flow] {
-                    FlowKind::Column => (anchor_cell.0 + step, anchor_cell.1),
-                    _ => (anchor_cell.0, anchor_cell.1 + step),
-                };
-                if let Some(&(known, other)) = cell_of.get(item.as_str()) {
-                    if known != cell {
-                        return Err(format!(
-                            "strict flows {} and {}: item {item} gets two cells, row {} column {} and row {} column {}, relative to {}",
-                            flows[other].id, flows[flow].id, known.0, known.1, cell.0, cell.1, flows[root].items[0]
-                        ));
-                    }
-                    continue;
-                }
-                if let Some(&(occupant, other)) = item_at.get(&cell) {
-                    return Err(format!(
-                        "strict flows {} and {}: items {occupant} and {item} take one cell",
-                        flows[other].id, flows[flow].id
-                    ));
-                }
-                cell_of.insert(item.as_str(), (cell, flow));
-                item_at.insert(cell, (item.as_str(), flow));
-                order.push(item.as_str());
-            }
-            let placed_first = |flow: &&usize| cell_of.contains_key(flows[**flow].items[0].as_str());
-            let placed_any =
-                |flow: &&usize| flows[**flow].items.iter().any(|item| cell_of.contains_key(item.as_str()));
-            current = pending.iter().find(placed_first).or_else(|| pending.iter().find(placed_any)).copied();
         }
-        let top = order.iter().map(|item| cell_of[item].0.0).min().unwrap_or(0);
-        let left = order.iter().map(|item| cell_of[item].0.1).min().unwrap_or(0);
-        groups.push(UnfoldedGroup {
-            cells: order
-                .iter()
-                .map(|item| {
-                    let (row, column) = cell_of[item].0;
-                    (item.to_string(), row - top, column - left)
-                })
-                .collect(),
-        });
+        let cells = match unfold_tight(flows, &members, &kind_of_flow, &flows_of_item) {
+            Ok(cells) => cells,
+            // The tight cells collide: a tree of flows spreads, anything else is an error.
+            Err(error) => match unfold_tree(flows, &members, &kind_of_flow) {
+                Some(spread) => spread?,
+                None => return Err(error),
+            },
+        };
+        groups.push(UnfoldedGroup { cells });
     }
     Ok(groups)
+}
+
+/// Cells of one group with every item in the next cell of its line: the root flow from cell (0, 0), then the
+/// flows hanging on placed items. Errors: one item with two different cells, two items in one cell.
+fn unfold_tight(
+    flows: &[crate::spec::SpecFlow],
+    members: &[usize],
+    kind_of_flow: &HashMap<usize, FlowKind>,
+    flows_of_item: &HashMap<&str, Vec<usize>>,
+) -> Result<Vec<(String, i32, i32)>, String> {
+    // The root: a flow whose first item belongs to no other strict flow; among them, or among all when
+    // there is none, the one the most other flows start from; then the first in spec order.
+    let anchored = |flow: usize| flows_of_item[flows[flow].items[0].as_str()].len() > 1;
+    let children = |flow: usize| {
+        members
+            .iter()
+            .filter(|&&other| other != flow && flows[flow].items.contains(&flows[other].items[0]))
+            .count()
+    };
+    let free: Vec<usize> = members.iter().copied().filter(|&flow| !anchored(flow)).collect();
+    let candidates = if free.is_empty() { members } else { &free[..] };
+    let most = candidates.iter().map(|&flow| children(flow)).max().unwrap_or(0);
+    let root = candidates.iter().copied().find(|&flow| children(flow) == most).unwrap_or(members[0]);
+    // Cell and the flow that gave it, by item; items in the order they were placed.
+    let mut cell_of: HashMap<&str, ((i32, i32), usize)> = HashMap::new();
+    let mut item_at: HashMap<(i32, i32), (&str, usize)> = HashMap::new();
+    let mut order: Vec<&str> = Vec::new();
+    let mut pending: Vec<usize> = members.to_vec();
+    let mut current = Some(root);
+    while let Some(flow) = current {
+        pending.retain(|&other| other != flow);
+        let items = &flows[flow].items;
+        let anchor = items.iter().position(|item| cell_of.contains_key(item.as_str()));
+        let (anchor_position, anchor_cell) = match anchor {
+            Some(position) => (position as i32, cell_of[items[position].as_str()].0),
+            None => (0, (0, 0)),
+        };
+        for (position, item) in items.iter().enumerate() {
+            let step = position as i32 - anchor_position;
+            let cell = match kind_of_flow[&flow] {
+                FlowKind::Column => (anchor_cell.0 + step, anchor_cell.1),
+                _ => (anchor_cell.0, anchor_cell.1 + step),
+            };
+            if let Some(&(known, other)) = cell_of.get(item.as_str()) {
+                if known != cell {
+                    return Err(format!(
+                        "strict flows {} and {}: item {item} gets two cells, row {} column {} and row {} column {}, relative to {}",
+                        flows[other].id, flows[flow].id, known.0, known.1, cell.0, cell.1, flows[root].items[0]
+                    ));
+                }
+                continue;
+            }
+            if let Some(&(occupant, other)) = item_at.get(&cell) {
+                return Err(format!(
+                    "strict flows {} and {}: items {occupant} and {item} take one cell",
+                    flows[other].id, flows[flow].id
+                ));
+            }
+            cell_of.insert(item.as_str(), (cell, flow));
+            item_at.insert(cell, (item.as_str(), flow));
+            order.push(item.as_str());
+        }
+        let placed_first = |flow: &&usize| cell_of.contains_key(flows[**flow].items[0].as_str());
+        let placed_any =
+            |flow: &&usize| flows[**flow].items.iter().any(|item| cell_of.contains_key(item.as_str()));
+        current = pending.iter().find(placed_first).or_else(|| pending.iter().find(placed_any)).copied();
+    }
+    let top = order.iter().map(|item| cell_of[item].0.0).min().unwrap_or(0);
+    let left = order.iter().map(|item| cell_of[item].0.1).min().unwrap_or(0);
+    Ok(order
+        .iter()
+        .map(|item| {
+            let (row, column) = cell_of[item].0;
+            (item.to_string(), row - top, column - left)
+        })
+        .collect())
+}
+
+/// Cells of an item with everything that hangs on it, relative to the item, and their height and width.
+struct Body<'a> {
+    cells: Vec<(&'a str, i32, i32)>,
+    height: i32,
+    width: i32,
+}
+
+impl<'a> Body<'a> {
+    fn of(cells: Vec<(&'a str, i32, i32)>) -> Body<'a> {
+        Body {
+            height: cells.iter().map(|cell| cell.1).max().unwrap_or(0) + 1,
+            width: cells.iter().map(|cell| cell.2).max().unwrap_or(0) + 1,
+            cells,
+        }
+    }
+}
+
+/// Cells of one group whose flows form a tree: every flow starts from an item of another one, and no item
+/// follows another item in two flows. A flow gives way to what hangs on its items: every item takes the
+/// rectangle of everything hanging on it, and the next item stands right after that rectangle.
+///
+/// None — the flows are not a tree. Errors: two flows of one kind that start from one item, a flow that starts
+/// from the middle of a flow of its kind.
+fn unfold_tree(
+    flows: &[crate::spec::SpecFlow],
+    members: &[usize],
+    kind_of_flow: &HashMap<usize, FlowKind>,
+) -> Option<Result<Vec<(String, i32, i32)>, String>> {
+    // The flow an item follows another item in, and the flows that start from an item.
+    let mut line_of: HashMap<&str, usize> = HashMap::new();
+    let mut starts: HashMap<&str, Vec<usize>> = HashMap::new();
+    let mut items: Vec<&str> = Vec::new();
+    for &flow in members {
+        for (position, item) in flows[flow].items.iter().enumerate() {
+            if !items.contains(&item.as_str()) {
+                items.push(item.as_str());
+            }
+            if position == 0 {
+                starts.entry(item.as_str()).or_default().push(flow);
+            } else if line_of.insert(item.as_str(), flow).is_some() {
+                return None;
+            }
+        }
+    }
+    let mut roots = items.iter().filter(|&&item| !line_of.contains_key(item));
+    let (Some(&root), None) = (roots.next(), roots.next()) else {
+        return None;
+    };
+    let line_name = |flow: usize| if kind_of_flow[&flow] == FlowKind::Column { "column" } else { "row" };
+    for &item in &items {
+        let hanging = starts.get(item).map(Vec::as_slice).unwrap_or(&[]);
+        for (index, &flow) in hanging.iter().enumerate() {
+            let kind = kind_of_flow[&flow];
+            if let Some(&other) = hanging[..index].iter().find(|&&other| kind_of_flow[&other] == kind) {
+                return Some(Err(format!(
+                    "strict flows {} and {}: two {} flows start from item {item}",
+                    flows[other].id,
+                    flows[flow].id,
+                    line_name(flow)
+                )));
+            }
+            if let Some(&line) = line_of.get(item)
+                && kind_of_flow[&line] == kind
+                && flows[line].items.last().map(String::as_str) != Some(item)
+            {
+                return Some(Err(format!(
+                    "strict flows {} and {}: a {} flow starts from item {item} in the middle of another {} flow",
+                    flows[line].id,
+                    flows[flow].id,
+                    line_name(flow),
+                    line_name(flow)
+                )));
+            }
+        }
+    }
+    // The items of a flow after its first one, each with its body, the first of them `lead` cells along the line.
+    fn line<'a>(
+        flows: &'a [crate::spec::SpecFlow],
+        kind_of_flow: &HashMap<usize, FlowKind>,
+        starts: &HashMap<&'a str, Vec<usize>>,
+        flow: usize,
+        lead: i32,
+    ) -> Vec<(&'a str, i32, i32)> {
+        let kind = kind_of_flow[&flow];
+        let mut cells = Vec::new();
+        let mut position = lead;
+        for item in &flows[flow].items[1..] {
+            let body = body(flows, kind_of_flow, starts, item.as_str(), Some(kind));
+            for &(inner, row, column) in &body.cells {
+                cells.push(match kind {
+                    FlowKind::Column => (inner, row + position, column),
+                    _ => (inner, row, column + position),
+                });
+            }
+            position += if kind == FlowKind::Column { body.height } else { body.width };
+        }
+        cells
+    }
+    // An item with the row and the column that start from it. One of the two hangs on the item, in the next
+    // cell; the other is the level of the item and gives way to the rectangle of the hanging one. The flow that
+    // hangs continues the line the item came by; at the root, the level is the flow written first.
+    fn body<'a>(
+        flows: &'a [crate::spec::SpecFlow],
+        kind_of_flow: &HashMap<usize, FlowKind>,
+        starts: &HashMap<&'a str, Vec<usize>>,
+        item: &'a str,
+        came_by: Option<FlowKind>,
+    ) -> Body<'a> {
+        let mut hanging: Vec<usize> = starts.get(item).cloned().unwrap_or_default();
+        if let Some(kind) = came_by {
+            hanging.sort_by_key(|flow| kind_of_flow[flow] != kind);
+        } else {
+            hanging.reverse();
+        }
+        let mut cells = vec![(item, 0, 0)];
+        for (index, &flow) in hanging.iter().enumerate() {
+            let taken = Body::of(cells.clone());
+            let lead = match kind_of_flow[&flow] {
+                _ if index == 0 => 1,
+                FlowKind::Column => taken.height,
+                _ => taken.width,
+            };
+            cells.extend(line(flows, kind_of_flow, starts, flow, lead));
+        }
+        Body::of(cells)
+    }
+    let group = body(flows, kind_of_flow, &starts, root, None);
+    Some(Ok(group.cells.iter().map(|&(item, row, column)| (item.to_string(), row, column)).collect()))
 }
 
 /// A cycle of strict flows: following the rows to the right, or the columns down, comes back to the same item.
@@ -274,6 +422,77 @@ pub struct Flow {
     pub kind: FlowKind,
     pub items: Vec<FlowItem>,
     pub same_size: bool,
+    /// Strict flows: the cell of every item along the line, counted from the first item. Items stand in
+    /// neighbouring cells unless the flow gives way to what hangs on them. Empty for the other kinds.
+    pub offsets: Vec<i32>,
+}
+
+/// A strict fan: the relations of one node with two or more items of one strict flow, in either direction.
+/// The node may be an item of the flow itself: the head of a column with relations to the items under it.
+#[derive(Debug, Clone)]
+pub struct StrictFan {
+    pub node: usize,
+    pub flow: usize,
+    pub edges: Vec<usize>,
+}
+
+/// The sides a strict fan keeps, by the cells of the layout: the side of the node and the one side of every item.
+/// Sides: 0 right, 1 bottom, 2 left, 3 top.
+///
+/// The trunk runs along the line of the flow: to the left of a column, above a row. A node on the line itself —
+/// in the column of a column, in the row of a row — leaves by the side of the trunk. A node off the line faces
+/// it, and the items turn to the node when it stands past the line: to the right of a column, below a row.
+pub fn strict_fan_sides(graph: &DiagramGraph, genes: &Genes, fan: &StrictFan) -> (usize, usize) {
+    let flow = &graph.flows[fan.flow];
+    let FlowItem::Node(first) = flow.items[0] else {
+        unreachable!("a strict flow takes nodes");
+    };
+    let (before, after, node, line) = match flow.kind {
+        FlowKind::Column => (2, 0, genes.column[fan.node], genes.column[first]),
+        _ => (3, 1, genes.row[fan.node], genes.row[first]),
+    };
+    match node.cmp(&line) {
+        std::cmp::Ordering::Equal => (before, before),
+        std::cmp::Ordering::Less => (after, before),
+        std::cmp::Ordering::Greater => (before, after),
+    }
+}
+
+/// Room the trunks of the strict fans need: corridor index → rails, between columns and between rows.
+/// The trunk runs in the corridor the items face, past the straight pieces of their ports and of the ports across
+/// the corridor, so the corridor holds both pieces and a rail between them.
+pub fn strict_trunk_needs(
+    graph: &DiagramGraph,
+    genes: &Genes,
+    port_straight: i32,
+) -> (HashMap<i32, i32>, HashMap<i32, i32>) {
+    let (mut columns, mut rows) = (HashMap::new(), HashMap::new());
+    for fan in &graph.strict_fans {
+        let (_, item_side) = strict_fan_sides(graph, genes, fan);
+        let FlowItem::Node(first) = graph.flows[fan.flow].items[0] else {
+            continue;
+        };
+        let (needs, corridor) = match item_side {
+            0 => (&mut columns, genes.column[first] + 1),
+            2 => (&mut columns, genes.column[first]),
+            1 => (&mut rows, genes.row[first] + 1),
+            _ => (&mut rows, genes.row[first]),
+        };
+        needs.insert(corridor, 2 * port_straight + 1);
+    }
+    (columns, rows)
+}
+
+/// The sides a relation of a strict fan must not take: every side but the fan's one, at each end.
+pub fn strict_avoided_sides(graph: &DiagramGraph, genes: &Genes, edge: usize) -> Option<crate::genes::AvoidedSides> {
+    let fan = &graph.strict_fans[graph.strict_fan_of_edge[edge]?];
+    let (node_side, item_side) = strict_fan_sides(graph, genes, fan);
+    let (source_side, target_side) =
+        if graph.edges[edge].source == fan.node { (node_side, item_side) } else { (item_side, node_side) };
+    Some(crate::genes::AvoidedSides {
+        outgoing: (0..4).filter(|&side| side != source_side).collect(),
+        incoming: (0..4).filter(|&side| side != target_side).collect(),
+    })
 }
 
 /// Flow kind in the layout: set by the spec or, for `auto`, chosen by the gene.
@@ -449,9 +668,6 @@ pub fn follows(kind: FlowKind, a: &CellRect, b: &CellRect) -> bool {
         FlowKind::LeftToRightTopToBottom => {
             (right && b.first_row >= a.first_row) || (below && b.first_column >= a.first_column)
         }
-        FlowKind::RowByRow => {
-            (right && b.first_row <= a.last_row && a.first_row <= b.last_row) || below
-        }
         FlowKind::Auto => right || below,
         FlowKind::Column | FlowKind::Row => follows_strictly(kind, a, b, 1),
     }
@@ -495,7 +711,7 @@ fn first_violation(
             // A strict flow counts the cells between placed items: the unplaced ones in between keep their cells.
             if let Some((previous_position, previous_rect)) = previous
                 && !(if kind.is_strict() {
-                    follows_strictly(kind, &previous_rect, &rect, (position - previous_position) as i32)
+                    follows_strictly(kind, &previous_rect, &rect, flow.offsets[position] - flow.offsets[previous_position])
                 } else {
                     follows(kind, &previous_rect, &rect)
                 })
@@ -556,7 +772,7 @@ fn span_distance(a_first: i32, a_last: i32, b_first: i32, b_last: i32) -> i32 {
 }
 
 /// Gap of b after a in cells: empty cells between them along the flow axis plus the offset across it.
-/// Adjacent and on one line — 0. A line break in `row-by-row` counts only empty rows.
+/// Adjacent and on one line — 0.
 pub fn gap(kind: FlowKind, a: &CellRect, b: &CellRect) -> i32 {
     let across_rows = span_distance(a.first_row, a.last_row, b.first_row, b.last_row);
     let across_columns =
@@ -566,8 +782,6 @@ pub fn gap(kind: FlowKind, a: &CellRect, b: &CellRect) -> i32 {
     match kind {
         FlowKind::LeftToRight | FlowKind::Row => horizontal,
         FlowKind::TopToBottom | FlowKind::Column => vertical,
-        FlowKind::RowByRow if across_rows == 0 => horizontal,
-        FlowKind::RowByRow => (across_rows - 1).max(0),
         _ => horizontal.min(vertical),
     }
 }
@@ -582,6 +796,10 @@ pub fn gaps(graph: &DiagramGraph, genes: &Genes) -> Vec<(usize, usize, usize, i3
     let mut out = Vec::new();
     for (index, flow) in graph.flows.iter().enumerate() {
         let kind = kind_of(graph, genes, index);
+        // A strict flow keeps the cells of its rigid group: the room it leaves for lower flows is not a gap.
+        if kind.is_strict() {
+            continue;
+        }
         for (position, pair) in flow.items.windows(2).enumerate() {
             let a = item_rect(pair[0], genes, &rects, &placed).expect("item is placed");
             let b = item_rect(pair[1], genes, &rects, &placed).expect("item is placed");
@@ -636,9 +854,8 @@ fn move_after(
                     genes.column[node] += width;
                 }
             }
-            // Row: left to right — unchanged; row by row and sector — not above a.
+            // Row: left to right — unchanged; sector — not above a.
             let row_shift = match kind {
-                FlowKind::RowByRow => a.first_row - b.first_row,
                 FlowKind::LeftToRightTopToBottom => (a.first_row - b.first_row).max(0),
                 _ => 0,
             };
@@ -806,9 +1023,6 @@ mod tests {
         assert!(follows(FlowKind::LeftToRightTopToBottom, &a, &below));
         assert!(!follows(FlowKind::LeftToRightTopToBottom, &a, &right_up));
         assert!(!follows(FlowKind::LeftToRightTopToBottom, &a, &below_left));
-        assert!(follows(FlowKind::RowByRow, &a, &right));
-        assert!(follows(FlowKind::RowByRow, &a, &below_left));
-        assert!(!follows(FlowKind::RowByRow, &a, &right_up));
     }
 
     #[test]
@@ -824,8 +1038,6 @@ mod tests {
             gap(FlowKind::LeftToRightTopToBottom, &a, &rect(2, 2, 1, 1)),
             0
         );
-        assert_eq!(gap(FlowKind::RowByRow, &a, &rect(2, 2, 0, 0)), 0);
-        assert_eq!(gap(FlowKind::RowByRow, &a, &rect(1, 1, 3, 3)), 1);
     }
 
     fn strict_flows(flows: &[(&str, &str, &[&str])]) -> Vec<crate::spec::SpecFlow> {
@@ -903,11 +1115,118 @@ mod tests {
             ("top", "row", &["a", "b"]),
             ("left", "column", &["a", "c"]),
             ("bottom", "row", &["c", "d"]),
-            ("right", "column", &["b", "e"]),
+            ("right", "column", &["x", "b", "e"]),
         ]))
         .unwrap_err();
-        assert!(error.contains("items d and e take one cell"), "{error}");
+        assert!(error.contains("items e and d take one cell"), "{error}");
         assert!(error.contains("bottom") && error.contains("right"), "{error}");
+    }
+
+    /// Three levels: the row of the upper level steps past the rows hanging under its items.
+    #[test]
+    fn spreads_a_tree_of_flows() {
+        let flows = strict_flows(&[
+            ("top", "row", &["d1", "d2"]),
+            ("d1_under", "column", &["d1", "s1"]),
+            ("d1_line", "row", &["s1", "s2"]),
+            ("s1_list", "column", &["s1", "p1", "p2"]),
+            ("s2_list", "column", &["s2", "q1"]),
+            ("d2_under", "column", &["d2", "s3"]),
+        ]);
+        let groups = unfold_strict(&flows).unwrap();
+        assert_eq!(groups.len(), 1);
+        let mut cells = cells_of(&groups[0]);
+        cells.sort();
+        assert_eq!(
+            cells,
+            vec![("d1", 0, 0), ("d2", 0, 2), ("p1", 2, 0), ("p2", 3, 0), ("q1", 2, 1), ("s1", 1, 0), ("s2", 1, 1), ("s3", 1, 2)]
+        );
+        assert_eq!(&groups[0].cells[0].0, "d1");
+        // The lowest level as rows: every upper row steps past them.
+        let rows = strict_flows(&[
+            ("top", "row", &["s1", "s2"]),
+            ("s1_under", "column", &["s1", "p1"]),
+            ("s1_line", "row", &["p1", "p2", "p3"]),
+            ("s2_under", "column", &["s2", "q1"]),
+            ("s2_line", "row", &["q1", "q2"]),
+        ]);
+        let groups = unfold_strict(&rows).unwrap();
+        let mut cells = cells_of(&groups[0]);
+        cells.sort();
+        assert_eq!(
+            cells,
+            vec![("p1", 1, 0), ("p2", 1, 1), ("p3", 1, 2), ("q1", 1, 3), ("q2", 1, 4), ("s1", 0, 0), ("s2", 0, 3)]
+        );
+        // The same tree on its side: the column of the upper level steps down past the columns of the lower one.
+        let side = strict_flows(&[
+            ("top", "column", &["s1", "s2"]),
+            ("s1_under", "row", &["s1", "p1"]),
+            ("s1_line", "column", &["p1", "p2", "p3"]),
+            ("s2_under", "row", &["s2", "q1"]),
+            ("s2_line", "column", &["q1", "q2"]),
+        ]);
+        let groups = unfold_strict(&side).unwrap();
+        let mut cells = cells_of(&groups[0]);
+        cells.sort();
+        assert_eq!(
+            cells,
+            vec![("p1", 0, 1), ("p2", 1, 1), ("p3", 2, 1), ("q1", 3, 1), ("q2", 4, 1), ("s1", 0, 0), ("s2", 3, 0)]
+        );
+    }
+
+    /// A tree that cannot stand: two rows from one item, a row from the middle of a row.
+    #[test]
+    fn rejects_flows_of_one_kind_from_one_line() {
+        let twice = unfold_strict(&strict_flows(&[("one", "row", &["a", "b"]), ("two", "row", &["a", "c"])]))
+            .unwrap_err();
+        assert!(twice.contains("two row flows start from item a"), "{twice}");
+        let middle = unfold_strict(&strict_flows(&[("line", "row", &["a", "b", "c"]), ("branch", "row", &["b", "d"])]))
+            .unwrap_err();
+        assert!(middle.contains("starts from item b in the middle of another row flow"), "{middle}");
+        // A row that continues another one from its last item stands tight.
+        let chain = unfold_strict(&strict_flows(&[("line", "row", &["a", "b"]), ("more", "row", &["b", "c"])])).unwrap();
+        assert_eq!(cells_of(&chain[0]), vec![("a", 0, 0), ("b", 0, 1), ("c", 0, 2)]);
+    }
+
+    /// The sides of a strict fan by the place of its node: on the line, before it, past it.
+    #[test]
+    fn strict_fan_sides_by_the_place_of_the_node() {
+        use crate::spec::tests::spec_from_json;
+        let spec = spec_from_json(
+            r#"{"nodes":[{"id":"head","name":"H"},{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"out","name":"O"}],
+               "relations":[{"from":"head","to":"a"},{"from":"head","to":"b"},{"from":"out","to":"a"},{"from":"b","to":"out"}],
+               "flows":[{"id":"list","kind":"column","items":["head","a","b"]}]}"#,
+        );
+        let graph = DiagramGraph::from_spec(&spec).unwrap();
+        assert_eq!(graph.strict_fans.len(), 2);
+        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        let sides_of = |genes: &Genes, node: &str| {
+            let fan = graph.strict_fans.iter().find(|fan| graph.nodes[fan.node].id == node).unwrap();
+            strict_fan_sides(&graph, genes, fan)
+        };
+        // The head of the column: the trunk leaves by the left side and enters the left sides.
+        assert_eq!(sides_of(&genes, "head"), (2, 2));
+        let column = genes.column[0];
+        genes.column[3] = column - 1;
+        assert_eq!(sides_of(&genes, "out"), (0, 2));
+        genes.column[3] = column + 1;
+        assert_eq!(sides_of(&genes, "out"), (2, 0));
+        // A relation from an item to the node keeps the same sides, read from its own ends.
+        let back = strict_avoided_sides(&graph, &genes, 3).unwrap();
+        assert_eq!((back.outgoing, back.incoming), (vec![1, 2, 3], vec![0, 1, 3]));
+        // A row: the trunk above it; a node below turns the items down.
+        let row = spec_from_json(
+            r#"{"nodes":[{"id":"top","name":"T"},{"id":"a","name":"A"},{"id":"b","name":"B"}],
+               "relations":[{"from":"top","to":"a"},{"from":"top","to":"b"}],
+               "flows":[{"id":"line","kind":"row","items":["a","b"]}]}"#,
+        );
+        let graph = DiagramGraph::from_spec(&row).unwrap();
+        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        let line = genes.row[1];
+        for (place, sides) in [(line - 1, (1, 3)), (line, (3, 3)), (line + 1, (3, 1))] {
+            genes.row[0] = place;
+            assert_eq!(strict_fan_sides(&graph, &genes, &graph.strict_fans[0]), sides);
+        }
     }
 
     #[test]

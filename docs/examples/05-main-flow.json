@@ -4,7 +4,7 @@
     {
       "id": "user",
       "name": "Captain",
-      "type": "external"
+      "type": "person"
     },
     {
       "id": "web",

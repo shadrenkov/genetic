@@ -22,7 +22,7 @@ use crate::genes::Genes;
 use crate::mutations::{
     Mutation, apply_mutation, compact_all_sides, mutations_for_defect, swap_containers,
 };
-use crate::settings::RandomCall;
+use crate::settings::{RandomCall, StagnationOf};
 use crate::placement::initial_placement;
 use crate::random::Random;
 use crate::score::{Defect, DefectKind};
@@ -553,20 +553,24 @@ pub fn search_layout(
 
     let mut compacted = Compacted::new();
     let mut last_gain = 0;
+    // The last generation in which any lineage alive improved its own best score.
+    let mut last_lineage_gain = 0;
     let mut stopped_because = None;
     while !time_is_up(evaluations) {
+        let (stagnant_since, what) = match settings.stagnation_of {
+            StagnationOf::Best => (last_gain, "best score"),
+            StagnationOf::Lineages => (last_lineage_gain, "every lineage"),
+        };
         if settings.stop_after_stagnant_generations > 0
-            && generation - last_gain >= settings.stop_after_stagnant_generations
+            && generation - stagnant_since >= settings.stop_after_stagnant_generations
         {
-            let reason = format!(
-                "best score unchanged for {} generations",
-                settings.stop_after_stagnant_generations
-            );
+            let reason = format!("{what} unchanged for {} generations", settings.stop_after_stagnant_generations);
             log(&format!("stopped: {reason}"));
             stopped_because = Some(reason);
             break;
         }
         generation += 1;
+        let bests_before: HashMap<usize, f64> = lineages.iter().map(|lineage| (lineage.id, lineage.best)).collect();
         // Children: a share per lineage, parents are lineage members in turn, mutations by the parent's defects.
         let quota = (settings.children_per_generation / lineages.len()).max(1);
         let mut items: Vec<(Genes, Option<&Candidate>, usize)> = Vec::new();
@@ -646,6 +650,9 @@ pub fn search_layout(
             }
         }
         lineages.sort_by(|first, second| first.best.total_cmp(&second.best));
+        if lineages.iter().any(|lineage| bests_before.get(&lineage.id).is_none_or(|&before| lineage.best < before - 1e-9)) {
+            last_lineage_gain = generation;
+        }
         if lineages[0].best < best.score - 1e-9 {
             best = lineages[0].members[0].clone();
             last_gain = generation;

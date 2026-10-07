@@ -178,21 +178,18 @@ svg a.diagram-link:focus-visible { outline: none; }
 .glow-frontend { flood-color: #0891b2; flood-color: var(--glow-out); }
 .glow-database { flood-color: #7c3aed; flood-color: var(--glow-in); }
 .glow-emphasis { flood-color: #059669; flood-color: var(--arrow-emphasis); }
-.glow-dim { flood-color: #94a3b8; flood-color: var(--text-dim); }
 svg [data-node-id] { cursor: default; transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id][data-has-link] { cursor: pointer; }
 svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id]:focus-visible { outline: none; }
-svg [data-node-id][data-has-link]:hover, svg [data-node-id][data-has-link]:focus-visible { filter: url(#glow-frontend-7); }
-svg [data-node-id]:not([data-has-link]):hover, svg [data-node-id]:not([data-has-link]):focus-visible { filter: url(#glow-dim-2); }
+svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-frontend-7); }
 svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
-svg[data-focus-active] [data-focus-selected][data-has-link] { filter: url(#glow-frontend-10); }
-svg[data-focus-active] [data-focus-selected]:not([data-has-link]) { filter: url(#glow-dim-2); }
+svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
 .semantic-lens-overlay { pointer-events: none; }
 .semantic-lens-flow { fill: none; stroke-width: 3.05; stroke-linecap: round; stroke-dasharray: 0.075 0.925; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0.9; animation: genetic-semantic-lens-flow 1.35s linear infinite both; }
-.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); filter: url(#glow-frontend-3); }
-.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); filter: url(#glow-database-3); }
+.semantic-lens-flow[data-direction="out"] { stroke: #0891b2; stroke: var(--glow-out); }
+.semantic-lens-flow[data-direction="in"] { stroke: #7c3aed; stroke: var(--glow-in); }
 @keyframes genetic-semantic-lens-flow {
   0% { opacity: 0.2; stroke-dashoffset: 0; }
   12%, 78% { opacity: 0.9; }
@@ -204,21 +201,21 @@ g[data-edge-id] { cursor: default; user-select: none; }
 .relationship-hit-rail[data-has-link], g[data-edge-id][data-has-link] { cursor: pointer; }
 svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
 svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
-svg[data-relationship-preview-active] [data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
+svg[data-relationship-preview-active] g[data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
 svg[data-relationship-preview-active] path[data-relationship-preview][data-has-link] { stroke-width: 2.75; }
 svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
 svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
 svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
 .relationship-pulse-overlay { pointer-events: none; }
-.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; filter: url(#glow-emphasis-4); animation: genetic-relationship-pulse 1.2s linear infinite both; }
-.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; filter: none; }
+.relationship-flow-pulse { fill: none; stroke: #059669; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-relationship-pulse 1.2s linear infinite both; }
+.relationship-flow-pulse:not([data-has-link]) { stroke: #94a3b8; stroke: var(--arrow); stroke-width: 2.4; }
 @keyframes genetic-relationship-pulse {
   0% { opacity: 0.18; stroke-dashoffset: 0; }
   10%, 76% { opacity: 0.98; }
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; filter: none; }
+  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
   .relationship-pulse-overlay { display: none; }
   svg [data-node-id], svg [data-edge-from] { transition: none; }
 }
@@ -238,14 +235,13 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-default"/></marker>
     <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-emphasis"/></marker>
     <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-security"/></marker>
-    <filter id="glow-frontend-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-frontend-10" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-3" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-database-7" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-4" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-emphasis-5" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="glow-dim-2" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1" result="blur"/><feFlood class="glow-dim"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-4" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect class="c-canvas" width="100%" height="100%"/>
   <!-- Frames -->
@@ -271,7 +267,7 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
     <title>Freight orders</title>
     <path d="M 33.6 120 L 230.4 120 C 238.08 120 240 121.92 240 129.6 L 240 182.4 C 240 190.08 238.08 192 230.4 192 L 33.6 192 C 25.92 192 24 190.08 24 182.4 L 24 129.6 C 24 121.92 25.92 120 33.6 120 Z" class="c-mask"/>
     <path d="M 33.6 120 L 230.4 120 C 238.08 120 240 121.92 240 129.6 L 240 182.4 C 240 190.08 238.08 192 230.4 192 L 33.6 192 C 25.92 192 24 190.08 24 182.4 L 24 129.6 C 24 121.92 25.92 120 33.6 120 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(30 126) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(30 126) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <text x="132" y="160" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight orders</text>
   </g>
   <g id="node-bus" data-node-id="bus" data-node-label="Port beacon" data-node-kind="messagebus" tabindex="0">
@@ -286,21 +282,21 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
     <title>Captain&#39;s mail</title>
     <path d="M 633.6 24 L 830.4 24 C 838.08 24 840 25.92 840 33.6 L 840 86.4 C 840 94.08 838.08 96 830.4 96 L 633.6 96 C 625.92 96 624 94.08 624 86.4 L 624 33.6 C 624 25.92 625.92 24 633.6 24 Z" class="c-mask"/>
     <path d="M 633.6 24 L 830.4 24 C 838.08 24 840 25.92 840 33.6 L 840 86.4 C 840 94.08 838.08 96 830.4 96 L 633.6 96 C 625.92 96 624 94.08 624 86.4 L 624 33.6 C 624 25.92 625.92 24 633.6 24 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 30) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <text x="732" y="64" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Captain&#39;s mail</text>
   </g>
   <g id="node-stock" data-node-id="stock" data-node-label="Cargo hold" data-node-kind="backend" tabindex="0">
     <title>Cargo hold</title>
     <path d="M 633.6 120 L 830.4 120 C 838.08 120 840 121.92 840 129.6 L 840 182.4 C 840 190.08 838.08 192 830.4 192 L 633.6 192 C 625.92 192 624 190.08 624 182.4 L 624 129.6 C 624 121.92 625.92 120 633.6 120 Z" class="c-mask"/>
     <path d="M 633.6 120 L 830.4 120 C 838.08 120 840 121.92 840 129.6 L 840 182.4 C 840 190.08 838.08 192 830.4 192 L 633.6 192 C 625.92 192 624 190.08 624 182.4 L 624 129.6 C 624 121.92 625.92 120 633.6 120 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 126) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 126) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <text x="732" y="160" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo hold</text>
   </g>
   <g id="node-bi" data-node-id="bi" data-node-label="Trade stats" data-node-kind="backend" tabindex="0">
     <title>Trade stats</title>
     <path d="M 633.6 216 L 830.4 216 C 838.08 216 840 217.92 840 225.6 L 840 278.4 C 840 286.08 838.08 288 830.4 288 L 633.6 288 C 625.92 288 624 286.08 624 278.4 L 624 225.6 C 624 217.92 625.92 216 633.6 216 Z" class="c-mask"/>
     <path d="M 633.6 216 L 830.4 216 C 838.08 216 840 217.92 840 225.6 L 840 278.4 C 840 286.08 838.08 288 830.4 288 L 633.6 288 C 625.92 288 624 286.08 624 278.4 L 624 225.6 C 624 217.92 625.92 216 633.6 216 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 222) scale(0.69)"><path d="M6 3 3 8l3 5M10 3l3 5-3 5"/></g>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(630 222) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
     <text x="732" y="256" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Trade stats</text>
   </g>
   </g>
@@ -339,8 +335,36 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
   function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
   function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
   function mark(el, name) { if (el) el.setAttribute(name, ''); }
+  // Glow of a line. The filters in <defs> are sized by the bounding box of the element, and a straight line has a
+  // zero-height one, so a line gets a copy of the filter with a region of its own: the line's box in user units with
+  // a margin for the blur. WebKit stops drawing an element whose filter region is above about 16 million device
+  // pixels, so a region that large — a long line on a diagram that fills a large window — gets no glow.
+  var GLOW_MARGIN = 16;
+  var GLOW_PIXELS = 12e6;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glows = 0;
+  function glow(el, name) {
+    var base = svg.querySelector('#' + name);
+    if (!base || !el || !el.getBBox) return;
+    var box = el.getBBox();
+    var ctm = el.getScreenCTM && el.getScreenCTM();
+    var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+    var width = box.width + 2 * GLOW_MARGIN;
+    var height = box.height + 2 * GLOW_MARGIN;
+    if (width * scale * height * scale > GLOW_PIXELS) return;
+    var filter = base.cloneNode(true);
+    filter.setAttribute('id', name + '-line-' + (++glows));
+    filter.setAttribute('data-hover-glow', '');
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', box.x - GLOW_MARGIN);
+    filter.setAttribute('y', box.y - GLOW_MARGIN);
+    filter.setAttribute('width', width);
+    filter.setAttribute('height', height);
+    base.parentNode.appendChild(filter);
+    el.style.filter = 'url(#' + filter.getAttribute('id') + ')';
+  }
   // A copy of the relation line over the diagram with a running dot: path length 1, animation via styles.
-  function flow(layer, cls, edgeId, direction) {
+  function flow(layer, cls, edgeId, direction, glowName) {
     var path = edgePath(edgeId);
     if (!path) return;
     var copy = document.createElementNS(NS, 'path');
@@ -351,6 +375,8 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
     if (direction) copy.setAttribute('data-direction', direction);
     if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
     layer.appendChild(copy);
+    // No glow without motion: the line stands still as a whole and is drawn pale.
+    if (glowName && !still) glow(copy, glowName);
   }
   function overlay(cls) {
     var g = document.createElementNS(NS, 'g');
@@ -362,11 +388,12 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
   function clear() {
     current = null;
     ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+    all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
     ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
-    all('[data-hover-overlay]').forEach(function (el) { el.remove(); });
+    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) { el.remove(); });
   }
   function focusNode(id) {
     mark(svg, 'data-focus-active');
@@ -384,7 +411,8 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
       var edgeId = el.getAttribute('data-edge-id');
       if (seen[edgeId]) return;
       seen[edgeId] = true;
-      flow(layer, 'semantic-lens-flow', edgeId, from === id ? 'out' : 'in');
+      var out = from === id;
+      flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
     });
   }
   function focusEdge(id) {
@@ -392,14 +420,18 @@ svg .s-messagebus { color: #ea580c; color: var(--messagebus-stroke); }
     mark(svg, 'data-relationship-preview-active');
     var path = edgePath(id);
     if (!path) return;
-    all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+    var linked = path.hasAttribute('data-has-link');
+    all('[data-edge-id="' + id + '"]').forEach(function (el) {
+      mark(el, 'data-relationship-preview');
+      if (linked && el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+    });
     var from = nodeEl(path.getAttribute('data-edge-from'));
     var to = nodeEl(path.getAttribute('data-edge-to'));
     mark(from, 'data-relationship-preview-node');
     mark(from, 'data-relationship-preview-source');
     mark(to, 'data-relationship-preview-node');
     mark(to, 'data-relationship-preview-target');
-    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id);
+    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id, null, linked ? 'glow-emphasis-4' : null);
   }
   // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.
   function target(el) {

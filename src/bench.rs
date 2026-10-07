@@ -49,7 +49,10 @@ pub fn run_bench(
     );
     for file in spec_files {
         let loaded = load_spec(file)?;
-        let graph = DiagramGraph::from_spec(&loaded.spec)?;
+        let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+        if settings.routing.strict_sides {
+            graph.join_strict_fans();
+        }
         let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
         let diagram = file
             .file_stem()

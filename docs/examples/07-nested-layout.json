@@ -4,25 +4,25 @@
   "spec_hash": "62b1daf6fbaf",
   "random_seed": 1,
   "score": {
-    "total": 297.75,
+    "total": 377.75,
     "parts": {
       "length": 75.0,
       "bends": 0.0,
       "labels": 23.700000000000003,
       "containerEmpty": 16.0,
-      "frameAlign": 80.0,
       "frameSize": 40.0,
+      "frameAlign": 160.0,
       "area": 18.05,
       "rows": 45.0
     }
   },
   "stats": {
-    "evaluations": 19581,
-    "generations": 16,
-    "milliseconds": 1272,
-    "cpu_milliseconds": 3961,
+    "evaluations": 39493,
+    "generations": 33,
+    "milliseconds": 2021,
+    "cpu_milliseconds": 6687,
     "threads": 4,
-    "stopped_because": "best score unchanged for 15 generations"
+    "stopped_because": "every lineage unchanged for 15 generations"
   },
   "genes": {
     "row": [
@@ -39,10 +39,20 @@
       2,
       1
     ],
-    "extra_column_rails": [],
-    "extra_row_rails": [],
+    "extra_column_rails": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "extra_row_rails": [
+      0,
+      0,
+      0,
+      0
+    ],
     "routing_order": "long-first",
-    "routing_seed": 2769174992,
+    "routing_seed": 4091221397,
     "avoided_sides": {},
     "split_fans": []
   },

@@ -71,31 +71,29 @@ svg [data-frame-title][data-has-link]:hover, svg a.diagram-link:focus-visible > 
 svg a.diagram-link:focus-visible { outline: none; }
 
 /* Highlight glow — SVG filters glow-<colour>-<radius> from <defs>: Safari does not draw CSS drop-shadow inside SVG.
-      Difference from Archify: it uses drop-shadow with the same colours and radii. */
+      Difference from Archify: it uses drop-shadow with the same colours and radii.
+      The filters are sized by the element's bounding box, so the rules here name them only for boxes: nodes, frame
+      titles, relation labels. A line gets its glow from hover.js. */
 .glow-frontend { flood-color: var(--glow-out); }
 .glow-database { flood-color: var(--glow-in); }
 .glow-emphasis { flood-color: var(--arrow-emphasis); }
-.glow-dim { flood-color: var(--text-dim); }
 
-/* Hover: node. With a link (data-has-link) — link cursor and bright glow; without a link — regular
-      cursor and a thin dimmed outline. Neighbour highlighting is the same. */
+/* Hover: node. Every node glows brightly; a node with a link (data-has-link) also gets the link cursor. */
 svg [data-node-id] { cursor: default; transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id][data-has-link] { cursor: pointer; }
 svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id]:focus-visible { outline: none; }
-svg [data-node-id][data-has-link]:hover, svg [data-node-id][data-has-link]:focus-visible { filter: url(#glow-frontend-7); }
-svg [data-node-id]:not([data-has-link]):hover, svg [data-node-id]:not([data-has-link]):focus-visible { filter: url(#glow-dim-2); }
+svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-frontend-7); }
 svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
-svg[data-focus-active] [data-focus-selected][data-has-link] { filter: url(#glow-frontend-10); }
-svg[data-focus-active] [data-focus-selected]:not([data-has-link]) { filter: url(#glow-dim-2); }
+svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
 
 /* Running dots along the selected node's relations: outgoing — interface colour, incoming — storage colour.
       Difference from Archify: the animation repeats while the cursor is on the node. */
 .semantic-lens-overlay { pointer-events: none; }
 .semantic-lens-flow { fill: none; stroke-width: 3.05; stroke-linecap: round; stroke-dasharray: 0.075 0.925; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0.9; animation: genetic-semantic-lens-flow 1.35s linear infinite both; }
-.semantic-lens-flow[data-direction="out"] { stroke: var(--glow-out); filter: url(#glow-frontend-3); }
-.semantic-lens-flow[data-direction="in"] { stroke: var(--glow-in); filter: url(#glow-database-3); }
+.semantic-lens-flow[data-direction="out"] { stroke: var(--glow-out); }
+.semantic-lens-flow[data-direction="in"] { stroke: var(--glow-in); }
 @keyframes genetic-semantic-lens-flow {
   0% { opacity: 0.2; stroke-dashoffset: 0; }
   12%, 78% { opacity: 0.9; }
@@ -111,14 +109,14 @@ g[data-edge-id] { cursor: default; user-select: none; }
 svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
 svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
 /* A relation with a link glows and thickens; without a link — only slightly thicker, no glow. */
-svg[data-relationship-preview-active] [data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
+svg[data-relationship-preview-active] g[data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
 svg[data-relationship-preview-active] path[data-relationship-preview][data-has-link] { stroke-width: 2.75; }
 svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
 svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
 svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
 .relationship-pulse-overlay { pointer-events: none; }
-.relationship-flow-pulse { fill: none; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; filter: url(#glow-emphasis-4); animation: genetic-relationship-pulse 1.2s linear infinite both; }
-.relationship-flow-pulse:not([data-has-link]) { stroke: var(--arrow); stroke-width: 2.4; filter: none; }
+.relationship-flow-pulse { fill: none; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-relationship-pulse 1.2s linear infinite both; }
+.relationship-flow-pulse:not([data-has-link]) { stroke: var(--arrow); stroke-width: 2.4; }
 @keyframes genetic-relationship-pulse {
   0% { opacity: 0.18; stroke-dashoffset: 0; }
   10%, 76% { opacity: 0.98; }
@@ -127,7 +125,7 @@ svg[data-relationship-preview-active] [data-relationship-preview-target] { filte
 
 /* No animation when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; filter: none; }
+  .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
   .relationship-pulse-overlay { display: none; }
   svg [data-node-id], svg [data-edge-from] { transition: none; }
 }

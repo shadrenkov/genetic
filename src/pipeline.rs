@@ -66,7 +66,10 @@ pub(crate) fn prepared(
     settings: &Settings,
 ) -> Result<(LoadedSpec, DiagramGraph, RailSizes), String> {
     let loaded = load_spec(spec_file)?;
-    let graph = DiagramGraph::from_spec(&loaded.spec)?;
+    let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+    if settings.routing.strict_sides {
+        graph.join_strict_fans();
+    }
     for warning in crate::fans::suppressed_label_warnings(&graph) {
         eprintln!("  warning: {warning}");
     }
@@ -600,6 +603,22 @@ pub fn apply_try_move(
             child.normalize();
             child.changed_edges = if *fresh { (0..graph.edges.len()).collect() } else { graph.edges_touching(&moved) };
             child.operation = format!("put {}", cells.iter().map(|(id, row, column)| format!("{id}→{row},{column}")).collect::<Vec<_>>().join(" "));
+            // The kind of an `auto` flow is a gene: when the given cells break the order under the kind the layout
+            // has, the flow takes the first kind the cells fit.
+            for flow in 0..graph.flows.len() {
+                if crate::placement::placement_is_valid(graph, &child) {
+                    break;
+                }
+                if graph.flows[flow].kind != crate::flows::FlowKind::Auto || child.flow_kinds.len() != graph.flows.len() {
+                    continue;
+                }
+                let kept = child.flow_kinds[flow];
+                let fits = crate::flows::CONCRETE_KINDS.iter().copied().find(|&kind| {
+                    child.flow_kinds[flow] = kind;
+                    crate::placement::placement_is_valid(graph, &child)
+                });
+                child.flow_kinds[flow] = fits.unwrap_or(kept);
+            }
             if !crate::placement::placement_is_valid(graph, &child) {
                 return Err("the cells are not a valid placement".to_string());
             }

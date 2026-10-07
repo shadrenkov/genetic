@@ -256,7 +256,6 @@ A flow fixes the order of its items: a layout that breaks it is never accepted. 
 | `left-to-right`               | strictly to the right                              | A short chain read as a line.                                   |
 | `top-to-bottom`               | strictly below                                     | Layers, a vertical list of stages.                              |
 | `left-to-right-top-to-bottom` | to the right or below                              | A long chain that may turn and stay compact.                    |
-| `row-by-row`                  | to the right in the same rows, or in any row below | A long chain read like text.                                    |
 | `row`                         | in the next cell to the right                      | A fixed line: a table header, a row of folders.                 |
 | `column`                      | in the next cell below                             | A fixed list: the files of a folder, the items of a menu.       |
 
@@ -264,8 +263,8 @@ A flow fixes the order of its items: a layout that breaks it is never accepted. 
 **Rules**
 
 - A flow has at least two items, none repeated, and none inside another item of the same flow.
-- The kinds from `auto` to `row-by-row` are soft: the order holds, the exact places are free. Items try to stand edge to edge on one line.
-- `row` and `column` are strict: the items stand in neighbouring cells of one row or one column, in order, with no gap.
+- The kinds from `auto` to `left-to-right-top-to-bottom` are soft: the order holds, the exact places are free. Items try to stand edge to edge on one line.
+- `row` and `column` are strict: the items stand in neighbouring cells of one row or one column, in order, with no gap. The only gap is the room a flow leaves for the flows nested under its nodes — see below.
 - The items of a strict flow are nodes, not containers, and lie directly in one container or all outside containers.
 - A node may stand in several strict flows. Together they form a rigid group that the search moves only as a whole, so they must not contradict each other: no circles, one cell per node.
   ```json
@@ -277,7 +276,36 @@ A flow fixes the order of its items: a layout that breaks it is never accepted. 
   ```
 
   The row of folders comes first, and every column hangs under its folder. Rows and columns may cross in a shared node and close into a grid.
+- Strict flows may be nested into a tree with several levels: a flow starts from a node of another one, and under its nodes more flows start. This is the way to draw a hierarchy: an organisation chart, a tree of folders, a breakdown into parts. An upper flow then gives way to the lower ones: a node takes the rectangle of everything that hangs on it, and the next node of its flow stands right after that rectangle, not in the next cell.
+  ```json
+  "flows": [
+    { "id": "departments", "kind": "row", "items": ["fleet", "supply"] },
+    { "id": "fleet_under", "kind": "column", "items": ["fleet", "wing"] },
+    { "id": "fleet_sections", "kind": "row", "items": ["wing", "gunnery", "navigation"] },
+    { "id": "wing_people", "kind": "column", "items": ["wing", "tarn", "dosk"] },
+    { "id": "supply_under", "kind": "column", "items": ["supply", "depot"] },
+    { "id": "supply_sections", "kind": "row", "items": ["depot", "parts"] }
+  ]
+  ```
+
+  The sections of `fleet` take three columns, so `supply` stands in the fourth one. The people of `wing` hang under it in the cells that are left free.
+  - Where a row and a column start from one node, one of them is the level of the node and gives way, the other hangs on the node in the next cell. The one that hangs continues the line the node came by: a node that came down a column keeps the column under it, and its row is the level. At the first node of the tree the level is the flow written first.
+  - A tree turned on its side works the same way: a column of the upper level, rows to the right of its nodes.
+  - Only a tree gives way. Flows that cross in the middle or close into a grid keep every node in the next cell, and nodes that land on one cell are an error.
+  - Two rows, or two columns, cannot start from one node, and a row cannot start from the middle of another row; the same holds for columns. A flow may continue a flow of its kind from its last node.
 - A fan with a target in a rigid group gives way to it: the flow outranks the fan.
+- The relations of one node with two or more nodes of one strict flow are drawn as one trunk with branches, and the sides are fixed. The trunk runs along the line: to the left of a column, above a row.
+
+  | The node stands                         | It leaves by | The nodes of the line are entered from |
+  | --------------------------------------- | ------------ | -------------------------------------- |
+  | in the column itself, above or below    | the left     | the left                               |
+  | to the left of the column               | the right    | the left                               |
+  | to the right of the column              | the left     | the right                              |
+  | above the row                           | the bottom   | the top                                |
+  | in the row itself, to the left or right | the top      | the top                                |
+  | below the row                           | the top      | the bottom                             |
+
+  The direction of a relation does not matter: a relation from the line to the node takes the same sides. A single relation with a line is free, like any other relation. A relation that cannot keep its sides is not drawn by other sides: it stays unrouted, and the search moves the free nodes until it fits.
 
 **Advice**
 

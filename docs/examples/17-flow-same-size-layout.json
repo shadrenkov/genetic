@@ -16,12 +16,12 @@
     }
   },
   "stats": {
-    "evaluations": 19234,
-    "generations": 16,
-    "milliseconds": 956,
-    "cpu_milliseconds": 2827,
+    "evaluations": 25354,
+    "generations": 22,
+    "milliseconds": 1122,
+    "cpu_milliseconds": 3466,
     "threads": 4,
-    "stopped_because": "best score unchanged for 15 generations"
+    "stopped_because": "every lineage unchanged for 15 generations"
   },
   "genes": {
     "row": [
@@ -42,8 +42,8 @@
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "random",
-    "routing_seed": 2632122864,
+    "routing_order": "primary-first",
+    "routing_seed": 403093660,
     "avoided_sides": {},
     "split_fans": [],
     "flow_kinds": [

@@ -2,60 +2,62 @@
   "title": "Node types and brand icons",
   "nodes": [
     {
+      "id": "captain",
+      "name": "Freighter captain",
+      "type": "person"
+    },
+    {
       "id": "ui",
       "name": "Cargo exchange",
-      "description": "cargo listings for captains",
-      "technology": "React",
       "type": "frontend",
       "icon": "react"
     },
     {
       "id": "auth",
       "name": "Customs gate",
-      "description": "pilot licences and permits",
-      "technology": "Keycloak",
       "type": "security"
+    },
+    {
+      "id": "api",
+      "name": "Freight API",
+      "type": "api"
     },
     {
       "id": "svc",
       "name": "Freight orders",
-      "description": "freight order lifecycle",
-      "technology": "Go",
       "type": "backend",
       "icon": "go"
     },
     {
       "id": "bus",
       "name": "Freight events",
-      "description": "freight order events",
-      "technology": "Kafka",
       "type": "messagebus",
       "icon": "apache-kafka"
     },
     {
       "id": "db",
       "name": "Freight ledger",
-      "description": "bookings and cargo items",
-      "technology": "PostgreSQL",
       "type": "database",
       "icon": "postgresql"
     },
     {
       "id": "cloud",
       "name": "Manifest vault",
-      "description": "cargo manifests as PDF",
-      "technology": "S3",
       "type": "cloud",
       "icon": "minio"
     },
     {
       "id": "ext",
       "name": "Galactic Credit Union",
-      "description": "credits and refunds",
       "type": "external"
     }
   ],
   "relations": [
+    {
+      "from": "captain",
+      "to": "ui",
+      "label": "picks a cargo"
+    },
     {
       "from": "ui",
       "to": "auth",
@@ -63,9 +65,13 @@
     },
     {
       "from": "ui",
+      "to": "api",
+      "label": "books freight"
+    },
+    {
+      "from": "api",
       "to": "svc",
-      "label": "books freight",
-      "role": "main"
+      "label": "places the order"
     },
     {
       "from": "svc",
@@ -85,8 +91,7 @@
     {
       "from": "svc",
       "to": "ext",
-      "label": "charges credits",
-      "role": "main"
+      "label": "charges credits"
     }
   ]
 }

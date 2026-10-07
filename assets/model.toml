@@ -12,7 +12,8 @@
 cpu_budget_seconds = 300          # CPU time of all threads together: five minutes of one thread
 wall_budget_seconds = 1800        # fallback wall-clock limit
 max_evaluations = 0               # 0 — no limit
-stop_after_stagnant_generations = 15   # stop if the best score has not changed for this many generations; 0 — never
+stop_after_stagnant_generations = 15   # stop after this many generations of stagnation; 0 — never
+stagnation_of = "lineages"        # what stagnates: "lineages" — no lineage alive improved its own best score; "best" — the best score of the search did not change, though other lineages may still go down
 random_seed = 1
 threads = 0                       # 0 — half of the cores
 initial_population = 600          # random initial layouts; the best distinct ones become lineages
@@ -87,7 +88,7 @@ compact_outer = false
 
 [placement]
 # Initial layout on cells. Columns follow graph layers; column order, empty cells and fan block
-# orientation are random.
+# orientation are random. A share of layouts is compact: the columns are folded.
 sparse_chance = [0.15, 0.6]       # chance of an empty cell between blocks: from and to
 fan_row_chance = 0.3              # fan block as a row if it has at most fan_row_max targets
 fan_row_max = 4
@@ -98,6 +99,8 @@ sink_bias = 1.0                   # the more incoming relations a node has, the 
 fan_below_chance = 0.8            # fan as a row: outgoing below the shared node, incoming above
 temporary_fan_chance = 0.5        # an initial placement puts free relations of one node in one direction as a block; 0 — off
 main_path_chance = 0.3            # an initial placement puts the main path in one row, first in its columns; 0 — off
+compact_chance = 0                # experimental, off: share of initial placements that are compact: in every group — the diagram and each frame — neighbouring columns of layers are joined one under the other, with no empty cells; 0 — a column per layer
+compact_stretch = [0.75, 1.75]    # a compact placement: a joined column is not higher than the square root of the group's cells times a random number between these two
 uniform_frames_chance = 0.7       # share of initial placements where frames of one parent get one shape: a random one of the smallest that hold the largest frame (2x3, 3x2, ...), nodes laid into it in flow order; 0 — off
 
 [score]
@@ -114,6 +117,13 @@ fan_trunk_ratio = 0.95
 label_bad_threshold = 25
 complete_defects = true           # every score term yields a defect with its share of the term; false — only the rows of `genetic defects-table` without the [complete_defects] mark
 frame_min_gap = 1
+# Temporary switch: what frame_align counts. One behaviour will stay and the switch will be removed.
+# "borders" — a frame should stand in one column or one row with some sibling frame: share with it the left and the
+# right border, or the top and the bottom one, wherever the sibling stands. It pays frame_align for each border short
+# of the two, against the sibling it is aligned with best: 0 for two shared borders, 1 for one, 2 for none. "pairs" — the previous count: a pair of siblings one above the other pays for each left
+# and right border off the line, a pair side by side — for each top and bottom one; a pair that shares no row and no
+# column pays nothing, so a frame moved aside diagonally got cheaper without getting aligned.
+frame_align_by = "borders"
 
 [score.costs]
 unrouted = 5000
@@ -150,7 +160,7 @@ frame_collision = 60
 frame_bottom_shared = 20
 frame_crossing = 80
 container_empty = 16                 # per empty cell inside a frame; raised from 12 so that a frame with holes is not cheaper than a detour of one secondary link
-frame_align = 40                  # sibling frames one above the other (side by side): each left/right (top/bottom) border off the line
+frame_align = 40                  # sibling frames: per border off the line; what counts as off the line — score.frame_align_by
 frame_size = 40                   # sibling frames: per cell of width and height difference; above container_empty: one size of sibling frames matters more than an empty cell
 flow_size = 15                    # per cell of size difference between neighbouring flow containers without same_size
 flow_gap = 40                     # per squared gap between neighbouring flow items: empty cells along the axis and offset across
@@ -174,6 +184,7 @@ hard = 120
 [routing]
 hub_paths = 3                     # how many hub paths a relation tries if a path does not fit onto rails
 inherit_shifted = true            # a child on a moved grid keeps the parent's routes of untouched relations, moved with the cells
+strict_sides = true               # the relations of one node with several items of one strict flow keep one side of the items; false — any side
 
 [labels]
 # Relation labels.

@@ -66,7 +66,7 @@ Source of all rules: the CSS Archify inlines into an exported SVG — the `<styl
 | `.semantic-sigil`, `.s-*` | `T`: `svg .semantic-sigil` | None. |
 | `.brand-mark*` | `T`: `svg .brand-mark` | No `blueprint` preset rules. |
 | `.a-*`, `.m-*` | `T`: arrowheads | None. |
-| Glow `.glow-*`, filters `glow-<colour>-<radius>` | `T`: `drop-shadow` in hover rules | SVG filters from `<defs>` (`glow_filters` in `svg.rs`) with the same colours and radii: Safari does not draw `drop-shadow` on elements inside SVG. |
+| Glow `.glow-*`, filters `glow-<colour>-<radius>` | `T`: `drop-shadow` in hover rules | SVG filters from `<defs>` (`glow_filters` in `svg.rs`) with the same colours and radii: Safari does not draw `drop-shadow` on elements inside SVG. The filters are sized by the element's bounding box and serve nodes, frame titles and relation labels; a line gets a copy with a region of its own from `hover.js`, and no glow when that region is too large for WebKit. |
 | Node hover `[data-focus-*]` | `T`: `svg[data-focus-active] …` (4349–4352), `svg [data-node-id]:hover` | None. |
 | Running dots `.semantic-lens-flow` | `T`: `.semantic-lens-flow` (4302), `@keyframes archify-semantic-lens-flow` (4888) | The animation repeats (`infinite`); Archify runs it once. No `forward`, `reverse`, `within` directions. Keyframes are `genetic-semantic-lens-flow`. |
 | Relation hover `.relationship-hit-rail`, `[data-relationship-*]` | `T`: `.relationship-hit-rail` (4386), `svg[data-relationship-direct-active]`, `svg[data-relationship-preview-active]` (4416–4450) | Rail width 12 instead of 24: neighbouring lines are 12 px apart. No `.relationship-focus-rail`, no pinning. |

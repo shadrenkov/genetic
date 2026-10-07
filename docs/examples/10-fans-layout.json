@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "evaluations": 17747,
-    "generations": 15,
-    "milliseconds": 665,
-    "cpu_milliseconds": 2100,
+    "evaluations": 23145,
+    "generations": 20,
+    "milliseconds": 749,
+    "cpu_milliseconds": 2452,
     "threads": 4,
-    "stopped_because": "best score unchanged for 15 generations"
+    "stopped_because": "every lineage unchanged for 15 generations"
   },
   "genes": {
     "row": [

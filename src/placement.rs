@@ -1,6 +1,7 @@
 //! Initial placement of nodes on cells: structural, highly random, deliberately sparse.
 //! A container is a block of cells; its members and nested blocks are laid out the same way inside.
 //! Columns follow flow layers; column order, empty cells and fan block orientation are random.
+//! A share of placements is compact: the columns of layers are folded one under the other.
 //! The placement validity check lives here too.
 
 use crate::fans::{BlockOrientation, block_cells_valid, is_block};
@@ -119,6 +120,9 @@ struct PlacementStyle {
     flow_kinds: Vec<FlowKind>,
     /// Frames of one parent get one size: the smaller ones are stretched with empty cells.
     uniform_frames: bool,
+    /// Compact placement: the columns of every group are folded to a height of the square root of the group's
+    /// cells times this stretch; None — a column per layer.
+    compact: Option<f64>,
 }
 
 /// Block of items: size in cells and node cells relative to the top-left corner.
@@ -140,21 +144,29 @@ struct Unit {
 
 /// Initial placement from a seed: node cells, other genes at defaults.
 pub fn initial_placement(graph: &DiagramGraph, seed: u32, settings: &PlacementSettings) -> Genes {
-    let (genes, uniform_frames) = build_placement(graph, seed, settings, true);
-    // A reshaped frame may still break the placement: it is then built again with the frames as they are.
-    if uniform_frames && !placement_is_valid(graph, &genes) {
-        return build_placement(graph, seed, settings, false).0;
+    let (genes, uniform_frames, compact) = build_placement(graph, seed, settings, true, true);
+    if !(uniform_frames || compact) || placement_is_valid(graph, &genes) {
+        return genes;
     }
-    genes
+    // A reshaped frame may still break the placement: it is then built again with the frames as they are.
+    if uniform_frames {
+        let (genes, _, compact) = build_placement(graph, seed, settings, false, true);
+        if !compact || placement_is_valid(graph, &genes) {
+            return genes;
+        }
+    }
+    // So may folded columns: the placement is then built with a column per layer.
+    build_placement(graph, seed, settings, false, false).0
 }
 
-/// The placement and whether frames of one parent were given one size in it.
+/// The placement, whether frames of one parent were given one size in it and whether its columns were folded.
 fn build_placement(
     graph: &DiagramGraph,
     seed: u32,
     settings: &PlacementSettings,
     allow_uniform: bool,
-) -> (Genes, bool) {
+    allow_compact: bool,
+) -> (Genes, bool, bool) {
     let mut random = Random::new(seed);
     // Temporary fans: a random part of the candidates stands as blocks in this placement only. The genes, routing
     // and score know only the spec fans, so a temporary fan gets neither the costs nor the gains of a fan.
@@ -231,7 +243,7 @@ fn build_placement(
         })
         .collect();
     let layer = placement_layers(graph, &fan_orientation);
-    // Flow kind: set by the spec; for auto — a random one of four, the search changes it later.
+    // Flow kind: set by the spec; for auto — a random concrete one, the search changes it later.
     let flow_kinds: Vec<FlowKind> = graph
         .flows
         .iter()
@@ -256,6 +268,17 @@ fn build_placement(
     // random stream stays as before.
     let uniform_frames =
         settings.uniform_frames_chance > 0.0 && random.chance(settings.uniform_frames_chance) && allow_uniform;
+    // A share of placements is compact: folded columns, no empty cells. The main path in one row needs a column
+    // per layer. The draws are skipped at zero chance, so the random stream stays as before.
+    let compact = if settings.compact_chance > 0.0 {
+        let drawn = random.chance(settings.compact_chance);
+        let stretch = settings.compact_stretch[0]
+            + random.next_fraction() * (settings.compact_stretch[1] - settings.compact_stretch[0]);
+        (drawn && allow_compact && spine.is_empty()).then_some(stretch)
+    } else {
+        None
+    };
+    let sparse_chance = if compact.is_some() { 0.0 } else { sparse_chance };
     let style = PlacementStyle {
         sparse_chance,
         alignment,
@@ -263,6 +286,7 @@ fn build_placement(
         fan_row_side,
         flow_kinds,
         uniform_frames,
+        compact,
     };
     let order_noise = random.next_fraction() * settings.order_noise;
     let node_count = graph.nodes.len();
@@ -330,11 +354,11 @@ fn build_placement(
     };
     // A flow the chain did not cover (items at different nesting levels) is repaired by moving.
     if original.flows.is_empty() || placement_is_valid(original, &genes) {
-        return (genes, uniform_frames);
+        return (genes, uniform_frames, compact.is_some());
     }
     let mut repaired = crate::flows::repair(original, &genes, placement_is_valid).unwrap_or(genes);
     repaired.operation = format!("init {seed}");
-    (repaired, uniform_frames)
+    (repaired, uniform_frames, compact.is_some())
 }
 
 /// Nodes of an item: the node itself or all nodes of the container.
@@ -495,6 +519,9 @@ fn build_group(
     for stack in &mut stacks {
         stack.sort_by(|first, second| first.order_key.total_cmp(&second.order_key));
     }
+    if let Some(stretch) = style.compact {
+        stacks = fold_stacks(stacks, stretch);
+    }
     // Stacks left to right, sometimes with an empty column between them; sometimes an empty row inside a stack.
     // A fan as a row sticks right below or above its shared node.
     struct PlacedStack {
@@ -568,6 +595,32 @@ fn build_group(
         single_node: None,
         container: None,
     }
+}
+
+/// Folds the columns of a group: neighbouring columns are joined, the later one under the earlier, while the joined
+/// column is not higher than the target — the square root of the group's cells times `stretch`, and not lower than
+/// the tallest block. The layers then read top to bottom inside a column and left to right between columns.
+fn fold_stacks(stacks: Vec<Vec<Unit>>, stretch: f64) -> Vec<Vec<Unit>> {
+    let units = || stacks.iter().flatten();
+    let area: i32 = units().map(|unit| unit.width * unit.height).sum();
+    let tallest = units().map(|unit| unit.height).max().unwrap_or(1);
+    let target = (((area as f64).sqrt() * stretch).ceil() as i32).max(tallest);
+    let mut folded: Vec<Vec<Unit>> = Vec::new();
+    let mut height = 0;
+    for stack in stacks {
+        let stack_height: i32 = stack.iter().map(|unit| unit.height).sum();
+        match folded.last_mut() {
+            Some(last) if height + stack_height <= target => {
+                last.extend(stack);
+                height += stack_height;
+            }
+            _ => {
+                folded.push(stack);
+                height = stack_height;
+            }
+        }
+    }
+    folded
 }
 
 /// Frames of one group get one shape. The shape is a random one of the smallest that hold the largest frame: for six
@@ -765,8 +818,7 @@ fn merge_flow_units(
 }
 
 /// A chain of flow blocks as one block. Left to right — the next one is to the right, in a row next to the previous;
-/// top to bottom — below, in a column next to it; sector — right or below, never left or above; row by row —
-/// to the right until the end of the row, then a new row below from the left edge.
+/// top to bottom — below, in a column next to it; sector — right or below, never left or above.
 /// With same_size the chain step is the largest size: stretched frames do not overlap neighbours.
 fn compose_chain(
     chain: &[Unit],
@@ -788,10 +840,8 @@ fn compose_chain(
             -1
         }
     };
-    let row_length = random.between(2, (chain.len() as i32 / 2 + 1).max(2)) as usize;
     let mut placed: Vec<(i32, i32)> = Vec::new();
-    let (mut row_top, mut row_bottom, mut in_row) = (0, 0, 0);
-    for (index, unit) in chain.iter().enumerate() {
+    for index in 0..chain.len() {
         let gap = if random.chance(sparse_chance) { 1 } else { 0 };
         let (x, y) = if index == 0 {
             (0, 0)
@@ -807,15 +857,6 @@ fn compose_chain(
                     px + if same_size { 0 } else { jitter(random) },
                     py + previous.height + gap,
                 ),
-                FlowKind::RowByRow => {
-                    if in_row < row_length {
-                        (px + step_width(previous) + gap, row_top)
-                    } else {
-                        in_row = 0;
-                        row_top = row_bottom + gap;
-                        (0, row_top)
-                    }
-                }
                 _ => {
                     let step = if !same_size && random.chance(0.3) {
                         1
@@ -830,8 +871,6 @@ fn compose_chain(
                 }
             }
         };
-        in_row += 1;
-        row_bottom = row_bottom.max(y + step_height(unit));
         placed.push((x, y));
     }
     let min_x = placed.iter().map(|p| p.0).min().unwrap_or(0);

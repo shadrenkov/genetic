@@ -5,7 +5,7 @@
       "id": "customer",
       "name": "Captain",
       "description": "books freight from the bridge and tracks it on a wrist comm",
-      "type": "external",
+      "type": "person",
       "technology": "Browser, iOS, Android"
     },
     {

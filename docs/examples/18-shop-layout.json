@@ -1,117 +1,127 @@
 {
   "format_version": 1,
   "engine_version": "0.1.0",
-  "spec_hash": "750dafe28766",
+  "spec_hash": "d98b47511069",
   "random_seed": 1,
   "score": {
-    "total": 901.04,
+    "total": 857.34,
     "parts": {
-      "length": 337.0,
+      "length": 274.0,
       "sharedLength": 0.0,
-      "bends": 120.0,
-      "direction": 175.0,
-      "arrow": 10.0,
-      "labels": 67.39999999999999,
-      "containerEmpty": 32.0,
-      "frameSize": 80.0,
-      "area": 26.64,
-      "rows": 45.0,
-      "expansion": 8.0
+      "bends": 44.0,
+      "crossings": 40.0,
+      "direction": 92.5,
+      "labels": 34.2,
+      "containerEmpty": 80.0,
+      "frameSize": 160.0,
+      "frameAlign": 40.0,
+      "area": 32.64,
+      "rows": 60.0
     }
   },
   "stats": {
-    "evaluations": 33637,
-    "generations": 26,
-    "milliseconds": 12320,
-    "cpu_milliseconds": 39798,
+    "evaluations": 74651,
+    "generations": 60,
+    "milliseconds": 21419,
+    "cpu_milliseconds": 74101,
     "threads": 4,
-    "stopped_because": "best score unchanged for 15 generations"
+    "stopped_because": "every lineage unchanged for 15 generations"
   },
   "genes": {
     "row": [
+      1,
+      1,
       2,
-      1,
-      0,
-      1,
-      0,
-      0,
-      0,
+      2,
+      3,
+      2,
+      3,
       1,
       1,
       1,
-      2
+      0
     ],
     "column": [
       0,
-      0,
-      0,
       1,
+      1,
+      2,
       2,
       4,
       3,
       3,
       2,
       4,
-      1
-    ],
-    "extra_column_rails": [],
-    "extra_row_rails": [
-      0,
-      1,
       3
     ],
-    "routing_order": "degree-first",
-    "routing_seed": 4129069473,
+    "extra_column_rails": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "extra_row_rails": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "routing_order": "fans-first",
+    "routing_seed": 4116754754,
     "avoided_sides": {},
     "split_fans": []
   },
   "routing": {
-    "grid_width": 153,
-    "grid_height": 41,
+    "grid_width": 158,
+    "grid_height": 48,
     "column_starts": [
-      8,
-      41,
-      64,
-      99,
-      126
+      2,
+      36,
+      69,
+      104,
+      131
     ],
     "row_starts": [
-      8,
-      19,
-      32
+      2,
+      16,
+      26,
+      36
     ],
     "routes": [
       {
         "edge": "r0",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 1,
-        "target_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
         "points": [
           [
-            17,
-            32
+            20,
+            19
           ],
           [
-            17,
-            25
+            36,
+            19
           ]
         ]
       },
       {
         "edge": "r1",
-        "source_side": 3,
+        "source_side": 1,
         "source_offset": 9,
-        "target_side": 1,
+        "target_side": 3,
         "target_offset": 9,
         "points": [
           [
-            17,
-            19
+            45,
+            22
           ],
           [
-            17,
-            14
+            45,
+            26
           ]
         ]
       },
@@ -123,37 +133,33 @@
         "target_offset": 3,
         "points": [
           [
-            26,
-            11
+            54,
+            29
           ],
           [
-            39,
-            11
-          ],
-          [
-            39,
-            22
-          ],
-          [
-            41,
-            22
+            69,
+            29
           ]
         ]
       },
       {
         "edge": "r3",
-        "source_side": 0,
-        "source_offset": 3,
+        "source_side": 1,
+        "source_offset": 9,
         "target_side": 2,
         "target_offset": 3,
         "points": [
           [
-            26,
-            11
+            45,
+            32
           ],
           [
-            64,
-            11
+            45,
+            39
+          ],
+          [
+            69,
+            39
           ]
         ]
       },
@@ -165,79 +171,75 @@
         "target_offset": 3,
         "points": [
           [
-            82,
-            11
+            87,
+            39
           ],
           [
-            99,
-            11
+            104,
+            39
           ]
         ]
       },
       {
         "edge": "r5",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 1,
-        "target_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
         "points": [
           [
-            50,
-            19
+            87,
+            29
           ],
           [
-            50,
-            16
-          ],
-          [
-            135,
-            16
-          ],
-          [
-            135,
-            14
+            131,
+            29
           ]
         ]
       },
       {
         "edge": "r6",
-        "source_side": 1,
-        "source_offset": 9,
-        "target_side": 3,
-        "target_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
         "points": [
           [
-            50,
-            25
+            87,
+            29
           ],
           [
-            50,
-            32
+            100,
+            29
+          ],
+          [
+            100,
+            5
+          ],
+          [
+            104,
+            5
           ]
         ]
       },
       {
         "edge": "r7",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 3,
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 1,
         "target_offset": 9,
         "points": [
           [
-            50,
-            19
+            87,
+            29
           ],
           [
-            50,
-            16
+            113,
+            29
           ],
           [
-            108,
-            16
-          ],
-          [
-            108,
-            19
+            113,
+            22
           ]
         ]
       },
@@ -249,12 +251,12 @@
         "target_offset": 3,
         "points": [
           [
-            99,
-            22
+            104,
+            19
           ],
           [
-            82,
-            22
+            87,
+            19
           ]
         ]
       },
@@ -266,12 +268,12 @@
         "target_offset": 3,
         "points": [
           [
-            117,
-            22
+            122,
+            19
           ],
           [
-            126,
-            22
+            131,
+            19
           ]
         ]
       }
@@ -279,124 +281,19 @@
     "hub_paths": [
       {
         "edge": "r0",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 1,
-        "target_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
         "steps": [
           [
-            45,
-            3
+            35,
+            0
           ]
         ]
       },
       {
         "edge": "r1",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 1,
-        "target_offset": 9,
-        "steps": [
-          [
-            23,
-            3
-          ]
-        ]
-      },
-      {
-        "edge": "r2",
-        "source_side": 0,
-        "source_offset": 3,
-        "target_side": 2,
-        "target_offset": 3,
-        "steps": [
-          [
-            13,
-            0
-          ],
-          [
-            24,
-            1
-          ],
-          [
-            35,
-            1
-          ]
-        ]
-      },
-      {
-        "edge": "r3",
-        "source_side": 0,
-        "source_offset": 3,
-        "target_side": 2,
-        "target_offset": 3,
-        "steps": [
-          [
-            13,
-            0
-          ],
-          [
-            14,
-            0
-          ],
-          [
-            15,
-            0
-          ]
-        ]
-      },
-      {
-        "edge": "r4",
-        "source_side": 0,
-        "source_offset": 3,
-        "target_side": 2,
-        "target_offset": 3,
-        "steps": [
-          [
-            17,
-            0
-          ]
-        ]
-      },
-      {
-        "edge": "r5",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 1,
-        "target_offset": 9,
-        "steps": [
-          [
-            25,
-            3
-          ],
-          [
-            26,
-            0
-          ],
-          [
-            27,
-            0
-          ],
-          [
-            28,
-            0
-          ],
-          [
-            29,
-            0
-          ],
-          [
-            30,
-            0
-          ],
-          [
-            31,
-            0
-          ]
-        ]
-      },
-      {
-        "edge": "r6",
         "source_side": 1,
         "source_offset": 9,
         "target_side": 3,
@@ -409,31 +306,120 @@
         ]
       },
       {
-        "edge": "r7",
-        "source_side": 3,
-        "source_offset": 9,
-        "target_side": 3,
-        "target_offset": 9,
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
         "steps": [
           [
-            25,
+            59,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r3",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            69,
+            1
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            81,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r4",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            83,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r5",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            61,
+            0
+          ],
+          [
+            62,
+            0
+          ],
+          [
+            63,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r6",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            61,
+            0
+          ],
+          [
+            50,
             3
           ],
           [
-            26,
-            0
-          ],
-          [
-            27,
-            0
+            39,
+            3
           ],
           [
             28,
+            3
+          ],
+          [
+            17,
+            3
+          ]
+        ]
+      },
+      {
+        "edge": "r7",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 1,
+        "target_offset": 9,
+        "steps": [
+          [
+            61,
             0
           ],
           [
-            29,
+            62,
             0
+          ],
+          [
+            51,
+            3
           ]
         ]
       },

@@ -78,6 +78,9 @@ pub struct HubRequest<'r> {
     pub outgoing: bool,
     pub target: HubTarget,
     pub avoided: Option<&'r AvoidedSides>,
+    /// A relation of a strict fan: a port whose straight piece holds only lines of the relation's own group is
+    /// open to it — the trunk of the fan may turn where the port of the next item begins.
+    pub own_trunk: bool,
 }
 
 pub enum HubTarget {
@@ -192,7 +195,8 @@ pub fn find_hub_path(
                         avoided.incoming.contains(&side)
                     }
                 });
-                if side_avoided || !router.port_is_open(port) {
+                let open = router.port_is_open(port) || (request.own_trunk && router.port_is_open_to(port, group));
+                if side_avoided || !open {
                     continue;
                 }
                 let cost = router.port_cost(port, edge, outgoing);
