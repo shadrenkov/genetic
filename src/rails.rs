@@ -316,12 +316,26 @@ pub fn realize(
         turn_costs.borrow_mut().insert((run, corner), cost);
         cost
     };
-    // "Left edge": the piece nearer to the side the next one turns to.
+    // A relation that splits at its source: it shares the exit of its port with other labelled relations, and its
+    // label found no place on the piece of its own.
+    let split_at_source = spine.is_none() && router.split_at_source.contains(&edge);
+    // "Left edge": the piece nearer to the side the next one turns to. The first turn of a relation that splits at
+    // its source and goes on the way it left: nearer to the side the path comes from. A path that turns back keeps
+    // the first rule: its own piece lies on the near side of the turn.
     let preference = |run: usize, coordinate: i32| -> f64 {
         if run == 0 || run == count - 1 {
             return 0.0;
         }
         let (from, to) = runs[run].lane;
+        if run == 1 && split_at_source && runs[2].direction == runs[0].direction {
+            let previous = runs[0].direction;
+            let offset = if previous == 0 || previous == 1 {
+                coordinate - from
+            } else {
+                to - coordinate
+            };
+            return offset as f64 * EDGE_PREFERENCE;
+        }
         let next = runs[run + 1].direction;
         let offset = if next == 0 || next == 1 {
             to - coordinate

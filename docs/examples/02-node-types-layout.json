@@ -4,73 +4,106 @@
   "spec_hash": "b7ee3d978cd7",
   "random_seed": 1,
   "score": {
-    "total": 201.94,
+    "total": 193.82,
     "parts": {
-      "length": 90.0,
+      "length": 54.0,
       "sharedLength": 0.0,
-      "bends": 16.0,
-      "labels": 14.700000000000001,
-      "area": 21.240000000000002,
-      "rows": 60.0
+      "bends": 20.0,
+      "direction": 30.0,
+      "labels": 32.6,
+      "area": 12.22,
+      "rows": 45.0
     }
   },
   "stats": {
-    "evaluations": 38677,
-    "generations": 28,
-    "milliseconds": 2993,
-    "cpu_milliseconds": 9313,
+    "evaluations": 51441,
+    "generations": 39,
+    "milliseconds": 3414,
+    "cpu_milliseconds": 11059,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
   "genes": {
     "row": [
       0,
-      0,
-      1,
-      0,
-      0,
-      0,
       1,
       2,
-      3
+      1,
+      1,
+      1,
+      2,
+      2,
+      0
     ],
     "column": [
       0,
-      1,
+      0,
+      0,
       1,
       2,
       3,
-      4,
-      4,
-      4,
-      3
+      3,
+      2,
+      2
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "degree-first",
-    "routing_seed": 3161283518,
+    "routing_order": "primary-first",
+    "routing_seed": 2258629230,
     "avoided_sides": {},
     "split_fans": []
   },
   "routing": {
-    "grid_width": 123,
-    "grid_height": 41,
+    "grid_width": 99,
+    "grid_height": 31,
     "column_starts": [
       2,
-      26,
-      51,
-      76,
-      102
+      27,
+      52,
+      78
     ],
     "row_starts": [
       2,
       12,
-      22,
-      32
+      22
     ],
     "routes": [
       {
         "edge": "r0",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            11,
+            8
+          ],
+          [
+            11,
+            12
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
+        "points": [
+          [
+            11,
+            18
+          ],
+          [
+            11,
+            22
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
         "source_side": 0,
         "source_offset": 3,
         "target_side": 2,
@@ -78,45 +111,11 @@
         "points": [
           [
             20,
-            5
+            15
           ],
           [
-            26,
-            5
-          ]
-        ]
-      },
-      {
-        "edge": "r1",
-        "source_side": 1,
-        "source_offset": 9,
-        "target_side": 3,
-        "target_offset": 9,
-        "points": [
-          [
-            35,
-            8
-          ],
-          [
-            35,
-            12
-          ]
-        ]
-      },
-      {
-        "edge": "r2",
-        "source_side": 0,
-        "source_offset": 3,
-        "target_side": 2,
-        "target_offset": 3,
-        "points": [
-          [
-            44,
-            5
-          ],
-          [
-            51,
-            5
+            27,
+            15
           ]
         ]
       },
@@ -128,33 +127,37 @@
         "target_offset": 3,
         "points": [
           [
-            69,
-            5
+            45,
+            15
           ],
           [
-            76,
-            5
+            52,
+            15
           ]
         ]
       },
       {
         "edge": "r4",
-        "source_side": 1,
-        "source_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
         "target_side": 2,
         "target_offset": 3,
         "points": [
           [
-            85,
-            8
-          ],
-          [
-            85,
+            70,
             15
           ],
           [
-            102,
+            72,
             15
+          ],
+          [
+            72,
+            25
+          ],
+          [
+            78,
+            25
           ]
         ]
       },
@@ -166,12 +169,12 @@
         "target_offset": 3,
         "points": [
           [
-            94,
-            5
+            70,
+            15
           ],
           [
-            102,
-            5
+            78,
+            15
           ]
         ]
       },
@@ -179,37 +182,33 @@
         "edge": "r6",
         "source_side": 1,
         "source_offset": 9,
-        "target_side": 2,
-        "target_offset": 3,
+        "target_side": 3,
+        "target_offset": 9,
         "points": [
           [
-            85,
-            8
+            61,
+            18
           ],
           [
-            85,
-            25
-          ],
-          [
-            102,
-            25
+            61,
+            22
           ]
         ]
       },
       {
         "edge": "r7",
-        "source_side": 1,
+        "source_side": 3,
         "source_offset": 9,
-        "target_side": 3,
+        "target_side": 1,
         "target_offset": 9,
         "points": [
           [
-            85,
-            8
+            61,
+            12
           ],
           [
-            85,
-            32
+            61,
+            8
           ]
         ]
       }
@@ -217,14 +216,14 @@
     "hub_paths": [
       {
         "edge": "r0",
-        "source_side": 0,
-        "source_offset": 3,
-        "target_side": 2,
-        "target_offset": 3,
+        "source_side": 1,
+        "source_offset": 9,
+        "target_side": 3,
+        "target_offset": 9,
         "steps": [
           [
-            13,
-            0
+            19,
+            1
           ]
         ]
       },
@@ -236,7 +235,7 @@
         "target_offset": 9,
         "steps": [
           [
-            25,
+            37,
             1
           ]
         ]
@@ -249,7 +248,7 @@
         "target_offset": 3,
         "steps": [
           [
-            15,
+            29,
             0
           ]
         ]
@@ -262,29 +261,29 @@
         "target_offset": 3,
         "steps": [
           [
-            17,
+            31,
             0
           ]
         ]
       },
       {
         "edge": "r4",
-        "source_side": 1,
-        "source_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
         "target_side": 2,
         "target_offset": 3,
         "steps": [
           [
-            29,
-            1
-          ],
-          [
-            40,
-            1
-          ],
-          [
-            41,
+            33,
             0
+          ],
+          [
+            42,
+            1
+          ],
+          [
+            51,
+            1
           ]
         ]
       },
@@ -296,7 +295,7 @@
         "target_offset": 3,
         "steps": [
           [
-            19,
+            33,
             0
           ]
         ]
@@ -305,60 +304,34 @@
         "edge": "r6",
         "source_side": 1,
         "source_offset": 9,
-        "target_side": 2,
-        "target_offset": 3,
+        "target_side": 3,
+        "target_offset": 9,
         "steps": [
           [
-            29,
+            41,
             1
-          ],
-          [
-            40,
-            1
-          ],
-          [
-            51,
-            1
-          ],
-          [
-            62,
-            1
-          ],
-          [
-            63,
-            0
           ]
         ]
       },
       {
         "edge": "r7",
-        "source_side": 1,
+        "source_side": 3,
         "source_offset": 9,
-        "target_side": 3,
+        "target_side": 1,
         "target_offset": 9,
         "steps": [
           [
-            29,
-            1
-          ],
-          [
-            40,
-            1
-          ],
-          [
-            51,
-            1
-          ],
-          [
-            62,
-            1
-          ],
-          [
-            73,
-            1
+            23,
+            3
           ]
         ]
       }
+    ],
+    "split_at_source": [
+      "r4",
+      "r5",
+      "r6",
+      "r7"
     ]
   },
   "ids": {

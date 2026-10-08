@@ -93,6 +93,8 @@ pub struct Evaluation<'a> {
     pub labels: LabelPlacement,
     pub score: Score,
     pub failed_edges: Vec<usize>,
+    /// Relations routed with the split at the source, sorted.
+    pub split_at_source: Vec<usize>,
 }
 
 /// Light evaluation summary for the search: grid lines, routes and the score with the worst defects.
@@ -106,6 +108,7 @@ pub struct EvaluationSummary {
     pub routes: Vec<Option<Route>>,
     pub hub_paths: Vec<Option<HubPath>>,
     pub score: Score,
+    pub split_at_source: Vec<usize>,
 }
 
 impl EvaluationSummary {
@@ -146,6 +149,7 @@ impl EvaluationSummary {
                     })
                 })
                 .collect(),
+            split_at_source: self.split_at_source.iter().map(|&edge| graph.edges[edge].id.clone()).collect(),
         }
     }
 
@@ -220,6 +224,11 @@ impl EvaluationSummary {
             routes,
             hub_paths,
             score: Score::default(),
+            split_at_source: record
+                .split_at_source
+                .iter()
+                .filter_map(|id| edge_index.get(id.as_str()).copied())
+                .collect(),
         }
     }
 }
@@ -239,6 +248,7 @@ impl Evaluation<'_> {
             routes: self.router.routes.clone(),
             hub_paths: self.hub_paths.clone(),
             score,
+            split_at_source: self.split_at_source.clone(),
         }
     }
 }
@@ -299,6 +309,43 @@ pub fn evaluate_within<'a>(
     parent: Option<&EvaluationSummary>,
     limit: f64,
 ) -> Option<Evaluation<'a>> {
+    let inherited: Vec<usize> = parent.map(|parent| parent.split_at_source.clone()).unwrap_or_default();
+    let first = evaluate_once(context, genes, parent, limit, &inherited)?;
+    if !context.settings.routing.split_at_source || first.labels.missing.is_empty() {
+        return Some(first);
+    }
+    // A label without a place on a relation that shares its exit with other labelled relations: all of them are
+    // routed anew with the split at the source, where each keeps a piece of its own. The cheaper layout stays.
+    let edges = &context.graph.edges;
+    let mut split: Vec<usize> = inherited.clone();
+    for missing in first.labels.missing.iter().filter(|missing| missing.edges.len() == 1) {
+        let lost = missing.edges[0];
+        let siblings: Vec<usize> = (0..edges.len())
+            .filter(|&other| edges[other].source == edges[lost].source && edges[other].has_label())
+            .collect();
+        if siblings.iter().any(|&other| edges[other].group != edges[lost].group) {
+            split.extend(siblings);
+        }
+    }
+    split.sort_unstable();
+    split.dedup();
+    if split == inherited {
+        return Some(first);
+    }
+    match evaluate_once(context, genes, None, f64::INFINITY, &split) {
+        Some(second) if second.score.total < first.score.total => Some(second),
+        _ => Some(first),
+    }
+}
+
+/// One evaluation with a given set of relations that split at their source.
+fn evaluate_once<'a>(
+    context: &'a EvaluationContext,
+    genes: &Genes,
+    parent: Option<&EvaluationSummary>,
+    limit: f64,
+    split_at_source: &[usize],
+) -> Option<Evaluation<'a>> {
     let graph = context.graph;
     let sizes = context.sizes;
     let settings = context.settings;
@@ -318,9 +365,11 @@ pub fn evaluate_within<'a>(
         fan_column_rails: &fan_plan.column_corridor_rails,
         fan_row_rails: &fan_plan.row_corridor_rails,
         label_column_rails: &label_needs,
+        extra_over_room: settings.routing.extra_rails_over_room,
     };
     let grid = build_rail_grid(graph, genes, &needs, sizes);
     let mut router = Router::new(graph, grid, &context.router_parameters);
+    router.split_at_source = split_at_source.iter().copied().collect();
     let mut random = Random::new(genes.routing_seed);
     let mut units = Vec::new();
     let mut seen_fans = HashSet::new();
@@ -463,6 +512,7 @@ pub fn evaluate_within<'a>(
         labels,
         score,
         failed_edges,
+        split_at_source: split_at_source.to_vec(),
     })
 }
 

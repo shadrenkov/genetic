@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 700" width="816" height="700" role="img" aria-labelledby="diagram-title" data-spec-hash="93973d8b285f">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 828 700" width="828" height="700" role="img" aria-labelledby="diagram-title" data-spec-hash="93973d8b285f">
   <title id="diagram-title">Flows: strict rows and columns</title>
   <style><![CDATA[
 /* JetBrains Mono font (OFL), Google Fonts v24 subsets. License below. */
@@ -263,11 +263,11 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   <path data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 419.2 120 C 429.44 120 432 122.56 432 132.8 L 432 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   <path data-edge-from="logbook" data-edge-to="spring" data-edge-id="r5" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 275.2 C 288 285.44 290.56 288 300.8 288 L 324 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   <path data-edge-from="logbook" data-edge-to="autumn" data-edge-id="r6" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 371.2 C 288 381.44 290.56 384 300.8 384 L 324 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 671.2 120 C 681.44 120 684 122.56 684 132.8 L 684 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="watch" data-edge-id="r8" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 276 C 552 285.6 554.4 288 564 288 L 576 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="pay" data-edge-id="r9" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 372 C 552 381.6 554.4 384 564 384 L 576 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="oaths" data-edge-id="r10" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 468 C 552 477.6 554.4 480 564 480 L 576 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="crew" data-edge-to="leave" data-edge-id="r11" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 564 C 552 573.6 554.4 576 564 576 L 576 576" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 683.2 120 C 693.44 120 696 122.56 696 132.8 L 696 156" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="watch" data-edge-id="r8" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 275.2 C 552 285.44 554.56 288 564.8 288 L 588 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="pay" data-edge-id="r9" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 371.2 C 552 381.44 554.56 384 564.8 384 L 588 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="oaths" data-edge-id="r10" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 467.2 C 552 477.44 554.56 480 564.8 480 L 588 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="leave" data-edge-id="r11" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 563.2 C 552 573.44 554.56 576 564.8 576 L 588 576" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   <path data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 467.2 C 288 477.44 290.56 480 300.8 480 L 324 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   </g>
   <g class="relationship-hit-overlay">
@@ -278,11 +278,11 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   <path class="relationship-hit-rail" data-hit-edge="r4" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 419.2 120 C 429.44 120 432 122.56 432 132.8 L 432 156"/>
   <path class="relationship-hit-rail" data-hit-edge="r5" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 275.2 C 288 285.44 290.56 288 300.8 288 L 324 288"/>
   <path class="relationship-hit-rail" data-hit-edge="r6" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 371.2 C 288 381.44 290.56 384 300.8 384 L 324 384"/>
-  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 671.2 120 C 681.44 120 684 122.56 684 132.8 L 684 156"/>
-  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 276 C 552 285.6 554.4 288 564 288 L 576 288"/>
-  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 372 C 552 381.6 554.4 384 564 384 L 576 384"/>
-  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 468 C 552 477.6 554.4 480 564 480 L 576 480"/>
-  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 576 192 L 564 192 C 554.4 192 552 194.4 552 204 L 552 564 C 552 573.6 554.4 576 564 576 L 576 576"/>
+  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 156 96 L 156 108 C 156 117.6 158.4 120 168 120 L 683.2 120 C 693.44 120 696 122.56 696 132.8 L 696 156"/>
+  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 275.2 C 552 285.44 554.56 288 564.8 288 L 588 288"/>
+  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 371.2 C 552 381.44 554.56 384 564.8 384 L 588 384"/>
+  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 467.2 C 552 477.44 554.56 480 564.8 480 L 588 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 588 192 L 564.8 192 C 554.56 192 552 194.56 552 204.8 L 552 563.2 C 552 573.44 554.56 576 564.8 576 L 588 576"/>
   <path class="relationship-hit-rail" data-hit-edge="r12" d="M 324 192 L 300.8 192 C 290.56 192 288 194.56 288 204.8 L 288 467.2 C 288 477.44 290.56 480 300.8 480 L 324 480"/>
   </g>
   <!-- Nodes -->
@@ -353,43 +353,43 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   </g>
   <g id="node-crew" data-node-id="crew" data-node-label="crew/" data-node-kind="cloud" tabindex="0">
     <title>crew/ · [Folder]</title>
-    <path d="M 585.6 156 L 782.4 156 C 790.08 156 792 157.92 792 165.6 L 792 218.4 C 792 226.08 790.08 228 782.4 228 L 585.6 228 C 577.92 228 576 226.08 576 218.4 L 576 165.6 C 576 157.92 577.92 156 585.6 156 Z" class="c-mask"/>
-    <path d="M 585.6 156 L 782.4 156 C 790.08 156 792 157.92 792 165.6 L 792 218.4 C 792 226.08 790.08 228 782.4 228 L 585.6 228 C 577.92 228 576 226.08 576 218.4 L 576 165.6 C 576 157.92 577.92 156 585.6 156 Z" class="c-cloud" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(582 162) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
-    <text x="684" y="196" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crew/</text>
-    <text x="684" y="220" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+    <path d="M 597.6 156 L 794.4 156 C 802.08 156 804 157.92 804 165.6 L 804 218.4 C 804 226.08 802.08 228 794.4 228 L 597.6 228 C 589.92 228 588 226.08 588 218.4 L 588 165.6 C 588 157.92 589.92 156 597.6 156 Z" class="c-mask"/>
+    <path d="M 597.6 156 L 794.4 156 C 802.08 156 804 157.92 804 165.6 L 804 218.4 C 804 226.08 802.08 228 794.4 228 L 597.6 228 C 589.92 228 588 226.08 588 218.4 L 588 165.6 C 588 157.92 589.92 156 597.6 156 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(594 162) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="696" y="196" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crew/</text>
+    <text x="696" y="220" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
   </g>
   <g id="node-watch" data-node-id="watch" data-node-label="watch-roster.csv" data-node-kind="database" tabindex="0">
     <title>watch-roster.csv · [File]</title>
-    <path d="M 585.6 252 L 782.4 252 C 790.08 252 792 253.92 792 261.6 L 792 314.4 C 792 322.08 790.08 324 782.4 324 L 585.6 324 C 577.92 324 576 322.08 576 314.4 L 576 261.6 C 576 253.92 577.92 252 585.6 252 Z" class="c-mask"/>
-    <path d="M 585.6 252 L 782.4 252 C 790.08 252 792 253.92 792 261.6 L 792 314.4 C 792 322.08 790.08 324 782.4 324 L 585.6 324 C 577.92 324 576 322.08 576 314.4 L 576 261.6 C 576 253.92 577.92 252 585.6 252 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="684" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">watch-roster.csv</text>
-    <text x="684" y="316" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 597.6 252 L 794.4 252 C 802.08 252 804 253.92 804 261.6 L 804 314.4 C 804 322.08 802.08 324 794.4 324 L 597.6 324 C 589.92 324 588 322.08 588 314.4 L 588 261.6 C 588 253.92 589.92 252 597.6 252 Z" class="c-mask"/>
+    <path d="M 597.6 252 L 794.4 252 C 802.08 252 804 253.92 804 261.6 L 804 314.4 C 804 322.08 802.08 324 794.4 324 L 597.6 324 C 589.92 324 588 322.08 588 314.4 L 588 261.6 C 588 253.92 589.92 252 597.6 252 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">watch-roster.csv</text>
+    <text x="696" y="316" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-pay" data-node-id="pay" data-node-label="pay.csv" data-node-kind="database" tabindex="0">
     <title>pay.csv · [File]</title>
-    <path d="M 585.6 348 L 782.4 348 C 790.08 348 792 349.92 792 357.6 L 792 410.4 C 792 418.08 790.08 420 782.4 420 L 585.6 420 C 577.92 420 576 418.08 576 410.4 L 576 357.6 C 576 349.92 577.92 348 585.6 348 Z" class="c-mask"/>
-    <path d="M 585.6 348 L 782.4 348 C 790.08 348 792 349.92 792 357.6 L 792 410.4 C 792 418.08 790.08 420 782.4 420 L 585.6 420 C 577.92 420 576 418.08 576 410.4 L 576 357.6 C 576 349.92 577.92 348 585.6 348 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 354) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="684" y="388" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pay.csv</text>
-    <text x="684" y="412" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 597.6 348 L 794.4 348 C 802.08 348 804 349.92 804 357.6 L 804 410.4 C 804 418.08 802.08 420 794.4 420 L 597.6 420 C 589.92 420 588 418.08 588 410.4 L 588 357.6 C 588 349.92 589.92 348 597.6 348 Z" class="c-mask"/>
+    <path d="M 597.6 348 L 794.4 348 C 802.08 348 804 349.92 804 357.6 L 804 410.4 C 804 418.08 802.08 420 794.4 420 L 597.6 420 C 589.92 420 588 418.08 588 410.4 L 588 357.6 C 588 349.92 589.92 348 597.6 348 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 354) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="388" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pay.csv</text>
+    <text x="696" y="412" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-oaths" data-node-id="oaths" data-node-label="oaths-and-articles.pdf" data-node-kind="database" tabindex="0">
     <title>oaths-and-articles.pdf · [File]</title>
-    <path d="M 585.6 444 L 782.4 444 C 790.08 444 792 445.92 792 453.6 L 792 506.4 C 792 514.08 790.08 516 782.4 516 L 585.6 516 C 577.92 516 576 514.08 576 506.4 L 576 453.6 C 576 445.92 577.92 444 585.6 444 Z" class="c-mask"/>
-    <path d="M 585.6 444 L 782.4 444 C 790.08 444 792 445.92 792 453.6 L 792 506.4 C 792 514.08 790.08 516 782.4 516 L 585.6 516 C 577.92 516 576 514.08 576 506.4 L 576 453.6 C 576 445.92 577.92 444 585.6 444 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 450) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="684" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">oaths-and-articles.pdf</text>
-    <text x="684" y="508" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 597.6 444 L 794.4 444 C 802.08 444 804 445.92 804 453.6 L 804 506.4 C 804 514.08 802.08 516 794.4 516 L 597.6 516 C 589.92 516 588 514.08 588 506.4 L 588 453.6 C 588 445.92 589.92 444 597.6 444 Z" class="c-mask"/>
+    <path d="M 597.6 444 L 794.4 444 C 802.08 444 804 445.92 804 453.6 L 804 506.4 C 804 514.08 802.08 516 794.4 516 L 597.6 516 C 589.92 516 588 514.08 588 506.4 L 588 453.6 C 588 445.92 589.92 444 597.6 444 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 450) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">oaths-and-articles.pdf</text>
+    <text x="696" y="508" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-leave" data-node-id="leave" data-node-label="shore-leave.txt" data-node-kind="database" tabindex="0">
     <title>shore-leave.txt · [File]</title>
-    <path d="M 585.6 540 L 782.4 540 C 790.08 540 792 541.92 792 549.6 L 792 602.4 C 792 610.08 790.08 612 782.4 612 L 585.6 612 C 577.92 612 576 610.08 576 602.4 L 576 549.6 C 576 541.92 577.92 540 585.6 540 Z" class="c-mask"/>
-    <path d="M 585.6 540 L 782.4 540 C 790.08 540 792 541.92 792 549.6 L 792 602.4 C 792 610.08 790.08 612 782.4 612 L 585.6 612 C 577.92 612 576 610.08 576 602.4 L 576 549.6 C 576 541.92 577.92 540 585.6 540 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(582 546) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="684" y="580" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">shore-leave.txt</text>
-    <text x="684" y="604" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+    <path d="M 597.6 540 L 794.4 540 C 802.08 540 804 541.92 804 549.6 L 804 602.4 C 804 610.08 802.08 612 794.4 612 L 597.6 612 C 589.92 612 588 610.08 588 602.4 L 588 549.6 C 588 541.92 589.92 540 597.6 540 Z" class="c-mask"/>
+    <path d="M 597.6 540 L 794.4 540 C 802.08 540 804 541.92 804 549.6 L 804 602.4 C 804 610.08 802.08 612 794.4 612 L 597.6 612 C 589.92 612 588 610.08 588 602.4 L 588 549.6 C 588 541.92 589.92 540 597.6 540 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 546) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="580" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">shore-leave.txt</text>
+    <text x="696" y="604" class="t-database" font-size="7" text-anchor="middle">[File]</text>
   </g>
   <g id="node-printer" data-node-id="printer" data-node-label="Print shop" data-node-kind="external" tabindex="0">
     <title>Print shop · binds the yearbook</title>
@@ -403,8 +403,8 @@ svg .s-external { color: #64748b; color: var(--external-stroke); }
   <!-- Relation labels -->
   <g>
   <g data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps"><rect x="117.5" y="136" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="134.5" y="146" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
-  <g data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps"><rect x="393.5" y="136" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="410.5" y="146" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
-  <g data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps"><rect x="537.25" y="101.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="554.25" y="111.5" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  <g data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r4" data-edge-label="keeps"><rect x="393.5" y="131" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="410.5" y="141" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  <g data-edge-from="harbour" data-edge-to="crew" data-edge-id="r7" data-edge-label="keeps"><rect x="543.25" y="101.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="560.25" y="111.5" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
   <g data-edge-from="logbook" data-edge-to="printer" data-edge-id="r12" data-edge-label="sends"><rect x="284" y="484.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="301" y="494.5" class="t-muted" font-size="8" text-anchor="middle">sends</text></g>
   </g>
   <!-- Frame titles -->

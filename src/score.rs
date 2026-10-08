@@ -842,6 +842,64 @@ pub fn score_routing(
         }
     }
 
+    // Sparse lines: empty cells of a column or a row that holds no node of a main relation, no flow item and no
+    // shared node of a fan. Cells inside frames belong to containerEmpty.
+    if costs.sparse_line > 0.0 {
+        let mut anchored = vec![false; graph.nodes.len()];
+        for edge in graph.edges.iter().filter(|edge| edge.primary) {
+            anchored[edge.source] = true;
+            anchored[edge.target] = true;
+        }
+        for fan in &graph.fans {
+            anchored[fan.common_node] = true;
+        }
+        for flow in &graph.flows {
+            for &item in &flow.items {
+                for node in crate::flows::item_nodes(graph, item) {
+                    anchored[node] = true;
+                }
+            }
+        }
+        let rects: Vec<_> = (0..graph.containers.len())
+            .map(|index| container_cell_rect(graph, index, row, column))
+            .collect();
+        let (first_row, last_row) = (*row.iter().min().unwrap(), *row.iter().max().unwrap());
+        let (first_column, last_column) = (*column.iter().min().unwrap(), *column.iter().max().unwrap());
+        let taken = |at_row: i32, at_column: i32| {
+            (0..graph.nodes.len()).any(|node| row[node] == at_row && column[node] == at_column)
+                || rects.iter().any(|rect| {
+                    rect.first_row <= at_row
+                        && at_row <= rect.last_row
+                        && rect.first_column <= at_column
+                        && at_column <= rect.last_column
+                })
+        };
+        let lines = (first_column..=last_column)
+            .map(|line| (true, line))
+            .chain((first_row..=last_row).map(|line| (false, line)));
+        for (vertical, line) in lines {
+            let nodes: Vec<usize> = (0..graph.nodes.len())
+                .filter(|&node| if vertical { column[node] == line } else { row[node] == line })
+                .collect();
+            if nodes.is_empty() || nodes.iter().any(|&node| anchored[node]) {
+                continue;
+            }
+            let empty = if vertical {
+                (first_row..=last_row).filter(|&at| !taken(at, line)).count()
+            } else {
+                (first_column..=last_column).filter(|&at| !taken(line, at)).count()
+            };
+            let paid = empty as f64 - costs.sparse_line_free;
+            if paid > 0.0 {
+                let penalty = paid * costs.sparse_line;
+                score.add("sparseLine", penalty);
+                score
+                    .defects
+                    .push(Defect::new(DefectKind::ContainerEmpty, penalty, nodes, Vec::new()));
+            }
+        }
+    }
+
     // Sibling containers (one parent or both top level). Alignment by pairs: one above the other should share left
     // and right borders, side by side — top and bottom ones; frame_align for each border off the line. Any two siblings
     // should be of one size: frame_size per cell of width and height difference.

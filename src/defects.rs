@@ -383,9 +383,9 @@ pub static DEFECTS: &[DefectRow] = &[
     DefectRow {
         kind: DefectKind::ContainerEmpty,
         case: Case::Always,
-        parts: &["containerEmpty", "size"],
-        what: "empty cells inside a frame; without complete defects also size beyond comfort, with no container",
-        culprits: "the container's nodes; for size — all nodes",
+        parts: &["containerEmpty", "sparseLine", "size"],
+        what: "empty cells inside a frame; empty cells of a line without a main relation, a flow item or a fan's shared node, with no container; without complete defects also size beyond comfort, with no container",
+        culprits: "the container's nodes; for a sparse line — its nodes; for size — all nodes",
         moves: &[
             main(NODE, "a node of the container into the empty cell"),
             fallback(Compact, "empty lines across the whole layout"),

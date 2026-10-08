@@ -4,21 +4,22 @@
   "spec_hash": "f6d05de330dc",
   "random_seed": 1,
   "score": {
-    "total": 223.1,
+    "total": 239.1,
     "parts": {
       "length": 100.0,
       "bends": 8.0,
       "direction": 55.0,
       "labels": 3.4,
+      "sparseLine": 16.0,
       "area": 11.700000000000001,
       "rows": 45.0
     }
   },
   "stats": {
-    "evaluations": 36464,
-    "generations": 29,
-    "milliseconds": 1709,
-    "cpu_milliseconds": 5332,
+    "evaluations": 32764,
+    "generations": 26,
+    "milliseconds": 1614,
+    "cpu_milliseconds": 5003,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -43,8 +44,8 @@
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "primary-first",
-    "routing_seed": 730258570,
+    "routing_order": "degree-first",
+    "routing_seed": 3750748498,
     "avoided_sides": {},
     "split_fans": [],
     "flow_kinds": [

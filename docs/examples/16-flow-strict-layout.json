@@ -4,21 +4,21 @@
   "spec_hash": "93973d8b285f",
   "random_seed": 1,
   "score": {
-    "total": 557.8283333333334,
+    "total": 560.8283333333334,
     "parts": {
-      "length": 188.0,
+      "length": 193.0,
       "sharedLength": 0.0,
       "bends": 240.0,
-      "labels": 20.73333333333334,
+      "labels": 18.73333333333334,
       "area": 19.095,
       "rows": 90.0
     }
   },
   "stats": {
-    "evaluations": 30422,
-    "generations": 27,
-    "milliseconds": 4535,
-    "cpu_milliseconds": 16305,
+    "evaluations": 25941,
+    "generations": 23,
+    "milliseconds": 3728,
+    "cpu_milliseconds": 13532,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -55,23 +55,10 @@
       2,
       1
     ],
-    "extra_column_rails": [
-      0,
-      0,
-      0,
-      0
-    ],
-    "extra_row_rails": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "routing_order": "random",
-    "routing_seed": 492903546,
+    "extra_column_rails": [],
+    "extra_row_rails": [],
+    "routing_order": "primary-first",
+    "routing_seed": 1053377835,
     "avoided_sides": {},
     "split_fans": [],
     "flow_kinds": [
@@ -302,11 +289,11 @@
             16
           ],
           [
-            50,
+            49,
             16
           ],
           [
-            50,
+            49,
             26
           ],
           [
@@ -327,11 +314,11 @@
             16
           ],
           [
-            50,
+            49,
             16
           ],
           [
-            50,
+            49,
             36
           ],
           [
@@ -352,11 +339,11 @@
             16
           ],
           [
-            50,
+            49,
             16
           ],
           [
-            50,
+            49,
             46
           ],
           [
@@ -377,11 +364,11 @@
             16
           ],
           [
-            50,
+            49,
             16
           ],
           [
-            50,
+            49,
             56
           ],
           [

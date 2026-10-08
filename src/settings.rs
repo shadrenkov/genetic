@@ -203,6 +203,8 @@ pub struct ScoreCosts {
     pub frame_bottom_shared: f64,
     pub frame_crossing: f64,
     pub container_empty: f64,
+    pub sparse_line: f64,
+    pub sparse_line_free: f64,
     pub frame_align: f64,
     pub frame_size: f64,
     pub flow_size: f64,
@@ -230,6 +232,8 @@ pub struct RoutingSettings {
     pub hub_paths: usize,
     pub inherit_shifted: bool,
     pub strict_sides: bool,
+    pub split_at_source: bool,
+    pub extra_rails_over_room: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -237,6 +241,7 @@ pub struct RoutingSettings {
 pub struct LabelSettings {
     pub shared_port_zone: f64,
     pub ambiguity_distance: f64,
+    pub ambiguity_per_line: bool,
     pub max_candidates: usize,
     pub min_run_for_label: f64,
     pub end_inset: f64,

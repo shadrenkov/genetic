@@ -58,6 +58,9 @@ pub struct RoutingRecord {
     /// Hub paths when routing over hubs: redraw lays them onto rails again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hub_paths: Vec<HubPathRecord>,
+    /// Relations that split at their source: redraw routes them the same way.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub split_at_source: Vec<String>,
 }
 
 /// Hub path: port sides and offsets, hubs with the direction of the step that entered each.

@@ -4,21 +4,22 @@
   "spec_hash": "a0a0c56d28a3",
   "random_seed": 1,
   "score": {
-    "total": 163.32,
+    "total": 152.89999999999998,
     "parts": {
-      "length": 78.0,
+      "length": 70.0,
       "sharedLength": 0.0,
-      "bends": 8.0,
-      "labels": 20.099999999999998,
-      "area": 12.22,
-      "rows": 45.0
+      "bends": 20.0,
+      "labels": 23.299999999999997,
+      "area": 7.6000000000000005,
+      "rows": 30.0,
+      "expansion": 2.0
     }
   },
   "stats": {
-    "evaluations": 31263,
-    "generations": 25,
-    "milliseconds": 1823,
-    "cpu_milliseconds": 5769,
+    "evaluations": 45115,
+    "generations": 37,
+    "milliseconds": 2192,
+    "cpu_milliseconds": 7225,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -29,7 +30,7 @@
       0,
       0,
       1,
-      2
+      1
     ],
     "column": [
       0,
@@ -39,26 +40,31 @@
       3,
       2
     ],
-    "extra_column_rails": [],
+    "extra_column_rails": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
     "extra_row_rails": [],
     "routing_order": "primary-first",
-    "routing_seed": 1070360220,
+    "routing_seed": 878797900,
     "avoided_sides": {},
     "split_fans": []
   },
   "routing": {
-    "grid_width": 99,
-    "grid_height": 31,
+    "grid_width": 100,
+    "grid_height": 21,
     "column_starts": [
       2,
       28,
       53,
-      78
+      79
     ],
     "row_starts": [
       2,
-      12,
-      22
+      12
     ],
     "routes": [
       {
@@ -107,28 +113,32 @@
             5
           ],
           [
-            78,
+            79,
             5
           ]
         ]
       },
       {
         "edge": "r3",
-        "source_side": 1,
-        "source_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
         "target_side": 2,
         "target_offset": 3,
         "points": [
           [
-            62,
-            8
+            71,
+            5
           ],
           [
-            62,
+            73,
+            5
+          ],
+          [
+            73,
             15
           ],
           [
-            78,
+            79,
             15
           ]
         ]
@@ -141,11 +151,11 @@
         "target_offset": 9,
         "points": [
           [
-            87,
+            88,
             8
           ],
           [
-            87,
+            88,
             12
           ]
         ]
@@ -163,7 +173,7 @@
           ],
           [
             62,
-            22
+            12
           ]
         ]
       }
@@ -210,22 +220,22 @@
       },
       {
         "edge": "r3",
-        "source_side": 1,
-        "source_offset": 9,
+        "source_side": 0,
+        "source_offset": 3,
         "target_side": 2,
         "target_offset": 3,
         "steps": [
           [
-            23,
-            1
+            15,
+            0
           ],
           [
-            32,
+            24,
             1
           ],
           [
             33,
-            0
+            1
           ]
         ]
       },
@@ -252,17 +262,14 @@
           [
             23,
             1
-          ],
-          [
-            32,
-            1
-          ],
-          [
-            41,
-            1
           ]
         ]
       }
+    ],
+    "split_at_source": [
+      "r2",
+      "r3",
+      "r5"
     ]
   },
   "ids": {

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1176 412" width="1176" height="412" role="img" aria-labelledby="diagram-title" data-spec-hash="a0a0c56d28a3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 304" width="1188" height="304" role="img" aria-labelledby="diagram-title" data-spec-hash="a0a0c56d28a3">
   <title id="diagram-title">Main relations set the reading direction</title>
   <style><![CDATA[
 /* JetBrains Mono font (OFL), Google Fonts v24 subsets. License below. */
@@ -258,18 +258,18 @@ svg .s-person { color: #64748b; color: var(--person-stroke); }
   <g>
   <path data-edge-from="user" data-edge-to="web" data-edge-id="r0" data-edge-label="1. requests landing" d="M 240 60 L 336 60" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   <path data-edge-from="web" data-edge-to="api" data-edge-id="r1" data-edge-label="2. books a berth" d="M 552 60 L 636 60" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="api" data-edge-to="pay" data-edge-id="r2" data-edge-label="3. bills the fee" d="M 852 60 L 936 60" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="api" data-edge-to="log" data-edge-id="r3" data-edge-label="writes" d="M 744 96 L 744 167.2 C 744 177.44 746.56 180 756.8 180 L 936 180" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="pay" data-edge-to="log" data-edge-id="r4" data-edge-label="writes" d="M 1044 96 L 1044 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="api" data-edge-to="cfg" data-edge-id="r5" data-edge-label="reads" d="M 744 96 L 744 252" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="api" data-edge-to="pay" data-edge-id="r2" data-edge-label="3. bills the fee" d="M 852 60 L 948 60" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="api" data-edge-to="log" data-edge-id="r3" data-edge-label="writes" d="M 852 60 L 864 60 C 873.6 60 876 62.4 876 72 L 876 167.2 C 876 177.44 878.56 180 888.8 180 L 948 180" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="pay" data-edge-to="log" data-edge-id="r4" data-edge-label="writes" d="M 1056 96 L 1056 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="api" data-edge-to="cfg" data-edge-id="r5" data-edge-label="reads" d="M 744 96 L 744 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   </g>
   <g class="relationship-hit-overlay">
   <path class="relationship-hit-rail" data-hit-edge="r0" d="M 240 60 L 336 60"/>
   <path class="relationship-hit-rail" data-hit-edge="r1" d="M 552 60 L 636 60"/>
-  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 852 60 L 936 60"/>
-  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 744 96 L 744 167.2 C 744 177.44 746.56 180 756.8 180 L 936 180"/>
-  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 1044 96 L 1044 144"/>
-  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 744 96 L 744 252"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 852 60 L 948 60"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 852 60 L 864 60 C 873.6 60 876 62.4 876 72 L 876 167.2 C 876 177.44 878.56 180 888.8 180 L 948 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 1056 96 L 1056 144"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 744 96 L 744 144"/>
   </g>
   <!-- Nodes -->
   <g>
@@ -296,45 +296,45 @@ svg .s-person { color: #64748b; color: var(--person-stroke); }
   </g>
   <g id="node-pay" data-node-id="pay" data-node-label="Docking fees" data-node-kind="backend" tabindex="0">
     <title>Docking fees</title>
-    <path d="M 945.6 24 L 1142.4 24 C 1150.08 24 1152 25.92 1152 33.6 L 1152 86.4 C 1152 94.08 1150.08 96 1142.4 96 L 945.6 96 C 937.92 96 936 94.08 936 86.4 L 936 33.6 C 936 25.92 937.92 24 945.6 24 Z" class="c-mask"/>
-    <path d="M 945.6 24 L 1142.4 24 C 1150.08 24 1152 25.92 1152 33.6 L 1152 86.4 C 1152 94.08 1150.08 96 1142.4 96 L 945.6 96 C 937.92 96 936 94.08 936 86.4 L 936 33.6 C 936 25.92 937.92 24 945.6 24 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(942 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="1044" y="64" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Docking fees</text>
+    <path d="M 957.6 24 L 1154.4 24 C 1162.08 24 1164 25.92 1164 33.6 L 1164 86.4 C 1164 94.08 1162.08 96 1154.4 96 L 957.6 96 C 949.92 96 948 94.08 948 86.4 L 948 33.6 C 948 25.92 949.92 24 957.6 24 Z" class="c-mask"/>
+    <path d="M 957.6 24 L 1154.4 24 C 1162.08 24 1164 25.92 1164 33.6 L 1164 86.4 C 1164 94.08 1162.08 96 1154.4 96 L 957.6 96 C 949.92 96 948 94.08 948 86.4 L 948 33.6 C 948 25.92 949.92 24 957.6 24 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(954 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="1056" y="64" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Docking fees</text>
   </g>
   <g id="node-log" data-node-id="log" data-node-label="Port log" data-node-kind="database" tabindex="0">
     <title>Port log</title>
-    <path d="M 945.6 144 L 1142.4 144 C 1150.08 144 1152 145.92 1152 153.6 L 1152 206.4 C 1152 214.08 1150.08 216 1142.4 216 L 945.6 216 C 937.92 216 936 214.08 936 206.4 L 936 153.6 C 936 145.92 937.92 144 945.6 144 Z" class="c-mask"/>
-    <path d="M 945.6 144 L 1142.4 144 C 1150.08 144 1152 145.92 1152 153.6 L 1152 206.4 C 1152 214.08 1150.08 216 1142.4 216 L 945.6 216 C 937.92 216 936 214.08 936 206.4 L 936 153.6 C 936 145.92 937.92 144 945.6 144 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(942 150) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="1044" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Port log</text>
+    <path d="M 957.6 144 L 1154.4 144 C 1162.08 144 1164 145.92 1164 153.6 L 1164 206.4 C 1164 214.08 1162.08 216 1154.4 216 L 957.6 216 C 949.92 216 948 214.08 948 206.4 L 948 153.6 C 948 145.92 949.92 144 957.6 144 Z" class="c-mask"/>
+    <path d="M 957.6 144 L 1154.4 144 C 1162.08 144 1164 145.92 1164 153.6 L 1164 206.4 C 1164 214.08 1162.08 216 1154.4 216 L 957.6 216 C 949.92 216 948 214.08 948 206.4 L 948 153.6 C 948 145.92 949.92 144 957.6 144 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(954 150) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="1056" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Port log</text>
   </g>
   <g id="node-cfg" data-node-id="cfg" data-node-label="Berth plan" data-node-kind="database" tabindex="0">
     <title>Berth plan</title>
-    <path d="M 645.6 252 L 842.4 252 C 850.08 252 852 253.92 852 261.6 L 852 314.4 C 852 322.08 850.08 324 842.4 324 L 645.6 324 C 637.92 324 636 322.08 636 314.4 L 636 261.6 C 636 253.92 637.92 252 645.6 252 Z" class="c-mask"/>
-    <path d="M 645.6 252 L 842.4 252 C 850.08 252 852 253.92 852 261.6 L 852 314.4 C 852 322.08 850.08 324 842.4 324 L 645.6 324 C 637.92 324 636 322.08 636 314.4 L 636 261.6 C 636 253.92 637.92 252 645.6 252 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(642 258) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="744" y="292" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth plan</text>
+    <path d="M 645.6 144 L 842.4 144 C 850.08 144 852 145.92 852 153.6 L 852 206.4 C 852 214.08 850.08 216 842.4 216 L 645.6 216 C 637.92 216 636 214.08 636 206.4 L 636 153.6 C 636 145.92 637.92 144 645.6 144 Z" class="c-mask"/>
+    <path d="M 645.6 144 L 842.4 144 C 850.08 144 852 145.92 852 153.6 L 852 206.4 C 852 214.08 850.08 216 842.4 216 L 645.6 216 C 637.92 216 636 214.08 636 206.4 L 636 153.6 C 636 145.92 637.92 144 645.6 144 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(642 150) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="744" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth plan</text>
   </g>
   </g>
   <!-- Relation labels -->
   <g>
   <g data-edge-from="user" data-edge-to="web" data-edge-id="r0" data-edge-label="1. requests landing"><rect x="250.6" y="31.5" width="62.8" height="24" rx="3" fill="none" pointer-events="all"/><text x="282" y="41.5" class="t-muted" font-size="8" text-anchor="middle">1. requests</text><text x="282" y="51.5" class="t-muted" font-size="8" text-anchor="middle">landing</text></g>
   <g data-edge-from="web" data-edge-to="api" data-edge-id="r1" data-edge-label="2. books a berth"><rect x="563.8" y="31.5" width="48.4" height="24" rx="3" fill="none" pointer-events="all"/><text x="588" y="41.5" class="t-muted" font-size="8" text-anchor="middle">2. books</text><text x="588" y="51.5" class="t-muted" font-size="8" text-anchor="middle">a berth</text></g>
-  <g data-edge-from="api" data-edge-to="pay" data-edge-id="r2" data-edge-label="3. bills the fee"><rect x="863.8" y="31.5" width="48.4" height="24" rx="3" fill="none" pointer-events="all"/><text x="888" y="41.5" class="t-muted" font-size="8" text-anchor="middle">3. bills</text><text x="888" y="51.5" class="t-muted" font-size="8" text-anchor="middle">the fee</text></g>
-  <g data-edge-from="api" data-edge-to="log" data-edge-id="r3" data-edge-label="writes"><rect x="814.6" y="161.5" width="38.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="834" y="171.5" class="t-muted" font-size="8" text-anchor="middle">writes</text></g>
-  <g data-edge-from="pay" data-edge-to="log" data-edge-id="r4" data-edge-label="writes"><rect x="1000.7" y="107" width="38.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="1020.1" y="117" class="t-muted" font-size="8" text-anchor="middle">writes</text></g>
-  <g data-edge-from="api" data-edge-to="cfg" data-edge-id="r5" data-edge-label="reads"><rect x="705.5" y="205.25" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="722.5" y="215.25" class="t-muted" font-size="8" text-anchor="middle">reads</text></g>
+  <g data-edge-from="api" data-edge-to="pay" data-edge-id="r2" data-edge-label="3. bills the fee"><rect x="893.6" y="31.5" width="48.4" height="24" rx="3" fill="none" pointer-events="all"/><text x="917.8" y="41.5" class="t-muted" font-size="8" text-anchor="middle">3. bills</text><text x="917.8" y="51.5" class="t-muted" font-size="8" text-anchor="middle">the fee</text></g>
+  <g data-edge-from="api" data-edge-to="log" data-edge-id="r3" data-edge-label="writes"><rect x="886.6" y="161.5" width="38.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="906" y="171.5" class="t-muted" font-size="8" text-anchor="middle">writes</text></g>
+  <g data-edge-from="pay" data-edge-to="log" data-edge-id="r4" data-edge-label="writes"><rect x="1012.7" y="107" width="38.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="1032.1" y="117" class="t-muted" font-size="8" text-anchor="middle">writes</text></g>
+  <g data-edge-from="api" data-edge-to="cfg" data-edge-id="r5" data-edge-label="reads"><rect x="705.5" y="107" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="722.5" y="117" class="t-muted" font-size="8" text-anchor="middle">reads</text></g>
   </g>
   <!-- Frame titles -->
   <g>
   
   </g>
   <g data-legend="">
-    <text x="24" y="364" class="t-primary" font-size="12" font-weight="650">Legend</text>
-    <g data-legend-semantic-kind="frontend"><rect x="24" y="375" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="384" class="t-muted" font-size="10" font-weight="500">Frontend</text></g>
-    <g data-legend-semantic-kind="backend"><rect x="114" y="375" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="384" class="t-muted" font-size="10" font-weight="500">Service</text></g>
-    <g data-legend-semantic-kind="database"><rect x="198" y="375" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="384" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
-    <g data-legend-semantic-kind="person"><rect x="282" y="375" width="16" height="10" rx="2.5" class="c-person" stroke-width="1"/><text x="306" y="384" class="t-muted" font-size="10" font-weight="500">Person</text></g>
+    <text x="24" y="256" class="t-primary" font-size="12" font-weight="650">Legend</text>
+    <g data-legend-semantic-kind="frontend"><rect x="24" y="267" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="276" class="t-muted" font-size="10" font-weight="500">Frontend</text></g>
+    <g data-legend-semantic-kind="backend"><rect x="114" y="267" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="276" class="t-muted" font-size="10" font-weight="500">Service</text></g>
+    <g data-legend-semantic-kind="database"><rect x="198" y="267" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="276" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
+    <g data-legend-semantic-kind="person"><rect x="282" y="267" width="16" height="10" rx="2.5" class="c-person" stroke-width="1"/><text x="306" y="276" class="t-muted" font-size="10" font-weight="500">Person</text></g>
   </g>
   <script><![CDATA[
 (function () {

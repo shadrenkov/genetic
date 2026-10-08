@@ -54,6 +54,16 @@ struct Segment {
     group: u32,
 }
 
+impl Segment {
+    /// The two segments lie on one line and overlap by more than a point.
+    fn shares_line(&self, other: &Segment) -> bool {
+        let horizontal = self.y0 == self.y1 && other.y0 == other.y1 && self.y0 == other.y0;
+        let vertical = self.x0 == self.x1 && other.x0 == other.x1 && self.x0 == other.x0;
+        (horizontal && self.x0.max(other.x0) < self.x1.min(other.x1))
+            || (vertical && self.y0.max(other.y0) < self.y1.min(other.y1))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LabelPlace {
     Center,
@@ -564,9 +574,13 @@ pub fn place_labels(
                     // Foreign lines and the label's other pieces do not pass through the label.
                     let mut blocked = false;
                     let mut ambiguous = 0;
+                    let mut near: Vec<&Segment> = Vec::new();
+                    let is_mine = |segment: &Segment| {
+                        own_edges.contains(&segment.edge)
+                            || (item.on_fan_trunk && Some(segment.group) == item_group)
+                    };
                     for segment in &segments {
-                        let mine = own_edges.contains(&segment.edge)
-                            || (item.on_fan_trunk && Some(segment.group) == item_group);
+                        let mine = is_mine(segment);
                         if mine && segment_on_run(segment, run) {
                             continue;
                         }
@@ -577,11 +591,26 @@ pub fn place_labels(
                         if !mine
                             && label_box.distance_to_segment(segment) < settings.ambiguity_distance
                         {
-                            ambiguous += 1;
+                            if settings.ambiguity_per_line {
+                                near.push(segment);
+                            } else {
+                                ambiguous += 1;
+                            }
                         }
                     }
                     if blocked {
                         continue;
+                    }
+                    // Relations of one port share a segment: it is one line. A segment on the line of the label's
+                    // own relation is that relation's line too.
+                    for (index, segment) in near.iter().enumerate() {
+                        let own_line = segments
+                            .iter()
+                            .any(|other| is_mine(other) && segment.shares_line(other));
+                        let counted = near[..index].iter().any(|other| segment.shares_line(other));
+                        if !own_line && !counted {
+                            ambiguous += 1;
+                        }
                     }
                     candidate.penalty += ambiguous as f64 * settings.costs.ambiguity;
                     if item.on_fan_trunk {

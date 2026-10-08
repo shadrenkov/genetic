@@ -162,6 +162,8 @@ pub struct Router<'a> {
     occupancy: Occupancy,
     pub port_uses: Vec<Vec<PortUse>>,
     pub routes: Vec<Option<Route>>,
+    /// Relations whose first turn takes the rail nearer to the source: see `routing.split_at_source`.
+    pub split_at_source: HashSet<usize>,
 }
 
 impl<'a> Router<'a> {
@@ -177,6 +179,7 @@ impl<'a> Router<'a> {
             routes: vec![None; graph.edges.len()],
             grid,
             parameters,
+            split_at_source: HashSet::new(),
         }
     }
 

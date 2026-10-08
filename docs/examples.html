@@ -47,7 +47,7 @@
 <h2 id="2-node-types-and-brand-icons">2. Node types and brand icons</h2>
 <p><code>type</code> picks the colour and the small icon in the top-left corner. The types and what each is for are listed in <a href="../node.types.toml"><code>node.types.toml</code></a>; here are the types of an architecture diagram. <code>icon</code> adds a product logo in the top-right corner from <a href="../assets/brands/"><code>assets/brands/</code></a>. The legend lists the types in use.</p>
 <pre><code>{ &quot;id&quot;: &quot;db&quot;, &quot;name&quot;: &quot;Freight ledger&quot;, &quot;type&quot;: &quot;database&quot;, &quot;icon&quot;: &quot;postgresql&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/02-node-types.svg" width="1452" height="508" style="aspect-ratio: 1452 / 508" aria-label="Node types and brand icons"><img src="examples/02-node-types.svg" alt="Node types and brand icons"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/02-node-types.svg" width="1176" height="424" style="aspect-ratio: 1176 / 424" aria-label="Node types and brand icons"><img src="examples/02-node-types.svg" alt="Node types and brand icons"></object></div>
 <p>Spec: <a href="examples/02-node-types.json"><code>02-node-types.json</code></a>.</p>
 <p>Four more types are for scenario diagrams — a process drawn step by step: <code>step</code>, <code>subscenario</code> and <code>condition</code> are black and white, <code>exception</code> is red. Here the steps stand in a flow, the condition branches, and the failure path ends in an exception. Scenario types mix freely with the regular ones.</p>
 <div class="diagram"><object type="image/svg+xml" data="examples/03-scenario.svg" width="1092" height="424" style="aspect-ratio: 1092 / 424" aria-label="Scenario"><img src="examples/03-scenario.svg" alt="Scenario"></object></div>
@@ -60,7 +60,7 @@
 <p>Spec: <a href="examples/04-text.json"><code>04-text.json</code></a>.</p>
 <h2 id="4-main-relations-set-the-reading-direction">4. Main relations set the reading direction</h2>
 <p><code>&quot;role&quot;: &quot;main&quot;</code> marks the relations of the main story. The search lays them out left to right; the other relations fit around them.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/05-main-flow.svg" width="1176" height="412" style="aspect-ratio: 1176 / 412" aria-label="Main relations"><img src="examples/05-main-flow.svg" alt="Main relations"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/05-main-flow.svg" width="1188" height="304" style="aspect-ratio: 1188 / 304" aria-label="Main relations"><img src="examples/05-main-flow.svg" alt="Main relations"></object></div>
 <p>Spec: <a href="examples/05-main-flow.json"><code>05-main-flow.json</code></a>.</p>
 <h2 id="5-containers">5. Containers</h2>
 <p>A container draws a frame around the nodes in <code>contains</code>. Its label sits in the top-left corner.</p>
@@ -84,7 +84,7 @@
   &quot;contains&quot;: [&quot;dock&quot;, &quot;droids&quot;, &quot;tugs&quot;, &quot;data&quot;] }</code></pre>
 <p>One diagram shows it all:</p>
 <ul><li><strong>Every type.</strong> The architecture types and the scenario types of <code>node.types.toml</code> each frame something; the scenario frames are black and white, with a red one for the exception.</li><li><strong>Nesting.</strong> &quot;Orbital ring&quot; holds &quot;Dock services&quot;, which holds &quot;Archives&quot;: three levels, each of its own type. The tints add up, so an inner frame stands out from the outer one. &quot;Launch procedure&quot; holds three frames of other types.</li><li><strong>Plain containers.</strong> &quot;Watch post&quot; has no type and sits inside a typed frame; &quot;Outer moons&quot; has none and stands on its own.</li><li><strong>Lines.</strong> <code>line</code> does not depend on the type: &quot;Archives&quot; and &quot;Launch procedure&quot; are <code>solid</code>, &quot;Signal bus&quot;, &quot;Weather check&quot; and &quot;Outer moons&quot; are <code>dotted</code>, the rest keep the default <code>dashed</code>.</li><li><strong>Nodes.</strong> Nodes of several types sit inside the frames; a node keeps its colour in a frame of another type — the &quot;Signal relay&quot; service in the topic frame.</li><li><strong>Legend.</strong> A type that only a container uses gets its legend item like any node type — here <code>cloud</code>, &quot;Layer&quot;, and <code>subscenario</code>.</li><li><strong>Links.</strong> &quot;Bridge deck&quot; and &quot;Dock services&quot; have an <code>href</code>: the title — the icon and the label — is the link, the frame itself is not. See <a href="#links">Links</a>.</li><li><strong>Relations.</strong> A fan with a shared label inside &quot;Dock services&quot;, and relations that cross the borders of nested frames: &quot;books a berth&quot; enters &quot;Archives&quot;, &quot;checked request&quot; leaves one frame and enters another.</li></ul>
-<div class="diagram"><object type="image/svg+xml" data="examples/08-typed-containers.svg" width="1896" height="900" style="aspect-ratio: 1896 / 900" aria-label="Typed containers"><img src="examples/08-typed-containers.svg" alt="Typed containers"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/08-typed-containers.svg" width="1932" height="1080" style="aspect-ratio: 1932 / 1080" aria-label="Typed containers"><img src="examples/08-typed-containers.svg" alt="Typed containers"></object></div>
 <p>Spec: <a href="examples/08-typed-containers.json"><code>08-typed-containers.json</code></a>.</p>
 <h2 id="8-line-styles">8. Line styles</h2>
 <p><code>line</code> sets the border of a node or a frame and the line of a relation: <code>solid</code>, <code>dashed</code> or <code>dotted</code>. Frames are dashed by default, nodes and relations are solid. Use it for planned, legacy or optional parts — the meaning is yours.</p>
@@ -125,7 +125,7 @@
   { &quot;id&quot;: &quot;logbook_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;logbook&quot;, &quot;spring&quot;, &quot;autumn&quot;] },
   { &quot;id&quot;: &quot;crew_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;crew&quot;, &quot;watch&quot;, &quot;pay&quot;, &quot;oaths&quot;, &quot;leave&quot;] }
 ]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/16-flow-strict.svg" width="816" height="700" style="aspect-ratio: 816 / 700" aria-label="Strict rows and columns"><img src="examples/16-flow-strict.svg" alt="Strict rows and columns"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/16-flow-strict.svg" width="828" height="700" style="aspect-ratio: 828 / 700" aria-label="Strict rows and columns"><img src="examples/16-flow-strict.svg" alt="Strict rows and columns"></object></div>
 <p>Spec: <a href="examples/16-flow-strict.json"><code>16-flow-strict.json</code></a>.</p>
 <p>Strict flows may also be nested into a tree: a row under a node, a column or one more row under each node of that row. That is how a hierarchy is drawn — an organisation chart, a tree of folders, a breakdown of a product into parts. The rules are in the <a href="reference.md#flows">reference</a>.</p>
 <h2 id="11-a-flow-of-containers-with-one-size">11. A flow of containers with one size</h2>
@@ -136,7 +136,7 @@
 <p>Spec: <a href="examples/17-flow-same-size.json"><code>17-flow-same-size.json</code></a>.</p>
 <h2 id="12-everything-together">12. Everything together</h2>
 <p>A system with nested containers, main relations, brand icons, multi-line descriptions and labels, and a technology on every node and relation.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/18-shop.svg" width="1716" height="600" style="aspect-ratio: 1716 / 600" aria-label="Starport cargo exchange"><img src="examples/18-shop.svg" alt="Starport cargo exchange"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/18-shop.svg" width="1728" height="652" style="aspect-ratio: 1728 / 652" aria-label="Starport cargo exchange"><img src="examples/18-shop.svg" alt="Starport cargo exchange"></object></div>
 <p>Spec: <a href="examples/18-shop.json"><code>18-shop.json</code></a>.</p>
 <h2 id="links">Links</h2>
 <p><code>href</code> on a node, a container or a relation turns it into a link: the node, the title of the frame — its type icon and label, not the frame line or its fill — or the line with its label. The cursor turns into a pointer over a link, and a relation with a link glows on hover, while one without a link only gets slightly thicker. A node glows on hover with or without a link. Links work when the SVG is embedded inline or opened directly, not inside <code>&lt;img&gt;</code>.</p>

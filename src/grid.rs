@@ -141,6 +141,8 @@ pub struct CorridorNeeds<'a> {
     pub fan_column_rails: &'a HashMap<i32, i32>,
     pub fan_row_rails: &'a HashMap<i32, i32>,
     pub label_column_rails: &'a HashMap<i32, i32>,
+    /// Added rails widen a corridor beyond the room it needs; false — they only raise its plain gap.
+    pub extra_over_room: bool,
 }
 
 /// Builds the grid for genes: column and row coordinates, flags, frames, ports.
@@ -194,7 +196,9 @@ pub fn build_rail_grid(
                 sizes.column_gap
             };
             let key = index as i32;
-            (edge_gap + extra(&genes.extra_column_rails, index))
+            let added = extra(&genes.extra_column_rails, index);
+            let (inside, outside) = if needs.extra_over_room { (0, added) } else { (added, 0) };
+            outside + (edge_gap + inside)
                 .max(frame_space + sizes.route_clearance * 2)
                 .max(
                     needs.fan_column_rails.get(&key).copied().unwrap_or(0)
@@ -221,7 +225,9 @@ pub fn build_rail_grid(
             } else {
                 sizes.row_gap
             };
-            (edge_gap + extra(&genes.extra_row_rails, index))
+            let added = extra(&genes.extra_row_rails, index);
+            let (inside, outside) = if needs.extra_over_room { (0, added) } else { (added, 0) };
+            outside + (edge_gap + inside)
                 .max(frame_space + sizes.route_clearance * 2)
                 .max(
                     needs
