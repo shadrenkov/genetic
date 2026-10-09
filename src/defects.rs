@@ -59,13 +59,28 @@ impl Case {
 pub struct MoveEntry {
     pub mutation: Mutation,
     pub main: bool,
+    /// The main move of its row only while `reroute orders` is off; with it the row's main is `reroute orders`.
+    pub yields_to_orders: bool,
     pub why: &'static str,
 }
 
 impl MoveEntry {
     /// Whether the settings keep the move in its row.
     pub fn enabled(&self, settings: &SearchSettings) -> bool {
-        !matches!(self.mutation, CompactOuter) || settings.unified.compact_outer
+        match self.mutation {
+            CompactOuter => settings.unified.compact_outer,
+            RerouteOrders => settings.unified.reroute_orders,
+            _ => true,
+        }
+    }
+
+    /// Whether the move is the main one of its row under these settings.
+    pub fn is_main(&self, settings: &SearchSettings) -> bool {
+        if self.yields_to_orders {
+            !settings.unified.reroute_orders
+        } else {
+            self.main
+        }
     }
 
     /// Whether the search draws the move for this defect: the settings keep it, and a move that needs a container
@@ -81,11 +96,16 @@ impl MoveEntry {
 }
 
 const fn main(mutation: Mutation, why: &'static str) -> MoveEntry {
-    MoveEntry { mutation, main: true, why }
+    MoveEntry { mutation, main: true, yields_to_orders: false, why }
 }
 
 const fn fallback(mutation: Mutation, why: &'static str) -> MoveEntry {
-    MoveEntry { mutation, main: false, why }
+    MoveEntry { mutation, main: false, yields_to_orders: false, why }
+}
+
+/// The main move of a row while `reroute orders` is off, a fallback with it.
+const fn main_unless_orders(mutation: Mutation, why: &'static str) -> MoveEntry {
+    MoveEntry { mutation, main: true, yields_to_orders: true, why }
 }
 
 // The unit `move_unit` takes from a defect and its goals.
@@ -148,7 +168,8 @@ pub static DEFECTS: &[DefectRow] = &[
         what: "a relation found no route",
         culprits: "both ends, the relation",
         moves: &[
-            main(NODE, "the ends stand where no corridor can hold the route"),
+            main(RerouteOrders, "a relation routed earlier took the port or the room: another order lets this one go first"),
+            main_unless_orders(NODE, "the ends stand where no corridor can hold the route"),
             fallback(RerouteAddRails, "the corridor is a rail too narrow for the route"),
             fallback(RerouteNear, "other lines took the corridor: routed again together"),
         ],
@@ -182,9 +203,9 @@ pub static DEFECTS: &[DefectRow] = &[
     DefectRow {
         kind: DefectKind::Crossing,
         case: Case::Always,
-        parts: &["crossings", "junction"],
-        what: "lines of two groups cross, or a fork and a merge meet in one point",
-        culprits: "the relations of both groups",
+        parts: &["crossings", "junction", "parallel"],
+        what: "lines of two groups cross, a fork and a merge meet in one point, or lines run side by side on several rails of one corridor",
+        culprits: "the relations of both groups; for parallel lines — the relations of the corridor",
         moves: &[
             fallback(RerouteNear, "the lines routed again together go around each other"),
             main(END_ALL, "the order of the nodes forces the crossing: an end moves or trades places"),
@@ -338,6 +359,7 @@ pub static DEFECTS: &[DefectRow] = &[
             fallback(RerouteNear, "other lines take the room: routed again together"),
             fallback(RerouteSides, "another port side gives the relation a longer straight piece"),
             fallback(NODE, "the ends too close for a label"),
+            fallback(RerouteOrders, "a relation routed earlier took the room: another order lets this one go first"),
         ],
         complete_only: false,
     },
@@ -371,8 +393,8 @@ pub static DEFECTS: &[DefectRow] = &[
     DefectRow {
         kind: DefectKind::Frame,
         case: Case::Always,
-        parts: &["frames", "frameAlign", "frameSize", "flowSize"],
-        what: "frames too close, sibling frames off line or of different size, flow containers of different size",
+        parts: &["frames", "frameAlign", "frameSize", "flowSize", "flowLine"],
+        what: "frames too close, sibling frames off line or of different size, flow containers of different size or off one line",
         culprits: "the containers and their nodes",
         moves: &[
             main(CONTAINER, "moves a whole container"),
@@ -503,7 +525,7 @@ pub fn move_chances(
     let forced = debug_main(row);
     let is_main = |entry: &MoveEntry| match &forced {
         Some(name) => format!("{:?}", entry.mutation) == *name,
-        None => entry.main,
+        None => entry.is_main(settings),
     };
     let mains = entries.iter().filter(|entry| is_main(entry)).count();
     let fallbacks = entries.len() - mains;
@@ -558,7 +580,7 @@ pub fn table_json(settings: &SearchSettings) -> serde_json::Value {
             .iter()
             .map(|row| {
                 let moves: Vec<&MoveEntry> = row.moves.iter().filter(|entry| entry.enabled(settings)).collect();
-                let main = moves.iter().find(|entry| entry.main);
+                let main = moves.iter().find(|entry| entry.is_main(settings));
                 serde_json::json!({
                     "kind": row.kind.name(),
                     "case": row.case.name(),
@@ -568,7 +590,7 @@ pub fn table_json(settings: &SearchSettings) -> serde_json::Value {
                     "main": main.map(|entry| format!("{:?}", entry.mutation)),
                     "main_why": main.map(|entry| entry.why),
                     "fallback_chance": row.fallback_chance(settings),
-                    "fallbacks": moves.iter().filter(|entry| !entry.main).map(|entry| serde_json::json!({
+                    "fallbacks": moves.iter().filter(|entry| !entry.is_main(settings)).map(|entry| serde_json::json!({
                         "move": format!("{:?}", entry.mutation),
                         "why": entry.why,
                     })).collect::<Vec<_>>(),
@@ -592,11 +614,11 @@ pub fn table_text(settings: &SearchSettings) -> String {
         let moves: Vec<&MoveEntry> = row.moves.iter().filter(|entry| entry.enabled(settings)).collect();
         let main = moves
             .iter()
-            .find(|entry| entry.main)
+            .find(|entry| entry.is_main(settings))
             .map_or("no move".to_string(), |entry| format!("{:?}", entry.mutation));
         let fallbacks: Vec<String> = moves
             .iter()
-            .filter(|entry| !entry.main)
+            .filter(|entry| !entry.is_main(settings))
             .map(|entry| format!("{:?}", entry.mutation))
             .collect();
         out.push_str(&format!(
@@ -627,7 +649,7 @@ mod tests {
         let settings = Settings::for_tests().search;
         for row in DEFECTS {
             assert!(
-                row.moves.is_empty() || row.moves.iter().filter(|entry| entry.main && entry.enabled(&settings)).count() == 1,
+                row.moves.is_empty() || row.moves.iter().filter(|entry| entry.is_main(&settings) && entry.enabled(&settings)).count() == 1,
                 "{}: one main move",
                 row.name()
             );

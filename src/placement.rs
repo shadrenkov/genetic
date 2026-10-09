@@ -345,6 +345,7 @@ fn build_placement(
         // across the flow order. The search may assemble it again.
         split_fans,
         flow_kinds: style.flow_kinds,
+        split_at_source: Vec::new(),
         changed_edges: Vec::new(),
         operation: format!("init {seed}"),
         cause: String::new(),

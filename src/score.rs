@@ -448,7 +448,10 @@ pub fn score_routing(
             // A fork of lines from one node or a merge into one node reads well: a junction needs two of each.
             let sources: HashSet<usize> = edges.iter().map(|&edge| graph.edges[edge].source).collect();
             let targets: HashSet<usize> = edges.iter().map(|&edge| graph.edges[edge].target).collect();
-            if sources.len() < 2 || targets.len() < 2 {
+            let one_node = sources.len() < 2 || targets.len() < 2;
+            let groups: HashSet<u32> = edges.iter().map(|&edge| graph.edges[edge].group).collect();
+            // With junction_of_one_node only the lines of one group — a fan on its spine — are spared.
+            if if settings.junction_of_one_node { groups.len() < 2 } else { one_node } {
                 continue;
             }
             let penalty = costs.junction
@@ -492,6 +495,93 @@ pub fn score_routing(
             Vec::new(),
             edges,
         ));
+    }
+
+    // Parallel lines: a corridor between two columns or two rows with lines on more than one rail side by side.
+    // Lines of one trunk lie on one rail and count once. In every cell along the corridor each rail beyond the
+    // first costs corridor_rails: lines side by side along the whole corridor pay more than over one cell.
+    if costs.corridor_rails > 0.0 {
+        for vertical in [true, false] {
+            // Bands of the node columns (rows): a line between two bands runs in a corridor.
+            let mut bands: Vec<(f64, f64)> = grid
+                .node_boxes
+                .iter()
+                .map(|node| if vertical { (node.x0, node.x1) } else { (node.y0, node.y1) })
+                .collect();
+            bands.sort_by(|a, b| a.0.total_cmp(&b.0));
+            bands.dedup();
+            // Corridor index → rail → (spans along the corridor, relations).
+            let mut corridors: BTreeMap<usize, BTreeMap<i32, (Vec<(i32, i32)>, Vec<usize>)>> = BTreeMap::new();
+            for route in router.routes.iter().flatten() {
+                for pair in route.points.windows(2) {
+                    let ((x0, y0), (x1, y1)) = (pair[0], pair[1]);
+                    let (rail, from, to) = if vertical && x0 == x1 && y0 != y1 {
+                        (x0, y0.min(y1), y0.max(y1))
+                    } else if !vertical && y0 == y1 && x0 != x1 {
+                        (y0, x0.min(x1), x0.max(x1))
+                    } else {
+                        continue;
+                    };
+                    let at = rail as f64;
+                    if bands.iter().any(|&(low, high)| low <= at && at <= high) {
+                        continue;
+                    }
+                    let corridor = bands.iter().filter(|&&(_, high)| high < at).count();
+                    let entry = corridors.entry(corridor).or_default().entry(rail).or_default();
+                    entry.0.push((from, to));
+                    if !entry.1.contains(&route.edge) {
+                        entry.1.push(route.edge);
+                    }
+                }
+            }
+            // Cells along the corridor: a row (a column) with the gap after it; the margins join the outer cells.
+            let starts = if vertical { &grid.row_starts } else { &grid.column_starts };
+            let end = if vertical { grid.height } else { grid.width } as i32;
+            let mut bounds: Vec<i32> = vec![0];
+            bounds.extend(starts.iter().skip(1).copied());
+            bounds.push(end);
+            for rails in corridors.values() {
+                // In each cell: the most rails occupied side by side; every rail beyond the first is paid.
+                let mut extra = 0;
+                for cell in bounds.windows(2) {
+                    let mut events: Vec<(i32, i32)> = Vec::new();
+                    for (spans, _) in rails.values() {
+                        let mut clipped: Vec<(i32, i32)> = spans
+                            .iter()
+                            .map(|&(from, to)| (from.max(cell[0]), to.min(cell[1])))
+                            .filter(|&(from, to)| from < to)
+                            .collect();
+                        clipped.sort_unstable();
+                        let mut merged: Vec<(i32, i32)> = Vec::new();
+                        for (from, to) in clipped {
+                            match merged.last_mut() {
+                                Some(last) if from <= last.1 => last.1 = last.1.max(to),
+                                _ => merged.push((from, to)),
+                            }
+                        }
+                        for (from, to) in merged {
+                            events.push((from, 1));
+                            events.push((to, -1));
+                        }
+                    }
+                    events.sort_unstable();
+                    let (mut now, mut widest) = (0, 0);
+                    for (_, change) in events {
+                        now += change;
+                        widest = widest.max(now);
+                    }
+                    extra += (widest - 1).max(0);
+                }
+                if extra > 0 {
+                    let penalty = extra as f64 * costs.corridor_rails;
+                    score.add("parallel", penalty);
+                    let mut edges: Vec<usize> = rails.values().flat_map(|(_, edges)| edges.iter().copied()).collect();
+                    edges.sort_unstable();
+                    edges.dedup();
+                    score.defects.push(Defect::new(DefectKind::Crossing, penalty, Vec::new(), edges));
+                }
+            }
+        }
     }
 
     // Flow direction: main relations left to right; without main ones — all, with a smaller weight.
@@ -843,7 +933,7 @@ pub fn score_routing(
     }
 
     // Sparse lines: empty cells of a column or a row that holds no node of a main relation, no flow item and no
-    // shared node of a fan. Cells inside frames belong to containerEmpty.
+    // node of a fan. Cells inside frames belong to containerEmpty.
     if costs.sparse_line > 0.0 {
         let mut anchored = vec![false; graph.nodes.len()];
         for edge in graph.edges.iter().filter(|edge| edge.primary) {
@@ -852,6 +942,12 @@ pub fn score_routing(
         }
         for fan in &graph.fans {
             anchored[fan.common_node] = true;
+            // The ends of a fan stand in a line of their own by right, like its shared node.
+            if settings.sparse_line_fan_ends {
+                for &member in &fan.members {
+                    anchored[member] = true;
+                }
+            }
         }
         for flow in &graph.flows {
             for &item in &flow.items {
@@ -964,7 +1060,49 @@ pub fn score_routing(
     // frame_align for each border short of the two, counted against the sibling it is aligned with best: nothing for
     // two shared borders, one frame_align for one, two for none. Moving a frame aside without putting it on the lines
     // of a sibling changes nothing.
-    if !align_pairs {
+    // Alignment by each border: a border is on a line when the same border of some sibling lies on it, wherever the
+    // sibling stands. The frame pays frame_align for each of its four borders that is on no such line. Two frames of
+    // one extent side by side or one above the other share two borders; a size that shares no border earns nothing.
+    if settings.frame_align_by == FrameAlignBy::Each {
+        let on_line = |p: f64, q: f64| (p - q).abs() <= 0.5;
+        for frame in frames.iter() {
+            let parent = graph.containers[frame.container].parent;
+            let siblings: Vec<&_> = frames
+                .iter()
+                .filter(|other| {
+                    other.container != frame.container && graph.containers[other.container].parent == parent
+                })
+                .collect();
+            // A frame without siblings has nothing to align with.
+            if siblings.is_empty() {
+                continue;
+            }
+            let off = [
+                siblings.iter().all(|other| !on_line(frame.x0, other.x0)),
+                siblings.iter().all(|other| !on_line(frame.x1, other.x1)),
+                siblings.iter().all(|other| !on_line(frame.y0, other.y0)),
+                siblings.iter().all(|other| !on_line(frame.y1, other.y1)),
+            ]
+            .iter()
+            .filter(|&&off| off)
+            .count();
+            if off == 0 {
+                continue;
+            }
+            let penalty = off as f64 * costs.frame_align;
+            score.add("frameAlign", penalty);
+            score.defects.push(Defect {
+                containers: vec![frame.container],
+                ..Defect::new(
+                    DefectKind::Frame,
+                    penalty,
+                    graph.containers[frame.container].all_nodes.clone(),
+                    Vec::new(),
+                )
+            });
+        }
+    }
+    if settings.frame_align_by == FrameAlignBy::Borders {
         let on_line = |p: f64, q: f64| ((p - q).abs() <= 0.5) as usize;
         for frame in frames.iter() {
             let parent = graph.containers[frame.container].parent;
@@ -991,6 +1129,27 @@ pub fn score_routing(
                     DefectKind::Frame,
                     penalty,
                     graph.containers[frame.container].all_nodes.clone(),
+                    Vec::new(),
+                )
+            });
+        }
+    }
+
+    // Flow containers off one line: neighbours side by side start on one row, one below the other — on one column.
+    if costs.flow_line > 0.0 {
+        for (first, second) in crate::flows::line_mismatches(graph, genes) {
+            score.add("flowLine", costs.flow_line);
+            score.defects.push(Defect {
+                containers: vec![first, second],
+                ..Defect::new(
+                    DefectKind::Frame,
+                    costs.flow_line,
+                    graph.containers[first]
+                        .all_nodes
+                        .iter()
+                        .chain(&graph.containers[second].all_nodes)
+                        .copied()
+                        .collect(),
                     Vec::new(),
                 )
             });
@@ -1183,7 +1342,7 @@ fn frame_crossings(points: &[(i32, i32)], frame: &FrameRect) -> usize {
 }
 
 /// How many sides of two frames run parallel closer than min_gap over a common stretch.
-fn frame_touches(a: &FrameRect, b: &FrameRect, min_gap: f64) -> usize {
+pub fn frame_touches(a: &FrameRect, b: &FrameRect, min_gap: f64) -> usize {
     let mut touches = 0;
     let overlap_x = a.x1.min(b.x1) - a.x0.max(b.x0);
     let overlap_y = a.y1.min(b.y1) - a.y0.max(b.y0);

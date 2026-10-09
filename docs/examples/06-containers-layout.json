@@ -4,20 +4,21 @@
   "spec_hash": "1bb06bdeb9dd",
   "random_seed": 1,
   "score": {
-    "total": 109.89666666666668,
+    "total": 189.89666666666668,
     "parts": {
       "length": 49.0,
       "bends": 0.0,
       "labels": 21.4,
+      "frameAlign": 80.0,
       "area": 9.496666666666668,
       "rows": 30.0
     }
   },
   "stats": {
-    "evaluations": 26986,
+    "evaluations": 27142,
     "generations": 24,
-    "milliseconds": 2157,
-    "cpu_milliseconds": 7623,
+    "milliseconds": 2438,
+    "cpu_milliseconds": 8323,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },

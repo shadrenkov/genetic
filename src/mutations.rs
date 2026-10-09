@@ -546,6 +546,8 @@ pub enum Reroute<'a> {
     AddRails(&'a [usize]),
     /// Fewer added rails in a corridor that has them.
     DropRails,
+    /// Every relation anew in each of the other routing orders.
+    Orders,
 }
 
 /// Reroute — the unified move: the same cells, relations routed anew under a restriction.
@@ -566,7 +568,24 @@ pub fn reroute(
         Reroute::FanSide(fan) => reroute_fan_side(graph, genes, fan, parent, random, limit),
         Reroute::AddRails(nodes) => add_rails(graph, genes, nodes, random, settings, limit),
         Reroute::DropRails => drop_rails(graph, genes, random).into_iter().collect(),
+        Reroute::Orders => reroute_orders(graph, genes),
     }
+}
+
+/// The same cells with every relation routed anew in each of the other routing orders: a relation routed earlier may
+/// take the port or the room another one needs, and another order lets that one go first.
+fn reroute_orders(graph: &DiagramGraph, genes: &Genes) -> Vec<Genes> {
+    ALL_ROUTING_ORDERS
+        .iter()
+        .filter(|&&order| order != genes.routing_order)
+        .map(|&order| {
+            let mut child = genes.child();
+            child.routing_order = order;
+            child.changed_edges = (0..graph.edges.len()).collect();
+            child.operation = format!("reroute orders {order:?}");
+            child
+        })
+        .collect()
 }
 
 /// Relations routed anew with another seed and, except for the first variant, in another order.
@@ -1536,6 +1555,9 @@ pub enum Mutation {
     /// `compact outer`: the outermost line on which a frame of the defect has a node and an empty cell goes inward.
     /// Only with `search.unified.compact_outer`.
     CompactOuter,
+    /// `reroute orders`: the same cells, every relation routed anew in each of the other routing orders.
+    /// Only with `search.unified.reroute_orders`.
+    RerouteOrders,
 }
 
 /// Fan blocks the culprits of a defect stand in: its nodes and the ends of its relations.
@@ -1597,6 +1619,7 @@ pub fn apply_mutation(
     match mutation {
         RerouteAddRails => reroute(graph, genes, parent, Reroute::AddRails(&defect.nodes), random, settings, limit),
         RerouteDropRails => reroute(graph, genes, parent, Reroute::DropRails, random, settings, limit),
+        RerouteOrders => reroute(graph, genes, parent, Reroute::Orders, random, settings, limit),
         MoveUnit(pick, goals) => {
             let unit = match pick {
                 Pick::Culprit => Unit::Node(pick_node(random)),

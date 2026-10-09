@@ -67,6 +67,9 @@ pub(crate) fn prepared(
 ) -> Result<(LoadedSpec, DiagramGraph, RailSizes), String> {
     let loaded = load_spec(spec_file)?;
     let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+    if settings.routing.strict_one_way {
+        graph.keep_one_way_strict_fans();
+    }
     if settings.routing.strict_sides {
         graph.join_strict_fans();
     }
@@ -197,7 +200,11 @@ fn previous_genes(file: &Path, graph: &DiagramGraph, log: &mut dyn FnMut(&str)) 
                 "previous layout carried over: {}",
                 adapted.summary()
             ));
-            Some(adapted.genes)
+            let mut genes = adapted.genes;
+            if genes.split_at_source.is_empty() {
+                genes.split_at_source = layout.recorded_split(graph);
+            }
+            Some(genes)
         }
         None => {
             log("could not carry the previous layout onto the spec");
@@ -283,7 +290,7 @@ pub const TRY_OPS: [&str; 6] = ["move-unit", "swap-containers", "flow-kind", "re
 pub const TRY_UNITS: [&str; 4] = ["node", "fan", "container", "group"];
 
 /// Restrictions of `--op reroute`, given as its first target; the relation, fan or node follows as the second.
-pub const TRY_REROUTES: [&str; 6] = ["edges", "near", "sides", "fan-side", "rails+", "rails-"];
+pub const TRY_REROUTES: [&str; 7] = ["edges", "near", "sides", "fan-side", "rails+", "rails-", "orders"];
 
 /// All variants of a search move by name on the genes; the parent summary gives routes to moves that need them.
 fn op_variants(
@@ -373,6 +380,7 @@ fn op_variants(
                     m::Reroute::AddRails(&nodes)
                 }
                 Some("rails-") => m::Reroute::DropRails,
+                Some("orders") => m::Reroute::Orders,
                 Some(_) => return Err(format!("--op reroute: the first target is one of {}", TRY_REROUTES.join(", "))),
             };
             m::reroute(graph, genes, parent, restriction, &mut random, &settings.search, limit)
@@ -548,7 +556,7 @@ fn defect_choice(
             "row": row.name(),
             "penalty": defect.penalty,
             "chance": weight / total,
-            "main": row.moves.iter().find(|entry| entry.main && entry.enabled(search)).map(|entry| format!("{:?}", entry.mutation)),
+            "main": row.moves.iter().find(|entry| entry.is_main(search) && entry.enabled(search)).map(|entry| format!("{:?}", entry.mutation)),
             "nodes": names(&defect.nodes, &|node| graph.nodes[node].id.clone()),
             "edges": names(&defect.edges, &|edge| graph.edges[edge].id.clone()),
             "containers": names(&defect.containers, &|container| graph.containers[container].id.clone()),
@@ -658,6 +666,7 @@ pub fn run_try(
             }
         }
     };
+    layout.adopt_recorded_split(&graph);
     for id in split {
         let fan = graph.fans.iter().position(|fan| &fan.id == id).ok_or_else(|| format!("no fan {id}"))?;
         if !layout.genes.split_fans.contains(&fan) {
@@ -666,10 +675,15 @@ pub fn run_try(
         }
     }
     let context = EvaluationContext::new(&graph, &sizes, settings);
-    // The parent with its own routes: they are what the child inherits. A layout without routes is evaluated first.
+    // The parent with its own routes: they are what the child inherits. A layout without routes is evaluated first,
+    // and its genes take the relations that routing split at their source.
     let parent = match layout.routing.as_ref() {
         Some(record) => EvaluationSummary::from_routing_record(&graph, record),
-        None => evaluate(&context, &layout.genes, None).summary(),
+        None => {
+            let summary = evaluate(&context, &layout.genes, None).summary();
+            layout.genes.split_at_source.clone_from(&summary.split_at_source);
+            summary
+        }
     };
     let parent_score = {
         let mut own = layout.genes.child();
@@ -677,9 +691,10 @@ pub fn run_try(
         evaluate(&context, &own, Some(&parent)).score.total
     };
     eprintln!("  parent score {parent_score:.1}");
-    let child = apply_try_move(&graph, &context, settings, &layout.genes, &parent, moves)?;
+    let mut child = apply_try_move(&graph, &context, settings, &layout.genes, &parent, moves)?;
     let operation = child.operation.clone();
     let evaluation = evaluate(&context, &child, Some(&parent));
+    child.split_at_source.clone_from(&evaluation.split_at_source);
     let record = LayoutFile {
         format_version: LAYOUT_FORMAT_VERSION,
         engine_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -721,7 +736,8 @@ pub fn run_redraw(
     source_version: Option<&str>,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
-    let layout: LayoutFile = read_json(layout_file)?;
+    let mut layout: LayoutFile = read_json(layout_file)?;
+    layout.adopt_recorded_split(&graph);
     if layout.genes.row.len() != graph.nodes.len() {
         return Err(format!(
             "{}: layout belongs to another spec — {} nodes, while the spec has {}",

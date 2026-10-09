@@ -368,6 +368,44 @@ impl DiagramGraph {
         })
     }
 
+    /// Strict fans of one direction only: the relations that leave one node for two or more items of a strict flow,
+    /// or enter it from two or more. A relation in and a relation out are a chain through the node, not a fan: they
+    /// keep no side and are routed like any relation.
+    pub fn keep_one_way_strict_fans(&mut self) {
+        let mut strict_fans: Vec<crate::flows::StrictFan> = Vec::new();
+        let mut strict_fan_of_edge: Vec<Option<usize>> = vec![None; self.edges.len()];
+        for (flow_index, flow) in self.flows.iter().enumerate() {
+            if !flow.kind.is_strict() {
+                continue;
+            }
+            let on_line = |node: usize| flow.items.contains(&crate::flows::FlowItem::Node(node));
+            for node in 0..self.nodes.len() {
+                for outgoing in [true, false] {
+                    let fan_edges: Vec<usize> = (0..self.edges.len())
+                        .filter(|&edge| strict_fan_of_edge[edge].is_none())
+                        .filter(|&edge| {
+                            let (source, target) = (self.edges[edge].source, self.edges[edge].target);
+                            if outgoing {
+                                source == node && target != node && on_line(target)
+                            } else {
+                                target == node && source != node && on_line(source)
+                            }
+                        })
+                        .collect();
+                    if fan_edges.len() < 2 {
+                        continue;
+                    }
+                    for &edge in &fan_edges {
+                        strict_fan_of_edge[edge] = Some(strict_fans.len());
+                    }
+                    strict_fans.push(crate::flows::StrictFan { node, flow: flow_index, edges: fan_edges });
+                }
+            }
+        }
+        self.strict_fans = strict_fans;
+        self.strict_fan_of_edge = strict_fan_of_edge;
+    }
+
     /// The relations of every strict fan become one group of lines: they share a trunk and fork from it, as the
     /// relations of a fan do.
     pub fn join_strict_fans(&mut self) {

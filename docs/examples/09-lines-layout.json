@@ -4,22 +4,23 @@
   "spec_hash": "d5f5723d5316",
   "random_seed": 1,
   "score": {
-    "total": 138.20499999999998,
+    "total": 178.20499999999998,
     "parts": {
       "length": 23.0,
       "bends": 0.0,
       "direction": 30.0,
       "labels": 7.699999999999999,
-      "frameSize": 40.0,
+      "frameSize": 0.0,
+      "frameAlign": 80.0,
       "area": 7.505,
       "rows": 30.0
     }
   },
   "stats": {
-    "evaluations": 26974,
-    "generations": 22,
-    "milliseconds": 782,
-    "cpu_milliseconds": 2477,
+    "evaluations": 27065,
+    "generations": 23,
+    "milliseconds": 656,
+    "cpu_milliseconds": 2122,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -37,18 +38,11 @@
       2
     ],
     "extra_column_rails": [
-      0,
-      0,
-      0,
       0
     ],
-    "extra_row_rails": [
-      0,
-      0,
-      0
-    ],
-    "routing_order": "long-first",
-    "routing_seed": 2693262067,
+    "extra_row_rails": [],
+    "routing_order": "degree-first",
+    "routing_seed": 3745043323,
     "avoided_sides": {},
     "split_fans": []
   },

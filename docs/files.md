@@ -46,7 +46,7 @@ Stages run in order; each reads the previous one's output and knows nothing of t
 | `graph.rs` | `DiagramGraph`: nodes, relations with groups and importance, container tree, SCCs, flow layers, fans, flows. |
 | `text.rs` | Monospace text width, font fitting, node lines, relation label variants, frame title and legend sizes. |
 | `sizes.rs` | `RailSizes`: node width and height in rails, label variants in rails, frame paddings by nesting, title positions. |
-| `genes.rs` | `Genes`: cells, extra rails, routing order and seed, forbidden sides, split fans, flow kinds; normalisation; composition. |
+| `genes.rs` | `Genes`: cells, extra rails, routing order and seed, forbidden sides, split fans, flow kinds, relations split at their source; normalisation; composition. |
 | `random.rs` | Seeded mulberry32 generator. |
 
 ### Search

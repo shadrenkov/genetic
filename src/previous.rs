@@ -118,6 +118,7 @@ pub fn adapt_layout(
         avoided_sides: BTreeMap::new(),
         split_fans: Vec::new(),
         flow_kinds: previous_flow_kinds(graph, old),
+        split_at_source: Vec::new(),
         changed_edges: Vec::new(),
         operation: "previous".to_string(),
         cause: String::new(),
@@ -138,6 +139,9 @@ pub fn adapt_layout(
             .and_then(|index| old.avoided_sides.get(index))
         {
             genes.avoided_sides.insert(edge, AvoidedSides::clone(sides));
+        }
+        if old_edge.get(key.as_str()).is_some_and(|index| old.split_at_source.contains(index)) {
+            genes.split_at_source.push(edge);
         }
     }
     for fan in 0..graph.fans.len() {

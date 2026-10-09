@@ -1,5 +1,5 @@
 //! Layout genes: what the search changes. Node cells, extra corridor rails, routing order and
-//! seed, forbidden port sides, split fans. Everything else is computed from the genes.
+//! seed, forbidden port sides, split fans, relations split at their source. Everything else is computed from the genes.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -50,6 +50,10 @@ pub struct Genes {
     /// Kind of each flow in this layout: for `auto`, the one chosen by the search.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flow_kinds: Vec<crate::flows::FlowKind>,
+    /// Relations whose first turn takes the rail nearer to the source, sorted: see `routing.split_at_source`. The
+    /// routing decides the set; the layout that is kept takes it from its evaluation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub split_at_source: Vec<usize>,
     /// Relations whose routes the child routes anew; the rest are taken from the parent.
     #[serde(skip)]
     pub changed_edges: Vec<usize>,
@@ -166,6 +170,7 @@ mod tests {
             avoided_sides: BTreeMap::new(),
             split_fans: vec![],
             flow_kinds: vec![],
+            split_at_source: vec![],
             changed_edges: vec![],
             operation: String::new(),
             cause: String::new(),
@@ -186,6 +191,18 @@ mod tests {
         negative.normalize();
         assert_eq!(negative.column, vec![0, 1]);
         assert_eq!(negative.extra_column_rails, vec![0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn split_at_source_is_optional_in_a_layout_file() {
+        let plain = genes(vec![0, 1], vec![0, 0]);
+        let text = serde_json::to_string(&plain).unwrap();
+        assert!(!text.contains("split_at_source"));
+        let read: Genes = serde_json::from_str(&text).unwrap();
+        assert!(read.split_at_source.is_empty());
+        let split = Genes { split_at_source: vec![0, 2], ..plain };
+        let read: Genes = serde_json::from_str(&serde_json::to_string(&split).unwrap()).unwrap();
+        assert_eq!(read.split_at_source, vec![0, 2]);
     }
 
     #[test]

@@ -766,6 +766,46 @@ pub fn size_mismatches(graph: &DiagramGraph, genes: &Genes) -> Vec<(usize, usize
     out
 }
 
+/// Neighbouring flow containers that do not start on one line: side by side — their top rows differ, one below the
+/// other — their left columns differ. A flow of sections reads along one line. Returns the container pairs.
+pub fn line_mismatches(graph: &DiagramGraph, genes: &Genes) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    for flow in &graph.flows {
+        let containers: Vec<usize> = flow
+            .items
+            .iter()
+            .filter_map(|item| match *item {
+                FlowItem::Container(container) => Some(container),
+                FlowItem::Node(_) => None,
+            })
+            .collect();
+        for pair in containers.windows(2) {
+            let rect = |container: usize| {
+                bounding(
+                    graph.containers[container].all_nodes.iter().copied(),
+                    &genes.row,
+                    &genes.column,
+                )
+                .expect("container is not empty")
+            };
+            let (a, b) = (rect(pair[0]), rect(pair[1]));
+            let beside = b.first_column > a.last_column || a.first_column > b.last_column;
+            let below = b.first_row > a.last_row || a.first_row > b.last_row;
+            let off = if beside {
+                a.first_row != b.first_row
+            } else if below {
+                a.first_column != b.first_column
+            } else {
+                false
+            };
+            if off {
+                out.push((pair[0], pair[1]));
+            }
+        }
+    }
+    out
+}
+
 /// Distance between cell spans: 0 — the spans overlap, otherwise the number of steps from one to the other.
 fn span_distance(a_first: i32, a_last: i32, b_first: i32, b_last: i32) -> i32 {
     (b_first - a_last).max(a_first - b_last).max(0)

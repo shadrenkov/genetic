@@ -365,6 +365,8 @@ pub fn search_layout(
                 // A cut-off child is worse than the lineage's worst member, and the parent is a member: it is no better than the parent.
                 let summary = summary?;
                 genes.changed_edges.clear();
+                // The routing may have widened the set of relations split at their source: the genes keep its choice.
+                genes.split_at_source.clone_from(&summary.split_at_source);
                 let score = summary.score.total;
                 if parent.is_some_and(|parent| score < parent.score - 1e-9) {
                     trace.operations.entry(kind).or_default().better_than_parent += 1;

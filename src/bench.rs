@@ -50,6 +50,9 @@ pub fn run_bench(
     for file in spec_files {
         let loaded = load_spec(file)?;
         let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+        if settings.routing.strict_one_way {
+            graph.keep_one_way_strict_fans();
+        }
         if settings.routing.strict_sides {
             graph.join_strict_fans();
         }

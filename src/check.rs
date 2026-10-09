@@ -55,7 +55,10 @@ pub fn run_check(request: &CheckRequest) -> Result<CheckReport, String> {
     if !request.placements_only {
         check_frames(&graph, &sizes, &mut failures);
         check_routes_and_hubs(&graph, &sizes, settings, &mut failures);
-        let layout: Option<LayoutFile> = request.layout.map(crate::files::read_json).transpose()?;
+        let mut layout: Option<LayoutFile> = request.layout.map(crate::files::read_json).transpose()?;
+        if let Some(layout) = &mut layout {
+            layout.adopt_recorded_split(&graph);
+        }
         check_defects(&graph, &sizes, settings, layout.as_ref(), &mut failures);
         check_moves(&graph, &sizes, settings, &mut failures);
         if request.search {
@@ -173,6 +176,37 @@ fn check_routes_and_hubs(graph: &DiagramGraph, sizes: &RailSizes, settings: &Set
             failures.push(format!("seed {seed}: the score is not a number"));
         }
         let grid = &evaluation.router.grid;
+        // Frames keep apart by the grid itself: the score does not price a contact. The bottom of a nested frame may
+        // lie next to the bottom of its parent.
+        for (index, first) in grid.frame_rects.iter().enumerate() {
+            for second in &grid.frame_rects[index + 1..] {
+                let (a, b) = (first.container, second.container);
+                let nested = graph.container_contains(a, b) || graph.container_contains(b, a);
+                let mut touches = crate::score::frame_touches(first, second, settings.score.frame_min_gap);
+                if nested && (first.y1 - second.y1).abs() < settings.score.frame_min_gap {
+                    touches = touches.saturating_sub(1);
+                }
+                if touches > 0 {
+                    failures.push(format!(
+                        "seed {seed}: frames {} and {} run closer than the frame gap",
+                        graph.containers[a].id, graph.containers[b].id
+                    ));
+                }
+            }
+        }
+        // The relations of one group share a port only to leave it together or to enter it together.
+        for uses in &evaluation.router.port_uses {
+            let mixed = uses.iter().any(|first| {
+                uses.iter().any(|second| first.group == second.group && first.outgoing && !second.outgoing)
+            });
+            if mixed {
+                let edge = &graph.edges[uses[0].edge];
+                failures.push(format!(
+                    "seed {seed}: relations of one group enter and leave one port, relation {}",
+                    edge.id
+                ));
+            }
+        }
         for route in evaluation.router.routes.iter().flatten() {
             let edge = &graph.edges[route.edge];
             if route.points.windows(2).any(|pair| pair[0].0 != pair[1].0 && pair[0].1 != pair[1].1) {
@@ -198,7 +232,10 @@ fn check_routes_and_hubs(graph: &DiagramGraph, sizes: &RailSizes, settings: &Set
         // Unrouted relations are searched anew by the child in a different setting, so the comparison runs only
         // when all are routed.
         if evaluation.failed_edges.is_empty() {
-            let again = evaluate(&context, &genes, Some(&evaluation.summary()));
+            // The child has the genes of the kept layout: with the relations its routing split at their source.
+            let mut kept = genes.clone();
+            kept.split_at_source.clone_from(&evaluation.split_at_source);
+            let again = evaluate(&context, &kept, Some(&evaluation.summary()));
             if again.score.total != evaluation.score.total {
                 failures.push(format!("seed {seed}: an unchanged child gets a different score"));
             }

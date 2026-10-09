@@ -294,7 +294,7 @@ A flow fixes the order of its items: a layout that breaks it is never accepted. 
   - Only a tree gives way. Flows that cross in the middle or close into a grid keep every node in the next cell, and nodes that land on one cell are an error.
   - Two rows, or two columns, cannot start from one node, and a row cannot start from the middle of another row; the same holds for columns. A flow may continue a flow of its kind from its last node.
 - A fan with a target in a rigid group gives way to it: the flow outranks the fan.
-- The relations of one node with two or more nodes of one strict flow are drawn as one trunk with branches, and the sides are fixed. The trunk runs along the line: to the left of a column, above a row.
+- The relations that leave one node for two or more nodes of one strict flow, or enter it from two or more, are drawn as one trunk with branches, and the sides are fixed. A relation in and a relation out — a chain through the node — are plain arrows. The trunk runs along the line: to the left of a column, above a row.
 
   | The node stands                         | It leaves by | The nodes of the line are entered from |
   | --------------------------------------- | ------------ | -------------------------------------- |

@@ -79,6 +79,10 @@ pub struct UnifiedMoves {
     /// layout on which the defect's frame has both a node and an empty cell.
     #[serde(default)]
     pub compact_outer: bool,
+    /// `reroute orders` from a defect: the main move of the `unrouted` defect and a fallback of `label` route the same
+    /// cells anew in each of the other routing orders.
+    #[serde(default)]
+    pub reroute_orders: bool,
     /// The search answers a defect with the main move of its row of the `DEFECTS` table; this is the chance that it
     /// takes one of the row's fallbacks instead.
     pub fallback_chance: f64,
@@ -150,6 +154,10 @@ pub struct ScoreSettings {
     pub frame_min_gap: f64,
     /// Temporary: what `frame_align` counts. To be removed once one behaviour is chosen.
     pub frame_align_by: FrameAlignBy,
+    /// The ends of a fan anchor a line for `sparse_line`, like its shared node.
+    pub sparse_line_fan_ends: bool,
+    /// A junction among lines of several groups counts even when they leave one node or enter one node.
+    pub junction_of_one_node: bool,
     pub costs: ScoreCosts,
 }
 
@@ -163,6 +171,8 @@ pub enum FrameAlignBy {
     /// A frame against the sibling it is aligned with best: each border short of two shared ones — the left and the
     /// right, or the top and the bottom.
     Borders,
+    /// Each of the four borders of a frame that lies on the line of the same border of no sibling.
+    Each,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -174,6 +184,7 @@ pub struct ScoreCosts {
     pub too_many_bends: f64,
     pub detour: f64,
     pub crossing: f64,
+    pub corridor_rails: f64,
     pub junction: f64,
     pub reverse: f64,
     pub same_column: f64,
@@ -208,6 +219,7 @@ pub struct ScoreCosts {
     pub frame_align: f64,
     pub frame_size: f64,
     pub flow_size: f64,
+    pub flow_line: f64,
     pub flow_gap: f64,
     pub area: f64,
     pub per_row: f64,
@@ -232,6 +244,7 @@ pub struct RoutingSettings {
     pub hub_paths: usize,
     pub inherit_shifted: bool,
     pub strict_sides: bool,
+    pub strict_one_way: bool,
     pub split_at_source: bool,
     pub extra_rails_over_room: bool,
 }

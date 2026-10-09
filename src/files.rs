@@ -4,6 +4,7 @@
 
 use crate::evolution::SearchStats;
 use crate::genes::Genes;
+use crate::graph::DiagramGraph;
 use crate::settings::NodeTypeStyle;
 use crate::spec::LineStyle;
 use crate::text::TextLine;
@@ -37,6 +38,28 @@ pub struct LayoutFile {
     pub ids: Option<LayoutIds>,
 }
 
+impl LayoutFile {
+    /// Relations the routing record names as split at their source, as indexes of the graph, sorted.
+    pub fn recorded_split(&self, graph: &DiagramGraph) -> Vec<usize> {
+        let Some(record) = &self.routing else { return Vec::new() };
+        let mut split: Vec<usize> = record
+            .split_at_source
+            .iter()
+            .filter_map(|id| graph.edges.iter().position(|edge| &edge.id == id))
+            .collect();
+        split.sort_unstable();
+        split.dedup();
+        split
+    }
+
+    /// A layout written before the set became a gene: its genes take the set of its routing record.
+    pub fn adopt_recorded_split(&mut self, graph: &DiagramGraph) {
+        if self.genes.split_at_source.is_empty() {
+            self.genes.split_at_source = self.recorded_split(graph);
+        }
+    }
+}
+
 /// Names of what the genes reference by index. Relation — `from>to#n`, n is its index among relations of the same pair;
 /// fan — sorted names of its relations.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -58,8 +81,9 @@ pub struct RoutingRecord {
     /// Hub paths when routing over hubs: redraw lays them onto rails again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hub_paths: Vec<HubPathRecord>,
-    /// Relations that split at their source: redraw routes them the same way.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// Relations that split at their source, by id: layouts written before the set became a gene keep it here.
+    /// Read only; see `LayoutFile::adopt_recorded_split`.
+    #[serde(default, skip_serializing)]
     pub split_at_source: Vec<String>,
 }
 

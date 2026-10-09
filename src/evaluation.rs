@@ -93,7 +93,8 @@ pub struct Evaluation<'a> {
     pub labels: LabelPlacement,
     pub score: Score,
     pub failed_edges: Vec<usize>,
-    /// Relations routed with the split at the source, sorted.
+    /// Relations routed with the split at the source, sorted: the set of the genes, or a wider one the second
+    /// routing chose. Whoever keeps the layout writes it into the genes.
     pub split_at_source: Vec<usize>,
 }
 
@@ -108,6 +109,7 @@ pub struct EvaluationSummary {
     pub routes: Vec<Option<Route>>,
     pub hub_paths: Vec<Option<HubPath>>,
     pub score: Score,
+    /// Relations routed with the split at the source: the genes of the kept layout take this set.
     pub split_at_source: Vec<usize>,
 }
 
@@ -149,7 +151,7 @@ impl EvaluationSummary {
                     })
                 })
                 .collect(),
-            split_at_source: self.split_at_source.iter().map(|&edge| graph.edges[edge].id.clone()).collect(),
+            split_at_source: Vec::new(),
         }
     }
 
@@ -224,11 +226,7 @@ impl EvaluationSummary {
             routes,
             hub_paths,
             score: Score::default(),
-            split_at_source: record
-                .split_at_source
-                .iter()
-                .filter_map(|id| edge_index.get(id.as_str()).copied())
-                .collect(),
+            split_at_source: Vec::new(),
         }
     }
 }
@@ -309,7 +307,8 @@ pub fn evaluate_within<'a>(
     parent: Option<&EvaluationSummary>,
     limit: f64,
 ) -> Option<Evaluation<'a>> {
-    let inherited: Vec<usize> = parent.map(|parent| parent.split_at_source.clone()).unwrap_or_default();
+    // The set is a gene: a child has it from its parent, a layout file from the layout it was found with.
+    let inherited: Vec<usize> = genes.split_at_source.clone();
     let first = evaluate_once(context, genes, parent, limit, &inherited)?;
     if !context.settings.routing.split_at_source || first.labels.missing.is_empty() {
         return Some(first);

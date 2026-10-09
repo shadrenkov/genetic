@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1932 1080" width="1932" height="1080" role="img" aria-labelledby="diagram-title" data-spec-hash="a68d0dbbb0cc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1752 1152" width="1752" height="1152" role="img" aria-labelledby="diagram-title" data-spec-hash="a68d0dbbb0cc">
   <title id="diagram-title">Typed containers: every type, nested and linked</title>
   <style><![CDATA[
 /* JetBrains Mono font (OFL), Google Fonts v24 subsets. License below. */
@@ -273,235 +273,235 @@ svg .s-subscenario { color: #0f172a; color: var(--subscenario-stroke); }
   <rect class="c-canvas" width="100%" height="100%"/>
   <!-- Frames -->
   <g>
-  <path data-frame-id="orbit" d="M 55.2 204 L 1888.8 204 C 1904.16 204 1908 207.84 1908 223.2 L 1908 588.8 C 1908 604.16 1904.16 608 1888.8 608 L 55.2 608 C 39.84 608 36 604.16 36 588.8 L 36 223.2 C 36 207.84 39.84 204 55.2 204 Z" class="c-cloud line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="svc" d="M 487.2 240 L 1492.8 240 C 1508.16 240 1512 243.84 1512 259.2 L 1512 576.8 C 1512 592.16 1508.16 596 1492.8 596 L 487.2 596 C 471.84 596 468 592.16 468 576.8 L 468 259.2 C 468 243.84 471.84 240 487.2 240 Z" class="c-backend line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="launch" d="M 847.2 648 L 1492.8 648 C 1508.16 648 1512 651.84 1512 667.2 L 1512 972.8 C 1512 988.16 1508.16 992 1492.8 992 L 847.2 992 C 831.84 992 828 988.16 828 972.8 L 828 667.2 C 828 651.84 831.84 648 847.2 648 Z" class="c-subscenario" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="deck" d="M 127.2 36 L 772.8 36 C 788.16 36 792 39.84 792 55.2 L 792 144.8 C 792 160.16 788.16 164 772.8 164 L 127.2 164 C 111.84 164 108 160.16 108 144.8 L 108 55.2 C 108 39.84 111.84 36 127.2 36 Z" class="c-frontend line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="shield" d="M 127.2 276 L 376.8 276 C 392.16 276 396 279.84 396 295.2 L 396 384.8 C 396 400.16 392.16 404 376.8 404 L 127.2 404 C 111.84 404 108 400.16 108 384.8 L 108 295.2 C 108 279.84 111.84 276 127.2 276 Z" class="c-security line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="data" d="M 883.2 276 L 1456.8 276 C 1472.16 276 1476 279.84 1476 295.2 L 1476 384.8 C 1476 400.16 1472.16 404 1456.8 404 L 883.2 404 C 867.84 404 864 400.16 864 384.8 L 864 295.2 C 864 279.84 867.84 276 883.2 276 Z" class="c-database" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="bus" d="M 1567.2 276 L 1816.8 276 C 1832.16 276 1836 279.84 1836 295.2 L 1836 564.8 C 1836 580.16 1832.16 584 1816.8 584 L 1567.2 584 C 1551.84 584 1548 580.16 1548 564.8 L 1548 295.2 C 1548 279.84 1551.84 276 1567.2 276 Z" class="c-messagebus line-dotted" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="watch" d="M 127.2 456 L 376.8 456 C 392.16 456 396 459.84 396 475.2 L 396 564.8 C 396 580.16 392.16 584 376.8 584 L 127.2 584 C 111.84 584 108 580.16 108 564.8 L 108 475.2 C 108 459.84 111.84 456 127.2 456 Z" class="c-region line-dashed" stroke-width="1"/>
-  <path data-frame-id="prepare" d="M 883.2 684 L 1132.8 684 C 1148.16 684 1152 687.84 1152 703.2 L 1152 960.8 C 1152 976.16 1148.16 980 1132.8 980 L 883.2 980 C 867.84 980 864 976.16 864 960.8 L 864 703.2 C 864 687.84 867.84 684 883.2 684 Z" class="c-step line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="weather" d="M 1207.2 852 L 1456.8 852 C 1472.16 852 1476 855.84 1476 871.2 L 1476 960.8 C 1476 976.16 1472.16 980 1456.8 980 L 1207.2 980 C 1191.84 980 1188 976.16 1188 960.8 L 1188 871.2 C 1188 855.84 1191.84 852 1207.2 852 Z" class="c-condition line-dotted" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="abort" d="M 1207.2 684 L 1456.8 684 C 1472.16 684 1476 687.84 1476 703.2 L 1476 792.8 C 1476 808.16 1472.16 812 1456.8 812 L 1207.2 812 C 1191.84 812 1188 808.16 1188 792.8 L 1188 703.2 C 1188 687.84 1191.84 684 1207.2 684 Z" class="c-exception line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="out" d="M 127.2 684 L 772.8 684 C 788.16 684 792 687.84 792 703.2 L 792 792.8 C 792 808.16 788.16 812 772.8 812 L 127.2 812 C 111.84 812 108 808.16 108 792.8 L 108 703.2 C 108 687.84 111.84 684 127.2 684 Z" class="c-external line-dashed" fill-opacity="0.3" stroke-width="1"/>
-  <path data-frame-id="moons" d="M 1567.2 36 L 1816.8 36 C 1832.16 36 1836 39.84 1836 55.2 L 1836 144.8 C 1836 160.16 1832.16 164 1816.8 164 L 1567.2 164 C 1551.84 164 1548 160.16 1548 144.8 L 1548 55.2 C 1548 39.84 1551.84 36 1567.2 36 Z" class="c-region line-dotted" stroke-width="1"/>
+  <path data-frame-id="orbit" d="M 355.2 36 L 1384.8 36 C 1400.16 36 1404 39.84 1404 55.2 L 1404 696.8 C 1404 712.16 1400.16 716 1384.8 716 L 355.2 716 C 339.84 716 336 712.16 336 696.8 L 336 55.2 C 336 39.84 339.84 36 355.2 36 Z" class="c-cloud line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="svc" d="M 763.2 240 L 1360.8 240 C 1376.16 240 1380 243.84 1380 259.2 L 1380 684.8 C 1380 700.16 1376.16 704 1360.8 704 L 763.2 704 C 747.84 704 744 700.16 744 684.8 L 744 259.2 C 744 243.84 747.84 240 763.2 240 Z" class="c-backend line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="launch" d="M 763.2 756 L 1708.8 756 C 1724.16 756 1728 759.84 1728 775.2 L 1728 1044.8 C 1728 1060.16 1724.16 1064 1708.8 1064 L 763.2 1064 C 747.84 1064 744 1060.16 744 1044.8 L 744 775.2 C 744 759.84 747.84 756 763.2 756 Z" class="c-subscenario" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="deck" d="M 55.2 264 L 280.8 264 C 296.16 264 300 267.84 300 283.2 L 300 672.8 C 300 688.16 296.16 692 280.8 692 L 55.2 692 C 39.84 692 36 688.16 36 672.8 L 36 283.2 C 36 267.84 39.84 264 55.2 264 Z" class="c-frontend line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="shield" d="M 403.2 420 L 628.8 420 C 644.16 420 648 423.84 648 439.2 L 648 516.8 C 648 532.16 644.16 536 628.8 536 L 403.2 536 C 387.84 536 384 532.16 384 516.8 L 384 439.2 C 384 423.84 387.84 420 403.2 420 Z" class="c-security line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="data" d="M 1111.2 264 L 1336.8 264 C 1352.16 264 1356 267.84 1356 283.2 L 1356 516.8 C 1356 532.16 1352.16 536 1336.8 536 L 1111.2 536 C 1095.84 536 1092 532.16 1092 516.8 L 1092 283.2 C 1092 267.84 1095.84 264 1111.2 264 Z" class="c-database" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="bus" d="M 787.2 84 L 1336.8 84 C 1352.16 84 1356 87.84 1356 103.2 L 1356 180.8 C 1356 196.16 1352.16 200 1336.8 200 L 787.2 200 C 771.84 200 768 196.16 768 180.8 L 768 103.2 C 768 87.84 771.84 84 787.2 84 Z" class="c-messagebus line-dotted" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="watch" d="M 403.2 84 L 628.8 84 C 644.16 84 648 87.84 648 103.2 L 648 180.8 C 648 196.16 644.16 200 628.8 200 L 403.2 200 C 387.84 200 384 196.16 384 180.8 L 384 103.2 C 384 87.84 387.84 84 403.2 84 Z" class="c-region line-dashed" stroke-width="1"/>
+  <path data-frame-id="prepare" d="M 787.2 780 L 1336.8 780 C 1352.16 780 1356 783.84 1356 799.2 L 1356 876.8 C 1356 892.16 1352.16 896 1336.8 896 L 787.2 896 C 771.84 896 768 892.16 768 876.8 L 768 799.2 C 768 783.84 771.84 780 787.2 780 Z" class="c-step line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="weather" d="M 1459.2 780 L 1684.8 780 C 1700.16 780 1704 783.84 1704 799.2 L 1704 876.8 C 1704 892.16 1700.16 896 1684.8 896 L 1459.2 896 C 1443.84 896 1440 892.16 1440 876.8 L 1440 799.2 C 1440 783.84 1443.84 780 1459.2 780 Z" class="c-condition line-dotted" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="abort" d="M 1459.2 936 L 1684.8 936 C 1700.16 936 1704 939.84 1704 955.2 L 1704 1032.8 C 1704 1048.16 1700.16 1052 1684.8 1052 L 1459.2 1052 C 1443.84 1052 1440 1048.16 1440 1032.8 L 1440 955.2 C 1440 939.84 1443.84 936 1459.2 936 Z" class="c-exception line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="out" d="M 1459.2 420 L 1684.8 420 C 1700.16 420 1704 423.84 1704 439.2 L 1704 672.8 C 1704 688.16 1700.16 692 1684.8 692 L 1459.2 692 C 1443.84 692 1440 688.16 1440 672.8 L 1440 439.2 C 1440 423.84 1443.84 420 1459.2 420 Z" class="c-external line-dashed" fill-opacity="0.3" stroke-width="1"/>
+  <path data-frame-id="moons" d="M 1459.2 264 L 1684.8 264 C 1700.16 264 1704 267.84 1704 283.2 L 1704 360.8 C 1704 376.16 1700.16 380 1684.8 380 L 1459.2 380 C 1443.84 380 1440 376.16 1440 360.8 L 1440 283.2 C 1440 267.84 1443.84 264 1459.2 264 Z" class="c-region line-dotted" stroke-width="1"/>
   </g>
   <!-- Relations -->
   <g>
-  <path data-edge-from="console" data-edge-to="gate" data-edge-id="r0" data-edge-label="landing request" d="M 252 144 L 252 312" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="console" data-edge-to="map" data-edge-id="r1" data-edge-label="shows berths" d="M 360 108 L 540 108" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="gate" data-edge-to="dock" data-edge-id="r2" data-edge-label="checked request" d="M 360 348 L 540 348" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="dock" data-edge-to="ledger" data-edge-id="r3" data-edge-label="books a berth [SQL]" d="M 756 348 L 900 348" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="dock" data-edge-to="droids" data-edge-id="r4" data-edge-label="work orders [gRPC]" d="M 648 384 L 648 492" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="dock" data-edge-to="tugs" data-edge-id="r5" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 995.2 456 C 1005.44 456 1008 458.56 1008 468.8 L 1008 492" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="dock" data-edge-to="cache" data-edge-id="r6" data-edge-label="reads berths" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 1187.2 456 C 1197.44 456 1200 453.44 1200 443.2 L 1200 360 C 1200 350.4 1202.4 348 1212 348 L 1224 348" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="dock" data-edge-to="events" data-edge-id="r7" data-edge-label="cargo moved" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 1547.2 456 C 1557.44 456 1560 458.56 1560 468.8 L 1560 516 C 1560 525.6 1562.4 528 1572 528 L 1584 528" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="events" data-edge-to="relay" data-edge-id="r8" data-edge-label="forwards" d="M 1692 492 L 1692 384" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="probe" data-edge-to="dock" data-edge-id="r9" data-edge-label="sensor data" d="M 360 528 L 443.2 528 C 453.44 528 456 525.44 456 515.2 L 456 360.8 C 456 350.56 458.56 348 468.8 348 L 540 348" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="droids" data-edge-to="guild" data-edge-id="r10" data-edge-label="orders ore" d="M 648 564 L 648 720" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="guild" data-edge-to="bank" data-edge-id="r11" data-edge-label="pays fees" d="M 540 756 L 360 756" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="relay" data-edge-to="moon" data-edge-id="r12" data-edge-label="orbit signal" d="M 1692 312 L 1692 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="tugs" data-edge-to="fuel" data-edge-id="r13" data-edge-label="starts the launch" d="M 1008 564 L 1008 720" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="fuel" data-edge-to="seal" data-edge-id="r14" d="M 1008 792 L 1008 888" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="seal" data-edge-to="sky" data-edge-id="r15" d="M 1116 924 L 1224 924" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-  <path data-edge-from="sky" data-edge-to="storm" data-edge-id="r16" data-edge-label="no" d="M 1332 888 L 1332 792" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="console" data-edge-to="gate" data-edge-id="r0" data-edge-label="landing request" d="M 168 360 L 168 467.2 C 168 477.44 170.56 480 180.8 480 L 408 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="console" data-edge-to="map" data-edge-id="r1" data-edge-label="shows berths" d="M 168 360 L 168 600" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="gate" data-edge-to="dock" data-edge-id="r2" data-edge-label="checked request" d="M 624 480 L 792 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="dock" data-edge-to="ledger" data-edge-id="r3" data-edge-label="books a berth [SQL]" d="M 1008 480 L 1116 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="dock" data-edge-to="droids" data-edge-id="r4" data-edge-label="work orders [gRPC]" d="M 900 516 L 900 551.2 C 900 561.44 902.56 564 912.8 564 L 1211.2 564 C 1221.44 564 1224 566.56 1224 576.8 L 1224 600" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="dock" data-edge-to="tugs" data-edge-id="r5" d="M 900 516 L 900 600" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="dock" data-edge-to="cache" data-edge-id="r6" data-edge-label="reads berths" d="M 900 444 L 900 336.8 C 900 326.56 902.56 324 912.8 324 L 1116 324" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="dock" data-edge-to="events" data-edge-id="r7" data-edge-label="cargo moved" d="M 900 444 L 900 180" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="events" data-edge-to="relay" data-edge-id="r8" data-edge-label="forwards" d="M 1008 144 L 1116 144" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="probe" data-edge-to="dock" data-edge-id="r9" data-edge-label="sensor data" d="M 624 144 L 707.2 144 C 717.44 144 720 146.56 720 156.8 L 720 467.2 C 720 477.44 722.56 480 732.8 480 L 792 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="droids" data-edge-to="guild" data-edge-id="r10" data-edge-label="orders ore" d="M 1332 636 L 1464 636" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="guild" data-edge-to="bank" data-edge-id="r11" data-edge-label="pays fees" d="M 1572 600 L 1572 516" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="relay" data-edge-to="moon" data-edge-id="r12" data-edge-label="orbit signal" d="M 1332 144 L 1559.2 144 C 1569.44 144 1572 146.56 1572 156.8 L 1572 288" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="tugs" data-edge-to="fuel" data-edge-id="r13" data-edge-label="starts the launch" d="M 900 672 L 900 804" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="fuel" data-edge-to="seal" data-edge-id="r14" d="M 1008 840 L 1116 840" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="seal" data-edge-to="sky" data-edge-id="r15" d="M 1332 840 L 1464 840" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="sky" data-edge-to="storm" data-edge-id="r16" data-edge-label="no" d="M 1572 876 L 1572 960" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
   </g>
   <g class="relationship-hit-overlay">
-  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 252 144 L 252 312"/>
-  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 360 108 L 540 108"/>
-  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 360 348 L 540 348"/>
-  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 756 348 L 900 348"/>
-  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 648 384 L 648 492"/>
-  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 995.2 456 C 1005.44 456 1008 458.56 1008 468.8 L 1008 492"/>
-  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 1187.2 456 C 1197.44 456 1200 453.44 1200 443.2 L 1200 360 C 1200 350.4 1202.4 348 1212 348 L 1224 348"/>
-  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 648 384 L 648 443.2 C 648 453.44 650.56 456 660.8 456 L 1547.2 456 C 1557.44 456 1560 458.56 1560 468.8 L 1560 516 C 1560 525.6 1562.4 528 1572 528 L 1584 528"/>
-  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 1692 492 L 1692 384"/>
-  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 360 528 L 443.2 528 C 453.44 528 456 525.44 456 515.2 L 456 360.8 C 456 350.56 458.56 348 468.8 348 L 540 348"/>
-  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 648 564 L 648 720"/>
-  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 540 756 L 360 756"/>
-  <path class="relationship-hit-rail" data-hit-edge="r12" d="M 1692 312 L 1692 144"/>
-  <path class="relationship-hit-rail" data-hit-edge="r13" d="M 1008 564 L 1008 720"/>
-  <path class="relationship-hit-rail" data-hit-edge="r14" d="M 1008 792 L 1008 888"/>
-  <path class="relationship-hit-rail" data-hit-edge="r15" d="M 1116 924 L 1224 924"/>
-  <path class="relationship-hit-rail" data-hit-edge="r16" d="M 1332 888 L 1332 792"/>
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 168 360 L 168 467.2 C 168 477.44 170.56 480 180.8 480 L 408 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 168 360 L 168 600"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 624 480 L 792 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 1008 480 L 1116 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 900 516 L 900 551.2 C 900 561.44 902.56 564 912.8 564 L 1211.2 564 C 1221.44 564 1224 566.56 1224 576.8 L 1224 600"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 900 516 L 900 600"/>
+  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 900 444 L 900 336.8 C 900 326.56 902.56 324 912.8 324 L 1116 324"/>
+  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 900 444 L 900 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 1008 144 L 1116 144"/>
+  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 624 144 L 707.2 144 C 717.44 144 720 146.56 720 156.8 L 720 467.2 C 720 477.44 722.56 480 732.8 480 L 792 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r10" d="M 1332 636 L 1464 636"/>
+  <path class="relationship-hit-rail" data-hit-edge="r11" d="M 1572 600 L 1572 516"/>
+  <path class="relationship-hit-rail" data-hit-edge="r12" d="M 1332 144 L 1559.2 144 C 1569.44 144 1572 146.56 1572 156.8 L 1572 288"/>
+  <path class="relationship-hit-rail" data-hit-edge="r13" d="M 900 672 L 900 804"/>
+  <path class="relationship-hit-rail" data-hit-edge="r14" d="M 1008 840 L 1116 840"/>
+  <path class="relationship-hit-rail" data-hit-edge="r15" d="M 1332 840 L 1464 840"/>
+  <path class="relationship-hit-rail" data-hit-edge="r16" d="M 1572 876 L 1572 960"/>
   </g>
   <!-- Nodes -->
   <g>
   <g id="node-console" data-node-id="console" data-node-label="Captain&#39;s console" data-node-kind="frontend" tabindex="0">
     <title>Captain&#39;s console</title>
-    <path d="M 153.6 72 L 350.4 72 C 358.08 72 360 73.92 360 81.6 L 360 134.4 C 360 142.08 358.08 144 350.4 144 L 153.6 144 C 145.92 144 144 142.08 144 134.4 L 144 81.6 C 144 73.92 145.92 72 153.6 72 Z" class="c-mask"/>
-    <path d="M 153.6 72 L 350.4 72 C 358.08 72 360 73.92 360 81.6 L 360 134.4 C 360 142.08 358.08 144 350.4 144 L 153.6 144 C 145.92 144 144 142.08 144 134.4 L 144 81.6 C 144 73.92 145.92 72 153.6 72 Z" class="c-frontend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(150 78) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
-    <text x="252" y="112" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Captain&#39;s console</text>
+    <path d="M 69.6 288 L 266.4 288 C 274.08 288 276 289.92 276 297.6 L 276 350.4 C 276 358.08 274.08 360 266.4 360 L 69.6 360 C 61.92 360 60 358.08 60 350.4 L 60 297.6 C 60 289.92 61.92 288 69.6 288 Z" class="c-mask"/>
+    <path d="M 69.6 288 L 266.4 288 C 274.08 288 276 289.92 276 297.6 L 276 350.4 C 276 358.08 274.08 360 266.4 360 L 69.6 360 C 61.92 360 60 358.08 60 350.4 L 60 297.6 C 60 289.92 61.92 288 69.6 288 Z" class="c-frontend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(66 294) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
+    <text x="168" y="328" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Captain&#39;s console</text>
   </g>
   <g id="node-map" data-node-id="map" data-node-label="Berth map" data-node-kind="frontend" tabindex="0">
     <title>Berth map</title>
-    <path d="M 549.6 72 L 746.4 72 C 754.08 72 756 73.92 756 81.6 L 756 134.4 C 756 142.08 754.08 144 746.4 144 L 549.6 144 C 541.92 144 540 142.08 540 134.4 L 540 81.6 C 540 73.92 541.92 72 549.6 72 Z" class="c-mask"/>
-    <path d="M 549.6 72 L 746.4 72 C 754.08 72 756 73.92 756 81.6 L 756 134.4 C 756 142.08 754.08 144 746.4 144 L 549.6 144 C 541.92 144 540 142.08 540 134.4 L 540 81.6 C 540 73.92 541.92 72 549.6 72 Z" class="c-frontend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(546 78) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
-    <text x="648" y="112" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth map</text>
+    <path d="M 69.6 600 L 266.4 600 C 274.08 600 276 601.92 276 609.6 L 276 662.4 C 276 670.08 274.08 672 266.4 672 L 69.6 672 C 61.92 672 60 670.08 60 662.4 L 60 609.6 C 60 601.92 61.92 600 69.6 600 Z" class="c-mask"/>
+    <path d="M 69.6 600 L 266.4 600 C 274.08 600 276 601.92 276 609.6 L 276 662.4 C 276 670.08 274.08 672 266.4 672 L 69.6 672 C 61.92 672 60 670.08 60 662.4 L 60 609.6 C 60 601.92 61.92 600 69.6 600 Z" class="c-frontend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(66 606) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
+    <text x="168" y="640" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth map</text>
   </g>
   <g id="node-gate" data-node-id="gate" data-node-label="Shield gate" data-node-kind="security" tabindex="0">
     <title>Shield gate</title>
-    <path d="M 153.6 312 L 350.4 312 C 358.08 312 360 313.92 360 321.6 L 360 374.4 C 360 382.08 358.08 384 350.4 384 L 153.6 384 C 145.92 384 144 382.08 144 374.4 L 144 321.6 C 144 313.92 145.92 312 153.6 312 Z" class="c-mask"/>
-    <path d="M 153.6 312 L 350.4 312 C 358.08 312 360 313.92 360 321.6 L 360 374.4 C 360 382.08 358.08 384 350.4 384 L 153.6 384 C 145.92 384 144 382.08 144 374.4 L 144 321.6 C 144 313.92 145.92 312 153.6 312 Z" class="c-security" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-security" transform="translate(150 318) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g>
-    <text x="252" y="352" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Shield gate</text>
+    <path d="M 417.6 444 L 614.4 444 C 622.08 444 624 445.92 624 453.6 L 624 506.4 C 624 514.08 622.08 516 614.4 516 L 417.6 516 C 409.92 516 408 514.08 408 506.4 L 408 453.6 C 408 445.92 409.92 444 417.6 444 Z" class="c-mask"/>
+    <path d="M 417.6 444 L 614.4 444 C 622.08 444 624 445.92 624 453.6 L 624 506.4 C 624 514.08 622.08 516 614.4 516 L 417.6 516 C 409.92 516 408 514.08 408 506.4 L 408 453.6 C 408 445.92 409.92 444 417.6 444 Z" class="c-security" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-security" transform="translate(414 450) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g>
+    <text x="516" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Shield gate</text>
   </g>
   <g id="node-dock" data-node-id="dock" data-node-label="Dock control" data-node-kind="backend" tabindex="0">
     <title>Dock control · books berths and orders unloading</title>
-    <path d="M 549.6 312 L 746.4 312 C 754.08 312 756 313.92 756 321.6 L 756 374.4 C 756 382.08 754.08 384 746.4 384 L 549.6 384 C 541.92 384 540 382.08 540 374.4 L 540 321.6 C 540 313.92 541.92 312 549.6 312 Z" class="c-mask"/>
-    <path d="M 549.6 312 L 746.4 312 C 754.08 312 756 313.92 756 321.6 L 756 374.4 C 756 382.08 754.08 384 746.4 384 L 549.6 384 C 541.92 384 540 382.08 540 374.4 L 540 321.6 C 540 313.92 541.92 312 549.6 312 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(546 318) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="648" y="338.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Dock control</text>
-    <text x="648" y="353" class="t-muted" font-size="9" text-anchor="middle">books berths and orders unloading</text>
+    <path d="M 801.6 444 L 998.4 444 C 1006.08 444 1008 445.92 1008 453.6 L 1008 506.4 C 1008 514.08 1006.08 516 998.4 516 L 801.6 516 C 793.92 516 792 514.08 792 506.4 L 792 453.6 C 792 445.92 793.92 444 801.6 444 Z" class="c-mask"/>
+    <path d="M 801.6 444 L 998.4 444 C 1006.08 444 1008 445.92 1008 453.6 L 1008 506.4 C 1008 514.08 1006.08 516 998.4 516 L 801.6 516 C 793.92 516 792 514.08 792 506.4 L 792 453.6 C 792 445.92 793.92 444 801.6 444 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(798 450) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="900" y="470.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Dock control</text>
+    <text x="900" y="485" class="t-muted" font-size="9" text-anchor="middle">books berths and orders unloading</text>
   </g>
   <g id="node-droids" data-node-id="droids" data-node-label="Loader droids" data-node-kind="backend" tabindex="0">
     <title>Loader droids</title>
-    <path d="M 549.6 492 L 746.4 492 C 754.08 492 756 493.92 756 501.6 L 756 554.4 C 756 562.08 754.08 564 746.4 564 L 549.6 564 C 541.92 564 540 562.08 540 554.4 L 540 501.6 C 540 493.92 541.92 492 549.6 492 Z" class="c-mask"/>
-    <path d="M 549.6 492 L 746.4 492 C 754.08 492 756 493.92 756 501.6 L 756 554.4 C 756 562.08 754.08 564 746.4 564 L 549.6 564 C 541.92 564 540 562.08 540 554.4 L 540 501.6 C 540 493.92 541.92 492 549.6 492 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(546 498) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="648" y="532" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Loader droids</text>
+    <path d="M 1125.6 600 L 1322.4 600 C 1330.08 600 1332 601.92 1332 609.6 L 1332 662.4 C 1332 670.08 1330.08 672 1322.4 672 L 1125.6 672 C 1117.92 672 1116 670.08 1116 662.4 L 1116 609.6 C 1116 601.92 1117.92 600 1125.6 600 Z" class="c-mask"/>
+    <path d="M 1125.6 600 L 1322.4 600 C 1330.08 600 1332 601.92 1332 609.6 L 1332 662.4 C 1332 670.08 1330.08 672 1322.4 672 L 1125.6 672 C 1117.92 672 1116 670.08 1116 662.4 L 1116 609.6 C 1116 601.92 1117.92 600 1125.6 600 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(1122 606) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="1224" y="640" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Loader droids</text>
   </g>
   <g id="node-tugs" data-node-id="tugs" data-node-label="Tug dispatcher" data-node-kind="backend" tabindex="0">
     <title>Tug dispatcher</title>
-    <path d="M 909.6 492 L 1106.4 492 C 1114.08 492 1116 493.92 1116 501.6 L 1116 554.4 C 1116 562.08 1114.08 564 1106.4 564 L 909.6 564 C 901.92 564 900 562.08 900 554.4 L 900 501.6 C 900 493.92 901.92 492 909.6 492 Z" class="c-mask"/>
-    <path d="M 909.6 492 L 1106.4 492 C 1114.08 492 1116 493.92 1116 501.6 L 1116 554.4 C 1116 562.08 1114.08 564 1106.4 564 L 909.6 564 C 901.92 564 900 562.08 900 554.4 L 900 501.6 C 900 493.92 901.92 492 909.6 492 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(906 498) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="1008" y="532" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tug dispatcher</text>
+    <path d="M 801.6 600 L 998.4 600 C 1006.08 600 1008 601.92 1008 609.6 L 1008 662.4 C 1008 670.08 1006.08 672 998.4 672 L 801.6 672 C 793.92 672 792 670.08 792 662.4 L 792 609.6 C 792 601.92 793.92 600 801.6 600 Z" class="c-mask"/>
+    <path d="M 801.6 600 L 998.4 600 C 1006.08 600 1008 601.92 1008 609.6 L 1008 662.4 C 1008 670.08 1006.08 672 998.4 672 L 801.6 672 C 793.92 672 792 670.08 792 662.4 L 792 609.6 C 792 601.92 793.92 600 801.6 600 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(798 606) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="900" y="640" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tug dispatcher</text>
   </g>
   <g id="node-ledger" data-node-id="ledger" data-node-label="Freight ledger" data-node-kind="database" tabindex="0">
     <title>Freight ledger</title>
-    <path d="M 909.6 312 L 1106.4 312 C 1114.08 312 1116 313.92 1116 321.6 L 1116 374.4 C 1116 382.08 1114.08 384 1106.4 384 L 909.6 384 C 901.92 384 900 382.08 900 374.4 L 900 321.6 C 900 313.92 901.92 312 909.6 312 Z" class="c-mask"/>
-    <path d="M 909.6 312 L 1106.4 312 C 1114.08 312 1116 313.92 1116 321.6 L 1116 374.4 C 1116 382.08 1114.08 384 1106.4 384 L 909.6 384 C 901.92 384 900 382.08 900 374.4 L 900 321.6 C 900 313.92 901.92 312 909.6 312 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(906 318) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="1008" y="352" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight ledger</text>
+    <path d="M 1125.6 444 L 1322.4 444 C 1330.08 444 1332 445.92 1332 453.6 L 1332 506.4 C 1332 514.08 1330.08 516 1322.4 516 L 1125.6 516 C 1117.92 516 1116 514.08 1116 506.4 L 1116 453.6 C 1116 445.92 1117.92 444 1125.6 444 Z" class="c-mask"/>
+    <path d="M 1125.6 444 L 1322.4 444 C 1330.08 444 1332 445.92 1332 453.6 L 1332 506.4 C 1332 514.08 1330.08 516 1322.4 516 L 1125.6 516 C 1117.92 516 1116 514.08 1116 506.4 L 1116 453.6 C 1116 445.92 1117.92 444 1125.6 444 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(1122 450) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="1224" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight ledger</text>
   </g>
   <g id="node-cache" data-node-id="cache" data-node-label="Berth cache" data-node-kind="database" tabindex="0">
     <title>Berth cache</title>
-    <path d="M 1233.6 312 L 1430.4 312 C 1438.08 312 1440 313.92 1440 321.6 L 1440 374.4 C 1440 382.08 1438.08 384 1430.4 384 L 1233.6 384 C 1225.92 384 1224 382.08 1224 374.4 L 1224 321.6 C 1224 313.92 1225.92 312 1233.6 312 Z" class="c-mask"/>
-    <path d="M 1233.6 312 L 1430.4 312 C 1438.08 312 1440 313.92 1440 321.6 L 1440 374.4 C 1440 382.08 1438.08 384 1430.4 384 L 1233.6 384 C 1225.92 384 1224 382.08 1224 374.4 L 1224 321.6 C 1224 313.92 1225.92 312 1233.6 312 Z" class="c-database" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(1230 318) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
-    <text x="1332" y="352" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth cache</text>
+    <path d="M 1125.6 288 L 1322.4 288 C 1330.08 288 1332 289.92 1332 297.6 L 1332 350.4 C 1332 358.08 1330.08 360 1322.4 360 L 1125.6 360 C 1117.92 360 1116 358.08 1116 350.4 L 1116 297.6 C 1116 289.92 1117.92 288 1125.6 288 Z" class="c-mask"/>
+    <path d="M 1125.6 288 L 1322.4 288 C 1330.08 288 1332 289.92 1332 297.6 L 1332 350.4 C 1332 358.08 1330.08 360 1322.4 360 L 1125.6 360 C 1117.92 360 1116 358.08 1116 350.4 L 1116 297.6 C 1116 289.92 1117.92 288 1125.6 288 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(1122 294) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="1224" y="328" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth cache</text>
   </g>
   <g id="node-events" data-node-id="events" data-node-label="Cargo events" data-node-kind="messagebus" tabindex="0">
     <title>Cargo events</title>
-    <path d="M 1593.6 492 L 1790.4 492 C 1798.08 492 1800 493.92 1800 501.6 L 1800 554.4 C 1800 562.08 1798.08 564 1790.4 564 L 1593.6 564 C 1585.92 564 1584 562.08 1584 554.4 L 1584 501.6 C 1584 493.92 1585.92 492 1593.6 492 Z" class="c-mask"/>
-    <path d="M 1593.6 492 L 1790.4 492 C 1798.08 492 1800 493.92 1800 501.6 L 1800 554.4 C 1800 562.08 1798.08 564 1790.4 564 L 1593.6 564 C 1585.92 564 1584 562.08 1584 554.4 L 1584 501.6 C 1584 493.92 1585.92 492 1593.6 492 Z" class="c-messagebus" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(1590 498) scale(0.69)"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5" cy="4.5" r="1" class="sigil-fill"/><circle cx="10.5" cy="8" r="1" class="sigil-fill"/><circle cx="7" cy="11.5" r="1" class="sigil-fill"/></g>
-    <text x="1692" y="532" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo events</text>
+    <path d="M 801.6 108 L 998.4 108 C 1006.08 108 1008 109.92 1008 117.6 L 1008 170.4 C 1008 178.08 1006.08 180 998.4 180 L 801.6 180 C 793.92 180 792 178.08 792 170.4 L 792 117.6 C 792 109.92 793.92 108 801.6 108 Z" class="c-mask"/>
+    <path d="M 801.6 108 L 998.4 108 C 1006.08 108 1008 109.92 1008 117.6 L 1008 170.4 C 1008 178.08 1006.08 180 998.4 180 L 801.6 180 C 793.92 180 792 178.08 792 170.4 L 792 117.6 C 792 109.92 793.92 108 801.6 108 Z" class="c-messagebus" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(798 114) scale(0.69)"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5" cy="4.5" r="1" class="sigil-fill"/><circle cx="10.5" cy="8" r="1" class="sigil-fill"/><circle cx="7" cy="11.5" r="1" class="sigil-fill"/></g>
+    <text x="900" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo events</text>
   </g>
   <g id="node-relay" data-node-id="relay" data-node-label="Signal relay" data-node-kind="backend" tabindex="0">
     <title>Signal relay</title>
-    <path d="M 1593.6 312 L 1790.4 312 C 1798.08 312 1800 313.92 1800 321.6 L 1800 374.4 C 1800 382.08 1798.08 384 1790.4 384 L 1593.6 384 C 1585.92 384 1584 382.08 1584 374.4 L 1584 321.6 C 1584 313.92 1585.92 312 1593.6 312 Z" class="c-mask"/>
-    <path d="M 1593.6 312 L 1790.4 312 C 1798.08 312 1800 313.92 1800 321.6 L 1800 374.4 C 1800 382.08 1798.08 384 1790.4 384 L 1593.6 384 C 1585.92 384 1584 382.08 1584 374.4 L 1584 321.6 C 1584 313.92 1585.92 312 1593.6 312 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(1590 318) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="1692" y="352" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Signal relay</text>
+    <path d="M 1125.6 108 L 1322.4 108 C 1330.08 108 1332 109.92 1332 117.6 L 1332 170.4 C 1332 178.08 1330.08 180 1322.4 180 L 1125.6 180 C 1117.92 180 1116 178.08 1116 170.4 L 1116 117.6 C 1116 109.92 1117.92 108 1125.6 108 Z" class="c-mask"/>
+    <path d="M 1125.6 108 L 1322.4 108 C 1330.08 108 1332 109.92 1332 117.6 L 1332 170.4 C 1332 178.08 1330.08 180 1322.4 180 L 1125.6 180 C 1117.92 180 1116 178.08 1116 170.4 L 1116 117.6 C 1116 109.92 1117.92 108 1125.6 108 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(1122 114) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="1224" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Signal relay</text>
   </g>
   <g id="node-probe" data-node-id="probe" data-node-label="Telemetry probe" data-node-kind="backend" tabindex="0">
     <title>Telemetry probe</title>
-    <path d="M 153.6 492 L 350.4 492 C 358.08 492 360 493.92 360 501.6 L 360 554.4 C 360 562.08 358.08 564 350.4 564 L 153.6 564 C 145.92 564 144 562.08 144 554.4 L 144 501.6 C 144 493.92 145.92 492 153.6 492 Z" class="c-mask"/>
-    <path d="M 153.6 492 L 350.4 492 C 358.08 492 360 493.92 360 501.6 L 360 554.4 C 360 562.08 358.08 564 350.4 564 L 153.6 564 C 145.92 564 144 562.08 144 554.4 L 144 501.6 C 144 493.92 145.92 492 153.6 492 Z" class="c-backend" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(150 498) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
-    <text x="252" y="532" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Telemetry probe</text>
+    <path d="M 417.6 108 L 614.4 108 C 622.08 108 624 109.92 624 117.6 L 624 170.4 C 624 178.08 622.08 180 614.4 180 L 417.6 180 C 409.92 180 408 178.08 408 170.4 L 408 117.6 C 408 109.92 409.92 108 417.6 108 Z" class="c-mask"/>
+    <path d="M 417.6 108 L 614.4 108 C 622.08 108 624 109.92 624 117.6 L 624 170.4 C 624 178.08 622.08 180 614.4 180 L 417.6 180 C 409.92 180 408 178.08 408 170.4 L 408 117.6 C 408 109.92 409.92 108 417.6 108 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(414 114) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="516" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Telemetry probe</text>
   </g>
   <g id="node-guild" data-node-id="guild" data-node-label="Mining guild" data-node-kind="external" tabindex="0">
     <title>Mining guild</title>
-    <path d="M 549.6 720 L 746.4 720 C 754.08 720 756 721.92 756 729.6 L 756 782.4 C 756 790.08 754.08 792 746.4 792 L 549.6 792 C 541.92 792 540 790.08 540 782.4 L 540 729.6 C 540 721.92 541.92 720 549.6 720 Z" class="c-mask"/>
-    <path d="M 549.6 720 L 746.4 720 C 754.08 720 756 721.92 756 729.6 L 756 782.4 C 756 790.08 754.08 792 746.4 792 L 549.6 792 C 541.92 792 540 790.08 540 782.4 L 540 729.6 C 540 721.92 541.92 720 549.6 720 Z" class="c-external" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(546 726) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="648" y="760" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Mining guild</text>
+    <path d="M 1473.6 600 L 1670.4 600 C 1678.08 600 1680 601.92 1680 609.6 L 1680 662.4 C 1680 670.08 1678.08 672 1670.4 672 L 1473.6 672 C 1465.92 672 1464 670.08 1464 662.4 L 1464 609.6 C 1464 601.92 1465.92 600 1473.6 600 Z" class="c-mask"/>
+    <path d="M 1473.6 600 L 1670.4 600 C 1678.08 600 1680 601.92 1680 609.6 L 1680 662.4 C 1680 670.08 1678.08 672 1670.4 672 L 1473.6 672 C 1465.92 672 1464 670.08 1464 662.4 L 1464 609.6 C 1464 601.92 1465.92 600 1473.6 600 Z" class="c-external" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1470 606) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
+    <text x="1572" y="640" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Mining guild</text>
   </g>
   <g id="node-bank" data-node-id="bank" data-node-label="Credit bank" data-node-kind="external" tabindex="0">
     <title>Credit bank</title>
-    <path d="M 153.6 720 L 350.4 720 C 358.08 720 360 721.92 360 729.6 L 360 782.4 C 360 790.08 358.08 792 350.4 792 L 153.6 792 C 145.92 792 144 790.08 144 782.4 L 144 729.6 C 144 721.92 145.92 720 153.6 720 Z" class="c-mask"/>
-    <path d="M 153.6 720 L 350.4 720 C 358.08 720 360 721.92 360 729.6 L 360 782.4 C 360 790.08 358.08 792 350.4 792 L 153.6 792 C 145.92 792 144 790.08 144 782.4 L 144 729.6 C 144 721.92 145.92 720 153.6 720 Z" class="c-external" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(150 726) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="252" y="760" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Credit bank</text>
+    <path d="M 1473.6 444 L 1670.4 444 C 1678.08 444 1680 445.92 1680 453.6 L 1680 506.4 C 1680 514.08 1678.08 516 1670.4 516 L 1473.6 516 C 1465.92 516 1464 514.08 1464 506.4 L 1464 453.6 C 1464 445.92 1465.92 444 1473.6 444 Z" class="c-mask"/>
+    <path d="M 1473.6 444 L 1670.4 444 C 1678.08 444 1680 445.92 1680 453.6 L 1680 506.4 C 1680 514.08 1678.08 516 1670.4 516 L 1473.6 516 C 1465.92 516 1464 514.08 1464 506.4 L 1464 453.6 C 1464 445.92 1465.92 444 1473.6 444 Z" class="c-external" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1470 450) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
+    <text x="1572" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Credit bank</text>
   </g>
   <g id="node-moon" data-node-id="moon" data-node-label="Moon relay" data-node-kind="external" tabindex="0">
     <title>Moon relay</title>
-    <path d="M 1593.6 72 L 1790.4 72 C 1798.08 72 1800 73.92 1800 81.6 L 1800 134.4 C 1800 142.08 1798.08 144 1790.4 144 L 1593.6 144 C 1585.92 144 1584 142.08 1584 134.4 L 1584 81.6 C 1584 73.92 1585.92 72 1593.6 72 Z" class="c-mask"/>
-    <path d="M 1593.6 72 L 1790.4 72 C 1798.08 72 1800 73.92 1800 81.6 L 1800 134.4 C 1800 142.08 1798.08 144 1790.4 144 L 1593.6 144 C 1585.92 144 1584 142.08 1584 134.4 L 1584 81.6 C 1584 73.92 1585.92 72 1593.6 72 Z" class="c-external" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1590 78) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
-    <text x="1692" y="112" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Moon relay</text>
+    <path d="M 1473.6 288 L 1670.4 288 C 1678.08 288 1680 289.92 1680 297.6 L 1680 350.4 C 1680 358.08 1678.08 360 1670.4 360 L 1473.6 360 C 1465.92 360 1464 358.08 1464 350.4 L 1464 297.6 C 1464 289.92 1465.92 288 1473.6 288 Z" class="c-mask"/>
+    <path d="M 1473.6 288 L 1670.4 288 C 1678.08 288 1680 289.92 1680 297.6 L 1680 350.4 C 1680 358.08 1678.08 360 1670.4 360 L 1473.6 360 C 1465.92 360 1464 358.08 1464 350.4 L 1464 297.6 C 1464 289.92 1465.92 288 1473.6 288 Z" class="c-external" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1470 294) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
+    <text x="1572" y="328" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Moon relay</text>
   </g>
   <g id="node-fuel" data-node-id="fuel" data-node-label="1. Fill the tanks" data-node-kind="step" tabindex="0">
     <title>1. Fill the tanks</title>
-    <path d="M 909.6 720 L 1106.4 720 C 1114.08 720 1116 721.92 1116 729.6 L 1116 782.4 C 1116 790.08 1114.08 792 1106.4 792 L 909.6 792 C 901.92 792 900 790.08 900 782.4 L 900 729.6 C 900 721.92 901.92 720 909.6 720 Z" class="c-mask"/>
-    <path d="M 909.6 720 L 1106.4 720 C 1114.08 720 1116 721.92 1116 729.6 L 1116 782.4 C 1116 790.08 1114.08 792 1106.4 792 L 909.6 792 C 901.92 792 900 790.08 900 782.4 L 900 729.6 C 900 721.92 901.92 720 909.6 720 Z" class="c-step" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(906 726) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
-    <text x="1008" y="760" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">1. Fill the tanks</text>
+    <path d="M 801.6 804 L 998.4 804 C 1006.08 804 1008 805.92 1008 813.6 L 1008 866.4 C 1008 874.08 1006.08 876 998.4 876 L 801.6 876 C 793.92 876 792 874.08 792 866.4 L 792 813.6 C 792 805.92 793.92 804 801.6 804 Z" class="c-mask"/>
+    <path d="M 801.6 804 L 998.4 804 C 1006.08 804 1008 805.92 1008 813.6 L 1008 866.4 C 1008 874.08 1006.08 876 998.4 876 L 801.6 876 C 793.92 876 792 874.08 792 866.4 L 792 813.6 C 792 805.92 793.92 804 801.6 804 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(798 810) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="900" y="844" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">1. Fill the tanks</text>
   </g>
   <g id="node-seal" data-node-id="seal" data-node-label="2. Seal the hold" data-node-kind="step" tabindex="0">
     <title>2. Seal the hold</title>
-    <path d="M 909.6 888 L 1106.4 888 C 1114.08 888 1116 889.92 1116 897.6 L 1116 950.4 C 1116 958.08 1114.08 960 1106.4 960 L 909.6 960 C 901.92 960 900 958.08 900 950.4 L 900 897.6 C 900 889.92 901.92 888 909.6 888 Z" class="c-mask"/>
-    <path d="M 909.6 888 L 1106.4 888 C 1114.08 888 1116 889.92 1116 897.6 L 1116 950.4 C 1116 958.08 1114.08 960 1106.4 960 L 909.6 960 C 901.92 960 900 958.08 900 950.4 L 900 897.6 C 900 889.92 901.92 888 909.6 888 Z" class="c-step" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(906 894) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
-    <text x="1008" y="928" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">2. Seal the hold</text>
+    <path d="M 1125.6 804 L 1322.4 804 C 1330.08 804 1332 805.92 1332 813.6 L 1332 866.4 C 1332 874.08 1330.08 876 1322.4 876 L 1125.6 876 C 1117.92 876 1116 874.08 1116 866.4 L 1116 813.6 C 1116 805.92 1117.92 804 1125.6 804 Z" class="c-mask"/>
+    <path d="M 1125.6 804 L 1322.4 804 C 1330.08 804 1332 805.92 1332 813.6 L 1332 866.4 C 1332 874.08 1330.08 876 1322.4 876 L 1125.6 876 C 1117.92 876 1116 874.08 1116 866.4 L 1116 813.6 C 1116 805.92 1117.92 804 1125.6 804 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(1122 810) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="1224" y="844" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">2. Seal the hold</text>
   </g>
   <g id="node-sky" data-node-id="sky" data-node-label="Sky clear?" data-node-kind="condition" tabindex="0">
     <title>Sky clear?</title>
-    <path d="M 1233.6 888 L 1430.4 888 C 1438.08 888 1440 889.92 1440 897.6 L 1440 950.4 C 1440 958.08 1438.08 960 1430.4 960 L 1233.6 960 C 1225.92 960 1224 958.08 1224 950.4 L 1224 897.6 C 1224 889.92 1225.92 888 1233.6 888 Z" class="c-mask"/>
-    <path d="M 1233.6 888 L 1430.4 888 C 1438.08 888 1440 889.92 1440 897.6 L 1440 950.4 C 1440 958.08 1438.08 960 1430.4 960 L 1233.6 960 C 1225.92 960 1224 958.08 1224 950.4 L 1224 897.6 C 1224 889.92 1225.92 888 1233.6 888 Z" class="c-condition" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(1230 894) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g>
-    <text x="1332" y="928" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Sky clear?</text>
+    <path d="M 1473.6 804 L 1670.4 804 C 1678.08 804 1680 805.92 1680 813.6 L 1680 866.4 C 1680 874.08 1678.08 876 1670.4 876 L 1473.6 876 C 1465.92 876 1464 874.08 1464 866.4 L 1464 813.6 C 1464 805.92 1465.92 804 1473.6 804 Z" class="c-mask"/>
+    <path d="M 1473.6 804 L 1670.4 804 C 1678.08 804 1680 805.92 1680 813.6 L 1680 866.4 C 1680 874.08 1678.08 876 1670.4 876 L 1473.6 876 C 1465.92 876 1464 874.08 1464 866.4 L 1464 813.6 C 1464 805.92 1465.92 804 1473.6 804 Z" class="c-condition" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(1470 810) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g>
+    <text x="1572" y="844" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Sky clear?</text>
   </g>
   <g id="node-storm" data-node-id="storm" data-node-label="Ion storm" data-node-kind="exception" tabindex="0">
     <title>Ion storm</title>
-    <path d="M 1233.6 720 L 1430.4 720 C 1438.08 720 1440 721.92 1440 729.6 L 1440 782.4 C 1440 790.08 1438.08 792 1430.4 792 L 1233.6 792 C 1225.92 792 1224 790.08 1224 782.4 L 1224 729.6 C 1224 721.92 1225.92 720 1233.6 720 Z" class="c-mask"/>
-    <path d="M 1233.6 720 L 1430.4 720 C 1438.08 720 1440 721.92 1440 729.6 L 1440 782.4 C 1440 790.08 1438.08 792 1430.4 792 L 1233.6 792 C 1225.92 792 1224 790.08 1224 782.4 L 1224 729.6 C 1224 721.92 1225.92 720 1233.6 720 Z" class="c-exception" stroke-width="1.5"/>
-    <g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(1230 726) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g>
-    <text x="1332" y="760" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ion storm</text>
+    <path d="M 1473.6 960 L 1670.4 960 C 1678.08 960 1680 961.92 1680 969.6 L 1680 1022.4 C 1680 1030.08 1678.08 1032 1670.4 1032 L 1473.6 1032 C 1465.92 1032 1464 1030.08 1464 1022.4 L 1464 969.6 C 1464 961.92 1465.92 960 1473.6 960 Z" class="c-mask"/>
+    <path d="M 1473.6 960 L 1670.4 960 C 1678.08 960 1680 961.92 1680 969.6 L 1680 1022.4 C 1680 1030.08 1678.08 1032 1670.4 1032 L 1473.6 1032 C 1465.92 1032 1464 1030.08 1464 1022.4 L 1464 969.6 C 1464 961.92 1465.92 960 1473.6 960 Z" class="c-exception" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(1470 966) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g>
+    <text x="1572" y="1000" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ion storm</text>
   </g>
   </g>
   <!-- Relation labels -->
   <g>
-  <g data-edge-from="console" data-edge-to="gate" data-edge-id="r0" data-edge-label="landing request"><rect x="165.5" y="215" width="82" height="14" rx="3" fill="none" pointer-events="all"/><text x="206.5" y="225" class="t-muted" font-size="8" text-anchor="middle">landing request</text></g>
-  <g data-edge-from="console" data-edge-to="map" data-edge-id="r1" data-edge-label="shows berths"><rect x="410.2" y="89.5" width="67.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="444" y="99.5" class="t-muted" font-size="8" text-anchor="middle">shows berths</text></g>
-  <g data-edge-from="gate" data-edge-to="dock" data-edge-id="r2" data-edge-label="checked request"><rect x="398.95" y="319.5" width="43.6" height="24" rx="3" fill="none" pointer-events="all"/><text x="420.75" y="329.5" class="t-muted" font-size="8" text-anchor="middle">checked</text><text x="420.75" y="339.5" class="t-muted" font-size="8" text-anchor="middle">request</text></g>
-  <g data-edge-from="dock" data-edge-to="ledger" data-edge-id="r3" data-edge-label="books a berth [SQL]"><rect x="785.8" y="320.5" width="72.4" height="23" rx="3" fill="none" pointer-events="all"/><text x="822" y="330.5" class="t-muted" font-size="8" text-anchor="middle">books a berth</text><text x="822" y="339.5" class="t-edge-technology" font-size="7" text-anchor="middle">[SQL]</text></g>
-  <g data-edge-from="dock" data-edge-to="droids" data-edge-id="r4" data-edge-label="work orders [gRPC]"><rect x="580.7" y="400.25" width="62.8" height="23" rx="3" fill="none" pointer-events="all"/><text x="612.1" y="410.25" class="t-muted" font-size="8" text-anchor="middle">work orders</text><text x="612.1" y="419.25" class="t-edge-technology" font-size="7" text-anchor="middle">[gRPC]</text></g>
-  <g data-edge-from="dock" data-edge-to="cache" data-edge-id="r6" data-edge-label="reads berths"><rect x="1127.9" y="404" width="67.6" height="14" rx="3" class="c-mask"/><text x="1161.7" y="414" class="t-muted" font-size="8" text-anchor="middle">reads berths</text></g>
-  <g data-edge-from="dock" data-edge-to="events" data-edge-id="r7" data-edge-label="cargo moved"><rect x="1344.85" y="437.5" width="62.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="1376.25" y="447.5" class="t-muted" font-size="8" text-anchor="middle">cargo moved</text></g>
-  <g data-edge-from="events" data-edge-to="relay" data-edge-id="r8" data-edge-label="forwards"><rect x="1639.1" y="437" width="48.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="1663.3" y="447" class="t-muted" font-size="8" text-anchor="middle">forwards</text></g>
-  <g data-edge-from="probe" data-edge-to="dock" data-edge-id="r9" data-edge-label="sensor data"><rect x="370.6" y="509.5" width="62.8" height="14" rx="3" class="c-mask"/><text x="402" y="519.5" class="t-muted" font-size="8" text-anchor="middle">sensor data</text></g>
-  <g data-edge-from="droids" data-edge-to="guild" data-edge-id="r10" data-edge-label="orders ore"><rect x="585.5" y="629" width="58" height="14" rx="3" fill="none" pointer-events="all"/><text x="614.5" y="639" class="t-muted" font-size="8" text-anchor="middle">orders ore</text></g>
-  <g data-edge-from="guild" data-edge-to="bank" data-edge-id="r11" data-edge-label="pays fees"><rect x="429.4" y="737.5" width="53.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="456" y="747.5" class="t-muted" font-size="8" text-anchor="middle">pays fees</text></g>
-  <g data-edge-from="relay" data-edge-to="moon" data-edge-id="r12" data-edge-label="orbit signal"><rect x="1619.9" y="227" width="67.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="1653.7" y="237" class="t-muted" font-size="8" text-anchor="middle">orbit signal</text></g>
-  <g data-edge-from="tugs" data-edge-to="fuel" data-edge-id="r13" data-edge-label="starts the launch"><rect x="911.9" y="629" width="91.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="957.7" y="639" class="t-muted" font-size="8" text-anchor="middle">starts the launch</text></g>
-  <g data-edge-from="sky" data-edge-to="storm" data-edge-id="r16" data-edge-label="no"><rect x="1297.5" y="836" width="30" height="14" rx="3" class="c-mask"/><text x="1312.5" y="846" class="t-muted" font-size="8" text-anchor="middle">no</text></g>
+  <g data-edge-from="console" data-edge-to="gate" data-edge-id="r0" data-edge-label="landing request"><rect x="217" y="461.5" width="82" height="14" rx="3" class="c-mask"/><text x="258" y="471.5" class="t-muted" font-size="8" text-anchor="middle">landing request</text></g>
+  <g data-edge-from="console" data-edge-to="map" data-edge-id="r1" data-edge-label="shows berths"><rect x="95.9" y="529.25" width="67.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="129.7" y="539.25" class="t-muted" font-size="8" text-anchor="middle">shows berths</text></g>
+  <g data-edge-from="gate" data-edge-to="dock" data-edge-id="r2" data-edge-label="checked request"><rect x="650.95" y="451.5" width="43.6" height="24" rx="3" fill="none" pointer-events="all"/><text x="672.75" y="461.5" class="t-muted" font-size="8" text-anchor="middle">checked</text><text x="672.75" y="471.5" class="t-muted" font-size="8" text-anchor="middle">request</text></g>
+  <g data-edge-from="dock" data-edge-to="ledger" data-edge-id="r3" data-edge-label="books a berth [SQL]"><rect x="1016.8" y="452.5" width="72.4" height="23" rx="3" fill="none" pointer-events="all"/><text x="1053" y="462.5" class="t-muted" font-size="8" text-anchor="middle">books a berth</text><text x="1053" y="471.5" class="t-edge-technology" font-size="7" text-anchor="middle">[SQL]</text></g>
+  <g data-edge-from="dock" data-edge-to="droids" data-edge-id="r4" data-edge-label="work orders [gRPC]"><rect x="832.7" y="522.5" width="62.8" height="23" rx="3" fill="none" pointer-events="all"/><text x="864.1" y="532.5" class="t-muted" font-size="8" text-anchor="middle">work orders</text><text x="864.1" y="541.5" class="t-edge-technology" font-size="7" text-anchor="middle">[gRPC]</text></g>
+  <g data-edge-from="dock" data-edge-to="cache" data-edge-id="r6" data-edge-label="reads berths"><rect x="968.2" y="305.5" width="67.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="1002" y="315.5" class="t-muted" font-size="8" text-anchor="middle">reads berths</text></g>
+  <g data-edge-from="dock" data-edge-to="events" data-edge-id="r7" data-edge-label="cargo moved"><rect x="832.7" y="248.75" width="62.8" height="14" rx="3" class="c-mask"/><text x="864.1" y="258.75" class="t-muted" font-size="8" text-anchor="middle">cargo moved</text></g>
+  <g data-edge-from="events" data-edge-to="relay" data-edge-id="r8" data-edge-label="forwards"><rect x="1031.8" y="125.5" width="48.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="1056" y="135.5" class="t-muted" font-size="8" text-anchor="middle">forwards</text></g>
+  <g data-edge-from="probe" data-edge-to="dock" data-edge-id="r9" data-edge-label="sensor data"><rect x="634.6" y="125.5" width="62.8" height="14" rx="3" class="c-mask"/><text x="666" y="135.5" class="t-muted" font-size="8" text-anchor="middle">sensor data</text></g>
+  <g data-edge-from="droids" data-edge-to="guild" data-edge-id="r10" data-edge-label="orders ore"><rect x="1363" y="617.5" width="58" height="14" rx="3" class="c-mask"/><text x="1392" y="627.5" class="t-muted" font-size="8" text-anchor="middle">orders ore</text></g>
+  <g data-edge-from="guild" data-edge-to="bank" data-edge-id="r11" data-edge-label="pays fees"><rect x="1514.3" y="557" width="53.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="1540.9" y="567" class="t-muted" font-size="8" text-anchor="middle">pays fees</text></g>
+  <g data-edge-from="relay" data-edge-to="moon" data-edge-id="r12" data-edge-label="orbit signal"><rect x="1412.2" y="125.5" width="67.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="1446" y="135.5" class="t-muted" font-size="8" text-anchor="middle">orbit signal</text></g>
+  <g data-edge-from="tugs" data-edge-to="fuel" data-edge-id="r13" data-edge-label="starts the launch"><rect x="803.9" y="725" width="91.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="849.7" y="735" class="t-muted" font-size="8" text-anchor="middle">starts the launch</text></g>
+  <g data-edge-from="sky" data-edge-to="storm" data-edge-id="r16" data-edge-label="no"><rect x="1537.5" y="905" width="30" height="14" rx="3" fill="none" pointer-events="all"/><text x="1552.5" y="915" class="t-muted" font-size="8" text-anchor="middle">no</text></g>
   </g>
   <!-- Frame titles -->
   <g>
-  <g data-frame-title="orbit"><rect x="40" y="208" width="89.8" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(44 212.62) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g><text x="59" y="221" class="t-cloud" font-size="9" font-weight="600">Orbital ring</text></g>
-  <a href="https://example.com/docs/dock-services" target="_top" class="diagram-link"><g data-frame-title="svc" data-has-link=""><rect x="472" y="244" width="95.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(476 248.62) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g><text x="491" y="257" class="t-backend" font-size="9" font-weight="600">Dock services</text></g></a>
-  <g data-frame-title="launch"><rect x="832" y="652" width="111.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-subscenario" transform="translate(836 656.62) scale(0.69)"><path d="M11.8 10.6V3.6A1.6 1.6 0 0 0 10.2 2H3.6a1.6 1.6 0 0 0-1.6 1.6v1.6h3.2V3.6A1.6 1.6 0 0 0 3.6 2M5.2 5.2v7.2a1.6 1.6 0 0 0 3.2 0v-1.8H14v1.8a1.6 1.6 0 0 1-1.6 1.6H6.8M7.6 5.2h1.8M7.6 7.8h1.8"/></g><text x="851" y="665" class="t-subscenario" font-size="9" font-weight="600">Launch procedure</text></g>
-  <a href="https://example.com/docs/bridge-deck" target="_top" class="diagram-link"><g data-frame-title="deck" data-has-link=""><rect x="112" y="40" width="84.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(116 44.62) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g><text x="131" y="53" class="t-frontend" font-size="9" font-weight="600">Bridge deck</text></g></a>
-  <g data-frame-title="shield"><rect x="112" y="280" width="84.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-security" transform="translate(116 284.62) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g><text x="131" y="293" class="t-security" font-size="9" font-weight="600">Shield zone</text></g>
-  <g data-frame-title="data"><rect x="868" y="280" width="68.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-database" transform="translate(872 284.62) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g><text x="887" y="293" class="t-database" font-size="9" font-weight="600">Archives</text></g>
-  <g data-frame-title="bus"><rect x="1552" y="280" width="79" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(1556 284.62) scale(0.69)"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5" cy="4.5" r="1" class="sigil-fill"/><circle cx="10.5" cy="8" r="1" class="sigil-fill"/><circle cx="7" cy="11.5" r="1" class="sigil-fill"/></g><text x="1571" y="293" class="t-messagebus" font-size="9" font-weight="600">Signal bus</text></g>
-  <g data-frame-title="watch"><rect x="112" y="460" width="64" height="16" rx="3" fill="none" pointer-events="all"/><text x="116" y="473" class="t-frame" font-size="9" font-weight="600">Watch post</text></g>
-  <g data-frame-title="prepare"><rect x="868" y="688" width="111.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-step" transform="translate(872 692.62) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g><text x="887" y="701" class="t-step" font-size="9" font-weight="600">Prepare the ship</text></g>
-  <g data-frame-title="weather"><rect x="1192" y="856" width="95.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(1196 860.62) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g><text x="1211" y="869" class="t-condition" font-size="9" font-weight="600">Weather check</text></g>
-  <g data-frame-title="abort"><rect x="1192" y="688" width="100.6" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(1196 692.62) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g><text x="1211" y="701" class="t-exception" font-size="9" font-weight="600">Launch aborted</text></g>
-  <g data-frame-title="out"><rect x="112" y="688" width="68.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-external" transform="translate(116 692.62) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g><text x="131" y="701" class="t-external" font-size="9" font-weight="600">Partners</text></g>
-  <g data-frame-title="moons"><rect x="1552" y="40" width="69.4" height="16" rx="3" fill="none" pointer-events="all"/><text x="1556" y="53" class="t-frame" font-size="9" font-weight="600">Outer moons</text></g>
+  <g data-frame-title="orbit"><rect x="340" y="40" width="89.8" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(344 44.62) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g><text x="359" y="53" class="t-cloud" font-size="9" font-weight="600">Orbital ring</text></g>
+  <a href="https://example.com/docs/dock-services" target="_top" class="diagram-link"><g data-frame-title="svc" data-has-link=""><rect x="748" y="244" width="95.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(752 248.62) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g><text x="767" y="257" class="t-backend" font-size="9" font-weight="600">Dock services</text></g></a>
+  <g data-frame-title="launch"><rect x="748" y="760" width="111.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-subscenario" transform="translate(752 764.62) scale(0.69)"><path d="M11.8 10.6V3.6A1.6 1.6 0 0 0 10.2 2H3.6a1.6 1.6 0 0 0-1.6 1.6v1.6h3.2V3.6A1.6 1.6 0 0 0 3.6 2M5.2 5.2v7.2a1.6 1.6 0 0 0 3.2 0v-1.8H14v1.8a1.6 1.6 0 0 1-1.6 1.6H6.8M7.6 5.2h1.8M7.6 7.8h1.8"/></g><text x="767" y="773" class="t-subscenario" font-size="9" font-weight="600">Launch procedure</text></g>
+  <a href="https://example.com/docs/bridge-deck" target="_top" class="diagram-link"><g data-frame-title="deck" data-has-link=""><rect x="40" y="268" width="84.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(44 272.62) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g><text x="59" y="281" class="t-frontend" font-size="9" font-weight="600">Bridge deck</text></g></a>
+  <g data-frame-title="shield"><rect x="388" y="424" width="84.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-security" transform="translate(392 428.62) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g><text x="407" y="437" class="t-security" font-size="9" font-weight="600">Shield zone</text></g>
+  <g data-frame-title="data"><rect x="1096" y="268" width="68.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-database" transform="translate(1100 272.62) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g><text x="1115" y="281" class="t-database" font-size="9" font-weight="600">Archives</text></g>
+  <g data-frame-title="bus"><rect x="772" y="88" width="79" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(776 92.62) scale(0.69)"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5" cy="4.5" r="1" class="sigil-fill"/><circle cx="10.5" cy="8" r="1" class="sigil-fill"/><circle cx="7" cy="11.5" r="1" class="sigil-fill"/></g><text x="791" y="101" class="t-messagebus" font-size="9" font-weight="600">Signal bus</text></g>
+  <g data-frame-title="watch"><rect x="388" y="88" width="64" height="16" rx="3" fill="none" pointer-events="all"/><text x="392" y="101" class="t-frame" font-size="9" font-weight="600">Watch post</text></g>
+  <g data-frame-title="prepare"><rect x="772" y="784" width="111.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-step" transform="translate(776 788.62) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g><text x="791" y="797" class="t-step" font-size="9" font-weight="600">Prepare the ship</text></g>
+  <g data-frame-title="weather"><rect x="1444" y="784" width="95.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(1448 788.62) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g><text x="1463" y="797" class="t-condition" font-size="9" font-weight="600">Weather check</text></g>
+  <g data-frame-title="abort"><rect x="1444" y="940" width="100.6" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(1448 944.62) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g><text x="1463" y="953" class="t-exception" font-size="9" font-weight="600">Launch aborted</text></g>
+  <g data-frame-title="out"><rect x="1444" y="424" width="68.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1448 428.62) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g><text x="1463" y="437" class="t-external" font-size="9" font-weight="600">Partners</text></g>
+  <g data-frame-title="moons"><rect x="1444" y="268" width="69.4" height="16" rx="3" fill="none" pointer-events="all"/><text x="1448" y="281" class="t-frame" font-size="9" font-weight="600">Outer moons</text></g>
   </g>
   <g data-legend="">
-    <text x="24" y="1032" class="t-primary" font-size="12" font-weight="650">Legend</text>
-    <g data-legend-semantic-kind="frontend"><rect x="24" y="1043" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="1052" class="t-muted" font-size="10" font-weight="500">Frontend</text></g>
-    <g data-legend-semantic-kind="backend"><rect x="114" y="1043" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="1052" class="t-muted" font-size="10" font-weight="500">Service</text></g>
-    <g data-legend-semantic-kind="database"><rect x="198" y="1043" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="1052" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
-    <g data-legend-semantic-kind="cloud"><rect x="282" y="1043" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/><text x="306" y="1052" class="t-muted" font-size="10" font-weight="500">Layer</text></g>
-    <g data-legend-semantic-kind="security"><rect x="353" y="1043" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/><text x="377" y="1052" class="t-muted" font-size="10" font-weight="500">Security</text></g>
-    <g data-legend-semantic-kind="messagebus"><rect x="443" y="1043" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/><text x="467" y="1052" class="t-muted" font-size="10" font-weight="500">Topic</text></g>
-    <g data-legend-semantic-kind="external"><rect x="514" y="1043" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/><text x="538" y="1052" class="t-muted" font-size="10" font-weight="500">External</text></g>
-    <g data-legend-semantic-kind="step"><rect x="604" y="1043" width="16" height="10" rx="2.5" class="c-step" stroke-width="1"/><text x="628" y="1052" class="t-muted" font-size="10" font-weight="500">Step</text></g>
-    <g data-legend-semantic-kind="condition"><rect x="669" y="1043" width="16" height="10" rx="2.5" class="c-condition" stroke-width="1"/><text x="693" y="1052" class="t-muted" font-size="10" font-weight="500">Condition</text></g>
-    <g data-legend-semantic-kind="subscenario"><rect x="765" y="1043" width="16" height="10" rx="2.5" class="c-subscenario" stroke-width="1"/><text x="789" y="1052" class="t-muted" font-size="10" font-weight="500">Subscenario</text></g>
-    <g data-legend-semantic-kind="exception"><rect x="874" y="1043" width="16" height="10" rx="2.5" class="c-exception" stroke-width="1"/><text x="898" y="1052" class="t-muted" font-size="10" font-weight="500">Exception</text></g>
+    <text x="24" y="1104" class="t-primary" font-size="12" font-weight="650">Legend</text>
+    <g data-legend-semantic-kind="frontend"><rect x="24" y="1115" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="1124" class="t-muted" font-size="10" font-weight="500">Frontend</text></g>
+    <g data-legend-semantic-kind="backend"><rect x="114" y="1115" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="1124" class="t-muted" font-size="10" font-weight="500">Service</text></g>
+    <g data-legend-semantic-kind="database"><rect x="198" y="1115" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="1124" class="t-muted" font-size="10" font-weight="500">Storage</text></g>
+    <g data-legend-semantic-kind="cloud"><rect x="282" y="1115" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/><text x="306" y="1124" class="t-muted" font-size="10" font-weight="500">Layer</text></g>
+    <g data-legend-semantic-kind="security"><rect x="353" y="1115" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/><text x="377" y="1124" class="t-muted" font-size="10" font-weight="500">Security</text></g>
+    <g data-legend-semantic-kind="messagebus"><rect x="443" y="1115" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/><text x="467" y="1124" class="t-muted" font-size="10" font-weight="500">Topic</text></g>
+    <g data-legend-semantic-kind="external"><rect x="514" y="1115" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/><text x="538" y="1124" class="t-muted" font-size="10" font-weight="500">External</text></g>
+    <g data-legend-semantic-kind="step"><rect x="604" y="1115" width="16" height="10" rx="2.5" class="c-step" stroke-width="1"/><text x="628" y="1124" class="t-muted" font-size="10" font-weight="500">Step</text></g>
+    <g data-legend-semantic-kind="condition"><rect x="669" y="1115" width="16" height="10" rx="2.5" class="c-condition" stroke-width="1"/><text x="693" y="1124" class="t-muted" font-size="10" font-weight="500">Condition</text></g>
+    <g data-legend-semantic-kind="subscenario"><rect x="765" y="1115" width="16" height="10" rx="2.5" class="c-subscenario" stroke-width="1"/><text x="789" y="1124" class="t-muted" font-size="10" font-weight="500">Subscenario</text></g>
+    <g data-legend-semantic-kind="exception"><rect x="874" y="1115" width="16" height="10" rx="2.5" class="c-exception" stroke-width="1"/><text x="898" y="1124" class="t-muted" font-size="10" font-weight="500">Exception</text></g>
   </g>
   <script><![CDATA[
 (function () {

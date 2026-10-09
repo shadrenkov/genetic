@@ -4,22 +4,23 @@
   "spec_hash": "aa5e324307cf",
   "random_seed": 1,
   "score": {
-    "total": 259.18666666666667,
+    "total": 299.18666666666667,
     "parts": {
       "length": 92.0,
       "bends": 0.0,
       "direction": 40.0,
       "labels": 4.4,
-      "frameSize": 80.0,
+      "frameSize": 0.0,
+      "frameAlign": 120.0,
       "area": 12.786666666666667,
       "rows": 30.0
     }
   },
   "stats": {
-    "evaluations": 25354,
-    "generations": 22,
-    "milliseconds": 1122,
-    "cpu_milliseconds": 3466,
+    "evaluations": 35795,
+    "generations": 32,
+    "milliseconds": 1610,
+    "cpu_milliseconds": 5118,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },

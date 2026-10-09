@@ -107,7 +107,7 @@ enum Command {
         /// `move-unit` takes the unit kind — node, fan or container — then its id, then for a node the goals: cells
         /// or trade.
         /// `reroute` without targets routes every relation anew; with targets the first one is the restriction —
-        /// edges, near, sides, fan-side, rails+ or rails- — and the second its relation, fan or node.
+        /// edges, near, sides, fan-side, rails+, rails- or orders — and the second its relation, fan or node.
         #[arg(long, conflicts_with = "put")]
         op: Option<String>,
         /// Target of --op; repeat for a second target.

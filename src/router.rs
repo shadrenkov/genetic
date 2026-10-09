@@ -90,6 +90,8 @@ pub struct RouterParameters {
     pub secondary_multiplier: f64,
     pub port_straight: i32,
     pub min_run: i32,
+    /// A junction is counted among lines of several groups even when they leave one node or enter one node.
+    pub junction_of_one_node: bool,
 }
 
 impl RouterParameters {
@@ -105,6 +107,7 @@ impl RouterParameters {
             secondary_multiplier: score.secondary_multiplier,
             port_straight: sizes.port_straight,
             min_run: sizes.min_run,
+            junction_of_one_node: score.junction_of_one_node,
         }
     }
 }
@@ -1065,6 +1068,17 @@ impl<'a> Router<'a> {
                 sources.insert(self.graph.edges[other.edge].source);
                 targets.insert(self.graph.edges[other.edge].target);
             }
+        }
+        if self.parameters.junction_of_one_node {
+            // Lines of several groups: a fork or a merge of single relations reads as a crossroads too. The lines of
+            // one fan share a group and may meet their spine from all sides.
+            let mut groups = HashSet::from([route.group]);
+            for other in self.routes.iter().flatten() {
+                if other.crossings.contains(&crossing) {
+                    groups.insert(other.group);
+                }
+            }
+            return groups.len() >= 2;
         }
         sources.len() >= 2 && targets.len() >= 2
     }
