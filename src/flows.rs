@@ -72,7 +72,8 @@ pub const KIND_NAMES: &str =
     "left-to-right, top-to-bottom, left-to-right-top-to-bottom, auto, column, row";
 
 /// A rigid group: nodes joined by strict flows that share items. The cells of its nodes relative to the top-left
-/// corner of the group are fixed by the spec; a layout may only move the group as a whole.
+/// corner of the group are fixed by the spec; a layout may only move the group as a whole. A tall node with the
+/// cells it covers is a rigid group too: a column of one node.
 #[derive(Debug, Clone)]
 pub struct RigidGroup {
     pub nodes: Vec<usize>,
@@ -641,7 +642,9 @@ pub fn container_rects(graph: &DiagramGraph, genes: &Genes) -> Vec<CellRect> {
         .collect()
 }
 
+/// Cells of a flow item: the rectangle of a container, the cell of a node with the rows it covers under it.
 fn item_rect(
+    graph: &DiagramGraph,
     item: FlowItem,
     genes: &Genes,
     rects: &[Option<CellRect>],
@@ -650,7 +653,7 @@ fn item_rect(
     match item {
         FlowItem::Node(node) => placed[node].then(|| CellRect {
             first_row: genes.row[node],
-            last_row: genes.row[node],
+            last_row: genes.row[node] + graph.span_of(node) - 1,
             first_column: genes.column[node],
             last_column: genes.column[node],
         }),
@@ -674,13 +677,13 @@ pub fn follows(kind: FlowKind, a: &CellRect, b: &CellRect) -> bool {
 }
 
 /// Whether b stands `steps` cells after a on the line of a strict flow: same column and `steps` rows below for
-/// `column`, same row and `steps` columns to the right for `row`.
+/// `column`, same row and `steps` columns to the right for `row`. The items of a strict flow are nodes, and the
+/// steps run between their first cells: a tall item keeps its place by its top cell, the rows it covers are in
+/// the steps to the next item.
 fn follows_strictly(kind: FlowKind, a: &CellRect, b: &CellRect, steps: i32) -> bool {
-    let same_rows = a.first_row == b.first_row && a.last_row == b.last_row;
-    let same_columns = a.first_column == b.first_column && a.last_column == b.last_column;
     match kind {
-        FlowKind::Column => same_columns && b.first_row == a.last_row + steps,
-        _ => same_rows && b.first_column == a.last_column + steps,
+        FlowKind::Column => a.first_column == b.first_column && b.first_row == a.first_row + steps,
+        _ => a.first_row == b.first_row && b.first_column == a.first_column + steps,
     }
 }
 
@@ -705,7 +708,7 @@ fn first_violation(
         let kind = kind_of(graph, genes, index);
         let mut previous: Option<(usize, CellRect)> = None;
         for (position, &item) in flow.items.iter().enumerate() {
-            let Some(rect) = item_rect(item, genes, rects, placed) else {
+            let Some(rect) = item_rect(graph, item, genes, rects, placed) else {
                 continue;
             };
             // A strict flow counts the cells between placed items: the unplaced ones in between keep their cells.
@@ -841,8 +844,8 @@ pub fn gaps(graph: &DiagramGraph, genes: &Genes) -> Vec<(usize, usize, usize, i3
             continue;
         }
         for (position, pair) in flow.items.windows(2).enumerate() {
-            let a = item_rect(pair[0], genes, &rects, &placed).expect("item is placed");
-            let b = item_rect(pair[1], genes, &rects, &placed).expect("item is placed");
+            let a = item_rect(graph, pair[0], genes, &rects, &placed).expect("item is placed");
+            let b = item_rect(graph, pair[1], genes, &rects, &placed).expect("item is placed");
             let gap = gap(kind, &a, &b);
             if gap > 0 {
                 out.push((index, position, position + 1, gap));
@@ -1015,8 +1018,8 @@ pub fn repair(
             }
             return None;
         }
-        let a = item_rect(items[previous], &child, &rects, &placed).expect("item is placed");
-        let b = item_rect(items[position], &child, &rects, &placed).expect("item is placed");
+        let a = item_rect(graph, items[previous], &child, &rects, &placed).expect("item is placed");
+        let b = item_rect(graph, items[position], &child, &rects, &placed).expect("item is placed");
         move_after(
             graph,
             &mut child,
@@ -1295,6 +1298,44 @@ mod tests {
             r#""containers":[{"id":"box","contains":["a"]}],"flows":[{"id":"x","kind":"column","items":["a","b"]}]"#,
         );
         assert!(across.contains("different containers"), "{across}");
+    }
+
+    /// A tall node is a flow item of every row it covers: the order, the gap and the strict line read its span.
+    #[test]
+    fn tall_item_takes_its_rows() {
+        use crate::spec::tests::spec_from_json;
+        let graph_of = |kind: &str| {
+            let spec = spec_from_json(&format!(
+                r#"{{"nodes":[{{"id":"a","name":"A"}},{{"id":"b","name":"B"}}],
+                    "flows":[{{"id":"f","kind":"{kind}","items":["a","b"]}}]}}"#
+            ));
+            // a covers three rows.
+            DiagramGraph::with_spans(&spec, &[3, 1]).unwrap()
+        };
+        let placed = vec![true; 4];
+        let at = |graph: &DiagramGraph, b: (i32, i32)| {
+            let mut genes = crate::placement::initial_placement(graph, 1, &crate::settings::Settings::for_tests().placement);
+            (genes.row[0], genes.column[0], genes.row[1], genes.column[1]) = (0, 0, b.0, b.1);
+            graph.restore_covered(&mut genes);
+            genes
+        };
+        let down = graph_of("top-to-bottom");
+        let genes = at(&down, (1, 1));
+        let rect = item_rect(&down, FlowItem::Node(0), &genes, &[], &placed).unwrap();
+        assert_eq!((rect.first_row, rect.last_row, rect.first_column, rect.last_column), (0, 2, 0, 0));
+        let valid = |graph: &DiagramGraph, b: (i32, i32)| flows_valid_among(graph, &at(graph, b), &[], &placed);
+        // Beside a covered row b is not below a; under the last covered row it is, with no gap.
+        assert!(!valid(&down, (1, 1)) && !valid(&down, (2, 1)) && valid(&down, (3, 1)));
+        assert!(gaps(&down, &at(&down, (3, 0))).is_empty());
+        assert_eq!(gaps(&down, &at(&down, (4, 1))), vec![(0, 0, 1, 2)]);
+        // To the right of any covered row b stands level with a.
+        let right = graph_of("left-to-right");
+        assert!(gaps(&right, &at(&right, (2, 1))).is_empty());
+        assert_eq!(gaps(&right, &at(&right, (3, 1))), vec![(0, 0, 1, 1)]);
+        // A strict column steps past the covered rows; a strict row keeps the tops on one line.
+        let (column, row) = (graph_of("column"), graph_of("row"));
+        assert!(valid(&column, (3, 0)) && !valid(&column, (1, 0)) && !valid(&column, (4, 0)));
+        assert!(valid(&row, (0, 1)) && !valid(&row, (1, 1)));
     }
 
     #[test]

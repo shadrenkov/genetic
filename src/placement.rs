@@ -63,6 +63,12 @@ fn placement_layers(
         }
     }
     relax(&mut layer, &fixed);
+    // A covered cell stands in the layer of its node.
+    for node in 0..graph.real_nodes {
+        for cell in graph.covered_cells(node) {
+            layer[cell] = layer[node];
+        }
+    }
     let minimum = *layer.iter().min().unwrap_or(&0);
     layer.iter().map(|value| value - minimum).collect()
 }
@@ -729,9 +735,11 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
     }
 }
 
-/// Rigid groups of this group of items become ready blocks: every node in its relative cell.
+/// Rigid groups of this group of items become ready blocks: every node in its relative cell. The block of a tall
+/// node outside the strict flows — the node over its covered cells — stays the block of that node: a flow chain
+/// takes it as its item.
 fn merge_rigid_units(graph: &DiagramGraph, mut units: Vec<Unit>) -> Vec<Unit> {
-    for group in &graph.rigid_groups {
+    for (index, group) in graph.rigid_groups.iter().enumerate() {
         let positions: Vec<Option<usize>> = group
             .nodes
             .iter()
@@ -750,7 +758,7 @@ fn merge_rigid_units(graph: &DiagramGraph, mut units: Vec<Unit>) -> Vec<Unit> {
             order_key: positions.iter().map(|&position| units[position].order_key).sum::<f64>() / count,
             nodes: group.nodes.clone(),
             glued: false,
-            single_node: None,
+            single_node: (index >= graph.strict_groups).then_some(group.nodes[0]),
             container: None,
         };
         let mut sorted = positions;
@@ -973,8 +981,9 @@ fn merge_fan_units(graph: &DiagramGraph, units: Vec<Unit>, style: &PlacementStyl
     result
 }
 
-/// Whether a placement is valid: one cell holds one node, fan blocks stand side by side, containers hold no foreign
-/// nodes, containers are either nested as a tree or disjoint, flow order holds.
+/// Whether a placement is valid: one cell holds one node, the cells a tall node covers stand under it, fan blocks
+/// stand side by side, containers hold no foreign nodes, containers are either nested as a tree or disjoint, flow
+/// order holds.
 pub fn placement_is_valid(graph: &DiagramGraph, genes: &Genes) -> bool {
     placement_is_valid_among(graph, genes, &vec![true; graph.nodes.len()])
 }
@@ -988,6 +997,9 @@ pub fn placement_is_valid_among(graph: &DiagramGraph, genes: &Genes, placed: &[b
         if row[node] < 0 || column[node] < 0 || !occupied.insert((row[node], column[node])) {
             return false;
         }
+    }
+    if !graph.covered_hold(genes, placed) {
+        return false;
     }
     for fan in 0..graph.fans.len() {
         if is_block(graph, genes, fan)
@@ -1085,6 +1097,46 @@ mod tests {
                 genes.row,
                 genes.column
             );
+        }
+    }
+
+    /// Tall nodes: free, in a frame, in a strict column, as a target of a fan. Every placement keeps the cells a
+    /// node covers under it, and no node stands in them.
+    #[test]
+    fn initial_placement_keeps_covered_cells() {
+        let spec = spec_from_json(
+            r#"{"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},
+                         {"id":"e","name":"E"},{"id":"f","name":"F"},{"id":"g","name":"G"}],
+               "containers":[{"id":"box","contains":["b","c"]},{"id":"other","contains":["f","g"]}],
+               "fans":[{"id":"fan"}],
+               "flows":[{"id":"list","kind":"column","items":["d","e"]}],
+               "relations":[{"from":"a","to":"b"},{"from":"b","to":"c"},{"from":"c","to":"d"},
+                            {"from":"a","to":"f","fan":"fan"},{"from":"a","to":"g","fan":"fan"}]}"#,
+        );
+        // a 3 cells, b 2, d 2, f 2.
+        let graph = DiagramGraph::with_spans(&spec, &[3, 2, 1, 2, 1, 2, 1]).unwrap();
+        assert_eq!((graph.real_nodes, graph.nodes.len(), graph.strict_groups), (7, 12, 1));
+        assert_eq!(graph.covered_cells(0), 7..9);
+        assert_eq!((graph.span_of(0), graph.span_of(2), graph.span_of(8), graph.owner_of(8)), (3, 1, 1, 0));
+        // The strict column steps past the cells of its tall item; a fan with a tall target is not a block.
+        let list = &graph.rigid_groups[0];
+        assert_eq!((&list.nodes, &list.cells, list.height), (&vec![3, 4, 10], &vec![(0, 0), (2, 0), (1, 0)], 3));
+        assert!(!graph.fans[0].blockable);
+        assert_eq!(graph.rigid_groups.len(), 4);
+        let settings = Settings::for_tests();
+        for seed in 0..200 {
+            let genes = initial_placement(&graph, seed, &settings.placement);
+            assert!(placement_is_valid(&graph, &genes), "seed {seed}: {:?} {:?}", genes.row, genes.column);
+            assert!(crate::flows::rigid_groups_hold(&graph, &genes), "seed {seed}");
+            // A layout file keeps the cells of the nodes; the covered ones come back on reading.
+            let mut read = graph.stored_genes(&genes);
+            assert_eq!(read.row.len(), 7);
+            graph.restore_covered(&mut read);
+            assert_eq!((&read.row, &read.column), (&genes.row, &genes.column));
+            // A node put into a covered cell is not a valid placement.
+            let mut broken = genes.clone();
+            (broken.row[2], broken.column[2]) = (genes.row[0] + 1, genes.column[0]);
+            assert!(!placement_is_valid(&graph, &broken));
         }
     }
 }

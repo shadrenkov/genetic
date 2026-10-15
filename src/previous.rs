@@ -41,7 +41,7 @@ fn fan_key(edge_keys: &[String], graph: &DiagramGraph, fan: usize) -> Vec<String
 pub fn layout_ids(graph: &DiagramGraph, genes: &Genes) -> LayoutIds {
     let edges = edge_keys(graph);
     LayoutIds {
-        nodes: graph.nodes.iter().map(|node| node.id.clone()).collect(),
+        nodes: graph.nodes[..graph.real_nodes].iter().map(|node| node.id.clone()).collect(),
         split_fans: genes
             .split_fans
             .iter()
@@ -86,19 +86,25 @@ pub fn adapt_layout(
         .enumerate()
         .map(|(index, id)| (id.as_str(), index))
         .collect();
+    // The previous layout holds the nodes of its spec. A cell a kept node covers now stands under the old cell of
+    // the node, so the rows a tall node covers are not squeezed away as empty.
     let count = graph.nodes.len();
-    let matched: Vec<Option<usize>> = graph
-        .nodes
-        .iter()
-        .map(|node| old_node.get(node.id.as_str()).copied())
+    let real = graph.real_nodes;
+    let matched: Vec<Option<usize>> = (0..count)
+        .map(|node| old_node.get(graph.nodes[graph.owner_of(node)].id.as_str()).copied())
         .collect();
     let kept_nodes: Vec<usize> = (0..count).filter(|&node| matched[node].is_some()).collect();
-    let removed = ids.nodes.len() - kept_nodes.len();
+    let kept_real = kept_nodes.iter().filter(|&&node| node < real).count();
+    let removed = ids.nodes.len() - kept_real;
 
     // Cells of kept nodes without rows and columns of removed ones; extra rails move with their lines.
     let old_rows: Vec<i32> = kept_nodes
         .iter()
-        .map(|&node| old.row[matched[node].unwrap()])
+        .map(|&node| {
+            let owner = graph.owner_of(node);
+            let below = graph.covered_cells(owner).position(|cell| cell == node).map_or(0, |place| place as i32 + 1);
+            old.row[matched[node].unwrap()] + below
+        })
         .collect();
     let old_columns: Vec<i32> = kept_nodes
         .iter()
@@ -150,17 +156,21 @@ pub fn adapt_layout(
         }
     }
 
-    // Kept nodes take their old cells one by one; one that does not fit is placed anew, as a new node.
+    // Kept nodes take their old cells one by one, a tall one with the cells it covers; one that does not fit is
+    // placed anew, as a new node.
     let mut placed = vec![false; count];
-    let mut pending: Vec<usize> = (0..count).filter(|&node| matched[node].is_none()).collect();
+    let mut pending: Vec<usize> = (0..real).filter(|&node| matched[node].is_none()).collect();
     let added = pending.len();
     let mut moved = 0;
     for (index, &node) in kept_nodes.iter().enumerate() {
         genes.row[node] = new_rows[index];
         genes.column[node] = new_columns[index];
-        placed[node] = true;
+    }
+    for &node in kept_nodes.iter().filter(|&&node| node < real) {
+        let cells = || std::iter::once(node).chain(graph.covered_cells(node));
+        cells().for_each(|cell| placed[cell] = true);
         if !placement_is_valid_among(graph, &genes, &placed) {
-            placed[node] = false;
+            cells().for_each(|cell| placed[cell] = false);
             pending.push(node);
             moved += 1;
         }
@@ -198,7 +208,7 @@ pub fn adapt_layout(
     }
     Some(Adapted {
         genes,
-        kept: kept_nodes.len() - moved,
+        kept: kept_real - moved,
         added,
         moved,
         removed,
@@ -286,7 +296,8 @@ enum Spot {
 }
 
 /// Puts a node into the nearest valid cell: a free neighbour, then inserting a row or column
-/// at the target (relative order of the rest is kept), then free cells further away.
+/// at the target (relative order of the rest is kept), then free cells further away. A tall node goes with the
+/// cells it covers: a place where they do not fit, or a line inserted through another tall node, is not valid.
 fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node: usize) -> bool {
     let (target_row, target_column) = target_cell(graph, genes, placed, node);
     let placed_nodes: Vec<usize> = (0..graph.nodes.len())
@@ -328,6 +339,7 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
     spots.push((f64::MAX, Spot::NewRow(extent + 1, column)));
     spots.sort_by(|first, second| first.0.total_cmp(&second.0));
     placed[node] = true;
+    graph.covered_cells(node).for_each(|cell| placed[cell] = true);
     for (_, spot) in spots {
         let mut trial = genes.clone();
         let (row, column) = match spot {
@@ -349,12 +361,17 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
         };
         trial.row[node] = row;
         trial.column[node] = column;
+        for (below, cell) in graph.covered_cells(node).enumerate() {
+            trial.row[cell] = row + below as i32 + 1;
+            trial.column[cell] = column;
+        }
         if placement_is_valid_among(graph, &trial, placed) {
             *genes = trial;
             return true;
         }
     }
     placed[node] = false;
+    graph.covered_cells(node).for_each(|cell| placed[cell] = false);
     false
 }
 
@@ -400,7 +417,7 @@ mod tests {
                 parts: Default::default(),
             },
             stats: None,
-            genes: genes.clone(),
+            genes: graph.stored_genes(genes),
             routing: None,
             ids: Some(layout_ids(graph, genes)),
         }
@@ -466,6 +483,29 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    /// A layout with tall nodes is carried over with the cells they cover: onto its own spec — as it stands, onto
+    /// a spec where a node grew taller — as a valid placement.
+    #[test]
+    fn carries_tall_nodes_over() {
+        let spec = spec_from_json(OLD);
+        let old = DiagramGraph::with_spans(&spec, &[1, 3, 1, 2, 1]).unwrap();
+        let taller = DiagramGraph::with_spans(&spec, &[2, 3, 4, 2, 1]).unwrap();
+        let settings = Settings::for_tests();
+        for seed in 0..30 {
+            let mut genes = initial_placement(&old, seed, &settings.placement);
+            genes.normalize();
+            let layout = layout_of(&old, &genes);
+            assert_eq!(layout.genes.row.len(), 5);
+            let same = adapt_layout(&old, &layout, &layout_ids(&old, &genes)).expect("carry-over");
+            assert_eq!((same.kept, same.moved, same.added, same.removed), (5, 0, 0, 0), "seed {seed}");
+            assert_eq!(genes.composition(), same.genes.composition(), "seed {seed}");
+            assert!(placement_is_valid(&old, &same.genes));
+            let grown = adapt_layout(&taller, &layout, &layout_ids(&old, &genes)).expect("carry-over");
+            assert!(placement_is_valid(&taller, &grown.genes), "seed {seed}");
+            assert_eq!(grown.kept + grown.moved, 5);
         }
     }
 }

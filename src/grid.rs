@@ -154,11 +154,15 @@ pub fn build_rail_grid(
 ) -> RailGrid {
     let (row, column) = (&genes.row, &genes.column);
     // Container rectangles with same_size stretching: a frame may be larger than its nodes.
-    let rects: Vec<CellRect> = crate::flows::container_rects(graph, genes);
+    let rects: Vec<CellRect> = sizes.container_rects(graph, genes);
     // The grid covers the cells of the nodes and of the frames: a stretched frame may end to the right of or below
     // the last node, and its empty cells are columns and rows of the grid like any other.
     let last_column = rects.iter().map(|rect| rect.last_column).chain(column.iter().copied()).max();
-    let last_row = rects.iter().map(|rect| rect.last_row).chain(row.iter().copied()).max();
+    // A node covers the rows of its span, from its cell down. The genes hold a cell for every covered row after
+    // the cells of the nodes; the boxes, the ports and the hubs are those of the nodes alone.
+    let nodes = 0..graph.real_nodes;
+    let last_row_of = |node: usize| row[node] + sizes.span_of(node) - 1;
+    let last_row = rects.iter().map(|rect| rect.last_row).chain(nodes.clone().map(last_row_of)).max();
     let column_count = (last_column.expect("there are nodes") + 1) as usize;
     let row_count = (last_row.expect("there are nodes") + 1) as usize;
     let frames = sizes.frame_offsets(graph, &rects, None);
@@ -255,11 +259,16 @@ pub fn build_rail_grid(
     let height = (y + 1) as usize;
     let mut flags = vec![0u8; width * height];
 
-    let node_boxes: Vec<NodeBox> = (0..graph.nodes.len())
+    let node_boxes: Vec<NodeBox> = nodes
+        .clone()
         .map(|node| {
             let x0 = column_starts[column[node] as usize];
             let y0 = row_starts[row[node] as usize];
-            for yy in y0..=y0 + sizes.node_height {
+            // The box ends where its texts and table end, within the last covered row or the corridor above it;
+            // the rest of the span holds no other node.
+            let span_bottom = row_starts[last_row_of(node) as usize] + sizes.node_height;
+            let y1 = (y0 + sizes.box_height_of(node)).min(span_bottom);
+            for yy in y0..=y1 {
                 for xx in x0..=x0 + sizes.node_width {
                     flags[yy as usize * width + xx as usize] |= BLOCKED;
                 }
@@ -268,8 +277,15 @@ pub fn build_rail_grid(
                 x0: x0 as f64,
                 y0: y0 as f64,
                 x1: (x0 + sizes.node_width) as f64,
-                y1: (y0 + sizes.node_height) as f64,
+                y1: y1 as f64,
             }
+        })
+        .collect();
+    // The ports of the left and right sides stand on the centre line of the middle covered row, the upper of two.
+    let side_offsets: Vec<i32> = nodes
+        .map(|node| {
+            let middle = row[node] + (sizes.span_of(node) - 1) / 2;
+            row_starts[middle as usize] - row_starts[row[node] as usize] + sizes.node_height / 2
         })
         .collect();
 
@@ -308,7 +324,7 @@ pub fn build_rail_grid(
         ports_by_node: Vec::new(),
         port_by_key: HashMap::new(),
     };
-    build_ports(&mut grid, sizes);
+    build_ports(&mut grid, sizes, &side_offsets);
     grid
 }
 
@@ -383,22 +399,21 @@ fn mark_frame_bands(
     }
 }
 
-/// Node ports: one port in the middle of each side.
-/// The straight piece at a port does not cross nodes or frame titles.
-fn build_ports(grid: &mut RailGrid, sizes: &RailSizes) {
+/// Node ports: one port per side — in the middle of the top and the bottom, `side_offsets` rails below the top
+/// corner on the left and the right. The straight piece at a port does not cross nodes or frame titles.
+fn build_ports(grid: &mut RailGrid, sizes: &RailSizes, side_offsets: &[i32]) {
     let mut ports = Vec::new();
     let mut ports_by_node = Vec::with_capacity(grid.node_boxes.len());
     for node in 0..grid.node_boxes.len() {
         let node_box = grid.node_boxes[node];
         let mut by_side: [Vec<usize>; 4] = Default::default();
         for side in 0..4 {
-            let side_length = if side == 1 || side == 3 {
-                sizes.node_width
+            let port_offset = if side == 1 || side == 3 {
+                sizes.node_width / 2
             } else {
-                sizes.node_height
+                side_offsets[node]
             };
-            // The port is the middle of the side.
-            for offset in [side_length / 2] {
+            for offset in [port_offset] {
                 let (x0, y0, x1, y1) = (
                     node_box.x0 as i32,
                     node_box.y0 as i32,

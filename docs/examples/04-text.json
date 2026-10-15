@@ -21,6 +21,7 @@
       "id": "search",
       "name": "Route index",
       "description": "full-text search of routes",
+      "technology": "OpenSearch",
       "type": "database"
     }
   ],

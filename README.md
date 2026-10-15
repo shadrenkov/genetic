@@ -4,12 +4,15 @@
 
 ![A starport cargo exchange drawn by Genetic](docs/examples/18-shop.svg)
 
+To see it live, open `docs/examples.html` from a copy of the repository: signals drift along the lines, and a node or a line answers the pointer.
+
 ## Why Genetic
 
 - **You write what, not where.** Nodes, containers and relations — Genetic places the boxes, routes every line around them and puts labels where they fit.
 - **Readable by default.** Main relations run left to right, lines avoid crossings, fans share one trunk, nested frames never collide.
 - **Diagrams live in git.** A spec is a small JSON file: review it in a pull request, generate it from code, keep it next to the docs.
-- **One file to share.** The output is a single SVG with fonts, icons, light and dark themes, links and hover highlighting built in.
+- **One file to share.** The output is a single light SVG with the font, icons, light and dark themes, links and hover highlighting built in.
+- **It shows what happens.** Switch the signals on, and dots drift along every line and carry the words you give them — a booking out, a receipt back; a line that needs explaining opens a hint under the pointer.
 - **Stable between edits.** Pass the previous layout and nodes stay where readers expect them.
 
 ## Get started
@@ -71,26 +74,91 @@ After changing the structure, search again but keep the familiar arrangement:
 genetic draw starport.json --previous starport-layout.json
 ```
 
+## Draw a sequence
+
+The same parts, one exchange in time. Add `"kind": "sequence"`: the nodes stand in a row in the order of `nodes`, and the relations become arrows, top to bottom in the order of `relations`. A container that lists relations by `id` frames them as a block of steps — here an `alt` with two branches:
+
+```json
+{
+  "title": "A captain books a berth",
+  "kind": "sequence",
+  "style": { "signal_animation": "on" },
+  "nodes": [
+    { "id": "captain", "name": "Captain", "type": "person" },
+    { "id": "web", "name": "Captain's console", "type": "frontend", "icon": "react" },
+    { "id": "api", "name": "Dock control", "type": "backend", "icon": "go" },
+    { "id": "db", "name": "Freight ledger", "type": "database", "icon": "postgresql" }
+  ],
+  "containers": [
+    { "id": "berth", "label": "alt: a berth is free", "type": "condition", "contains": ["free", "busy"] },
+    { "id": "free", "label": "free", "type": "condition", "contains": ["hold", "booked"] },
+    { "id": "busy", "label": "all berths taken", "type": "exception", "contains": ["refused"] }
+  ],
+  "relations": [
+    { "from": "captain", "to": "web", "label": "picks a berth and a date", "signal": "date" },
+    { "from": "web", "to": "api", "label": "books the berth", "technology": "HTTPS", "signal": "booking" },
+    { "from": "api", "to": "api", "label": "checks the ship's papers" },
+    { "from": "api", "to": "db", "label": "looks for a free berth", "technology": "SQL" },
+    { "id": "hold", "from": "db", "to": "api", "label": "berth 7 is held", "line": "dashed", "signal": "berth 7" },
+    { "id": "booked", "from": "api", "to": "web", "label": "booking confirmed", "line": "dashed", "signal": "ticket" },
+    { "id": "refused", "from": "api", "to": "web", "label": "no berth on that date", "line": "dashed" },
+    { "from": "web", "to": "captain", "label": "shows the result", "line": "dashed" }
+  ]
+}
+```
+
+`genetic draw berth.json` draws it at once — no search, no layout file. The bars on the lines are activations: the engine reads from the order of the arrows when each node is busy. With the signals on, a dot rides each arrow in turn, as the exchange goes, carrying the words of its `signal`.
+
+![A sequence example](docs/examples/24-sequence-berth.svg)
+
+## Draw a data model
+
+Give a node a `table` — a list of rows, each a list of cells — and it becomes an entity: a row per attribute with its type and key. A node grows as many cells of the grid as its rows need, and the lines go around it. `<b>…</b>` makes a cell bold; the type `table` draws an entity, `file` a document:
+
+```json
+{
+  "title": "Freight ledger entities",
+  "nodes": [
+    { "id": "port", "name": "Port", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text", "UQ"]] },
+    { "id": "captain", "name": "Captain", "description": "a pilot with a licence who books freight", "type": "table",
+      "table": [["<b>id</b>", "uuid", "PK"], ["name", "text"], ["licence", "text", "UQ"], ["home_port_id", "uuid", "FK"], ["joined_at", "timestamp"]] }
+  ],
+  "relations": [
+    { "from": "port", "to": "captain", "label": "is home of" }
+  ]
+}
+```
+
+The whole model, seven entities and a document — [`22-entities.json`](docs/examples/22-entities.json):
+
+![A data model example](docs/examples/22-entities.svg)
+
 ## What you can draw
 
 - typed nodes with product logos, descriptions and technologies;
 - containers, nested as deep as you need;
-- relations with labels, a marked and numbered main story, and fans — many relations drawn as one trunk;
+- relations with labels, a marked main story with step numbers on plates, and fans — many relations drawn as one trunk;
+- signals — dots on the lines with the words of what travels there and back;
+- hints — a few explaining paragraphs on a relation, shown on hover;
+- node pictures — a large drawing in a node, with a quiet animation of its own;
+- node tables — rows of short texts in a node: the attributes of an entity, the services of a server;
 - flows — a fixed order of steps or stages;
 - scenario diagrams with steps, conditions and exceptions;
-- links on nodes, frames and relations.
+- sequence diagrams — the nodes in a row, a line down from each, the calls and the answers as arrows in the order of time, with `alt`, `opt` and `loop` blocks around them; drawn at once, without a search;
+- links on nodes, frames and relations;
+- a switch in the spec for a picture that must hold still.
 
 Three things make a diagram read well: give every node a `type`, label every relation, and mark the main story with `"role": "main"`.
 
 ## Documentation
 
-- [Reference](docs/reference.md) — the full guide for a person and for an agent: the spec format, what every element is for, how to write names and labels, which command to run when, how to put a picture into a page, how to add your own brand icons and node types.
-- [Examples](docs/examples.md) — every feature with a picture. In a copy of the repository, open `docs/examples.html` in a browser for hover animations and the dark theme.
+- [Reference](docs/reference.md) — the full guide for a person and for an agent: the spec format, what every element is for, how to write names and labels, which command to run when, how to put a picture into a page, how to add your own brand icons, node types and node pictures.
+- [Examples](docs/examples.md) — every feature with a picture. In a copy of the repository, open `docs/examples.html` in a browser for hover highlighting, hints and the dark theme.
 - [Algorithm](docs/algorithm.md) and [file map](docs/files.md) — for those who develop the engine.
 
 ## How it works
 
-A genetic algorithm evolves many candidate layouts on a grid, routes every relation for each of them, and keeps the ones with the fewest crossings, bends and wasted space.
+A genetic algorithm evolves many candidate layouts on a grid, routes every relation for each of them, and keeps the ones with the fewest crossings, bends and wasted space. A sequence diagram needs no search: its picture follows from the order of the spec.
 
 ## License
 

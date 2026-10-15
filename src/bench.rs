@@ -49,14 +49,15 @@ pub fn run_bench(
     );
     for file in spec_files {
         let loaded = load_spec(file)?;
-        let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+        loaded.spec.refuse_sequence(file)?;
+        let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
+        let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
         if settings.routing.strict_one_way {
             graph.keep_one_way_strict_fans();
         }
         if settings.routing.strict_sides {
             graph.join_strict_fans();
         }
-        let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
         let diagram = file
             .file_stem()
             .and_then(|stem| stem.to_str())

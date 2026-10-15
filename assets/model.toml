@@ -231,6 +231,8 @@ rail_pixels = 12
 node_height_pixels = 72
 node_width_min_pixels = 210
 node_width_max_pixels = 264
+node_width_max_table_pixels = 360 # the widest common width when a node has a table; cells that still do not fit are cut
+table_rows_advice = 12            # a table of more rows is drawn whole, with the advice to shorten it
 column_gap_rails = 5
 row_gap_rails = 4
 margin_rails = 2
@@ -242,7 +244,7 @@ min_run_rails = 2                 # shortest inner line segment
 frame_pad_step_pixels = 36        # frame padding = step × nesting height
 frame_pad_variants_pixels = [24]  # tighter paddings tried by compaction
 label_clearance_pixels = 4.5
-step_badges = false               # a circle around a leading step number "N. " of a relation label
+step_badges = true                # a leading step number "N. " of a relation label is drawn as the number on a filled plate; false — as plain text
 
 [compaction]
 # Compaction of the found layout around the routed relations.
@@ -262,3 +264,64 @@ legend_title = "Legend"
 label_background = "auto"
 container_fill_opacity = 0.3       # a typed container is filled with its type's node fill at this share of opacity
 label_overlap_margin_pixels = 1.5  # "auto": room around a relation label that still counts as lying over
+node_corner_pixels = 12            # the cut lower right corner of a node with `corner` in the spec: the length of its legs from the vertex of the box
+# Signals: glowing dots that drift along every relation from its source, in the colour of the source's type.
+# A relation with `reply` in the spec also carries dots that travel back, in the colour of the target's type.
+signals = true                     # false — no picture carries signals, whatever its spec says; a spec asks for them with style.signal_animation = "on"
+signal_spacing_pixels = 180        # distance between two dots of one relation, at most
+signal_pause_pixels = 24           # a line shorter than the spacing sends its dots closer: the line and this stretch apart, so it stands empty only while a dot crosses the stretch; a value not below the spacing — one spacing for every line
+signal_fan_thinning = 0.5          # relations that share a trunk send their dots more rarely: the spacing grows by this share of itself for every other relation of the trunk; 1 — the trunk carries as many dots as a lone line, 0 — every relation as if alone
+signal_speed_pixels_per_second = 19
+
+[sequence]
+# A sequence — a spec of the kind "sequence" — is drawn at once, without a search: the nodes in a row in the order
+# of the spec, a trunk down from each, the relations as steps between the trunks in their order. Pixels.
+node_width_min_pixels = 144        # the smallest common node width of a sequence, narrower than that of [sizes]; the texts of the nodes make it wider, up to the widest of [sizes]
+node_name_lines = 2                # the lines the name of a node may take before the nodes widen: 2 — a name wraps at a space or after "-", "/", "_" over a description that fits the two lines left; 1 — a name stands on one line, as in other diagrams
+node_name_font_min_pixels = 9      # the smallest font of a name before the nodes widen, from 11 down: a name that cannot wrap shrinks to it; 11 — a name never shrinks for a narrower node, as in other diagrams
+node_gap_pixels = 36               # between two nodes of the row
+row_bottom_pixels = 10             # under the row of nodes and their frames: nothing of the steps stands higher
+# The steps. An arrow stands one notch below the arrow before it; it goes lower only when its label, its hook or
+# the room of the words of its signals would meet something drawn above it in its own stretch from side to side.
+step_rise = true                   # false — every step lies wholly below the step before it, whatever trunks they touch
+step_notch_pixels = 14             # from an arrow down to the next one, at least: the order of the arrows is the order of the steps; never less than the height of an arrow head and 2
+step_top_pixels = 6                # what a step draws keeps this far below what is drawn above it: an arrow, a label, a hook, the border of a block
+label_font_pixels = 9              # the text of the label of a step: the size of the description of a node; the technology line under it keeps its own
+hint_font_pixels = 9               # the text of a hint of a step: the same size
+label_gap_pixels = 3               # between the label of a step and its arrow, always: the label goes lower only together with its arrow; the room of a word of a signal keeps the same gap from what is drawn under it
+label_inset_pixels = 6             # the label of a step keeps this far from the end its arrow leaves, and from a trunk it stands beside and the bar on it; from the end with the head it keeps the length of the head and 1; a longer label takes more lines, as many as it needs
+loop_width_pixels = 30             # a relation of a node to itself: how far its hook leaves the trunk to the right
+loop_height_pixels = 22            # and how far below it comes back
+loop_label_gap_pixels = 6          # between the hook and its label, which stands to the right of it
+loop_last_room_pixels = 170        # width the label of a loop of the last node may take: no trunk bounds it
+reply_word_room_pixels = 10        # with the signals on, the room of a word that rides beside an arrow, past the gap of a label: under the line for the word of a signal and, in a round, for the word of a reply; without the round the word of a reply rides above the line, and the label of such a step stands this much higher
+loop_hint_room_pixels = 16         # a loop with a hint leaves the trunk this much farther: the mark of the hint stands on its lower arm, between the arrow head and the bend
+trunk_tail_pixels = 14             # a trunk ends this far below everything the steps draw
+# A block of steps: a container that holds relations. Its frame goes around its steps and is drawn as a frame of nodes.
+block_top_pixels = 8               # above the top border of a block: from the arrow before it and from what is drawn above it on its trunks
+block_title_pixels = 2             # under the title of a block: to the first step of the block or to the block inside it
+block_bottom_pixels = 8            # under everything the steps of a block draw to its bottom border; the border of the block around it lies this much lower
+block_side_pixels = 14             # from the outermost trunks, loops and labels of the steps of a block to its side borders
+block_inset_pixels = 8             # a block inside a block keeps this far from the side borders of the outer one: the outer one grows
+# The strength of the steps and of the trunks.
+step_color = "source"              # "neutral" — the colour of relations of every diagram; "source" — the line colour of the type of the node the step leaves; "text" — the colour of the primary text
+step_width_pixels = 2              # the line of a step; the head of its arrow grows with it, more slowly
+trunk_line = "auto"                # "auto" — dashed where the activations are drawn, as a lifeline under its bars, and solid where the style of the spec switches them off; "solid", "dashed" or "dotted" — always that line
+trunk_opacity = 0.5                # a solid trunk, in the line colour of the type of its node: its share of opacity
+trunk_dashed_opacity = 0.6         # a dashed or dotted trunk: a broken line reads weaker than a solid one
+trunk_width_pixels = 1
+# Activations: the bars on the trunks, from the first arrow of an activity to its last one. The key "activations"
+# of the style of a spec switches them: "auto", "marked" or "off".
+activation_width_pixels = 8        # the width of a bar, centred on its trunk; a bar nested on another one is shifted to the right by half of it, and an arrow ends at the edge of a bar
+activation_margin_pixels = 4       # a bar starts this far above its first arrow and ends this far below its last one: the head of an arrow does not sit on a corner
+activation_stub_pixels = 10        # a bar with one arrow — a call with no reply and nothing after it — goes this far down from the arrow; less than a notch, so the next arrow is clear of it
+# Signals of a sequence, when the spec turns them on.
+signal_round = true                # the signals run one after another: the dot of a step leaves at the moment the dot of the step before arrives, and a reply rides back right after its step; false — every step by its own rhythm, as in other diagrams
+signal_slot_seconds = 2.7          # the time a dot rides its step, at least
+signal_fastest_pixels_per_second = 107 # a dot rides no faster: a longer step takes a longer time
+signal_interval_seconds = 8.1      # a new dot leaves the first step this often, so several dots are on their way at once, each on a step of its own; three slots. Never two dots on one arrow: where the longest ride of a picture, with the ride back of a reply, is not shorter, the interval of that picture is the next multiple of the slot above it. 0 — a new dot leaves only when the last step is over: one dot at a time
+signal_round_pause_seconds = 0.9   # between the last step and the first one anew, where the chain of the steps is shorter than the interval or the interval is 0
+# Signals of a hover: while the pointer is on a node, a dash runs along each of its steps.
+hover_round = true                 # the dashes run one after another in the order of the steps: the dash of a step leaves when the dash of the bright step before arrives, and after the last one the chain starts anew; a new hover starts it from its first step; false — along every bright step at once, as in other diagrams
+hover_slot_seconds = 1.35          # the time a dash rides its step, at least: the time it takes in other diagrams
+hover_fastest_pixels_per_second = 320 # a dash rides no faster: a longer step takes a longer time

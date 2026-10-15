@@ -231,7 +231,16 @@ impl<'a> Router<'a> {
         let source_box = self.grid.node_boxes[graph_edge.source];
         let target_box = self.grid.node_boxes[graph_edge.target];
         let along_x = (target_box.x0 + target_box.x1) - (source_box.x0 + source_box.x1);
-        let along_y = (target_box.y0 + target_box.y1) - (source_box.y0 + source_box.y1);
+        // As in the score, boxes stand level when the middle row of one lies among the rows of the other.
+        let rows = |node_box: &crate::grid::NodeBox| {
+            let (first, last) = (self.grid.row_of(node_box.y0 as i32), self.grid.row_of(node_box.y1 as i32));
+            (first, first + (last - first) / 2, last)
+        };
+        let ((source_first, source_middle, source_last), (target_first, target_middle, target_last)) =
+            (rows(&source_box), rows(&target_box));
+        let level = (target_first..=target_last).contains(&source_middle)
+            || (source_first..=source_last).contains(&target_middle);
+        let along_y = if level { 0.0 } else { (target_box.y0 + target_box.y1) - (source_box.y0 + source_box.y1) };
         let (arrow_x, arrow_y) = (-STEP_X[port.side], -STEP_Y[port.side]);
         let expected = (arrow_x > 0 && along_x > 1e-9)
             || (arrow_y > 0 && along_y > 1e-9)

@@ -426,7 +426,7 @@ pub fn search_layout(
     seeds.sort_by(by_score);
     if std::env::var_os("GENETIC_LINEAGES").is_some() {
         for seed in &seeds {
-            let cells: Vec<String> = (0..graph.nodes.len())
+            let cells: Vec<String> = (0..graph.real_nodes)
                 .map(|node| format!("{}:{},{}", graph.nodes[node].id, seed.genes.row[node], seed.genes.column[node]))
                 .collect();
             eprintln!(
@@ -498,7 +498,7 @@ pub fn search_layout(
     // Lineage log for debugging (`GENETIC_LINEAGES`): cells at birth and at death, the twin's lineage. Search unchanged.
     let lineage_log = std::env::var_os("GENETIC_LINEAGES").is_some();
     let cells_text = |genes: &Genes| {
-        (0..graph.nodes.len())
+        (0..graph.real_nodes)
             .map(|node| format!("{}:{},{}", graph.nodes[node].id, genes.row[node], genes.column[node]))
             .collect::<Vec<_>>()
             .join(" ")

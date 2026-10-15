@@ -24,6 +24,11 @@ fn operation_title(kind: &str) -> &str {
         "move_unit flow node" => "node to the flow side of a neighbour",
         "move_unit centre node" => "node into the centre of its neighbours",
         "move_unit trade node" => "two nodes of a line trade places",
+        "move_unit near group" => "group or tall node into neighbouring cells",
+        "move_unit line group" => "tall node onto a neighbour's line",
+        "move_unit flow group" => "tall node to the flow side of a neighbour",
+        "move_unit centre group" => "tall node into the centre of its neighbours",
+        "move_unit trade group" => "tall node and the nodes of the cells it takes trade places",
         "move_unit near fan" => "fan block shift",
         "move_unit near container" => "container shift",
         "place_fan" => "fan block placed",
@@ -244,7 +249,7 @@ pub fn write_trace_report(
             improvement.score.round()
         );
         let file = steps_folder.join(format!("{index:03}.svg"));
-        std::fs::write(&file, render_svg(&geometry, icons, &settings.render))
+        std::fs::write(&file, render_svg(&geometry, icons, &settings.render, &settings.sequence))
             .map_err(|error| format!("{}: {error}", file.display()))?;
     }
     let search = &settings.search;

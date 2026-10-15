@@ -1,5 +1,6 @@
 {
   "title": "Fans share one trunk",
+  "style": { "signal_animation": "on" },
   "nodes": [
     {
       "id": "orders",

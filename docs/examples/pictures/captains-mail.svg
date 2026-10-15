@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-captains-mail-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captains-mail-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captains-mail-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captains-mail-gold { fill: var(--region-stroke, #d97706); stroke: var(--text, #0f172a); stroke-width: 1.2; stroke-linejoin: round; }
+    .pic-captains-mail-lamp { fill: var(--region-stroke, #d97706); stroke: none; }
+    .pic-captains-mail-dash { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.6; stroke-linecap: round; opacity: 0.1; animation: pic-captains-mail-fly 2.4s ease-in-out infinite; }
+    .pic-captains-mail-second { animation-delay: 0.3s; }
+    .pic-captains-mail-third { animation-delay: 0.6s; }
+    @keyframes pic-captains-mail-fly {
+      0%, 60%, 100% { opacity: 0.1; }
+      22% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-captains-mail-dash { animation: none; opacity: 0.85; }
+    }
+  </style>
+  <path class="pic-captains-mail-line" d="M39.5 11V5"/>
+  <path class="pic-captains-mail-hull" d="M12.5 11H44Q46.5 11 46.5 13.5V36.5Q46.5 39 44 39H12.5Q10 39 10 36.5V13.5Q10 11 12.5 11Z"/>
+  <path class="pic-captains-mail-line" d="M10.8 38.2L23.5 27M45.7 38.2L33 27"/>
+  <path class="pic-captains-mail-main" d="M10.8 12L28.25 28.5L45.7 12"/>
+  <circle class="pic-captains-mail-gold" cx="28.25" cy="27.3" r="3.7"/>
+  <circle class="pic-captains-mail-lamp" cx="39.5" cy="4.2" r="1.2"/>
+  <path class="pic-captains-mail-dash" d="M4.5 18h3"/>
+  <path class="pic-captains-mail-dash pic-captains-mail-second" d="M2.5 25h5"/>
+  <path class="pic-captains-mail-dash pic-captains-mail-third" d="M0.8 32h6.7"/>
+</svg>

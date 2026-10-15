@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-ledger-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-ledger-head { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.5; stroke-linecap: round; }
+    .pic-ledger-box { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 0.9; stroke-linejoin: round; }
+    .pic-ledger-tick { fill: var(--region-stroke, #d97706); stroke: none; opacity: 0.1; animation: pic-ledger-check 3.2s ease-in-out infinite; }
+    .pic-ledger-b { animation-delay: 0.45s; }
+    .pic-ledger-c { animation-delay: 0.9s; }
+    .pic-ledger-d { animation-delay: 1.35s; }
+    @keyframes pic-ledger-check {
+      0%, 6%, 72%, 100% { opacity: 0.1; }
+      14%, 56% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-ledger-tick { animation: none; opacity: 0.85; }
+    }
+  </style>
+  <path class="pic-ledger-line" d="M33.5 3V0.8"/>
+  <path class="pic-ledger-hull" d="M11 3H37L40.5 6.5V42L37.5 45H10.5L7.5 42V6.5Z"/>
+  <path class="pic-ledger-main" d="M11.5 7.5H36.5V37.5H11.5Z"/>
+  <path class="pic-ledger-head" d="M14.5 11.5h8.5"/>
+  <path class="pic-ledger-line" d="M29 11.5h4.5M11.5 14H36.5M20 17.7h13M20 22.9h10M20 28.1h12.5M20 33.3h8M19 41.3h10M7.5 20v8M40.5 20v8"/>
+  <path class="pic-ledger-box" d="M14.2 16.2h3v3h-3zM14.2 21.4h3v3h-3zM14.2 26.6h3v3h-3zM14.2 31.8h3v3h-3z"/>
+  <path class="pic-ledger-rivet" d="M12.4 40.6h1.4V42h-1.4zM34.2 40.6h1.4V42h-1.4zM32.9 0.2h1.2v1.2h-1.2z"/>
+  <rect class="pic-ledger-tick" x="14.2" y="16.2" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-b" x="14.2" y="21.4" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-c" x="14.2" y="26.6" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-d" x="14.2" y="31.8" width="3" height="3" rx="0.6"/>
+</svg>

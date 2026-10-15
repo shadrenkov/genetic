@@ -58,6 +58,10 @@ pub fn run_check(request: &CheckRequest) -> Result<CheckReport, String> {
         let mut layout: Option<LayoutFile> = request.layout.map(crate::files::read_json).transpose()?;
         if let Some(layout) = &mut layout {
             layout.adopt_recorded_split(&graph);
+            graph.restore_covered(&mut layout.genes);
+            if !placement_is_valid(&graph, &layout.genes) {
+                failures.push("layout: the cells are not a valid placement".to_string());
+            }
         }
         check_defects(&graph, &sizes, settings, layout.as_ref(), &mut failures);
         check_moves(&graph, &sizes, settings, &mut failures);
@@ -69,7 +73,7 @@ pub fn run_check(request: &CheckRequest) -> Result<CheckReport, String> {
         spec: request.spec_file.display().to_string(),
         placements: request.placements,
         valid_placements,
-        rigid_groups: graph.rigid_groups.len(),
+        rigid_groups: graph.strict_groups,
         failures,
     })
 }
@@ -132,11 +136,13 @@ fn valid_placement(graph: &DiagramGraph, seed: u32, settings: &Settings) -> Opti
 
 /// Repair puts a broken rigid group back as a whole.
 fn check_repair(graph: &DiagramGraph, settings: &Settings, failures: &mut Vec<String>) {
-    let Some(group) = graph.rigid_groups.iter().find(|group| group.nodes.len() > 1) else {
+    let Some(group) = graph.rigid_groups[..graph.strict_groups].iter().find(|group| group.nodes.len() > 1) else {
         return;
     };
+    // The last item of the group leaves it; the cells it covers stay behind.
+    let last = group.nodes.iter().rposition(|&node| node < graph.real_nodes).expect("a group has nodes of the spec");
     let mut genes = initial_placement(graph, 1, &settings.placement);
-    genes.row[*group.nodes.last().unwrap()] += 20;
+    genes.row[group.nodes[last]] += 20;
     if placement_is_valid(graph, &genes) {
         failures.push("a broken rigid group passes as a valid placement".to_string());
     }
@@ -240,42 +246,64 @@ fn check_routes_and_hubs(graph: &DiagramGraph, sizes: &RailSizes, settings: &Set
                 failures.push(format!("seed {seed}: an unchanged child gets a different score"));
             }
         }
-        if seed != *ROUTED_SEEDS.start() {
-            continue;
+        if seed == *ROUTED_SEEDS.start() {
+            check_hubs(graph, sizes, grid, &genes, "", failures);
         }
-        let hubs = HubGraph::build(
-            grid,
-            sizes.node_width,
-            sizes.node_height,
-            sizes.min_run,
-            (0..graph.nodes.len()).map(|node| (genes.column[node] as usize, genes.row[node] as usize)),
-        );
-        let (columns, rows) = (grid.column_starts.len(), grid.row_starts.len());
-        if hubs.vertical.len() != 2 * columns + 1 || hubs.horizontal.len() != 2 * rows + 1 {
-            failures.push("hub lanes do not match the grid".to_string());
-        }
-        let existing = hubs.exists.iter().filter(|&&exists| exists).count();
-        if existing != hubs.hub_count() - graph.nodes.len() {
-            failures.push("hubs do not cover the grid except the nodes".to_string());
-        }
-        for (node, data) in graph.nodes.iter().enumerate() {
-            let node_box = grid.node_boxes[node];
-            let (i, j) = hubs.node_cells[node];
+    }
+}
+
+/// The hubs cover the grid except the nodes: a node takes the hubs of the cells it covers and of the corridors
+/// between them, and has a hub on every side.
+fn check_hubs(
+    graph: &DiagramGraph,
+    sizes: &RailSizes,
+    grid: &crate::grid::RailGrid,
+    genes: &Genes,
+    label: &str,
+    failures: &mut Vec<String>,
+) {
+    let hubs = HubGraph::build(
+        grid,
+        sizes.node_width,
+        sizes.node_height,
+        sizes.min_run,
+        (0..graph.real_nodes)
+            .map(|node| (genes.column[node] as usize, genes.row[node] as usize, sizes.span_of(node) as usize)),
+    );
+    let (columns, rows) = (grid.column_starts.len(), grid.row_starts.len());
+    if hubs.vertical.len() != 2 * columns + 1 || hubs.horizontal.len() != 2 * rows + 1 {
+        failures.push(format!("{label}hub lanes do not match the grid"));
+    }
+    let existing = hubs.exists.iter().filter(|&&exists| exists).count();
+    // A node of k rows takes the hubs of its k cells and of the k − 1 corridors between them.
+    let taken: usize = (0..graph.real_nodes).map(|node| 2 * sizes.span_of(node) as usize - 1).sum();
+    if existing != hubs.hub_count() - taken {
+        failures.push(format!("{label}hubs do not cover the grid except the nodes"));
+    }
+    for (node, data) in graph.nodes.iter().enumerate().take(graph.real_nodes) {
+        let node_box = grid.node_boxes[node];
+        // A tall box may end above the bottom of its span: the hubs it takes lie within the span.
+        let last_row = genes.row[node] as usize + sizes.span_of(node) as usize - 1;
+        let span_bottom = (grid.row_starts[last_row] + sizes.node_height) as f64;
+        let (i, j) = hubs.node_cells[node];
+        for j in j..j + 2 * sizes.span_of(node) as usize - 1 {
             let hub = i + j * hubs.width();
             let (x, y) = hubs.center(hub);
-            let inside = x as f64 > node_box.x0 && (x as f64) < node_box.x1 && y as f64 > node_box.y0 && (y as f64) < node_box.y1;
+            let inside =
+                x as f64 > node_box.x0 && (x as f64) < node_box.x1 && y as f64 > node_box.y0 && (y as f64) < span_bottom;
             if hubs.exists[hub] || !inside {
-                failures.push(format!("node {}: its hub is open or off its centre", data.id));
+                failures.push(format!("{label}node {}: its hub is open or off its centre", data.id));
             }
-            if (0..4).any(|side| !hubs.exists[hubs.side_hub(node, side)]) {
-                failures.push(format!("node {}: no hub on a side", data.id));
-            }
+        }
+        if (0..4).any(|side| !hubs.exists[hubs.side_hub(node, side)]) {
+            failures.push(format!("{label}node {}: no hub on a side", data.id));
         }
     }
 }
 
 /// With complete defects the defects carry the whole score but the lower bound of area, rows and size: on the
-/// initial placements and on the saved layout with its own routes.
+/// initial placements and on the saved layout with its own routes. The hubs of the saved layout cover its grid
+/// except the nodes.
 fn check_defects(
     graph: &DiagramGraph,
     sizes: &RailSizes,
@@ -297,7 +325,11 @@ fn check_defects(
         layouts.push(("layout".to_string(), layout.genes.clone(), saved));
     }
     for (label, genes, saved) in layouts {
-        let score = evaluate(&context, &genes, saved.as_ref()).score;
+        let evaluation = evaluate(&context, &genes, saved.as_ref());
+        if label == "layout" {
+            check_hubs(graph, sizes, &evaluation.router.grid, &genes, "layout: ", failures);
+        }
+        let score = evaluation.score;
         let defects: f64 = score.defects.iter().map(|defect| defect.penalty).sum();
         if score.unattributed < 0.0 {
             failures.push(format!("{label}: negative lower bound of the score"));

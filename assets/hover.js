@@ -1,7 +1,9 @@
 /*
 Hover highlighting of the diagram. The renderer embeds the script into the SVG; the script works within its own diagram.
     * Cursor on a node: the node is selected, its neighbours and relations are bright, the rest is dimmed; dots run along the relations.
-    * Cursor on a relation or its label: the relation and both its nodes are bright, the rest is dimmed; a pulse runs along the relation.
+    * Cursor on a relation or its label: the relation and both its nodes are bright, the rest is dimmed; nothing runs along it.
+    * A frame with no bright node inside is dimmed with the rest.
+    * A relation with a hint shows its hint block while the cursor is on it.
 Attributes and classes follow the Archify viewer (Archify.focus), styles are in style.css. Source map — docs/archify-map.md.
 */
 (function () {
@@ -78,11 +80,27 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
     return g;
   }
 
+  // Frames follow their nodes: a frame with a bright node inside, at any depth, stays bright, the others are
+  // dimmed. A node names its frames by their numbers in data-node-frames; the frame lines and the frame titles
+  // are drawn in that order.
+  function lightFrames(nodes) {
+    var lines = all('path[data-frame-id]');
+    var titles = all('[data-frame-title]');
+    nodes.forEach(function (node) {
+      if (!node) return;
+      (node.getAttribute('data-node-frames') || '').split(' ').forEach(function (index) {
+        if (index === '') return;
+        mark(lines[index], 'data-frame-bright');
+        mark(titles[index], 'data-frame-bright');
+      });
+    });
+  }
+
   function clear() {
     current = null;
     ['data-focus-active', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
     all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
-    ['data-focus-match', 'data-focus-selected', 'data-relationship-preview', 'data-relationship-preview-node',
+    ['data-focus-match', 'data-focus-selected', 'data-frame-bright', 'data-hint-shown', 'data-relationship-preview', 'data-relationship-preview-node',
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
@@ -108,6 +126,7 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
       var out = from === id;
       flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
     });
+    lightFrames(all('[data-node-id][data-focus-match]'));
   }
 
   function focusEdge(id) {
@@ -126,7 +145,8 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
     mark(from, 'data-relationship-preview-source');
     mark(to, 'data-relationship-preview-node');
     mark(to, 'data-relationship-preview-target');
-    flow(overlay('relationship-pulse-overlay'), 'relationship-flow-pulse', id, null, linked ? 'glow-emphasis-4' : null);
+    lightFrames([from, to]);
+    mark(svg.querySelector('[data-hint-edge="' + id + '"]'), 'data-hint-shown');
   }
 
   // Target under the cursor: a node, a relation rail or a relation label. A change of target rebuilds the highlight.

@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "engine_version": "0.1.0",
-  "spec_hash": "3e1b604e89c6",
+  "spec_hash": "f80b81531c79",
   "random_seed": 1,
   "score": {
     "total": 157.26999999999998,
@@ -15,10 +15,10 @@
     }
   },
   "stats": {
-    "evaluations": 23145,
+    "evaluations": 23160,
     "generations": 20,
-    "milliseconds": 749,
-    "cpu_milliseconds": 2452,
+    "milliseconds": 2407,
+    "cpu_milliseconds": 3705,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },

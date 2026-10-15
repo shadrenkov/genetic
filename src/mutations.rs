@@ -46,7 +46,8 @@ fn local_cost(graph: &DiagramGraph, genes: &Genes, node: usize) -> f64 {
         .chain(&graph.incoming_edges[node])
     {
         let edge = &graph.edges[edge];
-        let row_delta = (genes.row[edge.source] - genes.row[edge.target]).abs() as f64;
+        // Rows between the nearest rows the two nodes cover.
+        let row_delta = graph.rows_apart(&genes.row, edge.source, edge.target).abs() as f64;
         let column_delta = (genes.column[edge.target] - genes.column[edge.source]) as f64;
         let weight = if edge.primary { 2.0 } else { 1.0 };
         cost += weight * (row_delta + column_delta.abs());
@@ -69,17 +70,19 @@ pub enum Unit {
     Fan(usize),
     /// A container with every node in it.
     Container(usize),
-    /// A rigid group of strict flows: every node of it, in the cells the spec fixes.
+    /// A rigid group: the nodes of strict flows in the cells the spec fixes, or a tall node with the cells it covers.
     Group(usize),
 }
 
-/// Where `move_unit` may put a node. A fan block and a container shift by a cell — the goal `near` — whatever is asked.
+/// Where `move_unit` may put a node or a tall node. A fan block, a container and a group of strict flows shift by a
+/// cell — the goal `near` — whatever is asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Goals {
     /// `near` — a neighbouring cell; `line` — the row or column of a linked neighbour; `flow` — the cell before a
     /// target or after a source; `centre` — the neighbours' barycentre.
     Cells,
-    /// `trade` — the cell of a node of the same container in the same row or column.
+    /// `trade` — the cell of a node of the same container in the same row or column; for a tall node — the cells
+    /// beside, above or under it that hold as many cells as it covers.
     Trade,
     /// Every goal.
     All,
@@ -152,6 +155,128 @@ fn carry(
     }
 }
 
+/// A tall node — the rigid group of a node with the cells it covers — carried to a new top cell. The cells it takes
+/// and the cells it leaves are paired from the top, so the nodes of the taken cells keep their order in the freed
+/// ones: nodes of one cell, and a tall node that stands in the taken cells whole. A fan block and a group of strict
+/// flows are never displaced. Returns the child, the displaced nodes and whether a flow repair happened.
+fn carry_tall(graph: &DiagramGraph, genes: &Genes, group: usize, top: (i32, i32)) -> Option<(Genes, Vec<usize>, bool)> {
+    let members = &graph.rigid_groups[group].nodes;
+    let old_cells: Vec<(i32, i32)> = members.iter().map(|&node| (genes.row[node], genes.column[node])).collect();
+    let cells: Vec<(i32, i32)> = (0..members.len() as i32).map(|below| (top.0 + below, top.1)).collect();
+    let taken = cells.iter().filter(|cell| !old_cells.contains(cell));
+    let freed = old_cells.iter().filter(|cell| !cells.contains(cell));
+    let mut child = genes.child();
+    let mut displaced = Vec::new();
+    for (&taken, &freed) in taken.zip(freed) {
+        let Some(occupant) = genes.node_at(taken.0, taken.1) else {
+            continue;
+        };
+        if block_of_node(graph, genes, occupant).is_some()
+            || graph.rigid_of_node[occupant].is_some_and(|other| other < graph.strict_groups)
+        {
+            return None;
+        }
+        (child.row[occupant], child.column[occupant]) = freed;
+        displaced.push(occupant);
+    }
+    for (&node, &cell) in members.iter().zip(&cells) {
+        (child.row[node], child.column[node]) = cell;
+    }
+    child.normalize();
+    let (child, repaired) = accept(graph, child)?;
+    Some((child, displaced, repaired))
+}
+
+/// The tall node a node stands in as its top or as a covered cell: the rigid group of that tall node. None for a
+/// node of one cell and for a node of a strict flow.
+fn tall_group(graph: &DiagramGraph, node: usize) -> Option<usize> {
+    graph.rigid_of_node[node].filter(|&group| group >= graph.strict_groups)
+}
+
+/// The top cell a tall node takes to trade places with a node of one cell: beside it, the node's column in the
+/// tall node's own rows; right above or under it in one column, a step over the node. None when the two stand
+/// otherwise.
+fn tall_trade_top(graph: &DiagramGraph, genes: &Genes, node: usize, tall: usize) -> Option<(i32, i32)> {
+    let (row, column) = (genes.row[node], genes.column[node]);
+    let (top, span) = (genes.row[tall], graph.span_of(tall));
+    if genes.column[tall] != column {
+        (top..top + span).contains(&row).then_some((top, column))
+    } else if row == top - 1 {
+        Some((top - 1, column))
+    } else if row == top + span {
+        Some((top + 1, column))
+    } else {
+        None
+    }
+}
+
+/// Top cells a tall node may go to, with the goal that proposed each: the goals of `node_targets` read by the rows
+/// the node covers. `line` — a covered row, the middle one first, on the row of a neighbour's side ports, the
+/// neighbour's column, and the cells right under and over the neighbour; `flow` — the same rows in the column before
+/// a target or after a source; `trade` — the same rows of every other column, a step over the node above or under
+/// it, and the cells of a tall node of the same height.
+fn tall_targets(graph: &DiagramGraph, genes: &Genes, node: usize, goals: Goals) -> Vec<((i32, i32), &'static str)> {
+    let (start_row, start_column) = (genes.row[node], genes.column[node]);
+    let span = graph.span_of(node);
+    let middle = (span - 1) / 2;
+    let port_row = |other: usize| genes.row[other] + (graph.span_of(other) - 1) / 2;
+    let offsets: Vec<i32> = std::iter::once(middle).chain((0..span).filter(|&offset| offset != middle)).collect();
+    let mut targets: Vec<((i32, i32), &'static str)> = Vec::new();
+    let mut add_target = |row: i32, column: i32, goal: &'static str| {
+        if (row, column) != (start_row, start_column) && !targets.iter().any(|&(cell, _)| cell == (row, column)) {
+            targets.push(((row, column), goal));
+        }
+    };
+    if goals != Goals::Trade {
+        for (dr, dc) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            add_target(start_row + dr, start_column + dc, "near");
+        }
+        let mut neighbours = Vec::new();
+        for &edge in graph.outgoing_edges[node].iter().chain(&graph.incoming_edges[node]) {
+            let edge = &graph.edges[edge];
+            let neighbour = if edge.source == node { edge.target } else { edge.source };
+            neighbours.push(neighbour);
+            let (row, column) = (genes.row[neighbour], genes.column[neighbour]);
+            for &offset in &offsets {
+                add_target(port_row(neighbour) - offset, start_column, "line");
+            }
+            add_target(start_row, column, "line");
+            add_target(row + graph.span_of(neighbour), column, "line");
+            add_target(row - span, column, "line");
+            let side = if edge.source == node { column - 1 } else { column + 1 };
+            for &offset in &offsets {
+                add_target(port_row(neighbour) - offset, side, "flow");
+            }
+        }
+        if !neighbours.is_empty() {
+            let count = neighbours.len() as f64;
+            let mean_row = (neighbours.iter().map(|&n| port_row(n) as f64).sum::<f64>() / count).round() as i32;
+            let mean_column = (neighbours.iter().map(|&n| genes.column[n] as f64).sum::<f64>() / count).round() as i32;
+            add_target(mean_row - middle, mean_column, "centre");
+        }
+    }
+    if goals != Goals::Cells {
+        let mut columns = genes.column.clone();
+        columns.sort_unstable();
+        columns.dedup();
+        for column in columns {
+            add_target(start_row, column, "trade");
+        }
+        if let Some(above) = genes.node_at(start_row - 1, start_column) {
+            add_target(start_row - graph.span_of(graph.owner_of(above)), start_column, "trade");
+        }
+        if let Some(below) = genes.node_at(start_row + span, start_column) {
+            add_target(start_row + graph.span_of(below), start_column, "trade");
+        }
+        for other in 0..graph.real_nodes {
+            if other != node && graph.span_of(other) == span && tall_group(graph, other).is_some() {
+                add_target(genes.row[other], genes.column[other], "trade");
+            }
+        }
+    }
+    targets
+}
+
 /// Relations routed anew after a move: those of the moved nodes; after a flow repair — all.
 fn rerouted(graph: &DiagramGraph, moved: &[usize], repaired: bool) -> Vec<usize> {
     if repaired { (0..graph.edges.len()).collect() } else { graph.edges_touching(moved) }
@@ -161,13 +286,14 @@ fn flow_text(repaired: bool) -> &'static str {
     if repaired { " +flow" } else { "" }
 }
 
-/// ` ⇄ a,b` for displaced nodes, in node order.
+/// ` ⇄ a,b` for displaced nodes, in node order; a tall node is named once.
 fn displaced_text(graph: &DiagramGraph, displaced: &[usize]) -> String {
     if displaced.is_empty() {
         return String::new();
     }
-    let mut nodes = displaced.to_vec();
+    let mut nodes: Vec<usize> = displaced.iter().map(|&node| graph.owner_of(node)).collect();
     nodes.sort_unstable();
+    nodes.dedup();
     format!(" ⇄ {}", nodes.iter().map(|&node| graph.nodes[node].id.as_str()).collect::<Vec<_>>().join(","))
 }
 
@@ -210,8 +336,14 @@ fn node_targets(graph: &DiagramGraph, genes: &Genes, node: usize, goals: Goals) 
             if other != node
                 && graph.nodes[other].container == graph.nodes[node].container
                 && block_of_node(graph, genes, other).is_none()
-                && graph.rigid_of_node[other].is_none()
-                && (genes.column[other] == start_column || genes.row[other] == start_row)
+                && match tall_group(graph, other) {
+                    None => {
+                        graph.rigid_of_node[other].is_none()
+                            && (genes.column[other] == start_column || genes.row[other] == start_row)
+                    }
+                    // A tall node beside the node or right above or under it.
+                    Some(_) => other < graph.real_nodes && tall_trade_top(graph, genes, node, other).is_some(),
+                }
             {
                 add_target(genes.row[other], genes.column[other], "trade");
             }
@@ -220,15 +352,59 @@ fn node_targets(graph: &DiagramGraph, genes: &Genes, node: usize, goals: Goals) 
     targets
 }
 
+/// A child of `move_unit` for one target cell: the genes, the moved nodes, whether a flow repair happened, and the
+/// operation name.
+type Carried = (Genes, Vec<usize>, bool, String);
+
+/// The children of a node or a tall node for its target cells. They are ranked by a rough estimate of the moved
+/// nodes' relations and the best `limit` stay; `Goals::Trade` alone takes random targets, twice the limit at most,
+/// with no ranking.
+fn ranked_children(
+    graph: &DiagramGraph,
+    genes: &Genes,
+    targets: Vec<((i32, i32), &'static str)>,
+    goals: Goals,
+    random: &mut Random,
+    limit: usize,
+    build: &dyn Fn((i32, i32), &'static str) -> Option<Carried>,
+) -> Vec<Genes> {
+    let ranked = goals != Goals::Trade;
+    let targets = if ranked { targets } else { random.shuffled(&targets).into_iter().take(limit * 2).collect() };
+    let mut scored: Vec<(Genes, f64)> = Vec::new();
+    for (cell, goal) in targets {
+        let Some((child, moved, repaired, operation)) = build(cell, goal) else {
+            continue;
+        };
+        let gain = if ranked {
+            let cost = |genes: &Genes| moved.iter().map(|&moved_node| local_cost(graph, genes, moved_node)).sum::<f64>();
+            cost(genes) - cost(&child) + random.next_fraction() * 0.5
+        } else {
+            0.0
+        };
+        let changed = rerouted(graph, &moved, repaired);
+        scored.push((finish(child, graph, changed, operation), gain));
+        if !ranked && scored.len() >= limit {
+            break;
+        }
+    }
+    if ranked {
+        scored.sort_by(|first, second| second.1.total_cmp(&first.1));
+    }
+    scored.into_iter().take(limit).map(|(child, _)| child).collect()
+}
+
 /// Unit move — the unified move: a unit goes to target cells, and the nodes of the taken cells go to the cells the
 /// unit freed. A unit is a node outside fan blocks, a whole fan block or a whole container.
 ///
 /// A node has the goals of `Goals`; its children are ranked by a rough estimate of the moved nodes' relations —
 /// length in cells, reverse direction, alignment — and the best `limit` stay. `Goals::Trade` alone tries random
-/// partners instead. A fan block and a container shift by a cell to a random side; the places of a block beside its
-/// shared node are the `place_fan` move. A shifted block is repaired for flow order.
+/// partners instead. A tall node — a node with the cells it covers — has the same goals, read by its rows
+/// (`tall_targets`), and the same ranking; a node of one cell aimed at a cell of a tall node trades places with it.
+/// A fan block, a container and a group of strict flows shift by a cell to a random side; the places of a block
+/// beside its shared node are the `place_fan` move. A shifted block is repaired for flow order.
 ///
-/// Operation names: `move_unit <goal> node|fan|container …`; the goal is `near`, `line`, `flow`, `centre` or `trade`.
+/// Operation names: `move_unit <goal> node|fan|container|group …`; the goal is `near`, `line`, `flow`, `centre` or
+/// `trade`.
 pub fn move_unit(
     graph: &DiagramGraph,
     genes: &Genes,
@@ -249,19 +425,24 @@ pub fn move_unit(
         Unit::Node(node) => {
             let in_block =
                 |other: usize| block_of_node(graph, genes, other).is_some() || graph.rigid_of_node[other].is_some();
+            let tall_nodes = graph.rigid_groups.len() > graph.strict_groups;
             let targets = node_targets(graph, genes, node, goals);
-            // Trade alone: random partners, twice the limit at most, no ranking.
-            let ranked = goals != Goals::Trade;
-            let targets = if ranked { targets } else { random.shuffled(&targets).into_iter().take(limit * 2).collect() };
-            let mut scored: Vec<(Genes, f64)> = Vec::new();
-            for (cell, goal) in targets {
-                let Some((child, displaced, repaired)) =
-                    carry(graph, genes, genes.child(), &[node], &[cell], &in_block, true)
-                else {
-                    continue;
-                };
-                let moved: Vec<usize> = std::iter::once(node).chain(displaced.iter().copied()).collect();
-                let id = &graph.nodes[node].id;
+            let id = &graph.nodes[node].id;
+            ranked_children(graph, genes, targets, goals, random, limit, &|cell, goal| {
+                // A cell of a tall node: the two trade places, the tall node moving as a whole.
+                let tall = if tall_nodes { genes.node_at(cell.0, cell.1).map(|other| graph.owner_of(other)) } else { None };
+                if let Some(tall) = tall
+                    && let Some(group) = tall_group(graph, tall)
+                {
+                    let top = tall_trade_top(graph, genes, node, tall)?;
+                    let (child, displaced, repaired) = carry_tall(graph, genes, group, top)?;
+                    let line = if genes.column[tall] == genes.column[node] { "column" } else { "row" };
+                    let operation =
+                        format!("move_unit trade node {id} ⇄ {} {line}{}", graph.nodes[tall].id, flow_text(repaired));
+                    let moved = graph.rigid_groups[group].nodes.iter().copied().chain(displaced).collect();
+                    return Some((child, moved, repaired, operation));
+                }
+                let (child, displaced, repaired) = carry(graph, genes, genes.child(), &[node], &[cell], &in_block, true)?;
                 let operation = if goal == "trade" {
                     let other = displaced[0];
                     let line = if genes.column[other] == genes.column[node] { "column" } else { "row" };
@@ -275,22 +456,27 @@ pub fn move_unit(
                         flow_text(repaired)
                     )
                 };
-                let gain = if ranked {
-                    let cost = |genes: &Genes| moved.iter().map(|&moved_node| local_cost(graph, genes, moved_node)).sum::<f64>();
-                    cost(genes) - cost(&child) + random.next_fraction() * 0.5
-                } else {
-                    0.0
-                };
-                let changed = rerouted(graph, &moved, repaired);
-                scored.push((finish(child, graph, changed, operation), gain));
-                if !ranked && scored.len() >= limit {
-                    break;
-                }
-            }
-            if ranked {
-                scored.sort_by(|first, second| second.1.total_cmp(&first.1));
-            }
-            scored.into_iter().take(limit).map(|(child, _)| child).collect()
+                let moved = std::iter::once(node).chain(displaced.iter().copied()).collect();
+                Some((child, moved, repaired, operation))
+            })
+        }
+        // A tall node goes where a node of one cell can: its top cell to the cells of `tall_targets`.
+        Unit::Group(group) if group >= graph.strict_groups => {
+            let members = &graph.rigid_groups[group].nodes;
+            let id = &graph.nodes[members[0]].id;
+            let targets = tall_targets(graph, genes, members[0], goals);
+            ranked_children(graph, genes, targets, goals, random, limit, &|cell, goal| {
+                let (child, displaced, repaired) = carry_tall(graph, genes, group, cell)?;
+                let operation = format!(
+                    "move_unit {goal} group {id}→{},{}{}{}",
+                    cell.0,
+                    cell.1,
+                    displaced_text(graph, &displaced),
+                    flow_text(repaired)
+                );
+                let moved = members.iter().copied().chain(displaced).collect();
+                Some((child, moved, repaired, operation))
+            })
         }
         Unit::Fan(fan) => {
             let fan_id = &graph.fans[fan].id;
@@ -342,7 +528,7 @@ pub fn move_unit(
             out
         }
         Unit::Group(group) => {
-            // The group shifts by a cell; the nodes of the cells it takes go to the cells it freed.
+            // A group of strict flows shifts by a cell; the nodes of the cells it takes go to the cells it freed.
             let members = &graph.rigid_groups[group].nodes;
             let fixed =
                 |other: usize| block_of_node(graph, genes, other).is_some() || graph.rigid_of_node[other].is_some();
@@ -373,8 +559,10 @@ pub fn move_unit(
 }
 
 /// Frees a cell: a free one costs nothing; an occupied one moves its node one line further by `step`, recursively, up
-/// to `limit` nodes deep. Nodes of `fixed` do not move. Returns the moves (node, cell), the deepest first, or None.
+/// to `limit` nodes deep. A tall node is pushed whole, each cell it steps into freed the same way. Nodes of `fixed`
+/// do not move. Returns the moves (node, cell), the deepest first, or None.
 fn free_cell(
+    graph: &DiagramGraph,
     child: &Genes,
     cell: (i32, i32),
     depth: usize,
@@ -388,8 +576,24 @@ fn free_cell(
     if depth >= limit || fixed.contains(&occupant) {
         return None;
     }
+    if let Some(group) = tall_group(graph, occupant) {
+        let members = &graph.rigid_groups[group].nodes;
+        let cell_of = |node: usize| (child.row[node], child.column[node]);
+        let mut moves = Vec::new();
+        for &member in members {
+            let next = step(cell_of(member))?;
+            // A cell of the node itself is freed by its own step.
+            if !members.iter().any(|&other| cell_of(other) == next) {
+                moves.extend(free_cell(graph, child, next, depth + 1, limit, step, fixed)?);
+            }
+        }
+        for &member in members {
+            moves.push((member, step(cell_of(member))?));
+        }
+        return Some(moves);
+    }
     let next = step(cell)?;
-    let mut moves = free_cell(child, next, depth + 1, limit, step, fixed)?;
+    let mut moves = free_cell(graph, child, next, depth + 1, limit, step, fixed)?;
     moves.push((occupant, next));
     Some(moves)
 }
@@ -740,7 +944,7 @@ fn reroute_fan_side(
     let mut by_count: Vec<usize> = (0..4).filter(|&side| counts[side] > 0).collect();
     by_count.sort_by_key(|&side| std::cmp::Reverse(counts[side]));
     // Sides with the reason they are offered: facing the shared node, used by branches now, any other.
-    let mut choices: Vec<(usize, &str)> = fan_facing_side(fan_data, &genes.row, &genes.column)
+    let mut choices: Vec<(usize, &str)> = fan_facing_side(graph, fan_data, &genes.row, &genes.column)
         .into_iter()
         .map(|side| (side, "facing"))
         .collect();
@@ -1167,7 +1371,8 @@ fn squeeze(graph: &DiagramGraph, genes: &Genes) -> Option<Genes> {
 
 /// Compaction: the units of the scope move one cell towards a side, the unit nearest to the side first. A unit is a
 /// node outside fan blocks or a whole fan block. A cell taken by a node outside the scope is freed by a chain: that
-/// node moves one cell further towards the side, up to `chain` nodes deep; with `chain` 0 only free cells are taken.
+/// node moves one cell further towards the side, up to `chain` nodes deep, a tall node as a whole; with `chain` 0
+/// only free cells are taken.
 /// The layout never grows: nothing moves beyond the outermost lines.
 ///
 /// The scope decides the rest. `Outer`: every unit must leave its line, so a unit may also take the nearest cell
@@ -1218,11 +1423,12 @@ pub fn compact(
         .collect();
     // The unit nearest to the side moves first and makes room for the next.
     units.sort_by_key(|(unit, _)| unit.iter().map(|&node| (far - along_of(genes, node)).abs()).max().map(|depth| -depth));
-    // A chain never pushes a node of the scope, nor a node of a rigid group: a group moves only as a whole.
+    // A chain never pushes a node of the scope, nor a node of a group of strict flows: such a group moves only as a
+    // unit of the scope. A tall node is pushed whole.
     let scope_nodes: Vec<usize> = units
         .iter()
         .flat_map(|(unit, _)| unit.iter().copied())
-        .chain((0..graph.nodes.len()).filter(|&node| graph.rigid_of_node[node].is_some()))
+        .chain((0..graph.nodes.len()).filter(|&node| graph.rigid_of_node[node].is_some() && tall_group(graph, node).is_none()))
         .collect();
     let step = |cell: (i32, i32)| {
         let next = if horizontal { (cell.0, cell.1 + toward) } else { (cell.0 + toward, cell.1) };
@@ -1262,7 +1468,7 @@ pub fn compact(
                 let mut held: Vec<usize> = fixed.to_vec();
                 let mut moves: Vec<(usize, (i32, i32))> = Vec::new();
                 let freed = order.into_iter().all(|index| {
-                    let Some(chain_moves) = free_cell(&scratch, cells[index], 0, chain, &step, &held) else {
+                    let Some(chain_moves) = free_cell(graph, &scratch, cells[index], 0, chain, &step, &held) else {
                         return false;
                     };
                     for &(other, target) in &chain_moves {
@@ -1668,5 +1874,153 @@ mod tests {
             remap_extra_rails(&[0, 3, 0, 5], &[0, 3], &[0, 1]),
             vec![0, 5, 0]
         );
+    }
+
+    /// A graph with tall nodes and a layout of it: the cells of the nodes of the spec, in spec order.
+    fn tall_layout(spec: &str, spans: &[i32], cells: &[(i32, i32)]) -> (DiagramGraph, Genes) {
+        let spec = crate::spec::tests::spec_from_json(spec);
+        let graph = DiagramGraph::with_spans(&spec, spans).unwrap();
+        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        for (node, &cell) in cells.iter().enumerate() {
+            (genes.row[node], genes.column[node]) = cell;
+        }
+        graph.restore_covered(&mut genes);
+        assert!(placement_is_valid(&graph, &genes));
+        (graph, genes)
+    }
+
+    fn cells_of(graph: &DiagramGraph, genes: &Genes) -> Vec<(i32, i32)> {
+        (0..graph.real_nodes).map(|node| (genes.row[node], genes.column[node])).collect()
+    }
+
+    fn child_named<'a>(children: &'a [Genes], operation: &str) -> &'a Genes {
+        children.iter().find(|child| child.operation == operation).unwrap_or_else(|| {
+            panic!("no {operation} among {:?}", children.iter().map(|child| &child.operation).collect::<Vec<_>>())
+        })
+    }
+
+    /// A tall node goes to the flow side of its neighbour; the nodes of the cells it takes go to the cells it left.
+    #[test]
+    fn tall_node_goes_to_a_target_cell() {
+        let (graph, genes) = tall_layout(
+            r#"{"nodes":[{"id":"t","name":"T"},{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},
+                         {"id":"d","name":"D"},{"id":"n","name":"N"}],
+               "relations":[{"from":"t","to":"n"}]}"#,
+            &[3],
+            &[(0, 0), (0, 2), (1, 2), (2, 2), (0, 1), (1, 3)],
+        );
+        let children = move_unit(&graph, &genes, Unit::Node(0), Goals::Cells, &mut Random::new(1), 100);
+        // The middle row of t on the row of n, in the column before it.
+        let child = child_named(&children, "move_unit flow group t→0,2 ⇄ a,b,c");
+        assert_eq!(cells_of(&graph, child), vec![(0, 2), (0, 0), (1, 0), (2, 0), (0, 1), (1, 3)]);
+        // A covered cell names the same unit; every child is a valid placement with t whole.
+        let by_covered = move_unit(&graph, &genes, Unit::Node(7), Goals::Cells, &mut Random::new(1), 100);
+        assert_eq!(by_covered.len(), children.len());
+        for child in &children {
+            assert!(placement_is_valid(&graph, child), "{}", child.operation);
+            assert!(crate::flows::rigid_groups_hold(&graph, child), "{}", child.operation);
+        }
+        // The best children stay, as for a node of one cell.
+        assert_eq!(move_unit(&graph, &genes, Unit::Node(0), Goals::Cells, &mut Random::new(1), 2).len(), 2);
+    }
+
+    /// A tall node trades places with the stack beside it, with a tall node of its height and with the node under
+    /// it; a node of one cell trades with a tall node beside it.
+    #[test]
+    fn tall_node_trades_with_a_stack() {
+        let (graph, genes) = tall_layout(
+            r#"{"nodes":[{"id":"t","name":"T"},{"id":"w","name":"W"},{"id":"u","name":"U"},{"id":"a","name":"A"},
+                         {"id":"v","name":"V"}],
+               "relations":[{"from":"t","to":"v"}]}"#,
+            &[3, 2, 2, 1, 3],
+            &[(0, 0), (3, 0), (0, 1), (2, 1), (0, 2)],
+        );
+        let children = move_unit(&graph, &genes, Unit::Node(0), Goals::Trade, &mut Random::new(1), 100);
+        // A tall node and a node of one cell, of three cells together.
+        let child = child_named(&children, "move_unit trade group t→0,1 ⇄ u,a");
+        assert_eq!(cells_of(&graph, child), vec![(0, 1), (3, 0), (0, 0), (2, 0), (0, 2)]);
+        // A tall node of the same height.
+        let child = child_named(&children, "move_unit trade group t→0,2 ⇄ v");
+        assert_eq!(cells_of(&graph, child), vec![(0, 2), (3, 0), (0, 1), (2, 1), (0, 0)]);
+        // The node under it: t steps down by the two cells of w, and w stands whole above it.
+        let child = child_named(&children, "move_unit trade group t→2,0 ⇄ w");
+        assert_eq!(cells_of(&graph, child), vec![(2, 0), (0, 0), (0, 1), (2, 1), (0, 2)]);
+        for child in &children {
+            assert!(placement_is_valid(&graph, child), "{}", child.operation);
+        }
+        // The node of one cell beside the bottom row of t: t comes into its column.
+        let children = move_unit(&graph, &genes, Unit::Node(3), Goals::Trade, &mut Random::new(1), 100);
+        let child = child_named(&children, "move_unit trade node a ⇄ t row");
+        assert_eq!(cells_of(&graph, child), vec![(0, 1), (3, 0), (0, 0), (2, 0), (0, 2)]);
+        // And right under u in one column: u steps over it.
+        let child = child_named(&children, "move_unit trade node a ⇄ u column");
+        assert_eq!(cells_of(&graph, child), vec![(0, 0), (3, 0), (1, 1), (0, 1), (0, 2)]);
+    }
+
+    /// A group of strict flows moves as before: a shift by a cell, never a target cell, never a trade, never pushed
+    /// by a chain — also in a diagram with a tall node.
+    #[test]
+    fn strict_group_keeps_its_moves() {
+        let (graph, genes) = tall_layout(
+            r#"{"nodes":[{"id":"d","name":"D"},{"id":"e","name":"E"},{"id":"x","name":"X"},{"id":"t","name":"T"},
+                         {"id":"y","name":"Y"}],
+               "flows":[{"id":"list","kind":"column","items":["d","e"]}],
+               "relations":[{"from":"x","to":"d"},{"from":"d","to":"t"},{"from":"e","to":"y"}]}"#,
+            &[1, 1, 1, 2],
+            &[(0, 1), (1, 1), (0, 0), (0, 2), (1, 3)],
+        );
+        assert_eq!((graph.strict_groups, graph.rigid_groups.len()), (1, 2));
+        for goals in [Goals::Cells, Goals::Trade, Goals::All] {
+            let children = move_unit(&graph, &genes, Unit::Node(0), goals, &mut Random::new(1), 100);
+            assert!(!children.is_empty());
+            for child in &children {
+                assert!(child.operation.starts_with("move_unit near group d "), "{}", child.operation);
+                assert!(crate::flows::rigid_groups_hold(&graph, child));
+            }
+            // No node and no tall node takes a cell of the group.
+            for unit in [2, 3, 4] {
+                for child in move_unit(&graph, &genes, Unit::Node(unit), goals, &mut Random::new(1), 100) {
+                    assert_eq!(
+                        (child.row[1] - child.row[0], child.column[1] - child.column[0]),
+                        (1, 0),
+                        "{}",
+                        child.operation
+                    );
+                    let operation = child.operation.split(" +flow").next().unwrap();
+                    let displaced = operation.split(" ⇄ ").nth(1).unwrap_or("");
+                    assert!(!displaced.split([',', ' ']).any(|id| id == "d" || id == "e"), "{}", child.operation);
+                }
+            }
+        }
+        // x pushed right meets the group: no chain moves it.
+        assert!(compact(&graph, &genes, CompactScope::Unit(2), 0, 3, false).is_none());
+    }
+
+    /// A compaction chain pushes a tall node as a whole.
+    #[test]
+    fn chain_pushes_a_tall_node() {
+        let (graph, genes) = tall_layout(
+            r#"{"nodes":[{"id":"y","name":"Y"},{"id":"a","name":"A"},{"id":"t","name":"T"},{"id":"z","name":"Z"}],
+               "relations":[{"from":"a","to":"t"}]}"#,
+            &[1, 1, 2],
+            &[(0, 0), (1, 0), (0, 1), (3, 2)],
+        );
+        // a steps right into the lower cell of t; t steps right whole.
+        let child = compact(&graph, &genes, CompactScope::Unit(1), 0, 1, false).unwrap();
+        assert_eq!(child.operation, "compact unit a right chain");
+        assert_eq!(cells_of(&graph, &child), vec![(0, 0), (1, 1), (0, 2), (3, 2)]);
+        assert!(placement_is_valid(&graph, &child));
+        // Without a chain the cell is not free.
+        assert!(compact(&graph, &genes, CompactScope::Unit(1), 0, 0, false).is_none());
+        // z stands under t pushed down by y: the chain takes z along, two nodes deep.
+        let (graph, genes) = tall_layout(
+            r#"{"nodes":[{"id":"y","name":"Y"},{"id":"t","name":"T"},{"id":"z","name":"Z"},{"id":"q","name":"Q"},
+                         {"id":"p","name":"P"}]}"#,
+            &[1, 2],
+            &[(0, 0), (1, 0), (3, 0), (0, 1), (4, 1)],
+        );
+        assert!(compact(&graph, &genes, CompactScope::Unit(0), 1, 1, false).is_none());
+        let child = compact(&graph, &genes, CompactScope::Unit(0), 1, 2, false).unwrap();
+        assert_eq!(cells_of(&graph, &child), vec![(1, 0), (2, 0), (4, 0), (0, 1), (4, 1)]);
     }
 }

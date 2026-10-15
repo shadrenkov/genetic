@@ -16,10 +16,10 @@
     }
   },
   "stats": {
-    "evaluations": 32764,
-    "generations": 26,
-    "milliseconds": 1614,
-    "cpu_milliseconds": 5003,
+    "evaluations": 46624,
+    "generations": 38,
+    "milliseconds": 2992,
+    "cpu_milliseconds": 9170,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -44,8 +44,8 @@
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "degree-first",
-    "routing_seed": 3750748498,
+    "routing_order": "primary-first",
+    "routing_seed": 730258570,
     "avoided_sides": {},
     "split_fans": [],
     "flow_kinds": [

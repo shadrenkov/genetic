@@ -1,0 +1,20 @@
+{
+  "title": "Hints on relations",
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "description": "asks for a berth", "type": "frontend" },
+    { "id": "gate", "name": "Shield gate", "description": "checks the pilot licence", "type": "security" },
+    { "id": "api", "name": "Dock control", "description": "assigns berths and orders unloading", "type": "backend" },
+    { "id": "db", "name": "Freight ledger", "description": "bookings and manifests", "type": "database" }
+  ],
+  "containers": [
+    { "id": "port", "label": "Starport", "contains": ["api", "db"] }
+  ],
+  "relations": [
+    { "from": "web", "to": "gate", "label": "1. sends a landing request", "role": "main",
+      "hint": "The console sends the class of the ship and its arrival window.\n\nA request without a valid <b>pilot licence</b> stops at the gate and never reaches the dock." },
+    { "from": "gate", "to": "api", "label": "2. passes the checked request", "role": "main",
+      "hint": "The gate passes on only requests it has <b>signed</b>.\n\nThe signature holds the pilot, the ship and the minute of the check. The dock refuses a request older than <b>five minutes</b>.\n\nA refused request is not retried: the console asks again." },
+    { "from": "api", "to": "db", "label": "3. books a berth", "role": "main",
+      "hint": "One row per berth and per ship. Two captains who ask for the same berth in the same second get one booking and one refusal." }
+  ]
+}

@@ -1,4 +1,5 @@
-//! Engine home folder: node types `node.types.toml` with their icon files, and brands `assets/brands/`.
+//! Engine home folder: node types `node.types.toml` with their icon files and brands `assets/brands/`.
+//! Node pictures are not kept here: they lie in the folder `pictures` beside the spec.
 //! The engine reads them from disk on every run. The `--home` flag sets the folder; without it the engine looks
 //! for `node.types.toml` next to the binary and up the directory tree.
 
@@ -8,6 +9,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 const NODE_TYPES_FILE: &str = "node.types.toml";
+/// Folder of node pictures, beside the spec file.
+const PICTURE_FOLDER: &str = "pictures";
 
 pub type NodeTypes = BTreeMap<String, NodeTypeStyle>;
 
@@ -47,9 +50,11 @@ impl Home {
         })
     }
 
-    /// Product brands: `<name>.svg` or `<name>.png` icons.
-    pub fn brands(&self) -> IconFolder {
-        IconFolder::new(Some(&self.root.join("assets/brands")))
+    /// Product brands: `<name>.svg` or `<name>.png` icons. Node pictures `<name>.svg` are not the engine's: they
+    /// lie in the folder `pictures` beside the spec that names them.
+    pub fn brands(&self, spec_file: &Path) -> IconFolder {
+        let beside = spec_file.parent().unwrap_or(Path::new(""));
+        IconFolder::new(Some(&self.root.join("assets/brands"))).with_pictures(&beside.join(PICTURE_FOLDER))
     }
 
     /// Node types of the engine folder, overlaid by the caller's file if given; each type's icon is read
@@ -113,6 +118,37 @@ pub mod tests {
         assert_eq!(types["exception"].light.stroke, "#dc2626");
         assert!(types["frontend"].icon.ends_with("assets/icons/frontend.svg"));
         assert!(types["frontend"].icon_svg.starts_with("<rect"));
+    }
+
+    #[test]
+    fn reads_the_data_model_types() {
+        let types = home().node_types(None).unwrap();
+        assert_eq!(types["table"].legend, "Table");
+        assert_eq!(types["file"].legend, "File");
+        assert!(types["table"].icon.ends_with("assets/icons/table.svg"));
+        assert!(types["file"].icon.ends_with("assets/icons/file.svg"));
+        assert!(types["table"].icon_svg.starts_with("<rect"));
+        assert!(types["file"].icon_svg.starts_with("<path"));
+        // Neither repeats the colours of the type it stands beside.
+        assert_ne!(types["table"].light.stroke, types["database"].light.stroke);
+        assert_ne!(types["file"].light.stroke, types["external"].light.stroke);
+        assert_eq!(types["message"].legend, "Message");
+        assert!(types["message"].icon_svg.starts_with("<rect"));
+        assert_ne!(types["message"].light.stroke, types["messagebus"].light.stroke);
+    }
+
+    #[test]
+    fn reads_the_sequence_block_types() {
+        let types = home().node_types(None).unwrap();
+        for (kind, legend, start) in [("loop", "Loop", "<path"), ("par", "Parallel", "<path"), ("critical", "Critical", "<rect")] {
+            assert_eq!(types[kind].legend, legend);
+            assert!(types[kind].icon.ends_with(&format!("assets/icons/{kind}.svg")));
+            assert!(types[kind].icon_svg.starts_with(start), "{kind}");
+        }
+        // A block of one of them is told from a block without a type and from each other.
+        let strokes: std::collections::HashSet<&str> =
+            ["loop", "par", "critical", "condition", "exception", "cloud"].iter().map(|kind| types[*kind].light.stroke.as_str()).collect();
+        assert_eq!(strokes.len(), 6);
     }
 
     #[test]

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-loader-droid-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-loader-droid-load { fill: var(--region-stroke, #d97706); fill-opacity: 0.2; stroke: var(--region-stroke, #d97706); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-loader-droid-eye { fill: var(--region-stroke, #d97706); stroke: none; }
+    .pic-loader-droid-lift { animation: pic-loader-droid-hoist 3.2s ease-in-out infinite; }
+    @keyframes pic-loader-droid-hoist {
+      0%, 10%, 100% { transform: translateY(0); }
+      45%, 62% { transform: translateY(-13px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-loader-droid-lift { animation: none; }
+    }
+  </style>
+  <path class="pic-loader-droid-line" d="M11 6V1.5M18.5 13V17M22.5 13V17"/>
+  <path class="pic-loader-droid-hull" d="M10 6H27L29 8V13H12L10 11Z"/>
+  <path class="pic-loader-droid-hull" d="M8.5 17H29L31.5 20V34H6V20Z"/>
+  <rect class="pic-loader-droid-hull" x="4" y="34" width="29" height="10" rx="5"/>
+  <path class="pic-loader-droid-main" d="M31.5 24H36.5M36.5 13V41.5M34.5 41.5H38.5M34.8 13H38.2"/>
+  <g class="pic-loader-droid-lift">
+    <path class="pic-loader-droid-main" d="M36.5 39.8H46.8"/>
+    <path class="pic-loader-droid-load" d="M39 29.3H46.6V37.9H39ZM39 33.6h7.6"/>
+  </g>
+  <rect class="pic-loader-droid-line" x="12.6" y="7.7" width="13.6" height="3.8" rx="1.9"/>
+  <path class="pic-loader-droid-line" d="M10 21.5H19V27.5H10ZM22.5 22h6M22.5 24.5h6M22.5 27h6M6 30.5H31.5M9.5 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M17.2 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M24.9 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M25.5 32.6l1.6-1.2"/>
+  <path class="pic-loader-droid-rivet" d="M11.6 23.2h1.3v1.3h-1.3zM15.6 23.2h1.3v1.3h-1.3zM10.4 0.9h1.2v1.2h-1.2z"/>
+  <circle class="pic-loader-droid-eye" cx="21.5" cy="9.6" r="1.7"/>
+</svg>

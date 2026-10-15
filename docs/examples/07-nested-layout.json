@@ -17,10 +17,10 @@
     }
   },
   "stats": {
-    "evaluations": 25183,
-    "generations": 22,
-    "milliseconds": 1661,
-    "cpu_milliseconds": 5430,
+    "evaluations": 38881,
+    "generations": 34,
+    "milliseconds": 3539,
+    "cpu_milliseconds": 8816,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -41,10 +41,14 @@
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "primary-first",
-    "routing_seed": 3045187875,
+    "routing_order": "random",
+    "routing_seed": 1252717004,
     "avoided_sides": {},
-    "split_fans": []
+    "split_fans": [],
+    "split_at_source": [
+      1,
+      3
+    ]
   },
   "routing": {
     "grid_width": 100,
@@ -182,10 +186,6 @@
           ]
         ]
       }
-    ],
-    "split_at_source": [
-      "r1",
-      "r3"
     ]
   },
   "ids": {

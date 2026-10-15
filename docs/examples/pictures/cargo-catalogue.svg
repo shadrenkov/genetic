@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-cargo-catalogue-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-catalogue-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-catalogue-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-catalogue-load { fill: var(--region-stroke, #d97706); fill-opacity: 0.2; stroke: var(--region-stroke, #d97706); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-cargo-catalogue-tag { fill: var(--region-stroke, #d97706); stroke: none; animation: pic-cargo-catalogue-price 3.6s ease-in-out infinite; }
+    .pic-cargo-catalogue-b { animation-delay: 0.6s; }
+    .pic-cargo-catalogue-c { animation-delay: 1.2s; }
+    .pic-cargo-catalogue-d { animation-delay: 1.8s; }
+    @keyframes pic-cargo-catalogue-price {
+      0%, 30%, 100% { opacity: 1; }
+      12% { opacity: 0.1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-cargo-catalogue-tag { animation: none; }
+    }
+  </style>
+  <path class="pic-cargo-catalogue-hull" d="M9.5 8h8v8.5h-8z"/>
+  <path class="pic-cargo-catalogue-hull" d="M9.5 22h13v9h-13z"/>
+  <path class="pic-cargo-catalogue-hull" d="M9.5 38h7v7.5h-7z"/>
+  <path class="pic-cargo-catalogue-line" d="M9.5 12.2h8M22.5 7h6a1 1 0 0 1 1 1v8.5h-8V8a1 1 0 0 1 1-1zM21.5 10.3h8M21.5 13.4h8M33.5 11h5.5v5.5h-5.5zM16 22v9M27 20.5h4.5V31H27zM34.5 25.5h5V31h-5zM13 38v7.5"/>
+  <path class="pic-cargo-catalogue-load" d="M20 36.5H39V45.5H20ZM26.3 36.5v9M32.7 36.5v9"/>
+  <path class="pic-cargo-catalogue-main" d="M6 2.5H42V45.5H6ZM6 16.5H42M6 31H42"/>
+  <rect class="pic-cargo-catalogue-tag" x="12" y="17.6" width="3.2" height="2.3" rx="0.5"/>
+  <rect class="pic-cargo-catalogue-tag pic-cargo-catalogue-b" x="34.6" y="17.6" width="3.2" height="2.3" rx="0.5"/>
+  <rect class="pic-cargo-catalogue-tag pic-cargo-catalogue-c" x="14.4" y="32.1" width="3.2" height="2.3" rx="0.5"/>
+  <rect class="pic-cargo-catalogue-tag pic-cargo-catalogue-d" x="27.9" y="32.1" width="3.2" height="2.3" rx="0.5"/>
+</svg>

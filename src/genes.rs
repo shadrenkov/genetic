@@ -33,9 +33,10 @@ pub struct AvoidedSides {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Genes {
-    /// Cell row of each node.
+    /// Cell row of each node: the top cell of a tall one. After the nodes come the cells tall nodes cover, each
+    /// under its node; a layout file keeps the nodes only.
     pub row: Vec<i32>,
-    /// Cell column of each node.
+    /// Cell column of each node and, after the nodes, of each covered cell.
     pub column: Vec<i32>,
     /// Extra rails of the corridor before the column with this index.
     pub extra_column_rails: Vec<i32>,

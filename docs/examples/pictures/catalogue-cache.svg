@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-catalogue-cache-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-catalogue-cache-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-catalogue-cache-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-catalogue-cache-card { fill: var(--region-stroke, #d97706); fill-opacity: 0.2; stroke: var(--region-stroke, #d97706); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-catalogue-cache-print { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-catalogue-cache-bolt { fill: var(--region-stroke, #d97706); stroke: none; animation: pic-catalogue-cache-spark 2.2s ease-in-out infinite; }
+    @keyframes pic-catalogue-cache-spark {
+      0%, 34%, 100% { opacity: 1; }
+      12% { opacity: 0.15; }
+      22% { opacity: 0.8; }
+      28% { opacity: 0.3; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-catalogue-cache-bolt { animation: none; }
+    }
+  </style>
+  <path class="pic-catalogue-cache-line" d="M17.5 8V4.5H35.5V22"/>
+  <path class="pic-catalogue-cache-card" d="M13 22V8H31.5V22"/>
+  <path class="pic-catalogue-cache-print" d="M16 11h4.5v4.5H16zM23.5 12h5M23.5 15h3.5M16 18.7h12.5"/>
+  <path class="pic-catalogue-cache-hull" d="M8 22H40L43 25V42.5L40 45.5H8L5 42.5V25Z"/>
+  <path class="pic-catalogue-cache-line" d="M33 30h6M33 34h6M33 38h6M12.5 34.5l1.9-1.9"/>
+  <circle class="pic-catalogue-cache-line" cx="12.5" cy="34.5" r="3.4"/>
+  <path class="pic-catalogue-cache-rivet" d="M8 24.6h1.3v1.3H8zM38.7 24.6H40v1.3h-1.3zM8 41.4h1.3v1.3H8zM38.7 41.4H40v1.3h-1.3z"/>
+  <path class="pic-catalogue-cache-bolt" d="M25.8 25.5L19.5 34.8H23.6L22 43L28.6 33H24.6L26.9 25.5Z"/>
+</svg>

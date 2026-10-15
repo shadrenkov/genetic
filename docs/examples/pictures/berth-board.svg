@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-berth-board-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-berth-board-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-berth-board-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-berth-board-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-berth-board-slot { fill: var(--region-stroke, #d97706); stroke: none; }
+    .pic-berth-board-head { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.5; stroke-linecap: round; }
+    .pic-berth-board-blink { animation: pic-berth-board-arrive 2.6s ease-in-out infinite; }
+    .pic-berth-board-late { animation-delay: -1.3s; }
+    @keyframes pic-berth-board-arrive {
+      0%, 40% { opacity: 1; }
+      55%, 90% { opacity: 0.08; }
+      100% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-berth-board-blink { animation: none; }
+    }
+  </style>
+  <path class="pic-berth-board-line" d="M15 31V37Q15 42.5 9.5 42.5H1.5M18.5 31V39.5Q18.5 45.5 12.5 45.5H1.5M33 31V37Q33 42.5 38.5 42.5H46.5M29.5 31V39.5Q29.5 45.5 35.5 45.5H46.5"/>
+  <path class="pic-berth-board-main" d="M11 31V34Q11 39.5 5.5 39.5H1.5M37 31V34Q37 39.5 42.5 39.5H46.5M24 31V47"/>
+  <path class="pic-berth-board-hull" d="M7 3H41L44 6V25L41 28H7L4 25V6Z"/>
+  <path class="pic-berth-board-hull" d="M9 28H39V31H9Z"/>
+  <path class="pic-berth-board-head" d="M9 8.5h9"/>
+  <path class="pic-berth-board-line" d="M31 8.5h8M4 12.5H44M9 23.8h30"/>
+  <path class="pic-berth-board-rivet" d="M5.7 5.2h1.3v1.3H5.7zM41 5.2h1.3v1.3H41zM5.7 24.6h1.3v1.3H5.7zM41 24.6h1.3v1.3H41z"/>
+  <path class="pic-berth-board-slot" d="M9 16h3.8v4H9zM19.4 16h3.8v4h-3.8zM24.6 16h3.8v4h-3.8zM35 16h3.8v4H35z"/>
+  <path class="pic-berth-board-slot pic-berth-board-blink" d="M14.2 16h3.8v4h-3.8z"/>
+  <path class="pic-berth-board-slot pic-berth-board-blink pic-berth-board-late" d="M29.8 16h3.8v4h-3.8z"/>
+</svg>

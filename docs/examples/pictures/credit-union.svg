@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-credit-union-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-credit-union-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-credit-union-ring { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.1; }
+    .pic-credit-union-gold { fill: var(--region-stroke, #d97706); stroke: var(--text, #0f172a); stroke-width: 1.2; stroke-linejoin: round; }
+    .pic-credit-union-glint { fill: var(--bg, #ffffff); stroke: none; opacity: 0; animation: pic-credit-union-shine 3.4s ease-in-out infinite; }
+    @keyframes pic-credit-union-shine {
+      0%, 30%, 100% { opacity: 0; }
+      50% { opacity: 0.9; }
+      70% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-credit-union-glint { animation: none; }
+    }
+  </style>
+  <path class="pic-credit-union-hull" d="M2.5 16L24 2.5L45.5 16Z"/>
+  <ellipse class="pic-credit-union-ring" cx="24" cy="11" rx="7.2" ry="2" transform="rotate(-18 24 11)"/>
+  <circle class="pic-credit-union-gold" cx="24" cy="11" r="3"/>
+  <circle class="pic-credit-union-glint" cx="23" cy="10" r="1.1"/>
+  <path class="pic-credit-union-hull" d="M5 16H43V20H5Z"/>
+  <path class="pic-credit-union-hull" d="M8 20h4.5v18H8z"/>
+  <path class="pic-credit-union-hull" d="M17.2 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M26.3 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M35.5 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M5 38H43V41.5H5Z"/>
+  <path class="pic-credit-union-hull" d="M2 41.5H46V45.5H2Z"/>
+  <path class="pic-credit-union-line" d="M10.25 23v12M19.45 23v12M28.55 23v12M37.75 23v12"/>
+</svg>

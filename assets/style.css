@@ -10,10 +10,10 @@ svg { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consol
 
 /* Themes. Light is the default. Dark — via the data-theme="dark" attribute, or via the system theme without the attribute.
       Difference from Archify: backgrounds and plates of the light theme are white, like a printed page. */
-svg, svg[data-theme="light"] { --bg: #ffffff; --grid: #e2e8f0; --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8; --text-faint: #64748b; --panel: #ffffff; --panel-border: #e2e8f0; --arrow: #94a3b8; --arrow-emphasis: #059669; --mask: #ffffff; --region-stroke: #d97706; --security-line: #e11d48; --dashed-line: #7c3aed; --dashed-label: #ea580c; --glow-out: #0891b2; --glow-in: #7c3aed; --edge-technology: #9aabc6; }
-svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; }
+svg, svg[data-theme="light"] { --bg: #ffffff; --grid: #e2e8f0; --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8; --text-faint: #64748b; --panel: #ffffff; --panel-border: #e2e8f0; --arrow: #94a3b8; --arrow-emphasis: #059669; --mask: #ffffff; --region-stroke: #d97706; --security-line: #e11d48; --dashed-line: #7c3aed; --dashed-label: #ea580c; --glow-out: #0891b2; --glow-in: #7c3aed; --edge-technology: #9aabc6; --hint-back: rgba(255, 255, 255, 0.96); }
+svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; --hint-back: rgba(4, 9, 26, 0.96); }
 @media (prefers-color-scheme: dark) {
-  svg:not([data-theme]) { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; }
+  svg:not([data-theme]) { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; --hint-back: rgba(4, 9, 26, 0.96); }
 }
 
 /* Canvas. Difference from Archify: no grid. */
@@ -30,8 +30,10 @@ svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text
 .t-security-line { fill: var(--security-line); }
 /* Difference from Archify: relation technology is the bottom label line. Its colour is paler than the label text, with a cool tint: the technology does not compete with the label for attention. */
 .t-edge-technology { fill: var(--edge-technology); }
-/* Step badge: a circle around a leading step number of a relation label, in the technology colour. */
-.step-badge { fill: none; stroke: var(--edge-technology); stroke-width: 1; }
+/* Step badge: a leading step number of a relation label in reverse — the plate has the colour of the label text,
+      the number the colour of the canvas. */
+.step-plate { fill: var(--text-muted); stroke: none; }
+.step-number { fill: var(--bg); }
 
 /* Frames */
 .c-security-group { fill: transparent; stroke: var(--security-line); stroke-dasharray: 4, 4; }
@@ -46,9 +48,13 @@ svg .semantic-sigil { fill: none; stroke: currentcolor; stroke-width: 1.35; stro
 svg .semantic-sigil > * { vector-effect: non-scaling-stroke; }
 svg .semantic-sigil .sigil-fill { fill: currentcolor; stroke: none; }
 svg .s-muted { color: var(--text-muted); }
+svg .node-corner { fill: none; stroke: currentcolor; pointer-events: none; }
 
 /* Brand icon */
 svg .brand-mark { pointer-events: none; }
+
+/* Node picture: a large drawing in the left part of a node, the markup of its file as it is. */
+svg .node-picture { pointer-events: none; }
 svg .brand-mark-badge { fill: rgb(255, 255, 255); stroke: none; }
 svg .brand-mark-frame { fill: none; stroke: rgb(203, 213, 225); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
 svg .brand-mark-fallback { fill: none; stroke: rgb(71, 85, 105); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
@@ -61,11 +67,34 @@ svg .brand-mark-fallback { fill: none; stroke: rgb(71, 85, 105); stroke-width: 1
 .m-emphasis { fill: var(--arrow-emphasis); }
 .m-security { fill: var(--security-line); }
 
+/* Signals: dots that drift along every relation from its source, in the colour of the source's type. Each is a
+      dash of no length with a round cap; the renderer sets the path length so that one unit is the distance between
+      two dots, and the period and the phase of each relation: short lines send their dots closer, lines that share a
+      trunk more rarely. A wide pale dash under the dot is its glow: a filter
+      is no good on a line. Dots of a reply run the other way. The dots step aside while hover highlighting is on. */
+.signal-layer { pointer-events: none; opacity: 0.8; transition: opacity 0.18s; }
+.signal { fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.001 0.999; animation: genetic-signal var(--signal-period, 6s) linear infinite; }
+.signal-glow { stroke-width: 9; opacity: 0.22; }
+.signal-back { animation-direction: reverse; }
+/* A dot with its word: one group that rides the relation. The word is small and pale, in the colour of the dot,
+      with a thin edge of the canvas colour so that it reads over a line it passes. */
+.signal-word { fill: currentcolor; }
+.signal-word text { font-size: 7px; text-anchor: middle; opacity: 0.62; stroke: var(--bg); stroke-width: 2px; stroke-linejoin: round; paint-order: stroke; }
+@keyframes genetic-signal {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1; }
+}
+svg[data-focus-active] .signal-layer, svg[data-relationship-direct-active] .signal-layer { opacity: 0; }
+@media print {
+  .signal-layer { display: none; }
+  .hint-sign, .hint-wave, .hint-core { display: none; }
+}
+
 /* Node or frame link */
 a.diagram-link { cursor: pointer; }
 /* Frame link: only the title — the label and the type icon — is the link, the frame line and its fill are not.
       Link cursor and glow over a title with a link; a title without one keeps the regular cursor. */
-svg [data-frame-title] { cursor: default; user-select: none; transition: filter 0.18s; }
+svg [data-frame-title] { cursor: default; user-select: none; }
 svg [data-frame-title][data-has-link] { cursor: pointer; }
 svg [data-frame-title][data-has-link]:hover, svg a.diagram-link:focus-visible > [data-frame-title] { filter: url(#glow-frontend-3); }
 svg a.diagram-link:focus-visible { outline: none; }
@@ -87,6 +116,11 @@ svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-f
 svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
 svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
+/* Difference from Archify: a frame with no bright node inside is dimmed like a node, its line and its title. */
+svg [data-frame-id] { transition: opacity 0.18s; }
+svg [data-frame-title] { transition: opacity 0.18s, filter 0.18s; }
+svg[data-focus-active] [data-frame-id]:not([data-frame-bright]), svg[data-focus-active] [data-frame-title]:not([data-frame-bright]) { opacity: 0.13; }
+svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]), svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]) { opacity: 0.16; }
 
 /* Running dots along the selected node's relations: outgoing — interface colour, incoming — storage colour.
       Difference from Archify: the animation repeats while the cursor is on the node. */
@@ -114,18 +148,60 @@ svg[data-relationship-preview-active] path[data-relationship-preview][data-has-l
 svg[data-relationship-preview-active] path[data-relationship-preview]:not([data-has-link]) { stroke-width: 2; }
 svg[data-relationship-preview-active] [data-relationship-preview-source] { filter: url(#glow-frontend-7); }
 svg[data-relationship-preview-active] [data-relationship-preview-target] { filter: url(#glow-database-7); }
-.relationship-pulse-overlay { pointer-events: none; }
-.relationship-flow-pulse { fill: none; stroke: var(--arrow-emphasis); stroke-width: 3.35; stroke-linecap: round; stroke-dasharray: 0.085 0.915; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-relationship-pulse 1.2s linear infinite both; }
-.relationship-flow-pulse:not([data-has-link]) { stroke: var(--arrow); stroke-width: 2.4; }
-@keyframes genetic-relationship-pulse {
-  0% { opacity: 0.18; stroke-dashoffset: 0; }
-  10%, 76% { opacity: 0.98; }
-  100% { opacity: 0; stroke-dashoffset: -1; }
+
+/* Hint of a relation: a callout over the diagram, shown by hover.js while the pointer is on the relation. It is
+      not one more box: left-aligned text on a soft backing without an outline, a thin rule — a shelf along the
+      top of the text or a bar along its left — and a leader, as on a drawing, from the mark on the line of the
+      relation to the rule. The leader, the rule and the marked words take the colour of the source node's type.
+      The block never catches the pointer. It grows out of its mark in a quarter of a second and shrinks back
+      into it as fast; both are transitions, so a pointer that leaves half-way turns the motion back from where
+      it is. A pointer that goes on to another relation or to a node closes the hint it left at once. */
+.hint-layer { pointer-events: none; }
+.hint { visibility: hidden; opacity: 0; transform: scale(0.08); transition: opacity 0.15s ease-in 0.1s, transform 0.25s cubic-bezier(0.5, 0, 0.8, 0.4), visibility 0s linear 0.25s; }
+.hint[data-hint-shown] { visibility: visible; opacity: 1; transform: none; transition: opacity 0.2s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+.hint.hint-still { transition: none; }
+svg[data-relationship-preview-active] .hint:not([data-hint-shown]), svg[data-focus-active] .hint:not([data-hint-shown]) { transition-duration: 0.08s; transition-delay: 0s; }
+.hint-leader, .hint-rule { fill: none; stroke: currentcolor; }
+.hint-leader { stroke-width: 0.75; stroke-opacity: 0.85; }
+.hint-rule { stroke-width: 1.5; }
+.hint-back { fill: var(--hint-back); filter: url(#hint-soft); }
+.hint text { fill: var(--text); fill-opacity: 0.82; }
+.hint .hint-mark { fill: currentcolor; fill-opacity: 1; font-weight: 600; }
+
+/* The mark of a hint: a short bar on the line of the relation, lying along it, in the colour of the line.
+      Now and then a wave leaves it and then it rests: an outline of the bar's own shape that widens by some
+      four pixels on every side and fades. Not a circle and not a glow: that is how a signal looks. The wave
+      is the bar's outline scaled, with a stroke that does not scale; the two scales are for a bar of 9 by 5,
+      lying and upright. While the hint is open the wave stops and the bar, a little larger, keeps its outline
+      alone: its inside takes the canvas colour and shows a core in the colour of the hint, where the leader
+      starts. */
+.hint-sign, .hint-wave { stroke-width: 1; stroke-dasharray: none; transform-box: fill-box; transform-origin: 50% 50%; }
+.hint-sign { transition: transform 0.2s, fill 0.2s; }
+.hint-wave { vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-hint-wave 2s cubic-bezier(0.3, 0.5, 0.5, 1) infinite; }
+.hint-wave.hint-upright { animation-name: genetic-hint-wave-upright; }
+.hint-core { fill: currentcolor; opacity: 0; transform: scale(0.2); transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 0.2s, transform 0.2s; }
+[data-relationship-preview] > .hint-sign { fill: var(--bg); transform: scale(1.4); }
+[data-relationship-preview] > .hint-core { opacity: 1; transform: none; }
+/* While the pointer is on a relation nothing moves on the lines: no wave of any mark and no signal. */
+svg[data-relationship-direct-active] .hint-wave { animation: none; }
+.hint-sign.hint-still, .hint-core.hint-still { transition: none; }
+@keyframes genetic-hint-wave {
+  0% { transform: none; opacity: 0.9; }
+  29% { opacity: 0.6; }
+  64%, 100% { transform: scale(2.125, 3.25); opacity: 0; }
+}
+@keyframes genetic-hint-wave-upright {
+  0% { transform: none; opacity: 0.9; }
+  29% { opacity: 0.6; }
+  64%, 100% { transform: scale(3.25, 2.125); opacity: 0; }
 }
 
 /* No animation when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
-  .relationship-pulse-overlay { display: none; }
-  svg [data-node-id], svg [data-edge-from] { transition: none; }
+  .signal-layer { display: none; }
+  .hint-wave { animation: none; }
+  .hint-sign, .hint-core { transition: none; }
+  .hint { transition: none; }
+  svg [data-node-id], svg [data-edge-from], svg [data-frame-id], svg [data-frame-title] { transition: none; }
 }

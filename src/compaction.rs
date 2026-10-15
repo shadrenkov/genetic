@@ -50,7 +50,7 @@ fn frames_for(
     sizes: &RailSizes,
     pad_step_pixels: f64,
 ) -> Vec<FrameRect> {
-    let rects = crate::flows::container_rects(graph, genes);
+    let rects = sizes.container_rects(graph, genes);
     let offsets = sizes.frame_offsets(graph, &rects, Some(pad_step_pixels));
     rects
         .iter()

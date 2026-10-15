@@ -103,10 +103,26 @@ pub struct DiagramGraph {
     /// Temporary fan candidates: relations of one node in one direction outside fans whose other ends may stand
     /// as a block. Only the initial placement uses them; routing and score do not see them.
     pub free_fans: Vec<Fan>,
+    /// Nodes of the spec. The nodes after them are covered cells: a node that is `k` cells tall is followed by
+    /// `k − 1` of them, standing right under it one by one. A covered cell has the container of its node and no
+    /// relations; the layout keeps it under its node as a rigid group, so no other node takes the cell. Only the
+    /// search sees covered cells: the grid, the routes and the picture work with the nodes of the spec.
+    pub real_nodes: usize,
+    /// Covered cells of each node of the spec, as node indexes: empty for a node of one cell.
+    covered: Vec<std::ops::Range<usize>>,
+    /// Rigid groups of the strict flows: the first ones of `rigid_groups`. The rest hold a tall node each.
+    pub strict_groups: usize,
 }
 
 impl DiagramGraph {
+    /// The graph of a spec where every node takes one cell.
+    #[cfg(test)]
     pub fn from_spec(spec: &DiagramSpec) -> Result<DiagramGraph, String> {
+        DiagramGraph::with_spans(spec, &[])
+    }
+
+    /// The graph of a spec whose nodes take `spans` cells of height each, in spec order; a missing span is 1.
+    pub fn with_spans(spec: &DiagramSpec, spans: &[i32]) -> Result<DiagramGraph, String> {
         let node_index: HashMap<&str, usize> = spec
             .nodes
             .iter()
@@ -157,6 +173,17 @@ impl DiagramGraph {
                 container_chain: Vec::new(),
             })
             .collect();
+        // Covered cells follow the nodes of the spec: each is a node with the name and the container of its owner.
+        let real_nodes = nodes.len();
+        let mut covered = Vec::with_capacity(real_nodes);
+        for owner in 0..real_nodes {
+            let first = nodes.len();
+            for _ in 1..spans.get(owner).copied().unwrap_or(1) {
+                nodes.push(nodes[owner].clone());
+            }
+            covered.push(first..nodes.len());
+        }
+        let tall = |node: usize| covered.get(node).is_some_and(|cells| !cells.is_empty());
         for (index, node) in nodes.iter().enumerate() {
             if let Some(container) = node.container {
                 containers[container].direct_nodes.push(index);
@@ -229,9 +256,20 @@ impl DiagramGraph {
             .iter()
             .map(|edge| (edge.source, edge.target))
             .collect();
-        let flow_layer = fill_layers_outside_flow(node_count, &all_edge_ends, dag_layer, in_flow);
+        let mut flow_layer = fill_layers_outside_flow(node_count, &all_edge_ends, dag_layer, in_flow);
+        for (owner, cells) in covered.iter().enumerate() {
+            for cell in cells.clone() {
+                flow_layer[cell] = flow_layer[owner];
+            }
+        }
 
         let mut fans = build_fans(spec, &nodes, &mut edges)?;
+        // A fan block stands in neighbouring cells of one line: a fan with a tall target is never a block.
+        for fan in &mut fans {
+            if fan.members.iter().any(|&member| tall(member)) {
+                fan.blockable = false;
+            }
+        }
         // A strict flow outranks a fan: a fan with a target in a rigid group is never a block.
         let strict_items: HashSet<&str> = spec
             .flows
@@ -246,7 +284,8 @@ impl DiagramGraph {
                 }
             }
         }
-        let free_fans = free_fans(&nodes, &edges, &outgoing_edges, &incoming_edges, &fans);
+        let mut free_fans = free_fans(&nodes, &edges, &outgoing_edges, &incoming_edges, &fans);
+        free_fans.retain(|fan| !fan.members.iter().any(|&member| tall(member)));
         let mut group_of_fan: HashMap<usize, u32> = HashMap::new();
         let mut group_count = 0;
         for edge in &mut edges {
@@ -266,16 +305,37 @@ impl DiagramGraph {
             component_sizes[component] += 1;
         }
         let mut rigid_of_node = vec![None; node_count];
-        let rigid_groups: Vec<crate::flows::RigidGroup> = crate::flows::unfold_strict(&spec.flows)?
+        let mut rigid_groups: Vec<crate::flows::RigidGroup> = crate::flows::unfold_strict(&spec.flows)?
             .into_iter()
             .enumerate()
             .map(|(index, group)| {
-                let group_nodes: Vec<usize> =
+                let mut group_nodes: Vec<usize> =
                     group.cells.iter().map(|(item, _, _)| node_index[item.as_str()]).collect();
+                let mut cells: Vec<(i32, i32)> = group.cells.iter().map(|&(_, row, column)| (row, column)).collect();
+                if group_nodes.iter().any(|&node| tall(node)) {
+                    // A row of the group is as high as its tallest node: the rows below step down past it, and
+                    // every tall node takes its covered cells along.
+                    let rows = cells.iter().map(|cell| cell.0).max().unwrap_or(0) + 1;
+                    let mut top = vec![0; rows as usize + 1];
+                    for row in 0..rows {
+                        let height = (0..cells.len())
+                            .filter(|&place| cells[place].0 == row)
+                            .map(|place| covered[group_nodes[place]].len() as i32 + 1)
+                            .max()
+                            .unwrap_or(1);
+                        top[row as usize + 1] = top[row as usize] + height;
+                    }
+                    for place in 0..cells.len() {
+                        cells[place].0 = top[cells[place].0 as usize];
+                        for (below, cell) in covered[group_nodes[place]].clone().enumerate() {
+                            group_nodes.push(cell);
+                            cells.push((cells[place].0 + below as i32 + 1, cells[place].1));
+                        }
+                    }
+                }
                 for &node in &group_nodes {
                     rigid_of_node[node] = Some(index);
                 }
-                let cells: Vec<(i32, i32)> = group.cells.iter().map(|&(_, row, column)| (row, column)).collect();
                 crate::flows::RigidGroup {
                     height: cells.iter().map(|cell| cell.0).max().unwrap_or(0) + 1,
                     width: cells.iter().map(|cell| cell.1).max().unwrap_or(0) + 1,
@@ -284,6 +344,23 @@ impl DiagramGraph {
                 }
             })
             .collect();
+        // A tall node outside the strict flows is a rigid column of its own: the node and its covered cells.
+        let strict_groups = rigid_groups.len();
+        for (owner, cells) in covered.iter().enumerate() {
+            if cells.is_empty() || rigid_of_node[owner].is_some() {
+                continue;
+            }
+            let group_nodes: Vec<usize> = std::iter::once(owner).chain(cells.clone()).collect();
+            for &node in &group_nodes {
+                rigid_of_node[node] = Some(rigid_groups.len());
+            }
+            rigid_groups.push(crate::flows::RigidGroup {
+                cells: (0..group_nodes.len() as i32).map(|row| (row, 0)).collect(),
+                height: group_nodes.len() as i32,
+                width: 1,
+                nodes: group_nodes,
+            });
+        }
         let flows: Vec<crate::flows::Flow> = spec
             .flows
             .iter()
@@ -365,7 +442,81 @@ impl DiagramGraph {
             flow_layer,
             has_primary_edges,
             free_fans,
+            real_nodes,
+            covered,
+            strict_groups,
         })
+    }
+
+    /// Covered cells of a node, as node indexes, from the one right under it down: empty for a node of one cell
+    /// and for a covered cell.
+    pub fn covered_cells(&self, node: usize) -> std::ops::Range<usize> {
+        self.covered.get(node).cloned().unwrap_or(0..0)
+    }
+
+    /// Cells of height a node takes; a covered cell is one cell.
+    pub fn span_of(&self, node: usize) -> i32 {
+        self.covered_cells(node).len() as i32 + 1
+    }
+
+    /// Rows from one node to another by the rows they cover. 0 — the nodes stand level: the middle row of one, the
+    /// row of its side ports, lies among the rows of the other. Otherwise positive — `to` is below `from`, negative
+    /// — above: the rows between the nearest rows of the two, and 1 for nodes that share only rows off their
+    /// middles. For nodes of one cell it is the difference of their rows.
+    pub fn rows_apart(&self, row: &[i32], from: usize, to: usize) -> i32 {
+        let (from_span, to_span) = (self.span_of(from), self.span_of(to));
+        let (from_last, to_last) = (row[from] + from_span - 1, row[to] + to_span - 1);
+        let (from_middle, to_middle) = (row[from] + (from_span - 1) / 2, row[to] + (to_span - 1) / 2);
+        if (row[to]..=to_last).contains(&from_middle) || (row[from]..=from_last).contains(&to_middle) {
+            0
+        } else if row[to] > from_last {
+            row[to] - from_last
+        } else if to_last < row[from] {
+            to_last - row[from]
+        } else {
+            (to_middle - from_middle).signum()
+        }
+    }
+
+    /// The node a covered cell belongs to; a node of the spec is its own.
+    pub fn owner_of(&self, node: usize) -> usize {
+        if node < self.real_nodes {
+            return node;
+        }
+        (0..self.real_nodes).find(|&owner| self.covered[owner].contains(&node)).expect("a covered cell has a node")
+    }
+
+    /// Puts every covered cell under its node. Genes read from a layout file hold the cells of the nodes of the
+    /// spec only: the covered cells are rebuilt here.
+    pub fn restore_covered(&self, genes: &mut crate::genes::Genes) {
+        genes.row.resize(self.nodes.len(), 0);
+        genes.column.resize(self.nodes.len(), 0);
+        for owner in 0..self.real_nodes {
+            for (below, cell) in self.covered[owner].clone().enumerate() {
+                genes.row[cell] = genes.row[owner] + below as i32 + 1;
+                genes.column[cell] = genes.column[owner];
+            }
+        }
+    }
+
+    /// Every placed covered cell stands under its node, one by one.
+    pub fn covered_hold(&self, genes: &crate::genes::Genes, placed: &[bool]) -> bool {
+        (0..self.real_nodes).all(|owner| {
+            self.covered[owner].clone().enumerate().all(|(below, cell)| {
+                !placed[cell]
+                    || (placed[owner]
+                        && genes.row[cell] == genes.row[owner] + below as i32 + 1
+                        && genes.column[cell] == genes.column[owner])
+            })
+        })
+    }
+
+    /// The genes as a layout file keeps them: the cells of the nodes of the spec, without the covered ones.
+    pub fn stored_genes(&self, genes: &crate::genes::Genes) -> crate::genes::Genes {
+        let mut stored = genes.clone();
+        stored.row.truncate(self.real_nodes);
+        stored.column.truncate(self.real_nodes);
+        stored
     }
 
     /// Strict fans of one direction only: the relations that leave one node for two or more items of a strict flow,
@@ -802,6 +953,34 @@ mod tests {
         assert_eq!(component[0], component[1]);
         assert_eq!(component[1], component[2]);
         assert_ne!(component[2], component[3]);
+    }
+
+    /// The direction rule: nodes stand level when the middle row of one lies among the rows of the other, otherwise
+    /// one is above the other; for nodes of one cell it is the difference of their rows.
+    #[test]
+    fn rows_apart_by_the_rows_nodes_cover() {
+        let spec = spec_from_json(
+            r#"{"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"}],
+               "relations":[{"from":"a","to":"b"},{"from":"b","to":"c"}]}"#,
+        );
+        // a covers three rows, b two, c one.
+        let tall = DiagramGraph::with_spans(&spec, &[3, 2, 1]).unwrap();
+        let apart = |rows: [i32; 3], from: usize, to: usize| tall.rows_apart(&rows, from, to);
+        // c beside the top, the middle and the bottom row of a is level with it, in both directions.
+        for row in 0..3 {
+            assert_eq!((apart([0, 5, row], 0, 2), apart([0, 5, row], 2, 0)), (0, 0));
+        }
+        // b under a, c above a: counted between the nearest rows.
+        assert_eq!((apart([0, 3, 9], 0, 1), apart([0, 3, 9], 1, 0)), (1, -1));
+        assert_eq!((apart([2, 9, 0], 0, 2), apart([2, 9, 0], 2, 0)), (-2, 2));
+        // b from row 2 has its middle row beside the last row of a: level. With a from row 2 and b from row 0 they
+        // share row 2 only, off both middles: b is above a.
+        assert_eq!(apart([0, 2, 9], 0, 1), 0);
+        assert_eq!((apart([2, 0, 9], 0, 1), apart([2, 0, 9], 1, 0)), (-1, 1));
+        let plain = DiagramGraph::from_spec(&spec).unwrap();
+        for (from, to) in [(0, 0), (0, 4), (4, 0), (3, 2)] {
+            assert_eq!(plain.rows_apart(&[from, to, 0], 0, 1), to - from);
+        }
     }
 
     #[test]

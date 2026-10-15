@@ -1,0 +1,303 @@
+{
+  "format_version": 1,
+  "engine_version": "0.1.0",
+  "spec_hash": "c864760b0e56",
+  "random_seed": 1,
+  "score": {
+    "total": 183.51333333333335,
+    "parts": {
+      "length": 68.0,
+      "bends": 0.0,
+      "labels": 37.800000000000004,
+      "containerEmpty": 16.0,
+      "area": 16.71333333333333,
+      "rows": 45.0
+    }
+  },
+  "stats": {
+    "evaluations": 40805,
+    "generations": 34,
+    "milliseconds": 5052,
+    "cpu_milliseconds": 14773,
+    "threads": 4,
+    "stopped_because": "every lineage unchanged for 15 generations"
+  },
+  "genes": {
+    "row": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      0
+    ],
+    "column": [
+      0,
+      0,
+      1,
+      2,
+      3,
+      3,
+      2,
+      2
+    ],
+    "extra_column_rails": [],
+    "extra_row_rails": [],
+    "routing_order": "primary-first",
+    "routing_seed": 2824162055,
+    "avoided_sides": {},
+    "split_fans": []
+  },
+  "routing": {
+    "grid_width": 114,
+    "grid_height": 36,
+    "column_starts": [
+      2,
+      29,
+      60,
+      88
+    ],
+    "row_starts": [
+      5,
+      15,
+      25
+    ],
+    "routes": [
+      {
+        "edge": "r0",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "points": [
+          [
+            12,
+            11
+          ],
+          [
+            12,
+            15
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            22,
+            18
+          ],
+          [
+            29,
+            18
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            49,
+            18
+          ],
+          [
+            60,
+            18
+          ]
+        ]
+      },
+      {
+        "edge": "r3",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            80,
+            18
+          ],
+          [
+            88,
+            18
+          ]
+        ]
+      },
+      {
+        "edge": "r4",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "points": [
+          [
+            98,
+            21
+          ],
+          [
+            98,
+            25
+          ]
+        ]
+      },
+      {
+        "edge": "r5",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "points": [
+          [
+            70,
+            21
+          ],
+          [
+            70,
+            25
+          ]
+        ]
+      },
+      {
+        "edge": "r6",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "points": [
+          [
+            70,
+            11
+          ],
+          [
+            70,
+            15
+          ]
+        ]
+      }
+    ],
+    "hub_paths": [
+      {
+        "edge": "r0",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "steps": [
+          [
+            19,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            29,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            31,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r3",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r4",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "steps": [
+          [
+            43,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r5",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "steps": [
+          [
+            41,
+            1
+          ]
+        ]
+      },
+      {
+        "edge": "r6",
+        "source_side": 1,
+        "source_offset": 10,
+        "target_side": 3,
+        "target_offset": 10,
+        "steps": [
+          [
+            23,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "nodes": [
+      "captain",
+      "ship",
+      "relay",
+      "control",
+      "crane",
+      "droid",
+      "ledger",
+      "board"
+    ],
+    "edges": [
+      "captain>ship#1",
+      "ship>relay#1",
+      "relay>control#1",
+      "control>crane#1",
+      "crane>droid#1",
+      "control>ledger#1",
+      "board>control#1"
+    ]
+  }
+}

@@ -413,7 +413,8 @@ fn evaluate_once<'a>(
         sizes.node_width,
         sizes.node_height,
         sizes.min_run,
-        (0..graph.nodes.len()).map(|node| (genes.column[node] as usize, genes.row[node] as usize)),
+        (0..graph.real_nodes)
+            .map(|node| (genes.column[node] as usize, genes.row[node] as usize, sizes.span_of(node) as usize)),
     );
     let mut usage = HubUsage::new(&hubs);
     let tries = settings.routing.hub_paths;

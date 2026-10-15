@@ -218,6 +218,19 @@ pub fn finish_score(
         .defects
         .splice(label_defects_at..label_defects_at, label_score.defects);
     score.total = score.parts.iter().map(|(_, value)| value).sum();
+    // A covered cell is its node: a defect names a tall node once, whatever cells of it are at fault.
+    if graph.real_nodes < graph.nodes.len() {
+        for defect in &mut score.defects {
+            let mut owners: Vec<usize> = Vec::with_capacity(defect.nodes.len());
+            for &node in &defect.nodes {
+                let owner = graph.owner_of(node);
+                if !owners.contains(&owner) {
+                    owners.push(owner);
+                }
+            }
+            defect.nodes = owners;
+        }
+    }
     score
         .defects
         .sort_by(|first, second| second.penalty.total_cmp(&first.penalty));
@@ -503,10 +516,24 @@ pub fn score_routing(
     if costs.corridor_rails > 0.0 {
         for vertical in [true, false] {
             // Bands of the node columns (rows): a line between two bands runs in a corridor.
+            // A tall node gives the band of every row it covers: the corridors between them stay corridors.
             let mut bands: Vec<(f64, f64)> = grid
                 .node_boxes
                 .iter()
-                .map(|node| if vertical { (node.x0, node.x1) } else { (node.y0, node.y1) })
+                .flat_map(|node| {
+                    let (first, last) = match vertical {
+                        true => (0, 0),
+                        false => (grid.row_of(node.y0 as i32), grid.row_of(node.y1 as i32)),
+                    };
+                    (first..=last).map(move |covered| match (vertical, first == last) {
+                        (true, _) => (node.x0, node.x1),
+                        (false, true) => (node.y0, node.y1),
+                        (false, false) => {
+                            let top = grid.row_starts[covered] as f64;
+                            (top, top + node.y1 - grid.row_starts[last] as f64)
+                        }
+                    })
+                })
                 .collect();
             bands.sort_by(|a, b| a.0.total_cmp(&b.0));
             bands.dedup();
@@ -600,7 +627,9 @@ pub fn score_routing(
             1.0
         };
         let column_delta = column[edge.target] - column[edge.source];
-        let row_delta = row[edge.target] - row[edge.source];
+        // Above and below are read by the rows the nodes cover: nodes stand level when the middle row of one lies
+        // among the rows of the other, so a node beside any row of a tall one is level with it.
+        let row_delta = graph.rows_apart(row, edge.source, edge.target);
         // Blocks follow the flow to the right, then down. A target to the left costs reverse; above in the same column —
         // upward; right and above — rising. A main relation also pays same_column for a target below in the same column
         // and falling for a target right and below: straight to the right reads best. A secondary relation going down
@@ -645,12 +674,11 @@ pub fn score_routing(
                 let before = route.points[route.points.len() - 2];
                 (last.0 - before.0, last.1 - before.1)
             }
-            None => (column_delta, row[edge.target] - row[edge.source]),
+            None => (column_delta, row_delta),
         };
         // The arrow costs only when it disagrees with where the target stands: a target to the right expects an arrow to
         // the right, below — down, right and below — either. A target left or above already pays the direction costs
         // for going there, so its arrow pointing there is free; entering it from the far side still costs.
-        let row_delta = row[edge.target] - row[edge.source];
         let expected = (arrow_x > 0 && column_delta > 0)
             || (arrow_y > 0 && row_delta > 0)
             || (arrow_x < 0 && column_delta < 0)
@@ -761,7 +789,16 @@ pub fn score_routing(
         let row_span = rows.iter().max().unwrap() - rows.iter().min().unwrap();
         let column_span = columns.iter().max().unwrap() - columns.iter().min().unwrap();
         let misalignment = row_span.min(column_span);
-        let holes = (row_span.max(column_span) + 1 - fan.members.len() as i32).max(0);
+        // Down a column a member fills every row it covers: the cells under a tall member are not holes.
+        let last_row = |node: usize| row[node] + graph.span_of(node) - 1;
+        let holes = if row_span > column_span {
+            let bottom = fan.members.iter().map(|&member| last_row(member)).max().unwrap();
+            let cells: i32 = fan.members.iter().map(|&member| graph.span_of(member)).sum();
+            bottom - rows.iter().min().unwrap() + 1 - cells
+        } else {
+            column_span + 1 - fan.members.len() as i32
+        }
+        .max(0);
         let mut penalty = misalignment as f64 * costs.fan_spread + holes as f64 * costs.fan_gap;
         if let Some(segments) = router.routes[fan.edges[0]]
             .as_ref()
@@ -777,14 +814,13 @@ pub fn score_routing(
         // Comb: members in a line, but the shared node stands along the line rather than opposite it.
         if misalignment == 0 && fan.members.len() >= 2 {
             let axis = if row_span == 0 { column } else { row };
-            let values: Vec<i32> = fan.members.iter().map(|&member| axis[member]).collect();
-            let (low, high) = (
-                *values.iter().min().unwrap() as f64,
-                *values.iter().max().unwrap() as f64,
-            );
-            let common = axis[fan.common_node] as f64;
-            let outside = (low - common).max(common - high).max(0.0);
-            let offset = (common - (low + high) / 2.0).abs();
+            // Down a column the line of the members and the shared node run to the last rows they cover.
+            let end = |node: usize| if row_span == 0 { column[node] } else { last_row(node) } as f64;
+            let low = fan.members.iter().map(|&member| axis[member]).min().unwrap() as f64;
+            let high = fan.members.iter().map(|&member| end(member)).fold(f64::MIN, f64::max);
+            let (common, common_end) = (axis[fan.common_node] as f64, end(fan.common_node));
+            let outside = (low - common_end).max(common - high).max(0.0);
+            let offset = ((common + common_end) / 2.0 - (low + high) / 2.0).abs();
             let comb = outside * costs.fan_comb + offset * costs.fan_center;
             if comb > 0.0 {
                 score.add("fanComb", comb);
@@ -805,7 +841,7 @@ pub fn score_routing(
             })
             .collect();
         if sides.len() >= 2 {
-            let facing = fan_facing_side(fan, row, column);
+            let facing = fan_facing_side(graph, fan, row, column);
             let odd = match facing {
                 Some(facing) => sides.iter().filter(|&&side| side != facing).count(),
                 None => {
@@ -838,10 +874,20 @@ pub fn score_routing(
             && let Some(route) = router.routes[fan.edges[0]].as_ref()
             && let Some(share) = length_shares.iter_mut().find(|(group, _)| *group == route.group)
         {
+            // Rows are counted between the nearest rows of the members and of the shared node: the next line after a
+            // tall shared node is the one under its last row.
             let (starts, line, common) = if column_span == 0 {
                 (&grid.column_starts, columns[0], column[fan.common_node])
             } else {
-                (&grid.row_starts, rows[0], row[fan.common_node])
+                let (top, bottom) = (row[fan.common_node], last_row(fan.common_node));
+                let nearest = fan.members.iter().map(|&member| last_row(member)).max().unwrap();
+                if rows[0] > bottom {
+                    (&grid.row_starts, rows[0], bottom)
+                } else if nearest < top {
+                    (&grid.row_starts, nearest, top)
+                } else {
+                    (&grid.row_starts, top, top)
+                }
             };
             let next = common + (line - common).signum();
             let excess_rails = match (starts.get(line as usize), starts.get(next as usize)) {
@@ -954,6 +1000,12 @@ pub fn score_routing(
                 for node in crate::flows::item_nodes(graph, item) {
                     anchored[node] = true;
                 }
+            }
+        }
+        // A cell a tall node covers is a cell of that node: a line it anchors is anchored along its whole height.
+        for node in 0..graph.real_nodes {
+            for cell in graph.covered_cells(node) {
+                anchored[cell] = anchored[node];
             }
         }
         let rects: Vec<_> = (0..graph.containers.len())
@@ -1229,7 +1281,7 @@ pub fn score_routing(
             score.defects.push(Defect::new(
                 DefectKind::ContainerEmpty,
                 size_penalty,
-                (0..graph.nodes.len()).collect(),
+                (0..graph.real_nodes).collect(),
                 Vec::new(),
             ));
         }
@@ -1249,16 +1301,17 @@ pub fn score_routing(
             .sum::<f64>()
             * costs.area;
         let rows_part = if costs.per_row > 0.0 { rows_used as f64 * costs.per_row } else { 0.0 };
+        // The bound counts cells: a tall node takes a cell in every row it covers.
         let lines_bound = lines_lower_bound(graph.nodes.len(), costs);
         score.unattributed = area_bound + lines_bound;
         let penalty = (area - area_bound) + (rows_part + size_penalty - lines_bound) + expansion;
         if penalty > 0.0 {
             let (last_row, last_column) = (*row.iter().max().unwrap(), *column.iter().max().unwrap());
             let (first_row, first_column) = (*row.iter().min().unwrap(), *column.iter().min().unwrap());
-            let nodes = (0..graph.nodes.len())
+            let nodes = (0..graph.real_nodes)
                 .filter(|&node| {
                     row[node] == first_row
-                        || row[node] == last_row
+                        || row[node] + graph.span_of(node) - 1 == last_row
                         || column[node] == first_column
                         || column[node] == last_column
                 })
@@ -1299,15 +1352,17 @@ fn progressive_size_penalty(count: f64, penalty: &SizeCosts) -> f64 {
 
 /// Fan member side facing the shared node: members in a column right of the shared node — left (2),
 /// left of it — right (0); in a row below — top (3), above — bottom (1). Not in a line or not opposite — none.
-pub fn fan_facing_side(fan: &Fan, row: &[i32], column: &[i32]) -> Option<usize> {
+/// A row of members beside the rows a tall shared node covers is not opposite it.
+pub fn fan_facing_side(graph: &DiagramGraph, fan: &Fan, row: &[i32], column: &[i32]) -> Option<usize> {
     let rows: Vec<i32> = fan.members.iter().map(|&member| row[member]).collect();
     let columns: Vec<i32> = fan.members.iter().map(|&member| column[member]).collect();
     let common = fan.common_node;
     if columns.iter().all(|&value| value == columns[0]) && columns[0] != column[common] {
         return Some(if columns[0] > column[common] { 2 } else { 0 });
     }
-    if rows.iter().all(|&value| value == rows[0]) && rows[0] != row[common] {
-        return Some(if rows[0] > row[common] { 3 } else { 1 });
+    let below = graph.rows_apart(row, common, fan.members[0]);
+    if rows.iter().all(|&value| value == rows[0]) && below != 0 {
+        return Some(if below > 0 { 3 } else { 1 });
     }
     None
 }

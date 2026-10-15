@@ -1,0 +1,164 @@
+{
+  "format_version": 1,
+  "engine_version": "0.1.0",
+  "spec_hash": "6c0f6cef42b4",
+  "random_seed": 1,
+  "score": {
+    "total": 81.74,
+    "parts": {
+      "length": 54.0,
+      "bends": 0.0,
+      "labels": 7.3,
+      "area": 5.44,
+      "rows": 15.0
+    }
+  },
+  "stats": {
+    "evaluations": 22397,
+    "generations": 20,
+    "milliseconds": 1524,
+    "cpu_milliseconds": 4637,
+    "threads": 4,
+    "stopped_because": "every lineage unchanged for 15 generations"
+  },
+  "genes": {
+    "row": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "column": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "extra_column_rails": [],
+    "extra_row_rails": [],
+    "routing_order": "degree-first",
+    "routing_seed": 11749833,
+    "avoided_sides": {},
+    "split_fans": []
+  },
+  "routing": {
+    "grid_width": 107,
+    "grid_height": 16,
+    "column_starts": [
+      2,
+      28,
+      58,
+      83
+    ],
+    "row_starts": [
+      5
+    ],
+    "routes": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            20,
+            8
+          ],
+          [
+            28,
+            8
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            46,
+            8
+          ],
+          [
+            58,
+            8
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "points": [
+          [
+            76,
+            8
+          ],
+          [
+            83,
+            8
+          ]
+        ]
+      }
+    ],
+    "hub_paths": [
+      {
+        "edge": "r0",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            11,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r1",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            13,
+            0
+          ]
+        ]
+      },
+      {
+        "edge": "r2",
+        "source_side": 0,
+        "source_offset": 3,
+        "target_side": 2,
+        "target_offset": 3,
+        "steps": [
+          [
+            15,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "nodes": [
+      "web",
+      "gate",
+      "api",
+      "db"
+    ],
+    "edges": [
+      "web>gate#1",
+      "gate>api#1",
+      "api>db#1"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 //! End-to-end diagram path: spec → layout → compaction → geometry → SVG, and its parts for the commands.
+//! A sequence takes a short path of its own: spec → geometry → SVG.
 
 use crate::compaction::compact_layout;
 use crate::evaluation::{EvaluationContext, EvaluationSummary, evaluate};
@@ -66,7 +67,10 @@ pub(crate) fn prepared(
     settings: &Settings,
 ) -> Result<(LoadedSpec, DiagramGraph, RailSizes), String> {
     let loaded = load_spec(spec_file)?;
-    let mut graph = DiagramGraph::from_spec(&loaded.spec)?;
+    loaded.spec.refuse_sequence(spec_file)?;
+    // The texts decide how many cells a node takes; the graph gives the search a cell for each of them.
+    let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
+    let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
     if settings.routing.strict_one_way {
         graph.keep_one_way_strict_fans();
     }
@@ -76,23 +80,62 @@ pub(crate) fn prepared(
     for warning in crate::fans::suppressed_label_warnings(&graph) {
         eprintln!("  warning: {warning}");
     }
-    let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
-    if !sizes.descriptions_too_long.is_empty() {
-        return Err(format!(
-            "description does not fit {} lines of a node {} px wide: {} — shorten the description",
-            crate::text::NODE_DESCRIPTION_MAX_LINES,
-            sizes.node_width_pixels,
-            sizes.descriptions_too_long.join(", ")
-        ));
+    warn_too_long(&sizes, settings);
+    Ok((loaded, graph, sizes))
+}
+
+/// Warnings about the texts that do not fit a node of the widest width, and the advice about long tables.
+fn warn_too_long(sizes: &RailSizes, settings: &Settings) {
+    for (what, nodes, advice) in [
+        ("description is cut", &sizes.too_long.descriptions, "shorten the description or the name"),
+        ("name is cut", &sizes.too_long.names, "shorten the name"),
+        ("technology does not fit", &sizes.too_long.technologies, "shorten the technology"),
+        ("cells of the table are cut", &sizes.too_long.tables, "shorten the cells of the widest column"),
+    ] {
+        if !nodes.is_empty() {
+            eprintln!(
+                "  warning: {what} in a node {} px wide: {} — {advice}",
+                sizes.node_width_pixels,
+                nodes.join(", ")
+            );
+        }
     }
-    if !sizes.nodes_too_long.is_empty() {
+    if !sizes.too_long.long_tables.is_empty() {
         eprintln!(
-            "  labels do not fit a node {} px wide: {} — shorten the label",
-            sizes.node_width_pixels,
-            sizes.nodes_too_long.join(", ")
+            "  advice: a table of more than {} rows makes a tall node: {} — shorten the table",
+            settings.sizes.table_rows_advice,
+            sizes.too_long.long_tables.join(", ")
         );
     }
-    Ok((loaded, graph, sizes))
+}
+
+/// A spec of the kind sequence is drawn at once: its geometry, then the picture. No search, no layout file — `draw`
+/// and `redraw` are one command for it. None — the spec is of another kind and nothing is written.
+pub fn run_sequence(
+    spec_file: &Path,
+    settings: &Settings,
+    outputs: &OutputNames,
+    icons: &IconFolder,
+    source_version: Option<&str>,
+) -> Result<Option<GeometryFile>, String> {
+    let loaded = load_spec(spec_file)?;
+    if !loaded.spec.is_sequence() {
+        return Ok(None);
+    }
+    icons.check_pictures(&loaded.spec)?;
+    let sizes = crate::sequence::sequence_sizes(&loaded.spec, settings);
+    warn_too_long(&sizes, settings);
+    for warning in crate::sequence::activation_warnings(&loaded.spec) {
+        eprintln!("  warning: {warning}");
+    }
+    let mut geometry = crate::sequence::build_sequence(&loaded.spec, &loaded.spec_hash, &sizes, settings)?;
+    for warning in crate::sequence::label_warnings(&geometry, &settings.sequence) {
+        eprintln!("  warning: {warning}");
+    }
+    geometry.source_version = source_version.map(str::to_string);
+    std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
+        .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
+    Ok(Some(geometry))
 }
 
 /// Geometry from genes: evaluation, compaction, pixels.
@@ -162,7 +205,7 @@ fn draw(
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (mut geometry, score) = geometry_of(loaded, graph, sizes, settings, genes, routes_of)?;
     geometry.source_version = source_version.map(str::to_string);
-    std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render))
+    std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
         .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
     Ok((geometry, score))
 }
@@ -217,6 +260,7 @@ fn previous_genes(file: &Path, graph: &DiagramGraph, log: &mut dyn FnMut(&str)) 
 /// from the layout, there is no separate geometry file.
 pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFile), String> {
     let (loaded, graph, sizes) = prepared(request.spec_file, request.settings)?;
+    request.icons.check_pictures(&loaded.spec)?;
     let context = EvaluationContext::new(&graph, &sizes, request.settings);
     let quiet = request.quiet;
     let mut log = |message: &str| {
@@ -240,7 +284,7 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
         random_seed: request.settings.search.random_seed,
         score: score_record(&outcome.best.summary.score),
         stats: Some(outcome.stats.clone()),
-        genes: outcome.best.genes.clone(),
+        genes: graph.stored_genes(&outcome.best.genes),
         routing: Some(outcome.best.summary.routing_record(&graph)),
         ids: Some(previous::layout_ids(&graph, &outcome.best.genes)),
     };
@@ -608,6 +652,8 @@ pub fn apply_try_move(
                 child.column[node] = *column;
                 moved.push(node);
             }
+            // A tall node takes the cells it covers along.
+            graph.restore_covered(&mut child);
             child.normalize();
             child.changed_edges = if *fresh { (0..graph.edges.len()).collect() } else { graph.edges_touching(&moved) };
             child.operation = format!("put {}", cells.iter().map(|(id, row, column)| format!("{id}→{row},{column}")).collect::<Vec<_>>().join(" "));
@@ -647,6 +693,7 @@ pub fn run_try(
     icons: &IconFolder,
 ) -> Result<(GeometryFile, crate::score::Score, String), String> {
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
+    icons.check_pictures(&loaded.spec)?;
     let mut layout: LayoutFile = match layout_file {
         Some(file) => read_json(file)?,
         None => {
@@ -667,6 +714,7 @@ pub fn run_try(
         }
     };
     layout.adopt_recorded_split(&graph);
+    graph.restore_covered(&mut layout.genes);
     for id in split {
         let fan = graph.fans.iter().position(|fan| &fan.id == id).ok_or_else(|| format!("no fan {id}"))?;
         if !layout.genes.split_fans.contains(&fan) {
@@ -703,7 +751,7 @@ pub fn run_try(
         random_seed: settings.search.random_seed,
         score: score_record(&evaluation.score),
         stats: None,
-        genes: child.clone(),
+        genes: graph.stored_genes(&child),
         routing: Some(evaluation.summary().routing_record(&graph)),
         ids: Some(previous::layout_ids(&graph, &child)),
     };
@@ -736,17 +784,28 @@ pub fn run_redraw(
     source_version: Option<&str>,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
+    icons.check_pictures(&loaded.spec)?;
     let mut layout: LayoutFile = read_json(layout_file)?;
     layout.adopt_recorded_split(&graph);
-    if layout.genes.row.len() != graph.nodes.len() {
+    if layout.genes.row.len() != graph.real_nodes {
         return Err(format!(
             "{}: layout belongs to another spec — {} nodes, while the spec has {}",
             layout_file.display(),
             layout.genes.row.len(),
-            graph.nodes.len()
+            graph.real_nodes
         ));
     }
+    graph.restore_covered(&mut layout.genes);
     if layout.spec_hash != loaded.spec_hash {
+        // The layout keeps the cells of the nodes, not the rows they cover: a table edited since may make its node
+        // take other rows, onto a neighbour or out of its place in a flow or a frame.
+        if graph.real_nodes < graph.nodes.len() && !crate::placement::placement_is_valid(&graph, &layout.genes) {
+            return Err(format!(
+                "{}: the layout does not fit the spec — a node with a table takes other rows than the layout has room \
+                 for, or the structure changed; run genetic draw with --previous",
+                layout_file.display()
+            ));
+        }
         eprintln!("  spec changed after layout: geometry is built from the previous genes");
     }
     // Saved hub paths are used while valid on the genes' grid; the rest are searched anew.

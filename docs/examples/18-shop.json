@@ -1,15 +1,18 @@
 {
   "title": "Starport cargo exchange",
+  "style": { "signal_animation": "on" },
   "nodes": [
     {
       "id": "customer",
       "name": "Captain",
       "description": "books freight from the bridge and tracks it on a wrist comm",
       "type": "person",
-      "technology": "Browser, iOS, Android"
+      "technology": "Browser, iOS, Android",
+      "picture": "captain"
     },
     {
       "id": "web",
+      "picture": "cargo-exchange",
       "name": "Cargo exchange",
       "description": "cargo listings, hold booking and checkout rendered on the server",
       "technology": "React, Next.js",
@@ -18,6 +21,7 @@
     },
     {
       "id": "gw",
+      "picture": "customs-gate",
       "name": "Customs gate",
       "description": "checks pilot licences, limits request rates and routes calls",
       "technology": "APISIX",
@@ -30,10 +34,12 @@
       "description": "creates bookings, reserves hold space and takes credits",
       "technology": "Go",
       "type": "backend",
-      "icon": "go"
+      "icon": "go",
+      "picture": "freighter"
     },
     {
       "id": "catalog",
+      "picture": "cargo-catalogue",
       "name": "Cargo catalogue",
       "description": "goods, prices and availability for the exchange",
       "technology": "Python, FastAPI",
@@ -46,10 +52,12 @@
       "technology": "PostgreSQL",
       "type": "database",
       "icon": "postgresql",
+      "picture": "ledger",
       "description": "bookings, captains, payments and launch status"
     },
     {
       "id": "cache",
+      "picture": "catalogue-cache",
       "name": "Catalogue cache",
       "technology": "Redis",
       "type": "database",
@@ -62,10 +70,12 @@
       "technology": "Kafka",
       "type": "messagebus",
       "icon": "apache-kafka",
+      "picture": "relay-dish",
       "description": "booked, paid, launched and cancelled freight events"
     },
     {
       "id": "mail",
+      "picture": "captains-mail",
       "name": "Captain's mail",
       "description": "booking confirmations by subspace mail and wrist comm",
       "type": "backend",
@@ -73,6 +83,7 @@
     },
     {
       "id": "bi",
+      "picture": "trade-stats",
       "name": "Trade stats",
       "description": "trade and route dashboards for the port master",
       "technology": "ClickHouse",
@@ -81,6 +92,7 @@
     },
     {
       "id": "pay",
+      "picture": "credit-union",
       "name": "Galactic Credit Union",
       "description": "credits, wallets, refunds and chargebacks",
       "type": "external",
@@ -130,13 +142,17 @@
       "from": "customer",
       "to": "web",
       "label": "1. browses the cargo and books freight",
+      "signal": "request",
+      "reply": "pages",
       "role": "main",
-      "technology": "HTTPS"
+      "technology": "HTTPS",
+      "hint": "The captain opens the exchange from the bridge console or a wrist comm. Every page is <b>rendered on the server</b>, so a weak link in deep space still shows the listing.\n\nA booking starts here: the captain picks a cargo, a dock and a launch window and <b>confirms the hold</b>."
     },
     {
       "from": "web",
       "to": "gw",
       "label": "2. calls the port API with the pilot licence",
+      "signal": "API call",
       "technology": "HTTPS, JSON",
       "role": "main"
     },
@@ -144,6 +160,7 @@
       "from": "gw",
       "to": "orders",
       "label": "3. forwards the booking",
+      "signal": "booking",
       "role": "main",
       "technology": "gRPC"
     },
@@ -151,18 +168,23 @@
       "from": "gw",
       "to": "catalog",
       "label": "loads goods and prices for pages",
-      "technology": "gRPC"
+      "signal": "query",
+      "reply": "prices",
+      "technology": "gRPC",
+      "hint": "The gate asks the catalogue for the goods of one listing page and gets back cards with <b>current prices</b> and free hold space.\n\nThe call is <b>read-only</b> and safe to repeat: the gate retries it once after a timeout of 300 ms.\n\nA page whose prices are older than a minute is marked <b>stale</b> for the captain."
     },
     {
       "from": "catalog",
       "to": "cache",
       "label": "reads cargo cards and refreshes stale ones",
+      "reply": "",
       "technology": "RESP"
     },
     {
       "from": "orders",
       "to": "db",
       "label": "4. stores the booking and its cargo",
+      "signal": ["booking", "manifest", "cargo list"],
       "technology": "SQL",
       "role": "main"
     },
@@ -170,12 +192,16 @@
       "from": "orders",
       "to": "pay",
       "label": "charges credits and handles refunds",
-      "technology": "REST"
+      "signal": ["charge", "refund", "hold"],
+      "reply": ["receipt", "declined"],
+      "technology": "REST",
+      "hint": "Credits are <b>held</b> when the booking is made and <b>charged</b> when the freight launches. A cancelled booking releases the hold; a launched one that fails is refunded.\n\nThe union answers with a receipt or a refusal. A <b>declined</b> charge cancels the booking and frees the hold space."
     },
     {
       "from": "orders",
       "to": "bus",
       "label": "5. announces freight booked",
+      "signal": "event",
       "role": "main",
       "technology": "Kafka protocol"
     },
@@ -183,7 +209,8 @@
       "from": "bus",
       "to": "mail",
       "label": "sends the confirmation to the captain",
-      "technology": "consumer group"
+      "technology": "consumer group",
+      "hint": "The mail service reads freight events as one <b>consumer group</b>: each event is handled once, whichever copy of the service takes it.\n\nFor <b>freight booked</b> it writes a confirmation and sends it by subspace mail and to the wrist comm. A failed send is retried from the <b>same offset</b>."
     },
     {
       "from": "bus",

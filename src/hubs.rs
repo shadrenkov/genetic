@@ -1,6 +1,6 @@
 //! Hub graph over the rail grid. Vertical bands V0 … V2k: an even band is the corridor before a column, an odd
 //! one is the column interior; horizontal bands H0 … H2m likewise for rows. Hub (i, j) is the crossing of Vi and Hj;
-//! it is missing only inside a node. An edge is a step between neighbouring hubs along one band. Edge capacity is
+//! it is missing only inside a node — in its cells and in the corridors between the rows it covers. An edge is a step between neighbouring hubs along one band. Edge capacity is
 //! the band rails that span the whole stretch, minus a reserve for turning. Details —
 //! docs/algorithm.md.
 
@@ -27,8 +27,10 @@ pub struct HubGraph {
     pub exists: Vec<bool>,
     /// Capacity of a step from a hub in a direction: index hub × 4 + direction.
     pub capacity: Vec<u16>,
-    /// Node cell → hub (i, j) of its interior.
+    /// Node → hub (i, j) of the interior of its top cell.
     pub node_cells: Vec<(usize, usize)>,
+    /// Node → hubs on its sides: right, bottom, left, top.
+    side_hubs: Vec<[usize; 4]>,
     centers: Vec<(i32, i32)>,
 }
 
@@ -38,17 +40,29 @@ impl HubGraph {
         node_width: i32,
         node_height: i32,
         min_run: i32,
-        cells: impl Iterator<Item = (usize, usize)>,
+        cells: impl Iterator<Item = (usize, usize, usize)>,
     ) -> HubGraph {
         let vertical = lanes(&grid.column_starts, node_width, grid.width as i32);
         let horizontal = lanes(&grid.row_starts, node_height, grid.height as i32);
         let (width, height) = (vertical.len(), horizontal.len());
         let mut exists = vec![true; width * height];
-        let node_cells: Vec<(usize, usize)> = cells
-            .map(|(column, row)| (2 * column + 1, 2 * row + 1))
-            .collect();
-        for &(i, j) in &node_cells {
-            exists[i + j * width] = false;
+        // A node of `span` rows takes the hubs of its cells and of the corridors between them. Its left and right
+        // side hubs stand beside the middle covered row, the upper of two; the bottom one under the last row.
+        let mut node_cells = Vec::new();
+        let mut side_hubs = Vec::new();
+        for (column, row, span) in cells {
+            let (i, top) = (2 * column + 1, 2 * row + 1);
+            let (middle, bottom) = (top + (span - 1) / 2 * 2, top + (span - 1) * 2);
+            for j in top..=bottom {
+                exists[i + j * width] = false;
+            }
+            node_cells.push((i, top));
+            side_hubs.push([
+                i + 1 + middle * width,
+                i + (bottom + 1) * width,
+                i - 1 + middle * width,
+                i + (top - 1) * width,
+            ]);
         }
         let mut graph = HubGraph {
             vertical,
@@ -56,6 +70,7 @@ impl HubGraph {
             exists,
             capacity: vec![0; width * height * 4],
             node_cells,
+            side_hubs,
             centers: Vec::new(),
         };
         graph.centers = (0..width * height)
@@ -115,12 +130,7 @@ impl HubGraph {
 
     /// Hub on a node side: side 0 is right, 1 bottom, 2 left, 3 top.
     pub fn side_hub(&self, node: usize, side: usize) -> usize {
-        let (i, j) = self.node_cells[node];
-        let (i, j) = (
-            (i as i32 + STEP_X[side]) as usize,
-            (j as i32 + STEP_Y[side]) as usize,
-        );
-        i + j * self.width()
+        self.side_hubs[node][side]
     }
 
     /// Band that a step in a direction from a hub runs along: vertical for steps down and up.

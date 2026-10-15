@@ -18,6 +18,7 @@ pub struct Settings {
     pub sizes: SizeSettings,
     pub compaction: CompactionSettings,
     pub render: RenderSettings,
+    pub sequence: SequenceSettings,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -285,6 +286,10 @@ pub struct SizeSettings {
     pub node_height_pixels: f64,
     pub node_width_min_pixels: f64,
     pub node_width_max_pixels: f64,
+    /// The widest common width of a diagram in which a node has a table.
+    pub node_width_max_table_pixels: f64,
+    /// A table of more rows gets the advice to shorten it.
+    pub table_rows_advice: usize,
     pub column_gap_rails: i32,
     pub row_gap_rails: i32,
     pub margin_rails: i32,
@@ -296,7 +301,7 @@ pub struct SizeSettings {
     pub frame_pad_step_pixels: f64,
     pub frame_pad_variants_pixels: Vec<f64>,
     pub label_clearance_pixels: f64,
-    /// A circle around a leading step number `N. ` of a relation label; the label plate grows to hold it.
+    /// A leading step number `N. ` of a relation label is drawn as the number on a small filled plate; false — as plain text.
     pub step_badges: bool,
 }
 
@@ -318,10 +323,87 @@ pub struct RenderSettings {
     pub label_background: LabelBackground,
     pub label_overlap_margin_pixels: f64,
     pub container_fill_opacity: f64,
+    pub node_corner_pixels: f64,
+    pub signals: bool,
+    pub signal_spacing_pixels: f64,
+    pub signal_pause_pixels: f64,
+    pub signal_fan_thinning: f64,
+    pub signal_speed_pixels_per_second: f64,
     /// Node types by the spec's `type`: legend order, label, icon, theme colours. They are read by
     /// the engine folder (`home.rs`) from `node.types.toml`, not by this file.
     #[serde(default)]
     pub node_types: BTreeMap<String, NodeTypeStyle>,
+}
+
+/// The keys of `[sequence]`: the sizes of a sequence in pixels — the row of nodes, the steps under it, the loops,
+/// the blocks —, the look of its steps and trunks, its activations and its signals.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SequenceSettings {
+    pub node_width_min_pixels: f64,
+    pub node_name_lines: usize,
+    pub node_name_font_min_pixels: f64,
+    pub node_gap_pixels: f64,
+    pub row_bottom_pixels: f64,
+    pub step_rise: bool,
+    pub step_notch_pixels: f64,
+    pub step_top_pixels: f64,
+    pub label_font_pixels: f64,
+    pub hint_font_pixels: f64,
+    pub label_gap_pixels: f64,
+    pub label_inset_pixels: f64,
+    pub loop_width_pixels: f64,
+    pub loop_height_pixels: f64,
+    pub loop_label_gap_pixels: f64,
+    pub loop_last_room_pixels: f64,
+    pub reply_word_room_pixels: f64,
+    pub loop_hint_room_pixels: f64,
+    pub trunk_tail_pixels: f64,
+    pub block_top_pixels: f64,
+    pub block_title_pixels: f64,
+    pub block_bottom_pixels: f64,
+    pub block_side_pixels: f64,
+    pub block_inset_pixels: f64,
+    pub step_color: StepColor,
+    pub step_width_pixels: f64,
+    pub trunk_opacity: f64,
+    pub trunk_width_pixels: f64,
+    pub trunk_dashed_opacity: f64,
+    pub trunk_line: TrunkLine,
+    pub activation_width_pixels: f64,
+    pub activation_margin_pixels: f64,
+    pub activation_stub_pixels: f64,
+    pub signal_round: bool,
+    pub signal_slot_seconds: f64,
+    pub signal_fastest_pixels_per_second: f64,
+    pub signal_round_pause_seconds: f64,
+    pub signal_interval_seconds: f64,
+    pub hover_round: bool,
+    pub hover_slot_seconds: f64,
+    pub hover_fastest_pixels_per_second: f64,
+}
+
+/// The line of the trunks of a sequence.
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TrunkLine {
+    /// Dashed in a picture that draws activations, solid in one that does not.
+    Auto,
+    Solid,
+    Dashed,
+    Dotted,
+}
+
+/// The colour of the steps of a sequence.
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum StepColor {
+    /// The colour of relations of every diagram.
+    Neutral,
+    /// The line colour of the type of the node the step leaves.
+    Source,
+    /// The colour of the primary text.
+    Text,
 }
 
 /// Background plate under frame titles and relation labels.

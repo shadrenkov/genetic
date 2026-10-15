@@ -1,5 +1,6 @@
 //! Genetic — architecture diagram engine: genetic layout search on a rail grid, geometry and SVG.
 //!
+//! A spec of the kind sequence skips the search: spec (spec) → geometry (sequence) → SVG (svg).
 //! Stages: spec (spec) → graph (graph) → layout search (evolution: placement, mutations, workers;
 //! each candidate is evaluated in evaluation: grid, router, labels, score) → compaction (compaction) →
 //! pixel geometry (geometry) → SVG (svg, icons). File formats — files. Node types, their icons and brands
@@ -15,10 +16,12 @@ mod evolution;
 mod fans;
 mod files;
 mod flows;
+mod fonts;
 mod genes;
 mod geometry;
 mod graph;
 mod grid;
+mod hints;
 mod home;
 mod hub_paths;
 mod hubs;
@@ -32,6 +35,7 @@ mod rails;
 mod random;
 mod router;
 mod score;
+mod sequence;
 mod settings;
 mod sizes;
 mod spec;
@@ -61,6 +65,7 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Draws a diagram from a spec: searches for a layout, writes <name>-layout.json and <name>.svg.
+    /// A sequence is drawn at once: <name>.svg alone, the search options are ignored.
     Draw {
         /// Spec file.
         spec: PathBuf,
@@ -79,11 +84,12 @@ enum Command {
         previous: Option<PathBuf>,
     },
     /// Draws the diagram again from a saved layout, no search: after editing texts, links, types or icons.
+    /// A sequence has no layout: it is drawn anew from the spec.
     Redraw {
         spec: PathBuf,
-        /// Layout file <name>-layout.json.
+        /// Layout file <name>-layout.json. A sequence takes none.
         #[arg(long)]
-        layout: PathBuf,
+        layout: Option<PathBuf>,
         /// Write the exact score here: total and terms, for scripts that compare layouts.
         #[arg(long)]
         json: Option<PathBuf>,
@@ -254,11 +260,15 @@ fn run(cli: Cli) -> Result<(), String> {
             if let Some(trace) = &trace {
                 prepare_output(Some(trace))?;
             }
+            let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
+            if draw_sequence(&spec, &settings, &outputs, &home, &common)? {
+                return Ok(());
+            }
             let request = LayoutRequest {
                 spec_file: &spec,
                 settings: &settings,
-                outputs: OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref()),
-                icons: home.brands(),
+                outputs,
+                icons: home.brands(&spec),
                 quiet,
                 source_version: common.source_version.as_deref(),
                 trace_folder: trace.as_deref(),
@@ -298,12 +308,16 @@ fn run(cli: Cli) -> Result<(), String> {
             let (settings, home) = common.load()?;
             prepare_output(common.out.as_deref())?;
             let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
+            if draw_sequence(&spec, &settings, &outputs, &home, &common)? {
+                return Ok(());
+            }
+            let layout = layout.ok_or("redraw: --layout <name>-layout.json is required")?;
             let (_, score) = run_redraw(
                 &spec,
                 &layout,
                 &settings,
                 &outputs,
-                &home.brands(),
+                &home.brands(&spec),
                 common.source_version.as_deref(),
             )?;
             println!("{} → {}", layout.display(), outputs.svg.display());
@@ -351,7 +365,7 @@ fn run(cli: Cli) -> Result<(), String> {
                     fresh,
                 ),
             };
-            let (_, score, operation) = pipeline::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &home.brands())?;
+            let (_, score, operation) = pipeline::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &home.brands(&spec))?;
             println!("{operation} → {}", outputs.svg.display());
             println!("  score {}", score.summary());
             Ok(())
@@ -421,6 +435,24 @@ fn run(cli: Cli) -> Result<(), String> {
             Ok(())
         }
     }
+}
+
+/// Draws a spec of the kind sequence and says so; false — the spec is of another kind and nothing is done.
+fn draw_sequence(
+    spec: &Path,
+    settings: &Settings,
+    outputs: &pipeline::OutputNames,
+    home: &Home,
+    common: &CommonOptions,
+) -> Result<bool, String> {
+    let icons = home.brands(spec);
+    let Some(geometry) = pipeline::run_sequence(spec, settings, outputs, &icons, common.source_version.as_deref())?
+    else {
+        return Ok(false);
+    };
+    println!("{} → {}", spec.display(), outputs.svg.display());
+    println!("  sequence: {} nodes, {} steps, no search", geometry.nodes.len(), geometry.edges.len());
+    Ok(true)
 }
 
 fn prepare_output(folder: Option<&Path>) -> Result<(), String> {

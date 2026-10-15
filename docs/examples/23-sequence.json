@@ -1,0 +1,155 @@
+{
+  "title": "Sequence: a crate leaves the star port",
+  "kind": "sequence",
+  "style": { "signal_animation": "on" },
+  "nodes": [
+    {
+      "id": "captain",
+      "name": "Captain",
+      "description": "books freight from the bridge",
+      "type": "person"
+    },
+    {
+      "id": "exchange",
+      "name": "Cargo exchange",
+      "description": "listings, hold booking and checkout",
+      "technology": "React, Next.js",
+      "type": "frontend",
+      "picture": "cargo-exchange"
+    },
+    {
+      "id": "gate",
+      "name": "Customs gate",
+      "description": "checks pilot licences and routes calls",
+      "technology": "APISIX",
+      "type": "security",
+      "href": "https://example.com/docs/customs-gate"
+    },
+    {
+      "id": "orders",
+      "name": "Freight orders",
+      "description": "creates bookings and reserves hold space",
+      "technology": "Go",
+      "type": "backend"
+    },
+    {
+      "id": "ledger",
+      "name": "Freight ledger",
+      "description": "bookings, payments and launch status",
+      "technology": "PostgreSQL",
+      "type": "database"
+    },
+    {
+      "id": "dock",
+      "name": "Launch dock",
+      "description": "loads the hold and clears the pad",
+      "type": "external"
+    }
+  ],
+  "containers": [
+    { "id": "freight", "label": "Freight service", "contains": ["orders", "ledger"] },
+    { "id": "space", "label": "alt: hold space", "type": "condition", "contains": ["free", "full"] },
+    { "id": "free", "label": "space is free", "type": "condition", "contains": ["number", "pad", "crates", "window", "confirmed"] },
+    { "id": "crates", "label": "loop: every crate", "type": "loop", "contains": ["weigh"] },
+    { "id": "full", "label": "the hold is full", "type": "exception", "contains": ["no-space", "refused"] },
+    { "id": "launch", "label": "opt: the pad is clear", "contains": ["go"] }
+  ],
+  "relations": [
+    {
+      "from": "captain",
+      "to": "exchange",
+      "label": "1. picks a crate and a route",
+      "signal": "crate"
+    },
+    {
+      "from": "exchange",
+      "to": "gate",
+      "label": "sends the booking with the pilot licence and the manifest of the hold",
+      "technology": "HTTPS",
+      "signal": ["booking", "manifest"]
+    },
+    {
+      "from": "gate",
+      "to": "gate",
+      "label": "checks the licence and the request rate",
+      "hint": "The gate counts the calls of every pilot.\n\nA pilot over the <b>rate</b> waits a minute; a pilot without a valid <b>licence</b> gets a refusal, and the booking goes no further."
+    },
+    {
+      "from": "gate",
+      "to": "orders",
+      "label": "passes the booking",
+      "technology": "gRPC",
+      "signal": "booking",
+      "reply": "accepted"
+    },
+    {
+      "from": "orders",
+      "to": "ledger",
+      "label": "reserves hold space and writes the booking, the route and the credits to take once the crate is aboard the freighter",
+      "technology": "SQL",
+      "hint": "One transaction: the hold space and the booking are written together or not at all.\n\nTwo captains who ask for the last free space in the same second get <b>one booking</b> and <b>one refusal</b>."
+    },
+    {
+      "id": "number",
+      "from": "ledger",
+      "to": "orders",
+      "label": "booking number",
+      "line": "dashed",
+      "signal": "number"
+    },
+    {
+      "id": "pad",
+      "from": "orders",
+      "to": "dock",
+      "label": "asks for a pad and a loading crew",
+      "href": "https://example.com/docs/launch-pads"
+    },
+    {
+      "id": "weigh",
+      "from": "dock",
+      "to": "dock",
+      "label": "weighs the crate and seals the hold"
+    },
+    {
+      "id": "window",
+      "from": "dock",
+      "to": "orders",
+      "label": "pad and launch window",
+      "line": "dashed"
+    },
+    {
+      "id": "confirmed",
+      "from": "orders",
+      "to": "exchange",
+      "label": "booking confirmed",
+      "line": "dashed"
+    },
+    {
+      "id": "no-space",
+      "from": "ledger",
+      "to": "orders",
+      "label": "no space left",
+      "line": "dashed"
+    },
+    {
+      "id": "refused",
+      "from": "orders",
+      "to": "exchange",
+      "label": "booking refused",
+      "line": "dashed"
+    },
+    {
+      "from": "exchange",
+      "to": "captain",
+      "label": "shows the launch window and the pad, or the refusal",
+      "line": "dashed"
+    },
+    {
+      "id": "go",
+      "from": "dock",
+      "to": "captain",
+      "label": "clears the launch",
+      "signal": "go"
+    }
+  ]
+}

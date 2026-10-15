@@ -35,7 +35,11 @@ SOFTWARE.
 
 ## JetBrains Mono
 
-`assets/fonts.css` embeds subsets of the [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) variable font as served by Google Fonts. Copyright 2020 The JetBrains Mono Project Authors. The font is licensed under the SIL Open Font License 1.1; the full license text is kept in `assets/fonts.css` and in every generated SVG.
+`assets/fonts.css` embeds subsets of the [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) variable font as served by Google Fonts. Copyright 2020 The JetBrains Mono Project Authors. The font is licensed under the SIL Open Font License 1.1; the full license text is kept in `assets/fonts-license.txt`. A generated SVG is a document made with the font: it carries the subsets its text needs and a short notice — the copyright line, the name of the license and the address `https://openfontlicense.org` — not the full text.
+
+## Node pictures
+
+`docs/examples/pictures/` contains drawings made for Genetic; they are original and covered by the license of the repository.
 
 ## Brand icons
 

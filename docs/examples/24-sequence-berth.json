@@ -1,0 +1,26 @@
+{
+  "title": "A captain books a berth",
+  "kind": "sequence",
+  "style": { "signal_animation": "on" },
+  "nodes": [
+    { "id": "captain", "name": "Captain", "type": "person" },
+    { "id": "web", "name": "Captain's console", "type": "frontend", "icon": "react" },
+    { "id": "api", "name": "Dock control", "type": "backend", "icon": "go" },
+    { "id": "db", "name": "Freight ledger", "type": "database", "icon": "postgresql" }
+  ],
+  "containers": [
+    { "id": "berth", "label": "alt: a berth is free", "type": "condition", "contains": ["free", "busy"] },
+    { "id": "free", "label": "free", "type": "condition", "contains": ["hold", "booked"] },
+    { "id": "busy", "label": "all berths taken", "type": "exception", "contains": ["refused"] }
+  ],
+  "relations": [
+    { "from": "captain", "to": "web", "label": "picks a berth and a date", "signal": "date" },
+    { "from": "web", "to": "api", "label": "books the berth", "technology": "HTTPS", "signal": "booking" },
+    { "from": "api", "to": "api", "label": "checks the ship's papers" },
+    { "from": "api", "to": "db", "label": "looks for a free berth", "technology": "SQL" },
+    { "id": "hold", "from": "db", "to": "api", "label": "berth 7 is held", "line": "dashed", "signal": "berth 7" },
+    { "id": "booked", "from": "api", "to": "web", "label": "booking confirmed", "line": "dashed", "signal": "ticket" },
+    { "id": "refused", "from": "api", "to": "web", "label": "no berth on that date", "line": "dashed" },
+    { "from": "web", "to": "captain", "label": "shows the result", "line": "dashed" }
+  ]
+}
