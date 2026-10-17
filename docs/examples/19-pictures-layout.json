@@ -4,21 +4,21 @@
   "spec_hash": "c864760b0e56",
   "random_seed": 1,
   "score": {
-    "total": 183.51333333333335,
+    "total": 182.2866666666667,
     "parts": {
       "length": 68.0,
       "bends": 0.0,
       "labels": 37.800000000000004,
       "containerEmpty": 16.0,
-      "area": 16.71333333333333,
+      "area": 15.486666666666666,
       "rows": 45.0
     }
   },
   "stats": {
-    "evaluations": 40805,
-    "generations": 34,
-    "milliseconds": 5052,
-    "cpu_milliseconds": 14773,
+    "evaluations": 56070,
+    "generations": 46,
+    "milliseconds": 4443,
+    "cpu_milliseconds": 14200,
     "threads": 4,
     "stopped_because": "every lineage unchanged for 15 generations"
   },
@@ -45,19 +45,19 @@
     ],
     "extra_column_rails": [],
     "extra_row_rails": [],
-    "routing_order": "primary-first",
-    "routing_seed": 2824162055,
+    "routing_order": "random",
+    "routing_seed": 2990798834,
     "avoided_sides": {},
     "split_fans": []
   },
   "routing": {
-    "grid_width": 114,
+    "grid_width": 106,
     "grid_height": 36,
     "column_starts": [
       2,
-      29,
-      60,
-      88
+      27,
+      56,
+      82
     ],
     "row_starts": [
       5,
@@ -68,16 +68,16 @@
       {
         "edge": "r0",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "points": [
           [
-            12,
+            11,
             11
           ],
           [
-            12,
+            11,
             15
           ]
         ]
@@ -90,11 +90,11 @@
         "target_offset": 3,
         "points": [
           [
-            22,
+            20,
             18
           ],
           [
-            29,
+            27,
             18
           ]
         ]
@@ -107,11 +107,11 @@
         "target_offset": 3,
         "points": [
           [
-            49,
+            45,
             18
           ],
           [
-            60,
+            56,
             18
           ]
         ]
@@ -124,11 +124,11 @@
         "target_offset": 3,
         "points": [
           [
-            80,
+            74,
             18
           ],
           [
-            88,
+            82,
             18
           ]
         ]
@@ -136,16 +136,16 @@
       {
         "edge": "r4",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "points": [
           [
-            98,
+            91,
             21
           ],
           [
-            98,
+            91,
             25
           ]
         ]
@@ -153,16 +153,16 @@
       {
         "edge": "r5",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "points": [
           [
-            70,
+            65,
             21
           ],
           [
-            70,
+            65,
             25
           ]
         ]
@@ -170,16 +170,16 @@
       {
         "edge": "r6",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "points": [
           [
-            70,
+            65,
             11
           ],
           [
-            70,
+            65,
             15
           ]
         ]
@@ -189,9 +189,9 @@
       {
         "edge": "r0",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "steps": [
           [
             19,
@@ -241,9 +241,9 @@
       {
         "edge": "r4",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "steps": [
           [
             43,
@@ -254,9 +254,9 @@
       {
         "edge": "r5",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "steps": [
           [
             41,
@@ -267,9 +267,9 @@
       {
         "edge": "r6",
         "source_side": 1,
-        "source_offset": 10,
+        "source_offset": 9,
         "target_side": 3,
-        "target_offset": 10,
+        "target_offset": 9,
         "steps": [
           [
             23,

@@ -415,14 +415,19 @@ pub struct NodeLines {
     pub description_cut: bool,
 }
 
-/// Width of the name's line: the name does not run onto the edge icons.
+/// Width of the name's line: the name does not run onto the edge icons. A node with a picture has no type icon:
+/// the picture stands in for it.
 fn name_room(node: &NodeText, node_width: f64) -> f64 {
     let name_width = if node.has_icon {
         node_width - NODE_BRAND_RESERVE
     } else {
         node_width
     };
-    (node_width - 2.0 * NODE_ICON_INSET).min(name_width - NODE_TEXT_PADDING)
+    if node.has_picture {
+        name_width - NODE_TEXT_PADDING
+    } else {
+        (node_width - 2.0 * NODE_ICON_INSET).min(name_width - NODE_TEXT_PADDING)
+    }
 }
 
 /// What a name may do before its node grows wider: the lines it may take and the smallest font it may have.
@@ -476,12 +481,7 @@ pub fn node_lines(node: &NodeText, node_width: f64, fit: NameFit) -> NodeLines {
     };
     let whole = line(node.name, name_width, NODE_NAME_FONT);
     let plain_name = text_width(&whole.text, whole.size) <= name_room(node, node_width);
-    // A name that is not plain beside a picture takes the room of the type icon too: such a node has none.
-    let room = if node.has_picture {
-        name_width - NODE_TEXT_PADDING
-    } else {
-        name_room(node, node_width)
-    };
+    let room = name_room(node, node_width);
     let mut name_cut = false;
     let fitted = if plain_name || fit == NAME_ON_ONE_LINE { None } else { fitted_name(node, room, description_width(node_width), fit) };
     let by_rule = fitted.is_some();
@@ -1334,6 +1334,20 @@ mod tests {
         assert_eq!(wrapped.name.text, "Freight ledger of the northern\nand the southern river docks");
         assert!(wrapped.name.size > NODE_NAME_FONT.minimum);
         assert!(!wrapped.plain && !wrapped.name_cut && !wrapped.description_cut);
+    }
+
+    #[test]
+    fn a_name_beside_a_picture_keeps_no_room_for_a_type_icon() {
+        // 15 characters at the preferred font: wider than the room left by the type icon corner, within the room
+        // beside a picture.
+        let name = "Freight gateway";
+        let room = 136.0;
+        let width = text_width(name, NODE_NAME_FONT.preferred);
+        assert!(width > room - 2.0 * NODE_ICON_INSET && width <= room - NODE_TEXT_PADDING);
+        let text = |has_picture| NodeText { name, description: None, technology: None, has_icon: false, has_picture };
+        assert!(!node_lines(&text(false), room, NAME_ON_ONE_LINE).plain);
+        let beside = node_lines(&text(true), room, NAME_ON_ONE_LINE);
+        assert!(beside.plain && beside.name.size == NODE_NAME_FONT.preferred);
     }
 
     #[test]
