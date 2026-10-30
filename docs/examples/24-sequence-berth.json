@@ -1,7 +1,7 @@
 {
   "title": "A captain books a berth",
   "kind": "sequence",
-  "style": { "signal_animation": "on" },
+  "style": { "animation": "on" },
   "nodes": [
     { "id": "captain", "name": "Captain", "type": "person" },
     { "id": "web", "name": "Captain's console", "type": "frontend", "icon": "react" },

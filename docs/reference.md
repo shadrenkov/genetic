@@ -16,8 +16,7 @@ You work with Genetic through a spec and a command. You never set a coordinate, 
 | ------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Spec    | `<name>.json`, a JSON file you write: nodes, containers, relations — [Spec](#2-spec).               | Says *what* is on the diagram.                       |
 | Command | `genetic draw <spec>` — [Commands](#3-commands).                                                    | Finds *where* everything goes and draws it.          |
-| Picture | `<name>.svg`, written by the command. One file with everything inside: both themes, the font, the icons, the hover script. | Is what the reader sees — [Embedding](#4-embedding). |
-| Layout  | `<name>-layout.json`, written by the command for an architecture diagram: where the nodes stand.    | Lets the next run keep the nodes in place.           |
+| Picture | `<name>.svg`, written by the command. One file with everything inside: both themes, the font, the icons, the hover script, the spec and, for an architecture diagram, the layout — where the nodes stand. | Is what the reader sees — [Embedding](#4-embedding). Its layout lets the next run keep the nodes in place. |
 
 ### Steps
 
@@ -40,7 +39,7 @@ You work with Genetic through a spec and a command. You never set a coordinate, 
 **Advice**
 
 - **Read the lists of types and brands**, do not rely on memory.
-- **Keep the spec, the layout and the picture together and in git.** Do not edit the layout by hand.
+- **Keep the spec and the picture together and in git.** The picture holds the layout: draw it in place, in the same folder under the same name, and do not edit it by hand.
 - **If a diagram gets crowded, split it** into an overview and a diagram per part.
 
 ### Checklist
@@ -71,13 +70,13 @@ A spec is one JSON file. Only `nodes` is required. Unknown fields are ignored, s
 | Element                     | What it is                                         | What for                                                 |
 | --------------------------- | -------------------------------------------------- | -------------------------------------------------------- |
 | `title`                     | The title of the diagram, stored in the picture.   | Always: one short line that says what the diagram shows. |
-| [`kind`](#kind)             | `architecture` (default) or `sequence`.            | Leave it out for an architecture diagram.                |
+| [`kind`](#kind)             | `architecture` (default), `sequence` or `gantt`.   | Leave it out for an architecture diagram.                |
 | [`nodes`](#nodes)           | The boxes.                                         | Every part the reader has to see.                        |
 | [`containers`](#containers) | Frames around nodes; in a sequence also around steps. | What belongs together; in a sequence also a condition, a branch, a repeat. |
 | [`relations`](#relations)   | Arrows between nodes.                              | Who calls, reads, writes or sends to whom.               |
 | [`fans`](#fans)             | Relations with a shared end, drawn as one trunk. Architecture only. | One idea that goes to many nodes or comes from many. |
 | [`flows`](#flows)           | A fixed order of nodes or containers. Architecture only. | Scenarios and pipelines: where order is the point.  |
-| [`style`](#style)           | What moves on the picture; the activation bars of a sequence. | A picture that must hold still.               |
+| [`style`](#style)           | What moves on the picture, how the nodes look; the activation bars of a sequence. | Signals on the lines, a lit face, a shadow under the nodes. |
 
 ```json
 {
@@ -99,14 +98,68 @@ A spec is one JSON file. Only `nodes` is required. Unknown fields are ignored, s
 
 ### Kind
 
-`kind` says what the diagram is. Both kinds are written with the same nodes, containers and relations.
+`kind` says what the diagram is. Every kind is written with the same nodes, containers and relations.
 
 | `kind`                     | It shows                                                                                 | How it is drawn                                                                                                  |
 | -------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `architecture`, the default | What a system consists of and how its parts talk: services, storages, zones, layers, data models. | The command searches for the places of the nodes and the routes of the lines, and keeps them in the layout file. |
-| `sequence`                 | One exchange in time: who calls whom, what comes back, in which order, under which condition. | The nodes stand in a row in the order of `nodes`, a line goes down from each, and the relations are arrows between those lines, top to bottom in the order of `relations`. Drawn at once, without a search and without a layout file. |
+| `architecture`, the default | What a system consists of and how its parts talk: services, storages, zones, layers, data models. | The command searches for the places of the nodes and the routes of the lines, and keeps them in the layout the picture carries. |
+| `sequence`                 | One exchange in time: who calls whom, what comes back, in which order, under which condition. | The nodes stand in a row in the order of `nodes`, a line goes down from each, and the relations are arrows between those lines, top to bottom in the order of `relations`. Drawn at once, without a search and without a layout. |
+| `gantt`                    | A roadmap: works on a time scale, their status, what waits for what. | Every work is a bar at its days, packed into the rows of its group; see [Gantt chart](#gantt-chart). Drawn at once, without a search and without a layout. |
 
-Choose by what the reader must see. The structure — parts, groups, what is deployed where — and a story of a few steps across it: an architecture diagram with the main path numbered. One exchange step by step — its order, the answers, who waits for whom, the branches — or a story of more than seven or eight steps: a sequence.
+Choose by what the reader must see. The structure — parts, groups, what is deployed where — and a story of a few steps across it: an architecture diagram with the main path numbered. One exchange step by step — its order, the answers, who waits for whom, the branches — or a story of more than seven or eight steps: a sequence. Works in time: a Gantt chart.
+
+### Gantt chart
+
+```json
+{
+  "title": "Starport refit roadmap",
+  "kind": "gantt",
+  "scale": [{ "start": "2026-01-01", "end": "2026-12-31", "unit": "months" }],
+  "nodes": [
+    { "id": "survey", "name": "Hull survey of the outer docks", "start": "2026-01-12", "end": "2026-03-20", "type": "done" },
+    { "id": "drive", "name": "Overhaul of the jump drives", "start": "2026-03-23", "end": "2026-07-31", "type": "on-track" },
+    { "id": "ready", "name": "Fleet ready for the season", "start": "2026-08-03" }
+  ],
+  "containers": [{ "id": "ships", "label": "Freighters", "contains": ["survey", "drive", "ready"] }]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `scale` | A list of segments back to back, each with `start`, `end` and `unit` — `years`, `halves`, `quarters`, `months`, `weeks`, `days` or `hours`. A segment starts at the start of a period of its unit and ends at the end of one; the next segment starts right after it. Every period has one width, so a coarser segment compresses time. Without `scale` the engine takes the days of the nodes, from the earliest to the latest, in the unit that gives about ten periods. |
+| `today` | A day `YYYY-MM-DD` or a time `YYYY-MM-DDTHH:MM` for the red today line: the line stays there. Without it the line stands on the day of drawing, and a picture that runs its scripts moves it to the reader's day. The line runs from the top of the header, with a triangle at each end pointing at it. |
+| node `start`, `end` | The first and the last day of a work, `YYYY-MM-DD`, or its first and its last moment, `YYYY-MM-DDTHH:MM`. Without `end` the node is a milestone, a diamond on `start`: on the middle of a day, on the moment of a time. |
+| node `type` | The status: `done` (green), `planned` (grey, the default), `on-track` (blue), `off-track` (red). |
+| node `progress` | How much of a work is done, a percent from 0 to 100: its bar is deeper from the left over that part. |
+| node `description`, `href`, `line`, `picture` | As in other kinds; a picture stands before the label, two lines high. Other fields of a node are not drawn, with a warning. |
+| `containers` | Groups: bands across the chart with their labels on the left; a group may hold groups, two levels deep. A group that holds no groups may have a `description`, a paragraph under its label, and a `picture` left of the label, as in a node. The edges of a group that holds groups are darker lines across the chart. |
+| `relations` | Dependencies: an arrow from the end of one node to the start of the next. |
+| `style` | `face` and `shadow`, as in other kinds; see [`style`](#style). |
+| `flows` | Of the kind `auto` alone, of works and milestones: each goes after the one before it, in its row, else in the row right under it. |
+
+A scale that is fine near today and coarse further on — the months of this year, the next half-year by quarters, then a half-year:
+
+```json
+"scale": [
+  { "start": "2026-01-01", "end": "2026-12-31", "unit": "months" },
+  { "start": "2027-01-01", "end": "2027-06-30", "unit": "quarters" },
+  { "start": "2027-07-01", "end": "2027-12-31", "unit": "halves" }
+]
+```
+
+The periods are named `2027`, `H2.27`, `Q1.27`, `01.26`, `W14.26` (an ISO week), `30.03`, `09:00`. The edges of the scale and the starts of the periods of the next order — a year for weeks, months, quarters and half-years, a week for days, a day for hours — are darker lines.
+
+**Rules**
+
+- A label stands inside its bar on as few lines as fit, up to three. A bar too narrow for it has the label after it, else before it — beside the bar the label takes no room of the row —, else under or over it, else the bars go to rows of their own. When the next bar needs the room after it, the label moves under its bar; the labels of short bars one after another stand one under another, each under its bar, as a stair. A label under or over a bar moves left to end inside the chart. The room of a label is kept: nothing but the today line crosses it. A label that fits nowhere is cut with `…`, with a warning to shorten it. Every bar is as high as the tallest label inside a bar; a chart taller than an A4 landscape page has bars of fewer lines, down to one.
+- A milestone is one line high whatever the bars, drawn over them: its diamond may cover the end of the bar before or after it by half its width. Its label is bold and stands after it — in a new row if need be —, before it when the chart has no room after it, under or over it only when it fits beside it nowhere; it may stand out of its row over free space.
+- A pointer on a node lights it alone; the rest of the chart keeps its look.
+- The works of a group are packed into rows by their days, each into the topmost row where it fits. A bar starts straight; one back to back with the bar before it takes its point into a notch.
+- A bar beyond the scale stands a little out of it and ends in a wave, as a cut; a node wholly outside it is not drawn, with a warning. A dependency whose second node starts before the first ends is drawn with a warning.
+- The picture is 1280 pixels wide, for a full screen and an A4 landscape page. A scale whose periods are too narrow for their labels is an error.
+- A planned node whose days are over by today gets a hint: its status may need an update.
+- No `fans`, `animation`, `activations` or blocks of steps.
+
 
 ### Nodes
 
@@ -125,9 +178,12 @@ A node is one box: a service, a storage, an interface, a person, an entity. In a
 | `href`        | no       | Makes the node a link to its documentation. The address is inserted as is.                                          |
 | `line`        | no       | The border: `solid` (default), `dashed` or `dotted`. It has no built-in meaning.                                    |
 | `corner`      | no       | A cut lower right corner: `auto` — filled with the colour of the border, `empty` — with the colour of the canvas, or a colour `#rgb` / `#rrggbb`. None by default. |
+| `style`       | no       | The look of this node: `{"volume": "thin"}`. `volume` — `flat` (default): the box alone; `thin` or `thick`: a tile, the box 4 or 7 px thick, its sides shaded in the colours of the type; `stack`: two more cards of the box behind it, down and to the right. |
 
 **Rules**
 
+- An unknown key or value of a node's `style` is an error.
+- The volume changes the picture only: the layout and the search do not see it, and a change of it needs only [`redraw`](#command-redraw). A line that ends on the bottom of a node with a volume, or on the right side of a stack, ends on the edge of the volume.
 - An unknown `type` is an error. An `icon` without a file is not: the node gets a placeholder sign, so check the name yourself. A `picture` without a usable file is an error.
 - All nodes of a diagram have one width, the smallest that fits every name and description: one long text widens every node.
 - A long name is drawn smaller, and a still longer one takes two lines. A description has up to three lines, about 150 characters. What does not fit is cut with `…`, and the command prints a warning that names the node.
@@ -185,6 +241,7 @@ A container is a frame with a title. Around nodes it shows what belongs together
 | `id`       | yes      | Any string, unique among containers.                                                                       |
 | `contains` | yes      | What lies directly inside: ids of nodes and containers; in a sequence, instead, ids of relations and blocks. |
 | `label`    | no       | The title of the frame: the name of the group.                                                             |
+| `description` | no    | A Gantt chart only: a paragraph under the label of a group in the column on the left. |
 | `type`     | no       | A node type from `node.types.toml`: the group *is* a thing of that type, and the frame takes its colour and icon. Without it the frame is neutral: a plain group. |
 | `href`     | no       | Makes the title of the frame a link.                                                                       |
 | `line`     | no       | The line of the frame: `dashed` (default), `solid` or `dotted`.                                            |
@@ -272,7 +329,7 @@ A relation is an arrow from one node to another. In a sequence it is one step of
 - Both ends are existing nodes. A relation from a node to itself is drawn in a sequence only.
 - In a sequence the order of `relations` is time, top to bottom, and an answer is a relation of its own, from the callee back to the caller: nothing is answered for you.
 - A label that starts with a number and a dot — `1.`, `12.` — gets the number on a small plate.
-- The words of `signal` and `reply` are shown only with `"signal_animation": "on"` in [`style`](#style). A word is one line of at most 24 characters; a list holds up to six of them.
+- The words of `signal` and `reply` are shown only with `"animation": "on"` in [`style`](#style). A word is one line of at most 24 characters; a list holds up to six of them.
 - A label wraps by words. In a sequence a single word wider than its arrow is not broken, and the command prints a warning that names the relation.
 
 **Advice**
@@ -375,7 +432,7 @@ Architecture only. A flow fixes the order of its items: steps of a scenario, sta
 | Field       | Required | Meaning                                                                                         |
 | ----------- | -------- | ----------------------------------------------------------------------------------------------- |
 | `id`        | yes      | Any string, unique among flows.                                                                 |
-| `kind`      | yes      | What "next" means — the table below.                                                            |
+| `kind`      | no       | What "next" means — the table below; `auto` by default.                                                            |
 | `items`     | yes      | Ids of nodes or containers, in order.                                                           |
 | `same_size` | no       | `true` — the containers of the flow get exactly one size. By default they only try to.          |
 
@@ -412,21 +469,25 @@ Architecture only. A flow fixes the order of its items: steps of a scenario, sta
 
 ### Style
 
-`style` says what moves on the picture and how the bars of a sequence are drawn. It changes the picture only: a change of `style` needs only [`redraw`](#command-redraw).
+`style` says what moves on the picture, how the nodes look and how the bars of a sequence are drawn. It changes the picture only: a change of `style` needs only [`redraw`](#command-redraw).
 
 ```json
-"style": { "signal_animation": "on", "hint_animation": "off" }
+"style": { "animation": "on", "face": "lit", "shadow": "on" }
 ```
 
-| Key                | Values                  | What it does                                                                                     |
-| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `signal_animation` | `on`, `off` (default)   | `on`: dots drift along the relations with the words of `signal` and `reply`; in a sequence they walk the steps in order. |
-| `hint_animation`   | `on` (default), `off`   | `off`: a hint appears at once, and its mark does not pulse.                                      |
-| `activations`      | `auto` (default), `marked`, `off` | The activation bars of a sequence — [Activations](#activations).                       |
+| Key           | Values                            | What it does                                                                                     |
+| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `animation`   | `on`, `off` (default)             | `on`: dots drift along the relations with the words of `signal` and `reply`; in a sequence they walk the steps in order. |
+| `face`        | `plain` (default), `lit`          | `lit`: the face of every node is lit from above — a light wash over its upper half, a shade at its foot and a thin light line along its top edge. |
+| `shadow`      | `on`, `off` (default)             | `on`: a soft shadow of two layers under every node — a tight one at its foot and a wide one down and to the right — under its [volume](#nodes) too. In the light theme only: a dark canvas gets none. |
+
+A node with a dashed or dotted `line` is one not there yet: it gets neither the lit face nor the shadow.
+| `activations` | `auto` (default), `marked`, `off` | The activation bars of a sequence — [Activations](#activations).                                 |
 
 **Rules**
 
 - An unknown key or value is an error: a misspelt key would change nothing and say nothing.
+- A hint always grows out of its mark, and the mark holds still.
 - A reader whose system asks for reduced motion gets a still picture whatever `style` says.
 
 **Advice**
@@ -440,22 +501,23 @@ Architecture only. A flow fixes the order of its items: steps of a scenario, sta
 | ----------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [`genetic draw`](#command-draw)     | Searches for a layout, draws the picture and saves the layout.   | A new diagram. A node, a relation, a container, a fan or a flow was added, removed or rewired. A table changed the height of its node. |
 | [`genetic redraw`](#command-redraw) | Draws the picture again from the saved layout, without a search. | A text, a cell of a table, a link, a line, a corner, a type, an icon, a `signal`, a `hint` or the `style` changed. |
+| [`genetic spec`](#command-spec)     | Takes the spec back out of a picture.                            | The spec of a picture is lost or is not at hand.                                               |
 
-A sequence has nothing to search for: either command draws it at once from the spec alone, writes only `<name>.svg`, and ignores the options of the search and `--layout`. One command for every edit: `genetic draw <spec>`.
+Both commands write `<name>.svg` alone and take the layout from the picture of that name already there. A sequence or a Gantt chart has nothing to search for: either command draws it at once from the spec alone and ignores the options of the search. One command for every edit: `genetic draw <spec>`.
 
 ### Command `draw`
 
-Searches for a layout and writes `<name>.svg` and `<name>-layout.json`. Small diagrams take seconds.
+Searches for a layout and writes `<name>.svg`, which carries it. Small diagrams take seconds.
 
 ```sh
-genetic draw <spec> [--previous <layout>] [--seed <N>] [--timeout <seconds>] [--evaluations <N>]
+genetic draw <spec> [--fresh] [--seed <N>] [--timeout <seconds>] [--evaluations <N>]
                     [--threads <N>] [--trace <dir>] [--quiet]
                     [--out <dir>] [--name <name>] [--node-types <toml>] [--home <dir>] [--source-version <label>]
 ```
 
 | Option                     | Meaning                                                                                                    | Example                                 |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `--previous <layout>`      | An earlier layout of this diagram to start from: nodes keep their places. It may be the file about to be overwritten. | `--previous starport-layout.json` |
+| `--fresh`                  | A new arrangement: the layout of the picture already there is left out.                                    | `--fresh`                               |
 | `--seed <N>`               | The start of the search, 1 by default. Another seed gives another layout of the same spec.                 | `--seed 2`                              |
 | `--timeout <seconds>`      | The time limit of the search: CPU time of all threads together, 300 by default.                            | `--timeout 60`                          |
 | `--evaluations <N>`        | The limit by the number of evaluated layouts instead of time.                                              | `--evaluations 20000`                   |
@@ -466,54 +528,80 @@ genetic draw <spec> [--previous <layout>] [--seed <N>] [--timeout <seconds>] [--
 | `--name <name>`            | The name in the output file names. By default the spec file name without `.json` and a trailing `-spec`.   | `--name starport-overview`              |
 | `--node-types <toml>`      | Your node types on top of `node.types.toml` — [Types](#types).                                             | `--node-types docs/diagrams/types.toml` |
 | `--home <dir>`             | The engine folder, with `node.types.toml` and `assets/`. By default it is found next to the binary or up the directory tree. | `--home ~/dev/genetic` |
-| `--source-version <label>` | Any label of yours, stored in the layout and in the `data-source-version` attribute of the picture.        | `--source-version 3f2a91c`              |
+| `--source-version <label>` | Any label of yours, stored in the layout of the picture and in its `data-source-version` attribute.        | `--source-version 3f2a91c`              |
 
 **Rules**
 
 - The command prints what it wrote, the score and how the search ended:
   ```
-  starport.json → starport-layout.json, starport.svg
+  starport.json → starport.svg
     score 131 = rows 60 + length 44 + bends 20 + area 6 + labels 1
     evaluations 17108, generations 15, threads 4, 0.9 s, cpu 3.1 s, seed 1; stopped: best score unchanged for 15 generations
   ```
 - The search loads the processor for seconds on a small diagram and up to the time limit on a big one. It stops by itself when the layout stops improving: `stopped: best score unchanged…`. Without these words it was cut short by `--timeout` or `--evaluations`.
 - The score is a penalty: lower is better. It compares layouts of one spec only, and a lower score is not always a better picture: look at it.
-- `--previous` carries the layout by ids: kept nodes keep their places, new ones are fitted in, a renamed id is a new node.
+- The picture already there, `<out>/<name>.svg`, is the previous layout: `previous layout: starport.svg`. It is carried by ids — kept nodes keep their places, new ones are fitted in, a renamed id is a new node — and becomes one of the lineages of the search, so the result is never worse than it by the score.
+- A picture drawn before the layout was put into pictures carries none; an old `<name>-layout.json` beside it is then read once, with a note, and the new picture carries the layout from then on. The old file can be deleted after that.
 - With `--evaluations` and one seed the result is the same on any machine.
 
 **Advice**
 
-- **Give `--previous` every time the diagram already has a layout.** Without it a small edit may move every node, and readers who know the diagram lose their way. Leave it out only when you want a fresh arrangement.
+- **Draw in place:** the same `--out` and `--name` as the last time, so the old picture is found. Elsewhere a small edit may move every node, and readers who know the diagram lose their way. `--fresh` only when you want a new arrangement.
 - **Let the search finish;** leave the other search options at their defaults. A busy processor is the search at work, not a hang.
 - **The result must repeat** — a build script, a test: set `--evaluations`, taken from an unlimited run and rounded up.
 - **A big diagram:** lower `--timeout` for a draft, raise it when the search was cut short. **Scripts and agents:** `--quiet`.
 
 ### Command `redraw`
 
-Draws the picture from a saved layout without a search, in a fraction of a second.
+Draws the picture again from the layout it carries, without a search, in a fraction of a second.
 
 ```sh
-genetic redraw <spec> --layout <layout> [--json <file>]
+genetic redraw <spec> [--json <file>]
                       [--out <dir>] [--name <name>] [--node-types <toml>] [--home <dir>] [--source-version <label>]
 ```
 
 | Option                                                          | Meaning                                          | Example                         |
 | --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------- |
-| `--layout <layout>`                                             | The saved layout of this spec. Required.         | `--layout starport-layout.json` |
 | `--json <file>`                                                 | Writes the exact score: the total and its terms. | `--json starport-score.json`    |
 | `--out`, `--name`, `--node-types`, `--home`, `--source-version` | As in [`draw`](#command-draw).                   |                                 |
 
 **Rules**
 
-- Nodes and lines stay where they were.
+- The layout is the one of the picture already there, `<out>/<name>.svg`, or of an old `<name>-layout.json` beside a picture that carries none. With neither: `redraw: no layout`.
+- Nodes and lines stay where they were. A picture redrawn from an unchanged spec comes out byte for byte the same.
+- A spec changed since its layout was found gets a warning, `spec changed after layout`: the old places may no longer be the best, and a [`draw`](#command-draw) may find better ones. A change of `style` alone, of the diagram or of a node, gives no warning: it never touches the layout.
 - A layout of another set of nodes is refused: `layout belongs to another spec`. A layout a changed table no longer fits — a taller node would cover a neighbour — is refused too: `the layout does not fit the spec`.
 
 **Advice**
 
 - **Use it after any change that moves nothing:** texts, cells of a table, links, lines, corners, types, icons, `signal`, `reply`, hints, `style`.
-- **The structure changed, the nodes came out wider or the layout is refused:** `genetic draw <spec> --previous <layout>`.
+- **The structure changed, the nodes came out wider or the layout is refused:** `genetic draw <spec>` — it starts from the same picture.
 - **Node types or brand icons changed:** redraw every diagram that uses them.
-- **Give the same `--out`, `--name` and `--node-types` as to `draw`**, so the picture is overwritten in place.
+- **Give the same `--out`, `--name` and `--node-types` as to `draw`**, so the picture is found and overwritten in place.
+
+### Command `spec`
+
+Every picture carries its spec: the text of the spec file, word for word, in `<metadata id="genetic-spec">` at its end. The command takes it out.
+
+```sh
+genetic spec <picture> [--out <file>]
+```
+
+| Option         | Meaning                                                                 | Example                 |
+| -------------- | ----------------------------------------------------------------------- | ----------------------- |
+| `--out <file>` | Writes the spec into this file; without it the spec goes to the output. | `--out starport.json`   |
+
+**Rules**
+
+- The spec comes back byte for byte: its hash is the `data-spec-hash` of the picture.
+- The layout is in the picture too, in `<metadata id="genetic-layout">`, after the spec: a picture taken out and drawn back in place keeps its arrangement.
+- A picture drawn before the spec was put into pictures carries none: `the picture carries no spec`.
+- The spec and the layout are not drawn and take no glyphs of the font. They add the size of the spec file to the picture, and the layout about 1–4 KB.
+
+**Advice**
+
+- **A picture is shared and its spec is not:** `genetic spec picture.svg --out picture.json`, edit it, draw it again.
+- **Keep secrets out of a spec:** anyone who opens the picture reads it.
 
 ## 4. Embedding
 
@@ -593,7 +681,7 @@ The picture is shown by `<img>` or as a Markdown image.
 | What moves                                                                   | [Object](#object), [Inline](#inline) | [Image](#image) |
 | ---------------------------------------------------------------------------- | ------------------------------------ | --------------- |
 | Signals, when the spec switches them on                                      | yes                                  | yes             |
-| The animation of a node picture, the mark of a relation with a hint          | yes                                  | yes             |
+| The animation of a node picture                                              | yes                                  | yes             |
 | Hover: a node with its neighbours or a relation with its ends stays bright, the rest is dimmed | yes                | no              |
 | Hints                                                                        | yes                                  | no              |
 

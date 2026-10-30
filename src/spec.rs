@@ -11,9 +11,17 @@ pub struct DiagramSpec {
     #[serde(default)]
     pub title: String,
     /// Diagram kind: `architecture` — a layout found by the search; `sequence` — nodes in a row with a trunk under
-    /// each and the relations between the trunks in their order, drawn at once. An empty field means architecture.
+    /// each and the relations between the trunks in their order, drawn at once; `gantt` — dated works on a time
+    /// scale, drawn at once. An empty field means architecture.
     #[serde(default)]
     pub kind: Option<String>,
+    /// The time scale of a Gantt chart: its segments back to back, each with its first and last day and its unit.
+    #[serde(default, deserialize_with = "scale_segments")]
+    pub scale: Option<Vec<SpecScale>>,
+    /// The today line of a Gantt chart shown without scripts, `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`; without it, the
+    /// day of drawing.
+    #[serde(default)]
+    pub today: Option<String>,
     pub nodes: Vec<SpecNode>,
     #[serde(default)]
     pub containers: Vec<SpecContainer>,
@@ -24,7 +32,7 @@ pub struct DiagramSpec {
     /// Flows: ordered chains of nodes and containers.
     #[serde(default)]
     pub flows: Vec<SpecFlow>,
-    /// Look of the picture: what moves. Changes neither the layout nor the score.
+    /// Look of the picture: what moves and how the nodes look. Changes neither the layout nor the score.
     #[serde(default)]
     pub style: Style,
 }
@@ -33,27 +41,52 @@ pub struct DiagramSpec {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Style {
-    /// The signals of the relations: dots, their words and replies. Off unless the spec asks for them: a picture
-    /// at rest holds still.
-    #[serde(skip_serializing_if = "is_off")]
-    pub signal_animation: Animation,
-    /// The growing of a hint out of its mark and the motion of the mark. On unless the spec switches it off: it
-    /// answers the pointer.
-    #[serde(skip_serializing_if = "is_on")]
-    pub hint_animation: Animation,
+    /// The signals of the relations: dots, their words and replies; in a sequence, their rounds. Off unless the
+    /// spec asks for them: a picture at rest holds still.
+    #[serde(skip_serializing_if = "is_switched_off")]
+    pub animation: Switch,
+    /// The face of a node: `plain` — its fill alone; `lit` — a light wash over it.
+    #[serde(skip_serializing_if = "is_plain")]
+    pub face: Face,
+    /// A soft shadow under every node, in the light theme. Off unless the spec asks for it.
+    #[serde(skip_serializing_if = "is_switched_off")]
+    pub shadow: Switch,
     /// The activations of a sequence: the bars on the trunks. Found by the engine unless the spec says otherwise.
     #[serde(skip_serializing_if = "is_auto", deserialize_with = "activations_of")]
     pub activations: Activations,
+    /// The keys the block had before: each is an error that says what took its place.
+    #[serde(rename = "signal_animation", skip_serializing, deserialize_with = "retired_signals")]
+    retired_signals: (),
+    #[serde(rename = "node_shadow", skip_serializing, deserialize_with = "retired_shadow")]
+    retired_shadow: (),
+    #[serde(rename = "hint_animation", skip_serializing, deserialize_with = "retired_hints")]
+    retired_hints: (),
 }
 
 impl Default for Style {
     fn default() -> Style {
         Style {
-            signal_animation: Animation::Off,
-            hint_animation: Animation::On,
+            animation: Switch::Off,
+            face: Face::Plain,
+            shadow: Switch::Off,
             activations: Activations::Auto,
+            retired_signals: (),
+            retired_shadow: (),
+            retired_hints: (),
         }
     }
+}
+
+fn retired_signals<'de, D: serde::Deserializer<'de>>(_: D) -> Result<(), D::Error> {
+    Err(serde::de::Error::custom("style.signal_animation is now style.animation"))
+}
+
+fn retired_shadow<'de, D: serde::Deserializer<'de>>(_: D) -> Result<(), D::Error> {
+    Err(serde::de::Error::custom("style.node_shadow is now style.shadow"))
+}
+
+fn retired_hints<'de, D: serde::Deserializer<'de>>(_: D) -> Result<(), D::Error> {
+    Err(serde::de::Error::custom("style.hint_animation is gone: a hint always appears with motion, its mark does not pulse"))
 }
 
 fn is_auto(value: &Activations) -> bool {
@@ -83,32 +116,66 @@ fn activations_of<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<A
     }
 }
 
-fn is_off(value: &Animation) -> bool {
-    *value == Animation::Off
+fn is_switched_off(value: &Switch) -> bool {
+    *value == Switch::Off
 }
 
-fn is_on(value: &Animation) -> bool {
-    *value == Animation::On
-}
-
-/// `on` — the animation runs as the engine draws it; `off` — it does not.
+/// A part of the look that is there or not: `on` or `off`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Animation {
+pub enum Switch {
     On,
     Off,
+}
+
+fn is_plain(value: &Face) -> bool {
+    *value == Face::Plain
+}
+
+/// The face of a node: `plain` — its fill alone; `lit` — a light wash over it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Face {
+    Plain,
+    Lit,
+}
+
+/// A segment of the time scale of a Gantt chart: days `YYYY-MM-DD` or times `YYYY-MM-DDTHH:MM` and a unit —
+/// `years`, `halves`, `quarters`, `months`, `weeks`, `days` or `hours`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SpecScale {
+    #[serde(default)]
+    pub start: Option<String>,
+    #[serde(default)]
+    pub end: Option<String>,
+    #[serde(default)]
+    pub unit: Option<String>,
+}
+
+/// The scale is a list of segments; anything else is an error that says so.
+fn scale_segments<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<Vec<SpecScale>>, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    match value {
+        serde_json::Value::Array(_) => serde_json::from_value(value).map(Some).map_err(serde::de::Error::custom),
+        _ => Err(serde::de::Error::custom("scale is a list of segments back to back, each {\"start\", \"end\", \"unit\"}")),
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SpecFlow {
     pub id: String,
-    /// left-to-right, top-to-bottom, left-to-right-top-to-bottom, auto, and the strict column and row.
+    /// left-to-right, top-to-bottom, left-to-right-top-to-bottom, auto — the default —, and the strict column and row.
+    #[serde(default = "default_flow_kind")]
     pub kind: String,
     /// Nodes and containers in order.
     pub items: Vec<String>,
     /// Flow containers are strictly the same size.
     #[serde(default)]
     pub same_size: bool,
+}
+
+fn default_flow_kind() -> String {
+    "auto".to_string()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -142,6 +209,52 @@ pub struct SpecNode {
     /// cells. A node with a table may be taller than one cell.
     #[serde(default)]
     pub table: Vec<Vec<String>>,
+    /// The look of the node alone: its volume. Changes neither the layout nor the score.
+    #[serde(default)]
+    pub style: NodeStyle,
+    /// In a Gantt chart: the first day of a work, or the day of a milestone, `YYYY-MM-DD`.
+    #[serde(default)]
+    pub start: Option<String>,
+    /// In a Gantt chart: the last day of a work, `YYYY-MM-DD`; a node without it is a milestone.
+    #[serde(default)]
+    pub end: Option<String>,
+    /// In a Gantt chart: how much of a work is done, percent from 0 to 100.
+    #[serde(default)]
+    pub progress: Option<f64>,
+}
+
+/// The `style` block of a node. An unknown key is an error, as in the `style` of the diagram.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct NodeStyle {
+    #[serde(deserialize_with = "volume_of")]
+    pub volume: Volume,
+}
+
+/// The volume of a node under its face: `flat` — none; `thin` and `thick` — a tile, the outline of the face swept
+/// down; `stack` — two more cards of the node behind the face, down and to the right.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Volume {
+    #[default]
+    Flat,
+    Thin,
+    Thick,
+    Stack,
+}
+
+/// Reads the value by hand: the error names the key and the values it takes.
+fn volume_of<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Volume, D::Error> {
+    let value = String::deserialize(deserializer)?;
+    match value.as_str() {
+        "flat" => Ok(Volume::Flat),
+        "thin" => Ok(Volume::Thin),
+        "thick" => Ok(Volume::Thick),
+        "stack" => Ok(Volume::Stack),
+        _ => Err(serde::de::Error::custom(format!(
+            "style.volume \"{value}\": it is \"flat\", \"thin\", \"thick\" or \"stack\""
+        ))),
+    }
 }
 
 /// Line style of a node border, container frame or relation.
@@ -174,6 +287,12 @@ pub struct SpecContainer {
     pub id: String,
     #[serde(default)]
     pub label: Option<String>,
+    /// A paragraph under the label of a group of a Gantt chart, in the column on the left.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// A picture left of the label of a group of a Gantt chart: a file of the picture folder, as of a node.
+    #[serde(default)]
+    pub picture: Option<String>,
     /// Nodes and nested containers directly inside this container. In a sequence a container may hold relations,
     /// named by their `id`, and containers of relations instead: a block of steps.
     #[serde(default)]
@@ -276,21 +395,54 @@ impl SpecRelation {
     }
 }
 
-/// Spec and its file hash: the first 12 characters of the content's sha256.
+/// Spec and its hashes, each the first 12 characters of a sha256.
 pub struct LoadedSpec {
     pub spec: DiagramSpec,
+    /// Of the whole file: the picture carries it.
     pub spec_hash: String,
+    /// The whole file as it was read: the picture carries it too.
+    pub text: String,
+    /// Of the spec without the `style` of the diagram and of its nodes: the layout carries it, since a style
+    /// changes the picture and never the layout.
+    pub layout_hash: String,
 }
 
 pub fn load_spec(file: &Path) -> Result<LoadedSpec, String> {
     let bytes = std::fs::read(file).map_err(|error| format!("{}: {error}", file.display()))?;
-    let spec: DiagramSpec =
+    let spec = spec_of(&bytes).map_err(|error| format!("{}: {error}", file.display()))?;
+    let mut value: serde_json::Value =
         serde_json::from_slice(&bytes).map_err(|error| format!("{}: {error}", file.display()))?;
-    validate_spec(&spec).map_err(|error| format!("{}: {error}", file.display()))?;
+    if let Some(object) = value.as_object_mut() {
+        object.shift_remove("style");
+        if let Some(nodes) = object.get_mut("nodes").and_then(|nodes| nodes.as_array_mut()) {
+            for node in nodes.iter_mut().filter_map(|node| node.as_object_mut()) {
+                node.shift_remove("style");
+            }
+        }
+    }
     Ok(LoadedSpec {
         spec,
         spec_hash: short_hash(&bytes),
+        layout_hash: short_hash(value.to_string().as_bytes()),
+        text: String::from_utf8(bytes).map_err(|error| format!("{}: {error}", file.display()))?,
     })
+}
+
+/// The spec of a JSON text, checked. A node of a Gantt chart that names no type is planned: the source tells a
+/// missing type from the default type of the other kinds.
+pub fn spec_of(bytes: &[u8]) -> Result<DiagramSpec, String> {
+    let mut spec: DiagramSpec = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
+    if spec.is_gantt() {
+        let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
+        let nodes = value.get("nodes").and_then(|nodes| nodes.as_array());
+        for (node, source) in spec.nodes.iter_mut().zip(nodes.into_iter().flatten()) {
+            if source.get("type").is_none() {
+                node.node_type = crate::gantt::DEFAULT_STATUS.to_string();
+            }
+        }
+    }
+    validate_spec(&spec)?;
+    Ok(spec)
 }
 
 pub fn short_hash(bytes: &[u8]) -> String {
@@ -316,15 +468,31 @@ impl DiagramSpec {
         self.kind.as_deref() == Some("sequence")
     }
 
-    /// The commands that work on the search refuse a sequence with this message.
-    pub fn refuse_sequence(&self, file: &Path) -> Result<(), String> {
-        match self.is_sequence() {
+    /// A Gantt chart: drawn without a search, see `gantt.rs`.
+    pub fn is_gantt(&self) -> bool {
+        self.kind.as_deref() == Some("gantt")
+    }
+
+    /// A kind drawn at once, without a search and without a layout file.
+    pub fn is_direct(&self) -> bool {
+        self.is_sequence() || self.is_gantt()
+    }
+
+    /// The commands that work on the search refuse a kind drawn at once with this message.
+    pub fn refuse_direct(&self, file: &Path) -> Result<(), String> {
+        match self.is_direct() {
             true => Err(format!(
-                "{}: a sequence is drawn at once, without a search and without a layout: use draw or redraw",
-                file.display()
+                "{}: a {} is drawn at once, without a search and without a layout: use draw or redraw",
+                file.display(),
+                self.kind_name()
             )),
             false => Ok(()),
         }
+    }
+
+    /// The name of a kind drawn at once, as the messages say it.
+    fn kind_name(&self) -> &'static str {
+        if self.is_gantt() { "gantt chart" } else { "sequence" }
     }
 
     /// Direct container of each node and container: id → container id.
@@ -356,10 +524,14 @@ pub fn validate_spec(spec: &DiagramSpec) -> Result<(), String> {
     if let Some(kind) = &spec.kind
         && kind != "architecture"
         && kind != "sequence"
+        && kind != "gantt"
     {
         return Err(format!(
-            "diagram kind {kind}: the engine draws architecture and sequence"
+            "diagram kind {kind}: the engine draws architecture, sequence and gantt"
         ));
+    }
+    if spec.is_gantt() {
+        crate::gantt::validate(spec)?;
     }
     let sequence = spec.is_sequence();
     if sequence && !spec.fans.is_empty() {
@@ -443,6 +615,9 @@ pub fn validate_spec(spec: &DiagramSpec) -> Result<(), String> {
         }
         if relation.from == relation.to && !sequence {
             return Err(format!("relation {relation_id}: self-loops are not supported"));
+        }
+        if spec.is_gantt() && relation.fan.is_some() {
+            return Err(format!("relation {relation_id}: fan — a Gantt chart has no fans"));
         }
         if sequence && relation.fan.is_some() {
             return Err(format!("relation {relation_id}: fan — a sequence has no fans"));
@@ -736,9 +911,13 @@ pub mod tests {
     }
 
     #[test]
-    fn kind_is_architecture_or_sequence() {
+    fn kind_is_architecture_sequence_or_gantt() {
         spec_from_json(r#"{"kind":"architecture","nodes":[{"id":"a","name":"A"}]}"#);
         assert!(spec_from_json(r#"{"kind":"sequence","nodes":[{"id":"a","name":"A"}]}"#).is_sequence());
+        let gantt = r#"{"kind":"gantt","scale":[{"start":"2026-01-01","end":"2026-12-31","unit":"months"}],"nodes":[{"id":"a","name":"A","start":"2026-02-01"}]}"#;
+        let gantt = spec_of(gantt.as_bytes()).unwrap();
+        assert!(gantt.is_gantt() && gantt.is_direct());
+        assert_eq!(gantt.nodes[0].node_type, "planned");
         assert!(error_of(r#"{"kind":"state","nodes":[{"id":"a","name":"A"}]}"#).contains("diagram kind state"));
     }
 
@@ -853,6 +1032,22 @@ pub mod tests {
     }
 
     #[test]
+    fn the_keys_of_the_style_are_single_words_and_the_old_ones_say_what_took_their_place() {
+        let nodes = r#""nodes":[{"id":"a","name":"A"}]"#;
+        let spec = spec_from_json(&format!(r#"{{"style":{{"animation":"on","face":"lit","shadow":"on"}},{nodes}}}"#));
+        assert_eq!((spec.style.animation, spec.style.face, spec.style.shadow), (Switch::On, Face::Lit, Switch::On));
+        assert_eq!(serde_json::to_string(&spec.style).unwrap(), r#"{"animation":"on","face":"lit","shadow":"on"}"#);
+        let plain = spec_from_json(&format!("{{{nodes}}}"));
+        assert_eq!((plain.style.animation, plain.style.face, plain.style.shadow), (Switch::Off, Face::Plain, Switch::Off));
+        let error = |style: &str| serde_json::from_str::<DiagramSpec>(&format!(r#"{{"style":{{{style}}},{nodes}}}"#)).unwrap_err().to_string();
+        assert!(error(r#""signal_animation":"on""#).starts_with("style.signal_animation is now style.animation"));
+        assert!(error(r#""node_shadow":"on""#).starts_with("style.node_shadow is now style.shadow"));
+        assert!(error(r#""hint_animation":"off""#).starts_with("style.hint_animation is gone: a hint always appears with motion, its mark does not pulse"));
+        assert!(error(r#""face":"bright""#).contains("unknown variant `bright`"));
+        assert!(error(r#""motion":"on""#).contains("unknown field `motion`"));
+    }
+
+    #[test]
     fn a_corner_is_auto_empty_or_a_hex_colour() {
         for corner in ["auto", "empty", "#e11", "#E11D48"] {
             spec_from_json(&format!(r#"{{"nodes":[{{"id":"a","name":"A","corner":"{corner}"}}]}}"#));
@@ -861,6 +1056,18 @@ pub mod tests {
             let error = error_of(&format!(r#"{{"nodes":[{{"id":"a","name":"A","corner":"{corner}"}}]}}"#));
             assert_eq!(error, format!("node a: corner {corner}: auto, empty or a hex colour #rgb or #rrggbb"));
         }
+    }
+
+    #[test]
+    fn a_node_takes_a_volume_and_nothing_else_in_its_style() {
+        let node = |style: &str| format!(r#"{{"nodes":[{{"id":"a","name":"A","style":{{{style}}}}}]}}"#);
+        assert_eq!(spec_from_json(r#"{"nodes":[{"id":"a","name":"A"}]}"#).nodes[0].style.volume, Volume::Flat);
+        for (word, volume) in [("flat", Volume::Flat), ("thin", Volume::Thin), ("thick", Volume::Thick), ("stack", Volume::Stack)] {
+            assert_eq!(spec_from_json(&node(&format!(r#""volume":"{word}""#))).nodes[0].style.volume, volume);
+        }
+        let error = |style: &str| serde_json::from_str::<DiagramSpec>(&node(style)).unwrap_err().to_string();
+        assert!(error(r#""volume":"pile""#).starts_with(r#"style.volume "pile": it is "flat", "thin", "thick" or "stack""#));
+        assert!(error(r#""depth":"thin""#).starts_with("unknown field `depth`, expected `volume`"));
     }
 
     #[test]

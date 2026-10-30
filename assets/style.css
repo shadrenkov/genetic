@@ -10,7 +10,7 @@ svg { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consol
 
 /* Themes. Light is the default. Dark — via the data-theme="dark" attribute, or via the system theme without the attribute.
       Difference from Archify: backgrounds and plates of the light theme are white, like a printed page. */
-svg, svg[data-theme="light"] { --bg: #ffffff; --grid: #e2e8f0; --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8; --text-faint: #64748b; --panel: #ffffff; --panel-border: #e2e8f0; --arrow: #94a3b8; --arrow-emphasis: #059669; --mask: #ffffff; --region-stroke: #d97706; --security-line: #e11d48; --dashed-line: #7c3aed; --dashed-label: #ea580c; --glow-out: #0891b2; --glow-in: #7c3aed; --edge-technology: #9aabc6; --hint-back: rgba(255, 255, 255, 0.96); }
+svg, svg[data-theme="light"] { --node-shadow: #0f172a; --bg: #ffffff; --grid: #e2e8f0; --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8; --text-faint: #64748b; --panel: #ffffff; --panel-border: #e2e8f0; --arrow: #94a3b8; --arrow-emphasis: #059669; --mask: #ffffff; --region-stroke: #d97706; --security-line: #e11d48; --dashed-line: #7c3aed; --dashed-label: #ea580c; --glow-out: #0891b2; --glow-in: #7c3aed; --edge-technology: #9aabc6; --hint-back: rgba(255, 255, 255, 0.96); }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; --hint-back: rgba(4, 9, 26, 0.96); }
 @media (prefers-color-scheme: dark) {
   svg:not([data-theme]) { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --arrow: #64748b; --arrow-emphasis: #34d399; --mask: #0f172a; --region-stroke: #fbbf24; --security-line: #fb7185; --dashed-line: #a78bfa; --dashed-label: #fb923c; --glow-out: #22d3ee; --glow-in: #a78bfa; --edge-technology: #56668a; --hint-back: rgba(4, 9, 26, 0.96); }
@@ -22,6 +22,18 @@ svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --text: #ffffff; --text
 /* Plates and text. Node type colours — classes .c-<type>, .t-<type>, .s-<type> — are built by the renderer from
       node.types.toml; here only colours that do not depend on node types. */
 .c-mask { fill: var(--mask); stroke: none; }
+/* A soft shadow under every node when the spec asks for it: the filter node-shadow on an element of its own, the
+      silhouette of the node, first in the node, under all of it. The light theme only: on a dark canvas a shadow
+      is not seen. A node that glows under the hover hides its shadow: the glow is cast by all the node holds and
+      would light the shadow too. A dimmed node dims its shadow with it. */
+.node-shadow { filter: url(#node-shadow); pointer-events: none; transition: opacity 0.18s; }
+.node-shadow-paint { flood-color: var(--node-shadow); }
+svg [data-node-id]:hover > .node-shadow, svg [data-node-id]:focus-visible > .node-shadow, svg[data-focus-active] [data-focus-selected] > .node-shadow,
+svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow { opacity: 0; }
+svg[data-theme="dark"] .node-shadow { display: none; }
+@media (prefers-color-scheme: dark) {
+  svg:not([data-theme]) .node-shadow { display: none; }
+}
 .t-primary { fill: var(--text); }
 .t-muted { fill: var(--text-muted); }
 .t-dim { fill: var(--text-dim); }
@@ -87,7 +99,7 @@ svg .brand-mark-fallback { fill: none; stroke: rgb(71, 85, 105); stroke-width: 1
 svg[data-focus-active] .signal-layer, svg[data-relationship-direct-active] .signal-layer { opacity: 0; }
 @media print {
   .signal-layer { display: none; }
-  .hint-sign, .hint-wave, .hint-core { display: none; }
+  .hint-sign, .hint-core { display: none; }
 }
 
 /* Node or frame link */
@@ -113,14 +125,14 @@ svg [data-node-id][data-has-link] { cursor: pointer; }
 svg [data-edge-from] { transition: opacity 0.18s, filter 0.18s; }
 svg [data-node-id]:focus-visible { outline: none; }
 svg [data-node-id]:hover, svg [data-node-id]:focus-visible { filter: url(#glow-frontend-7); }
-svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: 0.13; }
+svg[data-focus-active] [data-node-id], svg[data-focus-active] [data-edge-from] { opacity: __HOVER_DIM__; }
 svg[data-focus-active] [data-focus-match] { opacity: 1; }
 svg[data-focus-active] [data-focus-selected] { filter: url(#glow-frontend-10); }
 /* Difference from Archify: a frame with no bright node inside is dimmed like a node, its line and its title. */
 svg [data-frame-id] { transition: opacity 0.18s; }
 svg [data-frame-title] { transition: opacity 0.18s, filter 0.18s; }
-svg[data-focus-active] [data-frame-id]:not([data-frame-bright]), svg[data-focus-active] [data-frame-title]:not([data-frame-bright]) { opacity: 0.13; }
-svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]), svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]) { opacity: 0.16; }
+svg[data-focus-active] [data-frame-id]:not([data-frame-bright]), svg[data-focus-active] [data-frame-title]:not([data-frame-bright]) { opacity: __HOVER_DIM__; }
+svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]), svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]) { opacity: __HOVER_DIM__; }
 
 /* Running dots along the selected node's relations: outgoing — interface colour, incoming — storage colour.
       Difference from Archify: the animation repeats while the cursor is on the node. */
@@ -140,7 +152,7 @@ svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]), s
 /* A relation label catches the cursor like the rail: same highlight and same link. Link cursor only for a relation with a link. */
 g[data-edge-id] { cursor: default; user-select: none; }
 .relationship-hit-rail[data-has-link], g[data-edge-id][data-has-link] { cursor: pointer; }
-svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: 0.16; }
+svg[data-relationship-direct-active] [data-node-id], svg[data-relationship-direct-active] [data-edge-from] { opacity: __HOVER_DIM__; }
 svg[data-relationship-direct-active] [data-relationship-preview], svg[data-relationship-direct-active] [data-relationship-preview-node] { opacity: 1; }
 /* A relation with a link glows and thickens; without a link — only slightly thicker, no glow. */
 svg[data-relationship-preview-active] g[data-relationship-preview][data-has-link] { filter: url(#glow-emphasis-5); }
@@ -159,7 +171,6 @@ svg[data-relationship-preview-active] [data-relationship-preview-target] { filte
 .hint-layer { pointer-events: none; }
 .hint { visibility: hidden; opacity: 0; transform: scale(0.08); transition: opacity 0.15s ease-in 0.1s, transform 0.25s cubic-bezier(0.5, 0, 0.8, 0.4), visibility 0s linear 0.25s; }
 .hint[data-hint-shown] { visibility: visible; opacity: 1; transform: none; transition: opacity 0.2s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
-.hint.hint-still { transition: none; }
 svg[data-relationship-preview-active] .hint:not([data-hint-shown]), svg[data-focus-active] .hint:not([data-hint-shown]) { transition-duration: 0.08s; transition-delay: 0s; }
 .hint-leader, .hint-rule { fill: none; stroke: currentcolor; }
 .hint-leader { stroke-width: 0.75; stroke-opacity: 0.85; }
@@ -168,40 +179,19 @@ svg[data-relationship-preview-active] .hint:not([data-hint-shown]), svg[data-foc
 .hint text { fill: var(--text); fill-opacity: 0.82; }
 .hint .hint-mark { fill: currentcolor; fill-opacity: 1; font-weight: 600; }
 
-/* The mark of a hint: a short bar on the line of the relation, lying along it, in the colour of the line.
-      Now and then a wave leaves it and then it rests: an outline of the bar's own shape that widens by some
-      four pixels on every side and fades. Not a circle and not a glow: that is how a signal looks. The wave
-      is the bar's outline scaled, with a stroke that does not scale; the two scales are for a bar of 9 by 5,
-      lying and upright. While the hint is open the wave stops and the bar, a little larger, keeps its outline
-      alone: its inside takes the canvas colour and shows a core in the colour of the hint, where the leader
-      starts. */
-.hint-sign, .hint-wave { stroke-width: 1; stroke-dasharray: none; transform-box: fill-box; transform-origin: 50% 50%; }
-.hint-sign { transition: transform 0.2s, fill 0.2s; }
-.hint-wave { vector-effect: non-scaling-stroke; opacity: 0; animation: genetic-hint-wave 2s cubic-bezier(0.3, 0.5, 0.5, 1) infinite; }
-.hint-wave.hint-upright { animation-name: genetic-hint-wave-upright; }
+/* The mark of a hint: a short bar on the line of the relation, lying along it, in the colour of the line. It
+      holds still. While the hint is open the bar, a little larger, keeps its outline alone: its inside takes the
+      canvas colour and shows a core in the colour of the hint, where the leader starts. */
+.hint-sign { stroke-width: 1; stroke-dasharray: none; transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.2s, fill 0.2s; }
 .hint-core { fill: currentcolor; opacity: 0; transform: scale(0.2); transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 0.2s, transform 0.2s; }
 [data-relationship-preview] > .hint-sign { fill: var(--bg); transform: scale(1.4); }
 [data-relationship-preview] > .hint-core { opacity: 1; transform: none; }
-/* While the pointer is on a relation nothing moves on the lines: no wave of any mark and no signal. */
-svg[data-relationship-direct-active] .hint-wave { animation: none; }
-.hint-sign.hint-still, .hint-core.hint-still { transition: none; }
-@keyframes genetic-hint-wave {
-  0% { transform: none; opacity: 0.9; }
-  29% { opacity: 0.6; }
-  64%, 100% { transform: scale(2.125, 3.25); opacity: 0; }
-}
-@keyframes genetic-hint-wave-upright {
-  0% { transform: none; opacity: 0.9; }
-  29% { opacity: 0.6; }
-  64%, 100% { transform: scale(3.25, 2.125); opacity: 0; }
-}
 
 /* No animation when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .semantic-lens-flow { animation: none; stroke-dasharray: none; stroke-width: 2.2; opacity: 0.34; }
   .signal-layer { display: none; }
-  .hint-wave { animation: none; }
   .hint-sign, .hint-core { transition: none; }
   .hint { transition: none; }
-  svg [data-node-id], svg [data-edge-from], svg [data-frame-id], svg [data-frame-title] { transition: none; }
+  svg [data-node-id], svg [data-edge-from], svg [data-frame-id], svg [data-frame-title], svg .node-shadow { transition: none; }
 }

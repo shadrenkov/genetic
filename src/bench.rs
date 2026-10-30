@@ -49,7 +49,7 @@ pub fn run_bench(
     );
     for file in spec_files {
         let loaded = load_spec(file)?;
-        loaded.spec.refuse_sequence(file)?;
+        loaded.spec.refuse_direct(file)?;
         let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
         let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
         if settings.routing.strict_one_way {

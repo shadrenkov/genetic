@@ -1,6 +1,7 @@
 //! Self-check of the engine on given specs: invariants of the initial placement, the routes, the hubs, the frames,
 //! the score and the moves. With a search — the winner does not depend on the cut-off or on the thread count, and
-//! its geometry is sound. A broken invariant is a bug of the engine, not of the spec.
+//! its geometry is sound. On a Gantt chart — that nothing of it overlaps and every label is whole. A broken
+//! invariant is a bug of the engine, not of the spec.
 
 use crate::evaluation::{EvaluationContext, EvaluationSummary, evaluate};
 use crate::evolution::search_layout;
@@ -48,6 +49,19 @@ pub struct CheckRequest<'a> {
 
 pub fn run_check(request: &CheckRequest) -> Result<CheckReport, String> {
     let settings = request.settings;
+    // A Gantt chart has no placements, routes or searches: its geometry is built and held to the rules of a neat
+    // chart.
+    let loaded = crate::spec::load_spec(request.spec_file)?;
+    if loaded.spec.is_gantt() {
+        let (geometry, _) = crate::gantt::build_gantt(&loaded.spec, &loaded.spec_hash, settings, crate::gantt::today_utc())?;
+        return Ok(CheckReport {
+            spec: request.spec_file.display().to_string(),
+            placements: 0,
+            valid_placements: 0,
+            rigid_groups: 0,
+            failures: crate::gantt::check(&loaded.spec, &geometry, &settings.gantt),
+        });
+    }
     let (loaded, graph, sizes) = crate::pipeline::prepared(request.spec_file, settings)?;
     let mut failures = Vec::new();
     let valid_placements = check_placements(&graph, settings, request.placements, &mut failures);
@@ -55,7 +69,7 @@ pub fn run_check(request: &CheckRequest) -> Result<CheckReport, String> {
     if !request.placements_only {
         check_frames(&graph, &sizes, &mut failures);
         check_routes_and_hubs(&graph, &sizes, settings, &mut failures);
-        let mut layout: Option<LayoutFile> = request.layout.map(crate::files::read_json).transpose()?;
+        let mut layout: Option<LayoutFile> = request.layout.map(crate::files::read_layout).transpose()?;
         if let Some(layout) = &mut layout {
             layout.adopt_recorded_split(&graph);
             graph.restore_covered(&mut layout.genes);

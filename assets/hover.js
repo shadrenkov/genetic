@@ -104,7 +104,11 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
       'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
       all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
     });
-    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) { el.remove(); });
+    // An overlay leaves with its animations: a running Web Animation keeps its removed element alive and ticking.
+    all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+      if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+      el.remove();
+    });
   }
 
   function focusNode(id) {

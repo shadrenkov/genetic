@@ -284,7 +284,7 @@ pub const LEVEL_OVERLAP: u8 = 3;
 pub fn place(sizes: &[[f64; 2]], scene: &Scene, led: bool) -> Option<(usize, Rect, u8)> {
     for beside in [true, false] {
         let free = |rect: Rect| {
-            let fits = !scene.forbidden.iter().any(|&other| overlap(rect, other) > 0.0);
+            let fits = !scene.forbidden.iter().any(|&other| overlaps(rect, other));
             (fits && (!beside || distance(rect, scene.anchor) <= scene.near)).then(|| nearness(rect, scene))
         };
         for (index, &size) in sizes.iter().enumerate() {
@@ -381,10 +381,15 @@ fn distance(a: Rect, b: Rect) -> f64 {
 }
 
 /// Area two rectangles share.
-fn overlap(a: Rect, b: Rect) -> f64 {
+pub(crate) fn overlap(a: Rect, b: Rect) -> f64 {
     let width = a[2].min(b[2]) - a[0].max(b[0]);
     let height = a[3].min(b[3]) - a[1].max(b[1]);
     if width > 0.0 && height > 0.0 { width * height } else { 0.0 }
+}
+
+/// Two rectangles share some area; touching edges do not count.
+pub(crate) fn overlaps(a: Rect, b: Rect) -> bool {
+    overlap(a, b) > 0.0
 }
 
 #[cfg(test)]

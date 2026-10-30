@@ -3,20 +3,33 @@
 //! Markup, classes and attributes follow Archify; the source of each function is in docs/archify-map.md.
 
 use crate::files::{
-    BarGeometry, EdgeGeometry, FrameGeometry, GeometryFile, LegendGeometry, NodeGeometry, PictureGeometry, TableGeometry,
-    TextBoxGeometry, TrunkGeometry,
+    BarGeometry, EdgeGeometry, FrameGeometry, GanttGeometry, GanttItem, GanttShape, GeometryFile, LabelPlace, LegendGeometry,
+    NodeGeometry, PictureGeometry, TableGeometry, TextBoxGeometry, TrunkGeometry,
 };
 use crate::icons::IconFolder;
 use crate::settings::{LabelBackground, NodeTypeStyle, RenderSettings, SequenceSettings, StepColor, TrunkLine};
 use crate::random::Random;
 use crate::files::HintRule;
-use crate::spec::{Activations, Animation, LineStyle, SignalWords, Style};
+use crate::spec::{Activations, Face, LineStyle, SignalWords, Switch, Volume};
+use crate::hints::{Rect, overlaps};
 use crate::text;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
 const STYLE_CSS: &str = include_str!("../assets/style.css");
 const HOVER_JS: &str = include_str!("../assets/hover.js");
+/// The styles and the today script of a Gantt chart, written only into its picture.
+const GANTT_CSS: &str = include_str!("../assets/gantt.css");
+const TODAY_JS: &str = include_str!("../assets/today.js");
+/// The element that carries the text of the spec file, word for word, at the end of the picture.
+const SPEC_OPEN: &str = r#"<metadata id="genetic-spec"><![CDATA["#;
+const SPEC_CLOSE: &str = "]]></metadata>";
+/// The element that carries the layout of a picture of the search, one line of JSON, right after the spec.
+const LAYOUT_OPEN: &str = r#"<metadata id="genetic-layout"><![CDATA["#;
+const LAYOUT_CLOSE: &str = SPEC_CLOSE;
+/// A CDATA section cannot hold its own end: the text is cut there and goes on in the next section.
+const CDATA_END: &str = "]]>";
+const CDATA_SPLIT: &str = "]]]]><![CDATA[>";
 
 /// Hover of the blocks of steps of a sequence, written only into a picture that has a block. A block holds no
 /// node, so the hover script would leave its frame dimmed for ever: this one runs after it and lights the frame
@@ -156,8 +169,12 @@ fn node_type_css(types: &NodeTypes) -> String {
 
 /// Light theme variables: declarations of the rules whose selector is `svg, svg[data-theme="light"]`.
 fn light_variables(css: &str) -> HashMap<String, String> {
+    theme_variables(css, "svg, svg[data-theme=\"light\"] {")
+}
+
+/// Theme variables: declarations of the rules that open with `selector`.
+fn theme_variables(css: &str, selector: &str) -> HashMap<String, String> {
     let mut map = HashMap::new();
-    let selector = "svg, svg[data-theme=\"light\"] {";
     let mut rest = css;
     while let Some(start) = rest.find(selector) {
         let body = &rest[start + selector.len()..];
@@ -333,6 +350,42 @@ fn smooth_rect(x: f64, y: f64, width: f64, height: f64, radius: f64) -> String {
     )
 }
 
+/// The outline of `smooth_rect` written short: relative steps, no space before a minus sign. A lit face draws its
+/// outline once more, so every byte of it counts per node.
+fn smooth_rect_short(x: f64, y: f64, width: f64, height: f64, radius: f64) -> String {
+    let extent = (radius * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0);
+    let handle = extent * SMOOTH_HANDLE;
+    let (side, sweep) = (extent - handle, height - 2.0 * extent);
+    short_path(&[
+        ('M', &[x + extent, y]),
+        ('h', &[width - 2.0 * extent]),
+        ('c', &[side, 0.0, extent, handle, extent, extent]),
+        ('v', &[sweep]),
+        ('c', &[0.0, side, -handle, extent, -extent, extent]),
+        ('h', &[2.0 * extent - width]),
+        ('c', &[-side, 0.0, -extent, -handle, -extent, -extent]),
+        ('v', &[-sweep]),
+        ('c', &[0.0, -side, handle, -extent, extent, -extent]),
+        ('z', &[]),
+    ])
+}
+
+/// A path written short from its steps, each a command and its numbers: no space before a minus sign.
+fn short_path(steps: &[(char, &[f64])]) -> String {
+    let mut path = String::new();
+    for (command, values) in steps {
+        path.push(*command);
+        for (index, value) in values.iter().enumerate() {
+            let value = number(*value);
+            if index > 0 && !value.starts_with('-') {
+                path.push(' ');
+            }
+            path.push_str(&value);
+        }
+    }
+    path
+}
+
 fn wrap_in_link(href: Option<&str>, body: String) -> String {
     match href {
         Some(href) => format!(
@@ -499,14 +552,15 @@ fn frames_around(node: &NodeGeometry, frames: &[FrameGeometry]) -> String {
         .join(" ")
 }
 
-/// Node picture: the markup of its file fitted into the square and centred in it. A group with a transform, not a
-/// nested `<svg>`: the theme rules are written for `svg` and would give a nested one the light theme.
-fn render_picture(picture: &PictureGeometry, icons: &IconFolder) -> String {
+/// Node picture: the markup of its file fitted into the square `inset` inside it and centred in it. A group with a
+/// transform, not a nested `<svg>`: the theme rules are written for `svg` and would give a nested one the light
+/// theme.
+fn render_picture(picture: &PictureGeometry, icons: &IconFolder, inset: f64) -> String {
     let Ok(file) = icons.picture(&picture.name) else {
         return String::new();
     };
     let [left, top, width, height] = file.view_box;
-    let side = picture.size - 2.0 * text::NODE_PICTURE_INSET;
+    let side = picture.size - 2.0 * inset;
     let scale = side / width.max(height);
     format!(
         r#"<g aria-hidden="true" data-node-picture="{}" class="node-picture" transform="translate({} {}) scale({})">{}</g>"#,
@@ -609,7 +663,248 @@ fn render_corner(node: &NodeGeometry, corner: &str, cut: f64, types: &NodeTypes)
     )
 }
 
-fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder, types: &NodeTypes, corner_cut: f64, trunk: Option<String>) -> String {
+/// Colour class suffix of a node type: the type, or `muted` for a type the picture does not define.
+fn node_tone<'a>(node_type: &'a str, types: &NodeTypes) -> &'a str {
+    if types.contains_key(node_type) { node_type } else { "muted" }
+}
+
+/// The lit face of a node: its own outline filled with the gradient of its type — no clip path — and a thin light
+/// line `inset` under the top edge, where the edge is straight between the corners.
+fn render_lit(node: &NodeGeometry, inset: f64, types: &NodeTypes) -> String {
+    let wash = format!(
+        r#"<path d="{}" fill="url(#lit-{})" class="lit"/>"#,
+        smooth_rect_short(node.x, node.y, node.width, node.height, NODE_CORNER_RADIUS),
+        node_tone(&node.node_type, types)
+    );
+    let extent = (NODE_CORNER_RADIUS * SMOOTH_EXTENT).min(node.width / 2.0).min(node.height / 2.0);
+    let (left, right) = (node.x + extent, node.x + node.width - extent);
+    match right > left {
+        true => format!(r#"{wash}<path d="M{} {}H{}" class="lit-line"/>"#, number(left), number(node.y + inset), number(right)),
+        false => wash,
+    }
+}
+
+/// The gradients of a lit face, one for each colour of node `tones`: down the box of a face, a white wash at the
+/// top, clear at the middle, a shade at the foot. The stops take their colours and opacities from the styles of the
+/// theme, the shade of the light theme the colour of the type through the class of the gradient.
+fn lit_gradients<'a>(tones: impl Iterator<Item = &'a str>) -> String {
+    tones
+        .collect::<std::collections::BTreeSet<_>>()
+        .iter()
+        .map(|tone| {
+            format!(
+                r#"<linearGradient id="lit-{tone}" class="s-{tone}" x2="0" y2="1"><stop class="lit-wash"/><stop offset="0.5" class="lit-clear"/><stop offset="1" class="lit-shade"/></linearGradient>"#
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n    ")
+}
+
+/// The styles of a lit face, only in a picture that has one: the opacities of the wash, the shade and the line of
+/// each theme, the colour of the shade — the type in the light theme, black in the dark one — and the `width` of
+/// the line.
+fn lit_css(width: f64) -> String {
+    let dark = "--lit-wash: 0.1; --lit-shade: 0.2; --lit-tone: #000; --lit-line: 0.3;";
+    format!(
+        "svg, svg[data-theme=\"light\"] {{ --lit-wash: 0.6; --lit-shade: 0.1; --lit-tone: currentcolor; --lit-line: 0.95; }}\nsvg[data-theme=\"dark\"] {{ {dark} }}\n@media (prefers-color-scheme: dark) {{\n  svg:not([data-theme]) {{ {dark} }}\n}}\n\
+         .lit-wash {{ stop-color: #fff; stop-opacity: var(--lit-wash); }}\n.lit-clear {{ stop-color: #fff; stop-opacity: 0; }}\n.lit-shade {{ stop-color: var(--lit-tone); stop-opacity: var(--lit-shade); }}\n\
+         .lit {{ pointer-events: none; }}\n.lit-line {{ fill: none; stroke: #fff; stroke-opacity: var(--lit-line); stroke-width: {}; stroke-linecap: round; pointer-events: none; }}\n",
+        number(width)
+    )
+}
+
+/// The volume of a node as it is drawn: none, a tile that reaches `depth` pixels below the face, or a stack — two
+/// more cards behind the face, each `step` pixels down and right of the one in front of it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Body {
+    Flat,
+    Tile(f64),
+    Stack(f64),
+}
+
+impl Body {
+    fn of(volume: Volume, settings: &RenderSettings) -> Body {
+        let [thin, thick] = settings.node_volume_depths;
+        match volume {
+            Volume::Flat => Body::Flat,
+            Volume::Thin => Body::Tile(thin),
+            Volume::Thick => Body::Tile(thick),
+            Volume::Stack => Body::Stack(settings.node_stack_step),
+        }
+    }
+
+    /// How far the volume reaches past the face, `[right, down]`, in pixels.
+    fn reach(self) -> [f64; 2] {
+        match self {
+            Body::Flat => [0.0, 0.0],
+            Body::Tile(depth) => [0.0, depth],
+            Body::Stack(step) => [2.0 * step, 2.0 * step],
+        }
+    }
+}
+
+/// The volume of a node, under its face. A tile: of the outline of the face swept down, the part that shows below
+/// the face — the two short sides, the rounded corners and the bottom — as one open path, filled with the gradient
+/// of its colour and width and outlined in the stroke of the type; the open top is not stroked and the face covers
+/// what the fill closes. A stack: the far card, then the near one, each the outline of the face in its tone of the
+/// type, outlined in the stroke of the type.
+fn render_volume(node: &NodeGeometry, tone: &str, body: Body) -> Option<String> {
+    let (x, y, width, height) = (node.x, node.y, node.width, node.height);
+    match body {
+        Body::Flat => None,
+        Body::Tile(depth) => {
+            let extent = (NODE_CORNER_RADIUS * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0);
+            let handle = extent * SMOOTH_HANDLE;
+            let side = extent - handle;
+            let path = short_path(&[
+                ('M', &[x + width, y + height - extent]),
+                ('v', &[depth]),
+                ('c', &[0.0, side, -handle, extent, -extent, extent]),
+                ('h', &[2.0 * extent - width]),
+                ('c', &[-side, 0.0, -extent, -handle, -extent, -extent]),
+                ('v', &[-depth]),
+            ]);
+            Some(format!(r#"<path d="{path}" fill="url(#{})" class="v-edge s-{tone}"/>"#, tile_gradient(tone, width)))
+        }
+        Body::Stack(step) => Some(
+            [(2.0, 'f'), (1.0, 'n')]
+                .map(|(cards, card)| {
+                    format!(
+                        r#"<path d="{}" class="v-card v{card}-{tone} s-{tone}"/>"#,
+                        smooth_rect_short(x + cards * step, y + cards * step, width, height, NODE_CORNER_RADIUS)
+                    )
+                })
+                .join(""),
+        ),
+    }
+}
+
+/// The id of the gradient of the tiles of colour `tone` and `width`.
+fn tile_gradient(tone: &str, width: f64) -> String {
+    format!("v-{tone}-{}", number(width))
+}
+
+/// The gradients of the tiles, one for each colour and width of the nodes with a tile: across the box of a tile, the
+/// rim tone at its left edge passes to the bottom tone where the left corner ends, the bottom tone holds to where
+/// the right corner starts and passes to the right tone at the right edge — light from the top left. The stops take
+/// the tones of the theme.
+fn tile_gradients<'a>(tiles: impl Iterator<Item = (&'a str, f64)>) -> String {
+    let tiles: BTreeMap<String, (&str, f64)> = tiles.map(|(tone, width)| (tile_gradient(tone, width), (tone, width))).collect();
+    tiles
+        .iter()
+        .map(|(id, (tone, width))| {
+            let corner = (NODE_CORNER_RADIUS * SMOOTH_EXTENT).min(width / 2.0) / width;
+            format!(
+                r#"<linearGradient id="{id}"><stop style="stop-color:var(--{tone}-rim)"/><stop offset="{}" style="stop-color:var(--{tone}-bottom)"/><stop offset="{}" style="stop-color:var(--{tone}-bottom)"/><stop offset="1" style="stop-color:var(--{tone}-right)"/></linearGradient>"#,
+                share(corner),
+                share(1.0 - corner)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n    ")
+}
+
+/// The tones of the sides of colour `tone` in the light and the dark theme, from the colours of its type and the
+/// mask of the theme. A type the picture does not define is muted: the muted text colour for its stroke, no fill.
+/// A colour that cannot be read gives its stroke to every tone.
+fn side_tones(tone: &str, types: &NodeTypes, settings: &RenderSettings) -> [crate::tones::Tones; 2] {
+    let themes = [
+        light_variables(STYLE_CSS),
+        theme_variables(STYLE_CSS, "svg[data-theme=\"dark\"] {"),
+    ];
+    let variable = |theme: usize, name: &str| themes[theme].get(name).cloned().unwrap_or_default();
+    [0, 1].map(|theme| {
+        let (fill, stroke) = match types.get(tone) {
+            Some(style) => {
+                let colors = if theme == 0 { &style.light } else { &style.dark };
+                (colors.fill.clone(), colors.stroke.clone())
+            }
+            None => ("rgba(0, 0, 0, 0)".to_string(), variable(theme, "--text-muted")),
+        };
+        let mask = variable(theme, "--mask");
+        let tones = match theme {
+            0 => crate::tones::light(&fill, &stroke, &mask, settings.node_side_light, settings.node_stack_light_shade),
+            _ => crate::tones::dark(&fill, &stroke, &mask, settings.node_side_dark, settings.node_side_dark_chroma),
+        };
+        tones.unwrap_or_else(|| std::array::from_fn(|_| stroke.clone()))
+    })
+}
+
+/// The styles of the volume, only in a picture that has one: for every colour of the nodes with a volume, its tones
+/// in each theme — the rim, the right side and the bottom of a tile, the near and the far card of a stack — and the
+/// classes that fill the cards; the outline of a tile — the stroke of the type, quieter and thinner in the dark
+/// theme — and of a card.
+fn volume_css(colors: &BTreeMap<&str, ([bool; 2], [crate::tones::Tones; 2])>) -> String {
+    let (tiles, stacks) = (colors.values().any(|(has, _)| has[0]), colors.values().any(|(has, _)| has[1]));
+    let variables = |theme: usize, outlines: [&str; 2]| -> String {
+        let mut declarations: Vec<String> = Vec::new();
+        for (wanted, outline) in [tiles, stacks].iter().zip(outlines) {
+            if *wanted {
+                declarations.push(outline.to_string());
+            }
+        }
+        for (tone, (has, tones)) in colors {
+            let [rim, right, bottom, near, far] = &tones[theme];
+            if has[0] {
+                declarations.push(format!("--{tone}-rim: {rim}; --{tone}-right: {right}; --{tone}-bottom: {bottom};"));
+            }
+            if has[1] {
+                declarations.push(format!("--{tone}-near: {near}; --{tone}-far: {far};"));
+            }
+        }
+        declarations.join(" ")
+    };
+    let light = variables(0, ["--v-edge: 1; --v-edge-width: 1.5;", "--v-card: 1;"]);
+    let dark = variables(1, ["--v-edge: 0.45; --v-edge-width: 1;", "--v-card: 0.85;"]);
+    let mut css = format!(
+        "svg, svg[data-theme=\"light\"] {{ {light} }}\nsvg[data-theme=\"dark\"] {{ {dark} }}\n@media (prefers-color-scheme: dark) {{\n  svg:not([data-theme]) {{ {dark} }}\n}}\n"
+    );
+    if tiles {
+        css.push_str(".v-edge { stroke: currentcolor; stroke-opacity: var(--v-edge); stroke-width: var(--v-edge-width); }\n");
+    }
+    if stacks {
+        css.push_str(".v-card { stroke: currentcolor; stroke-opacity: var(--v-card); stroke-width: 1.5; }\n");
+    }
+    for (tone, (has, _)) in colors {
+        if has[1] {
+            let _ = writeln!(css, ".vn-{tone} {{ fill: var(--{tone}-near); }}\n.vf-{tone} {{ fill: var(--{tone}-far); }}");
+        }
+    }
+    css
+}
+
+/// The lines as they are drawn over the volumes: an end of a line on the bottom of a node with a volume moves down
+/// onto the bottom of the volume, an end on the right side of a stack moves right onto its right side — the end
+/// with the head and the start alike. `volumes` — the box of every node with a volume and how far the volume
+/// reaches, `[right, down]`. An end moves only along its piece of the line and not past the other end of it.
+fn landed(points: &[[f64; 2]], volumes: &[(Rect, [f64; 2])]) -> Vec<[f64; 2]> {
+    let mut points = points.to_vec();
+    let last = points.len() - 1;
+    let near = |a: f64, b: f64| (a - b).abs() < 0.5;
+    for (end, next) in [(0, 1), (last, last.saturating_sub(1))] {
+        let ([x, y], [next_x, next_y]) = (points[end], points[next]);
+        for &([left, top, right, bottom], [aside, down]) in volumes {
+            if down > 0.0 && near(y, bottom) && left - 0.5 <= x && x <= right + 0.5 && near(next_x, x) && next_y > y + down {
+                points[end][1] += down;
+                break;
+            }
+            if aside > 0.0 && near(x, right) && top - 0.5 <= y && y <= bottom + 0.5 && near(next_y, y) && next_x > x + aside {
+                points[end][0] += aside;
+                break;
+            }
+        }
+    }
+    points
+}
+
+/// `shadow` — the element that casts the shadow of the node goes first in its group: under the trunk and the box.
+/// `lit` — the inset of the light line of a lit face: the face is lit over its fill, border and corner, under its
+/// picture and texts; `None` — a plain face. `volume` — the volume under the face, over the trunk.
+#[allow(clippy::too_many_arguments)]
+fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder, types: &NodeTypes, corner_cut: f64, trunk: Option<String>, shadow: bool, lit: Option<f64>, volume: Body) -> String {
+    // A node of a dashed or dotted border is one that is not there yet: no shadow, no light.
+    let real = node.line == LineStyle::Solid;
+    let (shadow, lit) = (shadow && real, lit.filter(|_| real));
     // The text is centred in the node; beside a picture it starts one pad after the picture.
     let (text_x, anchor) = match &node.picture {
         Some(picture) => (number(picture.x + picture.size + text::NODE_PICTURE_PAD), ""),
@@ -651,15 +946,13 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     .flatten()
     .map(|line| line.text.replace('\n', " "))
     .collect();
+    let face = smooth_rect(node.x, node.y, node.width, node.height, NODE_CORNER_RADIUS);
     let mut parts: Vec<String> = Vec::new();
+    parts.extend(render_volume(node, node_tone(&node.node_type, types), volume));
     parts.extend([
+        format!(r#"<path d="{face}" class="c-mask"/>"#),
         format!(
-            r#"<path d="{}" class="c-mask"/>"#,
-            smooth_rect(node.x, node.y, node.width, node.height, NODE_CORNER_RADIUS)
-        ),
-        format!(
-            r#"<path d="{}" class="{}{}" stroke-width="{}"/>"#,
-            smooth_rect(node.x, node.y, node.width, node.height, NODE_CORNER_RADIUS),
+            r#"<path d="{face}" class="{}{}" stroke-width="{}"/>"#,
             fill_class(&node.node_type, types),
             node.line.class(),
             number(NODE_BORDER_WIDTH)
@@ -668,9 +961,12 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     if let Some(corner) = &node.corner {
         parts.push(render_corner(node, corner, corner_cut, types));
     }
+    if let Some(inset) = lit {
+        parts.push(render_lit(node, inset, types));
+    }
     // The picture stands in for the small type icon.
     parts.push(match &node.picture {
-        Some(picture) => render_picture(picture, icons),
+        Some(picture) => render_picture(picture, icons, text::NODE_PICTURE_INSET),
         None => render_type_mark(&node.node_type, types, node.x + 6.0, node.y + 6.0),
     });
     if let Some(icon) = &node.icon {
@@ -716,17 +1012,255 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
         Some(trunk) => (format!("{trunk}\n    {}", wrap_in_link(node.href.as_deref(), body)), None),
         None => (body, node.href.as_deref()),
     };
+    let body = match shadow {
+        true => format!("{}\n    {body}", render_shadow(node, volume)),
+        false => body,
+    };
+    node_group(node, &frames_around(node, frames), &title, &body, link)
+}
+
+/// The group of a node: what the hover script finds it by, the numbers of the frames it lies in, its texts for a
+/// screen reader, its body; in a link when `link` is given.
+fn node_group(node: &NodeGeometry, frames: &str, title: &[String], body: &str, link: Option<&str>) -> String {
     let group = format!(
         "<g id=\"node-{id}\" data-node-id=\"{id}\" data-node-label=\"{}\" data-node-kind=\"{}\" data-node-frames=\"{}\" aria-label=\"{}\"{} tabindex=\"0\">\n    {}\n  </g>",
         escape(&node.name.text.replace('\n', " ")),
         escape(&node.node_type),
-        frames_around(node, frames),
+        frames,
         escape(&title.join(" · ")),
         has_link(node.href.as_deref()),
         body,
         id = escape(&node.id)
     );
     wrap_in_link(link, group)
+}
+
+/// The lines of a label of a Gantt chart in its box, centred on it from top to bottom. `look` — the attributes of the text: its class, the colour and the halo, and its
+/// weight.
+fn gantt_text(label: &TextBoxGeometry, lines: &[String], step: f64, look: &str) -> Vec<String> {
+    let top = label.y + (label.height - (lines.len() as f64 - 1.0) * step) / 2.0 + label.size * BASELINE_DROP;
+    let x = label.x;
+    lines
+        .iter()
+        .enumerate()
+        .map(|(index, line)| {
+            format!(
+                r#"<text x="{}" y="{}" {look} font-size="{}">{}</text>"#,
+                number(x),
+                number(top + index as f64 * step),
+                number(label.size),
+                escape(line)
+            )
+        })
+        .collect()
+}
+
+/// The cut of a bar end at `x` from `from` to `to`: a wave of half-waves three times as long as `depth`, as a cut
+/// is drawn on a drawing.
+fn wave(x: f64, from: f64, to: f64, depth: f64) -> String {
+    let count = ((to - from).abs() / (WAVE_HALF_LENGTH * depth)).round().max(WAVE_HALVES_MIN) as usize;
+    let step = (to - from) / count as f64;
+    (0..count)
+        .map(|index| {
+            let side = if index % 2 == 0 { depth } else { -depth };
+            let middle = from + step * (index as f64 + 0.5);
+            format!(" Q {} {} {} {}", number(x + side), number(middle), number(x), number(from + step * (index + 1) as f64))
+        })
+        .collect()
+}
+
+/// The outline of a node of a Gantt chart: a bar with a pointed end, its start notched back to back with the bar
+/// before it, an end beyond the scale cut with a wave, or a diamond.
+fn gantt_outline(node: &NodeGeometry, item: &GanttItem, wave_depth: f64) -> String {
+    let (left, top, right, bottom) = (node.x, node.y, node.x + node.width, node.y + node.height);
+    let middle = (top + bottom) / 2.0;
+    let to = |[x, y]: [f64; 2]| format!(" L {} {}", number(x), number(y));
+    match item.shape {
+        GanttShape::Bar { point, notch, cut_left, cut_right } => {
+            let mut shape = format!("M {} {}", number(left), number(top));
+            match cut_right {
+                true => shape += &(to([right, top]) + &wave(right, top, bottom, wave_depth)),
+                false => shape += &[[right - point, top], [right, middle], [right - point, bottom]].map(to).concat(),
+            }
+            shape += &to([left, bottom]);
+            if cut_left {
+                shape += &wave(left, bottom, top, wave_depth);
+            } else if notch {
+                shape += &to([left + point, middle]);
+            }
+            shape + " Z"
+        }
+        GanttShape::Diamond => format!("M {} {}", number((left + right) / 2.0), number(top)) + &[[right, middle], [(left + right) / 2.0, bottom], [left, middle]].map(to).concat() + " Z",
+    }
+}
+
+/// A node of a Gantt chart: its outline over a plate that hides the lines under it, with its label inside or
+/// beside it. `tint` — the tint of its band: the halo of a label beside the shape. `lit` — as for every node: the
+/// light line runs along the top edge of a bar. The shadows of the nodes lie in a layer of their own, under them
+/// all: the shadow of one bar falls on no other.
+#[allow(clippy::too_many_arguments)]
+fn render_gantt_node(node: &NodeGeometry, item: &GanttItem, gantt: &GanttGeometry, types: &NodeTypes, icons: &IconFolder, tint: u8, lit: Option<f64>) -> String {
+    let (left, top, right) = (node.x, node.y, node.x + node.width);
+    let shape = gantt_outline(node, item, gantt.wave);
+    let lit = lit.filter(|_| node.line == LineStyle::Solid);
+    // A milestone is a stage of the project: its label is bold, its diamond drawn with a heavier line.
+    let (weight, line) = match item.shape {
+        GanttShape::Diamond => (format!(r#" font-weight="{MILESTONE_WEIGHT}""#), MILESTONE_LINE),
+        GanttShape::Bar { .. } => (String::new(), BAR_LINE),
+    };
+    let class = match item.place {
+        LabelPlace::Inside => format!(r#"class="g-label"{weight}"#),
+        _ => format!(r#"class="g-label g-halo-{tint}"{weight}"#),
+    };
+    let mut parts = vec![
+        format!(r#"<path d="{shape}" class="c-mask"/>"#),
+        format!(r#"<path d="{shape}" class="{}{}" stroke-width="{}"/>"#, fill_class(&node.node_type, types), node.line.class(), number(line)),
+    ];
+    // The part done: the outline again in the line colour of the status, light enough for the label, clipped to
+    // the left part of the bar.
+    if let Some(done) = item.progress.filter(|done| *done > 0.0) {
+        let id = format!("progress-{}", escape(&node.id));
+        parts.push(format!(
+            r#"<clipPath id="{id}"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath><path d="{shape}" class="g-progress s-{}" clip-path="url(#{id})"/>"#,
+            number(left),
+            number(top),
+            number(node.width * done),
+            number(node.height),
+            node_tone(&node.node_type, types)
+        ));
+    }
+    if let Some(inset) = lit {
+        parts.push(format!(r#"<path d="{shape}" fill="url(#lit-{})" class="lit"/>"#, node_tone(&node.node_type, types)));
+        if let GanttShape::Bar { point, cut_right, .. } = item.shape {
+            let end = right - if cut_right { gantt.wave } else { point } - inset;
+            parts.push(format!(r#"<path d="M{} {}H{}" class="lit-line"/>"#, number(left + inset), number(top + inset), number(end)));
+        }
+    }
+    // The small picture of a bar is drawn to its edges.
+    parts.extend(item.picture.as_ref().map(|picture| render_picture(picture, icons, 0.0)));
+    parts.extend(gantt_text(&item.label, &item.lines, gantt.line_step, &class));
+    let title: Vec<String> = std::iter::once(&node.name).chain(node.description.as_ref()).map(|line| line.text.clone()).collect();
+    // The bands the node lies in are its frames: hover dims the others.
+    let bands = gantt
+        .bands
+        .iter()
+        .enumerate()
+        .filter(|(_, band)| band.y <= node.y + GANTT_SLIVER && node.y + node.height <= band.y + band.height + GANTT_SLIVER)
+        .map(|(index, _)| index.to_string())
+        .collect::<Vec<_>>()
+        .join(" ");
+    node_group(node, &bands, &title, &parts.join("\n    "), node.href.as_deref())
+}
+
+/// The label of a group of a Gantt chart: as the name of a node, its description as the description of a node.
+const GROUP_LOOK: &str = r#"class="t-primary" font-weight="600""#;
+/// The weight of the label of a milestone, and the stroke of its diamond: a stage of the project stands out.
+const MILESTONE_WEIGHT: &str = "600";
+const MILESTONE_LINE: f64 = 2.0;
+/// The stroke of a bar of a Gantt chart: thinner than that of a node, as the bar is.
+const BAR_LINE: f64 = 1.0;
+/// The baseline of a line of text below its middle, in its font size.
+const BASELINE_DROP: f64 = 0.35;
+/// A half-wave of the cut of a bar end is this many times its depth long; a cut has two half-waves at least.
+const WAVE_HALF_LENGTH: f64 = 3.0;
+const WAVE_HALVES_MIN: f64 = 2.0;
+/// Two boxes closer than this, in pixels, meet: edges after rounding.
+const GANTT_SLIVER: f64 = 0.01;
+
+/// What a Gantt chart draws under its nodes and arrows: the bands of the groups, the borders of the periods, the
+/// header, the labels and the descriptions of the groups and the today line with the periods for its script. The
+/// bands are the frames of the hover script, each a path and a title in the same order: a band without a label has
+/// an empty title.
+fn render_gantt_backdrop(gantt: &GanttGeometry, bottom: f64, icons: &IconFolder) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for band in &gantt.bands {
+        parts.push(format!(
+            r#"<path d="M {} {} h {} v {} h -{} Z" class="g-band-{}" data-frame-id="{}"/>"#,
+            number(band.x),
+            number(band.y),
+            number(band.width),
+            number(band.height),
+            number(band.width),
+            band.tint,
+            escape(band.container.as_deref().unwrap_or(""))
+        ));
+    }
+    let top = gantt.header_y;
+    let right = gantt.periods.last().map_or(0.0, |period| period.x + period.width);
+    // The edges of the outer groups, above and under them, are darker lines across the chart, as the edges of the
+    // periods of the next order.
+    for band in gantt.bands.iter().filter(|band| band.turned) {
+        for y in [band.y, band.y + band.height] {
+            parts.push(format!(r#"<path d="M {} {y} L {} {y}" class="g-grid g-major"/>"#, number(band.x), number(right), y = number(y)));
+        }
+    }
+    // The edges of the periods; those of the scale and of the periods of the next order are darker.
+    for (x, major) in gantt.periods.iter().map(|period| (period.x, period.major)).chain(std::iter::once((right, true))) {
+        let class = if major { "g-grid g-major" } else { "g-grid" };
+        parts.push(format!(r#"<path d="M {x} {} L {x} {}" class="{class}"/>"#, number(top), number(bottom), x = number(x)));
+    }
+    for period in &gantt.periods {
+        parts.push(format!(
+            r#"<text x="{}" y="{}" class="g-period" font-size="{}" text-anchor="middle">{}</text>"#,
+            number(period.x + period.width / 2.0),
+            number(top + gantt.header_height / 2.0 + gantt.font * BASELINE_DROP),
+            number(gantt.font),
+            escape(&period.label)
+        ));
+    }
+    for band in &gantt.bands {
+        let title = |text: String| format!(r#"<g data-frame-title="{}">{text}</g>"#, escape(band.container.as_deref().unwrap_or("")));
+        let Some(label) = &band.label else {
+            parts.push(title(String::new()));
+            continue;
+        };
+        let text = match band.turned {
+            true => {
+                let (x, y) = (label.x + label.width / 2.0 + label.size * BASELINE_DROP, label.y + label.height / 2.0);
+                format!(
+                    r#"<text x="{x}" y="{y}" {GROUP_LOOK} font-size="{}" text-anchor="middle" transform="rotate(-90 {x} {y})">{}</text>"#,
+                    number(label.size),
+                    escape(&band.lines.join(" ")),
+                    x = number(x),
+                    y = number(y)
+                )
+            }
+            false => gantt_text(label, &band.lines, gantt.group_line_step, GROUP_LOOK).join(""),
+        };
+        let description = band.description.as_ref().map_or(Vec::new(), |about| gantt_text(about, &band.description_lines, gantt.line_step, r#"class="t-muted""#));
+        let picture = band.picture.as_ref().map(|picture| render_picture(picture, icons, text::NODE_PICTURE_INSET)).unwrap_or_default();
+        parts.push(wrap_in_link(band.href.as_deref(), title(picture + &text + &description.join(""))));
+    }
+    let periods = gantt
+        .periods
+        .iter()
+        .map(|period| format!("{},{},{},{}", period.start, period.length, number(period.x), number(period.width)))
+        .collect::<Vec<_>>()
+        .join(" ");
+    // The line from the top of the header, as the borders of the periods, to the foot of the last band, with a
+    // triangle inside each end: down from the top, up from the foot.
+    let chart_bottom = gantt.bands.iter().map(|band| band.y + band.height).fold(top + gantt.header_height, f64::max);
+    // A day the spec fixes stays: the script moves only a line drawn on the day of drawing.
+    let (x, hidden) = match &gantt.today {
+        Some(today) => (today.x, ""),
+        None if gantt.today_fixed => return layer("Gantt chart", parts),
+        None => (gantt.periods[0].x, r#" display="none""#),
+    };
+    let (width, mark) = (gantt.today_width, gantt.today_mark);
+    let periods = if gantt.today_fixed { String::new() } else { format!(r#" data-today-periods="{periods}""#) };
+    // An equilateral triangle: its depth is √3/2 of its side.
+    let (half, depth) = (mark / 2.0, mark * 3f64.sqrt() / 2.0);
+    let triangle = |tip: f64, base: f64| format!(r#"<path d="M {} {} L {} {} L {} {} Z" class="g-today-mark"/>"#, number(x - half), number(base), number(x + half), number(base), number(x), number(tip));
+    parts.push(format!(
+        r#"<g{periods} data-today-x="{x}"{hidden}><line x1="{x}" y1="{}" x2="{x}" y2="{}" class="g-today" stroke-width="{}"/>{}{}</g>"#,
+        number(top),
+        number(chart_bottom),
+        number(width),
+        triangle(top + depth, top),
+        triangle(chart_bottom - depth, chart_bottom),
+        x = number(x)
+    ));
+    layer("Gantt chart", parts)
 }
 
 /// A frame without a type is neutral. A typed frame takes the stroke of its type and the type's node fill made
@@ -767,9 +1301,6 @@ fn render_plate(text_box: &TextBoxGeometry, background: bool, page: bool) -> Str
     )
 }
 
-/// Left, top, right, bottom.
-type Rect = [f64; 4];
-
 /// The colour of a plate that lies inside blocks of steps of a sequence: over the plate in the colour of the
 /// page, the fill of every frame in `around` — outer frames first, as they are drawn — so the plate has the
 /// colour of what surrounds it. A layer names its frame: the styles dim it with the frame, and the hover of
@@ -799,10 +1330,6 @@ fn rect_of(text_box: &TextBoxGeometry, margin: f64) -> Rect {
         text_box.x + text_box.width + margin,
         text_box.y + text_box.height + margin,
     ]
-}
-
-fn overlap(a: Rect, b: Rect) -> bool {
-    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 }
 
 /// A straight line piece as a rectangle half a stroke wide on each side.
@@ -856,7 +1383,7 @@ fn label_lies_over(geometry: &GeometryFile, own: usize, margin: f64) -> bool {
         .chain(nodes)
         .chain(labels)
         .chain(titles)
-        .any(|other| overlap(area, other))
+        .any(|other| overlaps(area, other))
 }
 
 /// `layers` — the layers of the plate of a title of a block of steps; none in a picture of another kind.
@@ -1017,13 +1544,28 @@ fn render_edge(edge: &EdgeGeometry, gaps: &[[f64; 2]], step: Option<(&SequenceSe
     } else {
         format!(r#" data-flow-d="{}""#, rounded_path(&edge.points))
     };
+    // The line stops under the base of its head, and the point of the head touches the border of the target.
+    let mut points = edge.points.clone();
+    let last = points.len() - 1;
+    let (end, before) = (points[last], points[last - 1]);
+    let piece = (end[0] - before[0]).hypot(end[1] - before[1]);
+    if piece > 0.0 {
+        let back = (ARROW_TIP_GAP + ARROW_HEAD_UNDER).min(piece / 2.0);
+        points[last] = [end[0] - (end[0] - before[0]) / piece * back, end[1] - (end[1] - before[1]) / piece * back];
+    }
     format!(
         r#"<path {}{flow} d="{}" class="{line_class}{}" stroke-width="1.5" marker-end="url(#{marker})"/>"#,
         edge_attributes(edge),
-        path_with_gaps(&edge.points, gaps),
+        path_with_gaps(&points, gaps),
         edge.line.class()
     )
 }
+
+/// The point of the head of a relation stands this far from the edge of its target: on the outer side of a border
+/// of 1.5, touching it. The line runs under the head as far as `ARROW_HEAD_UNDER` from its point: the head is 5
+/// units of the marker long at a line of 1.5, and the line keeps one unit under its base, so no seam shows.
+const ARROW_TIP_GAP: f64 = 0.75;
+const ARROW_HEAD_UNDER: f64 = 6.0;
 
 /// The round of the signals of a sequence. The steps take their turns in their order: the dot of a step leaves
 /// at the moment the dot of the step before arrives, and a step with a reply gets a second turn right after its
@@ -1454,7 +1996,7 @@ fn path_with_gaps(points: &[[f64; 2]], gaps: &[[f64; 2]]) -> String {
 
 /// `layers` — the layers of the plate of a label of a sequence, inside blocks of steps; none in a picture of
 /// another kind.
-fn render_edge_label(edge: &EdgeGeometry, background: bool, layers: Option<String>, tone: &str, style: &Style, paint: Option<&str>) -> Option<String> {
+fn render_edge_label(edge: &EdgeGeometry, background: bool, layers: Option<String>, tone: &str, paint: Option<&str>) -> Option<String> {
     let label = edge.label.as_ref()?;
     let (_, _, text_class) = arrow_classes(&edge.variant);
     let text_box = &label.text_box;
@@ -1517,25 +2059,24 @@ fn render_edge_label(edge: &EdgeGeometry, background: bool, layers: Option<Strin
             escape(technology)
         ));
     }
-    parts.extend(hint_sign(edge, tone, style, paint));
+    parts.extend(hint_sign(edge, tone, paint));
     let group = format!("<g {}>{}</g>", edge_attributes(edge), parts.join(""));
     Some(wrap_in_link(edge.href.as_deref(), group))
 }
 
 /// Mark of a hint: a short bar on the line of the relation, lying along it, in the colour of the line, where
-/// the leader of the hint starts. Now and then a wave leaves it — an outline of its own shape, not a circle:
-/// a dot with a glow is a signal. While the hint is open the wave stops and the bar keeps its outline alone:
-/// its inside takes the canvas colour and shows a core in the colour of the hint, from which the leader goes.
+/// the leader of the hint starts. It holds still. While the hint is open the bar keeps its outline alone: its
+/// inside takes the canvas colour and shows a core in the colour of the hint, from which the leader goes.
 /// It belongs to the label group, so it is dimmed and highlighted with its relation.
 /// `paint` — the colour class of the line of a step of a sequence that is not drawn in the colour of relations.
-fn hint_sign(edge: &EdgeGeometry, tone: &str, style: &Style, paint: Option<&str>) -> Option<String> {
+fn hint_sign(edge: &EdgeGeometry, tone: &str, paint: Option<&str>) -> Option<String> {
     let hint = edge.hint.as_ref()?;
     let ([x, y], [width, height]) = hint_mark(edge, hint);
     let (line_class, _, _) = arrow_classes(&edge.variant);
     let fill_class = line_class.replacen("a-", "m-", 1);
-    let (wave_paint, sign_paint) = match paint {
-        Some(class) => (format!(r#"{class}" stroke="currentcolor" fill="none"#), format!(r#"{class}{{still}}" stroke="currentcolor" fill="currentcolor"#)),
-        None => (line_class.to_string(), format!("{line_class} {fill_class}{{still}}")),
+    let sign_paint = match paint {
+        Some(class) => format!(r#"{class}" stroke="currentcolor" fill="currentcolor"#),
+        None => format!("{line_class} {fill_class}"),
     };
     let rect = |width: f64, height: f64, corner: f64| {
         format!(
@@ -1549,25 +2090,9 @@ fn hint_sign(edge: &EdgeGeometry, tone: &str, style: &Style, paint: Option<&str>
     };
     // The outline is a part of the shape: the rectangle is drawn smaller by its stroke.
     let shape = rect(width - 1.0, height - 1.0, HINT_MARK_CORNER);
-    let upright = if height > width { " hint-upright" } else { "" };
-    let mut sign = String::new();
-    let still = match style.hint_animation {
-        Animation::Off => " hint-still",
-        Animation::On => {
-            // Each mark sends its wave in its own time: the phase is a share of the period, by its place.
-            let _ = write!(
-                sign,
-                r#"<rect {shape} class="hint-wave{upright} {wave_paint}" style="animation-delay:-{}s"/>"#,
-                number((x * 0.0137 + y * 0.0291).fract() * HINT_WAVE_PERIOD)
-            );
-            ""
-        }
-    };
-    let _ = write!(sign, r#"<rect {shape} class="hint-sign {}"/>"#, sign_paint.replace("{still}", still));
     let [long, short] = HINT_MARK_CORE;
     let core = if height > width { rect(short, long, short / 2.0) } else { rect(long, short, short / 2.0) };
-    let _ = write!(sign, r#"<rect {core} class="hint-core s-{tone}{still}"/>"#);
-    Some(sign)
+    Some(format!(r#"<rect {shape} class="hint-sign {sign_paint}"/><rect {core} class="hint-core s-{tone}"/>"#))
 }
 
 /// Centre and size of the mark of a hint: a bar that lies along the piece of the line it stands on.
@@ -1581,14 +2106,13 @@ fn hint_mark(edge: &EdgeGeometry, hint: &crate::files::HintGeometry) -> ([f64; 2
 }
 
 /// Corner of the mark: a bar with its corners rounded a little, not a pill. The core of an open mark: its
-/// length and its width. The period of the wave, as in the styles: the phase of a mark is a share of it.
+/// length and its width.
 const HINT_MARK_CORNER: f64 = 1.2;
 const HINT_MARK_CORE: [f64; 2] = [4.0, 2.0];
-const HINT_WAVE_PERIOD: f64 = 2.0;
 
 /// A relation with a hint and without a label carries the mark alone.
-fn render_lone_hint_sign(edge: &EdgeGeometry, tone: &str, style: &Style, paint: Option<&str>) -> Option<String> {
-    Some(format!("<g {}>{}</g>", edge_attributes(edge), hint_sign(edge, tone, style, paint)?))
+fn render_lone_hint_sign(edge: &EdgeGeometry, tone: &str, paint: Option<&str>) -> Option<String> {
+    Some(format!("<g {}>{}</g>", edge_attributes(edge), hint_sign(edge, tone, paint)?))
 }
 
 /// Hint of a relation, a callout and not one more box of the diagram: left-aligned lines on a soft backing
@@ -1596,7 +2120,7 @@ fn render_lone_hint_sign(edge: &EdgeGeometry, tone: &str, style: &Style, paint: 
 /// leader comes to — and the leader from the mark on the line of the relation. Marked words, the rule and the
 /// leader take the colour of the source node's type. Hidden until the script shows it for the relation under
 /// the pointer; the styles grow it out of its mark.
-fn render_hint(edge: &EdgeGeometry, tone: &str, style: &Style, font: f64) -> Option<String> {
+fn render_hint(edge: &EdgeGeometry, tone: &str, font: f64) -> Option<String> {
     let hint = edge.hint.as_ref()?;
     let (x0, y0) = (hint.x, hint.y);
     let inset = text::HINT_INSET;
@@ -1642,11 +2166,10 @@ fn render_hint(edge: &EdgeGeometry, tone: &str, style: &Style, font: f64) -> Opt
             .collect();
         parts.push(format!(r#"<text x="{left}" y="{}">{pieces}</text>"#, number(baseline)));
     }
-    let still = if style.hint_animation == Animation::Off { " hint-still" } else { "" };
     // The whole block grows from its mark.
     let origin = hint.leader.first().copied().unwrap_or([x0 + inset, y0 + inset]);
     Some(format!(
-        r#"<g class="hint{still} s-{tone}" data-hint-edge="{}" data-hint-level="{}" data-hint-rule="{rule}" font-size="{}" style="transform-origin:{}px {}px">{}</g>"#,
+        r#"<g class="hint s-{tone}" data-hint-edge="{}" data-hint-level="{}" data-hint-rule="{rule}" font-size="{}" style="transform-origin:{}px {}px">{}</g>"#,
         escape(&edge.id),
         hint.level,
         number(font),
@@ -1702,10 +2225,83 @@ fn arrow_markers() -> String {
         .iter()
         .map(|variant| {
             let id = if *variant == "default" { "arrowhead".to_string() } else { format!("arrowhead-{variant}") };
-            format!(r#"<marker id="{id}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" class="m-{variant}"/></marker>"#)
+            format!(r#"<marker id="{id}" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-{variant}"/></marker>"#)
         })
         .collect::<Vec<_>>()
         .join("\n    ")
+}
+
+/// The smallest node the region of the shadow filter is sized for: a node of a sequence at its narrowest. A Gantt
+/// chart sizes it for its smallest node.
+const SHADOW_REGION_NODE: [f64; 2] = [144.0, 72.0];
+
+/// The shadow under a node, with `style.shadow` on: `layers` of its silhouette blurred and moved, each
+/// `[opacity, blur, right, down]`, merged in their order, the colour from the styles. The silhouette alone casts
+/// it, an element of its own first in the node, and is not drawn itself: a filter over the node would pale its
+/// fill — WebKit blends what a filter holds in linear light. The region is the bounding box of the silhouette
+/// with room for three blurs and the offset of every layer on the `smallest` node, rounded out to whole percents:
+/// a region of the whole canvas makes WebKit stop drawing a large picture (see `glow_filters`).
+fn shadow_filter(layers: &[[f64; 4]], smallest: [f64; 2]) -> String {
+    let reach = |side: fn(f64, f64, f64) -> f64| layers.iter().map(|&[_, blur, right, down]| side(3.0 * blur, right, down)).fold(0.0, f64::max);
+    let (left, right) = (reach(|blur, right, _| blur - right), reach(|blur, right, _| blur + right));
+    let (top, bottom) = (reach(|blur, _, down| blur - down), reach(|blur, _, down| blur + down));
+    let [width, height] = smallest;
+    let share = |pixels: f64, of: f64| (pixels / of * 100.0).ceil();
+    let cast: String = layers
+        .iter()
+        .enumerate()
+        .map(|(index, &[opacity, blur, right, down])| {
+            format!(
+                r#"<feGaussianBlur in="SourceAlpha" stdDeviation="{}"/><feOffset dx="{}" dy="{}" result="cast{index}"/><feFlood class="node-shadow-paint" flood-opacity="{}"/><feComposite in2="cast{index}" operator="in" result="layer{index}"/>"#,
+                number(blur),
+                number(right),
+                number(down),
+                number(opacity)
+            )
+        })
+        .collect();
+    let merge: String = (0..layers.len()).map(|index| format!(r#"<feMergeNode in="layer{index}"/>"#)).collect();
+    format!(
+        r#"<filter id="node-shadow" filterUnits="objectBoundingBox" x="-{}%" y="-{}%" width="{}%" height="{}%" color-interpolation-filters="sRGB">{cast}<feMerge>{merge}</feMerge></filter>"#,
+        share(left, width),
+        share(top, height),
+        100.0 + share(left, width) + share(right, width),
+        100.0 + share(top, height) + share(bottom, height)
+    )
+}
+
+/// The silhouette of a node: the boxes that together cover all it draws — the face with its tile, or the face and
+/// the cards of its stack.
+fn silhouette(node: &NodeGeometry, volume: Body) -> Vec<Rect> {
+    let face = [node.x, node.y, node.x + node.width, node.y + node.height];
+    let moved = |[left, top, right, bottom]: Rect, [aside, down]: [f64; 2]| [left + aside, top + down, right + aside, bottom + down];
+    match volume {
+        Body::Flat => vec![face],
+        Body::Tile(depth) => vec![[face[0], face[1], face[2], face[3] + depth]],
+        Body::Stack(step) => vec![face, moved(face, [step, step]), moved(face, [2.0 * step, 2.0 * step])],
+    }
+}
+
+/// The element that casts the shadow of a node: its silhouette, a box with the corner radius of the node. Under
+/// the blur a rounded box cannot be told from the smooth corner of the outline, and it is a third as long. A
+/// silhouette of several boxes is one group: the filter blurs their union, where they overlap the shadow is not
+/// darker.
+fn render_shadow(node: &NodeGeometry, volume: Body) -> String {
+    let boxes = silhouette(node, volume);
+    let rect = |&[left, top, right, bottom]: &Rect, class: &str| {
+        format!(
+            r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}"{class}/>"#,
+            number(left),
+            number(top),
+            number(right - left),
+            number(bottom - top),
+            number(NODE_CORNER_RADIUS)
+        )
+    };
+    match boxes.as_slice() {
+        [single] => rect(single, r#" class="node-shadow""#),
+        _ => format!(r#"<g class="node-shadow">{}</g>"#, boxes.iter().map(|one| rect(one, "")).collect::<String>()),
+    }
 }
 
 /// Highlight glow via SVG filters: Safari does not draw CSS drop-shadow on elements inside SVG.
@@ -1752,6 +2348,23 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     };
     let [width, height] = geometry.view_box;
     let (width, height) = (number(width), number(height));
+    let shadow = geometry.style.shadow == Switch::On;
+    let lit = geometry.style.face == Face::Lit;
+    let bodies: Vec<Body> = geometry.nodes.iter().map(|node| Body::of(node.volume, settings)).collect();
+    // The lines end on the volumes; their labels and hints keep their places.
+    let volumes: Vec<(Rect, [f64; 2])> = geometry
+        .nodes
+        .iter()
+        .zip(&bodies)
+        .filter(|(_, body)| **body != Body::Flat)
+        .map(|(node, body)| ([node.x, node.y, node.x + node.width, node.y + node.height], body.reach()))
+        .collect();
+    let edges: Vec<EdgeGeometry> = geometry.edges.iter().map(|edge| EdgeGeometry { points: landed(&edge.points, &volumes), ..edge.clone() }).collect();
+    let tiles = geometry.nodes.iter().zip(&bodies).filter(|(_, body)| matches!(body, Body::Tile(_)));
+    let shadow_region = match &geometry.gantt {
+        Some(_) => geometry.nodes.iter().fold([f64::MAX, f64::MAX], |[width, height], node| [width.min(node.width), height.min(node.height)]),
+        None => SHADOW_REGION_NODE,
+    };
     let mut svg = String::new();
     let _ = writeln!(
         svg,
@@ -1768,10 +2381,18 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     let styles_at = svg.len();
     let _ = writeln!(
         svg,
-        "  <defs>\n    {}{}\n    {}{}\n  </defs>",
+        "  <defs>\n    {}{}\n    {}\n    {}{}{}\n  </defs>",
         arrow_markers(),
         look.map(|look| step_markers(&paints, look)).unwrap_or_default(),
         glow_filters(),
+        if shadow { shadow_filter(&settings.node_shadow_layers, shadow_region) } else { String::new() },
+        match lit {
+            true => format!("\n    {}", lit_gradients(geometry.nodes.iter().map(|node| node_tone(&node.node_type, &geometry.node_types)))),
+            false => String::new(),
+        } + &match tiles.clone().next() {
+            Some(_) => format!("\n    {}", tile_gradients(tiles.map(|(node, _)| (node_tone(&node.node_type, &geometry.node_types), node.width)))),
+            None => String::new(),
+        },
         // The backing of a hint has soft edges: a blurred rectangle, no outline.
         if geometry.edges.iter().any(|edge| edge.hint.is_some()) {
             "\n    <filter id=\"hint-soft\" filterUnits=\"objectBoundingBox\" x=\"-15%\" y=\"-30%\" width=\"130%\" height=\"160%\"><feGaussianBlur stdDeviation=\"5\"/></filter>"
@@ -1783,6 +2404,19 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         svg,
         r#"  <rect class="c-canvas" width="100%" height="100%"/>"#
     );
+    if let Some(gantt) = &geometry.gantt {
+        let bottom = gantt.bands.iter().map(|band| band.y + band.height).fold(gantt.header_y + gantt.header_height, f64::max);
+        let _ = writeln!(svg, "{}", render_gantt_backdrop(gantt, bottom, icons));
+        if shadow {
+            let casts = geometry
+                .nodes
+                .iter()
+                .zip(&gantt.items)
+                .filter(|(node, _)| node.line == LineStyle::Solid)
+                .map(|(node, item)| format!(r#"<path d="{}" class="node-shadow"/>"#, gantt_outline(node, item, gantt.wave)));
+            let _ = writeln!(svg, "{}", layer("Shadows", vec![format!(r#"<g class="g-shadows">{}</g>"#, casts.collect::<String>())]));
+        }
+    }
     let _ = writeln!(
         svg,
         "{}",
@@ -1795,20 +2429,34 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
                 .collect()
         )
     );
+    // A Gantt chart draws its diamonds over its bars.
+    let mut order: Vec<usize> = (0..geometry.nodes.len()).collect();
+    if let Some(gantt) = &geometry.gantt {
+        order.sort_by_key(|&index| gantt.items[index].shape == GanttShape::Diamond);
+    }
     let nodes = layer(
         "Nodes",
-        geometry
-            .nodes
+        order
             .iter()
-            .map(|node| {
-                let trunk = geometry.trunks.iter().find(|trunk| trunk.node == node.id);
+            .map(|&index| (index, (&geometry.nodes[index], &bodies[index])))
+            .map(|(index, (node, &body))| {
+                if let Some(gantt) = &geometry.gantt {
+                    let tint = gantt.bands.iter().find(|band| !band.turned && band.y <= node.y && node.y <= band.y + band.height).map_or(0, |band| band.tint);
+                    return render_gantt_node(node, &gantt.items[index], gantt, &geometry.node_types, icons, tint, lit.then_some(settings.node_lit_line[0]));
+                }
+                // The trunk starts under the volume.
+                let trunk = geometry.trunks.iter().find(|trunk| trunk.node == node.id).map(|trunk| TrunkGeometry {
+                    from: [trunk.from[0], trunk.from[1] + body.reach()[1]],
+                    ..trunk.clone()
+                });
+                let trunk = trunk.as_ref();
                 let plain = if node.href.is_some() { r#" style="cursor:default""# } else { "" };
                 let trunk = trunk.zip(look).map(|(trunk, look)| render_trunk(trunk, tone_of(geometry, &node.id), look, geometry.style.activations != Activations::Off, plain));
                 // The bars of the node lie over its trunk, a nested one over the bar it is nested on.
                 let fill = fill_class(&node.node_type, &geometry.node_types);
                 let bars = geometry.activations.iter().filter(|bar| bar.node == node.id).map(|bar| render_bar(bar, &fill, plain));
                 let trunk = trunk.map(|trunk| std::iter::once(trunk).chain(bars).collect::<Vec<_>>().join("\n    "));
-                render_node(node, &geometry.frames, icons, &geometry.node_types, settings.node_corner_pixels, trunk)
+                render_node(node, &geometry.frames, icons, &geometry.node_types, settings.node_corner_pixels, trunk, shadow, lit.then_some(settings.node_lit_line[0]), body)
             })
             .collect(),
     );
@@ -1820,9 +2468,8 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         svg,
         "{}",
         layer("Relations", {
-            let gaps = crossing_gaps(&geometry.edges);
-            geometry
-                .edges
+            let gaps = crossing_gaps(&edges);
+            edges
                 .iter()
                 .zip(&gaps)
                 .zip(&paints)
@@ -1832,7 +2479,7 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     );
     // The words of the signals wait for their layer above the relation labels.
     let mut signal_words = String::new();
-    if settings.signals && geometry.style.signal_animation == Animation::On {
+    if settings.signals && geometry.style.animation == Switch::On {
         // A dot on a line of its own colour is lost: where the steps take the colour of their source, the dots
         // take the colour of the text.
         let inked = look.is_some_and(|look| look.step_color == StepColor::Source);
@@ -1840,13 +2487,13 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         let tones = |edge: &EdgeGeometry| [tone(&edge.from), tone(&edge.to)];
         let signals: Vec<[String; 2]> = match look.filter(|look| look.signal_round) {
             Some(look) => {
-                let (turns, period) = signal_round(&geometry.edges, look);
+                let (turns, period) = signal_round(&edges, look);
                 let waves = look.signal_interval_seconds > 0.0;
-                geometry.edges.iter().zip(turns).map(|(edge, turn)| { let tones = tones(edge); render_round_signal(edge, [&tones[0], &tones[1]], turn, period, waves) }).collect()
+                edges.iter().zip(turns).map(|(edge, turn)| { let tones = tones(edge); render_round_signal(edge, [&tones[0], &tones[1]], turn, period, waves) }).collect()
             }
             None => {
-                let rhythms = signal_rhythms(&geometry.edges, settings);
-                geometry.edges.iter().zip(rhythms).map(|(edge, rhythm)| { let tones = tones(edge); render_signal(edge, [&tones[0], &tones[1]], rhythm, settings) }).collect()
+                let rhythms = signal_rhythms(&edges, settings);
+                edges.iter().zip(rhythms).map(|(edge, rhythm)| { let tones = tones(edge); render_signal(edge, [&tones[0], &tones[1]], rhythm, settings) }).collect()
             }
         };
         let _ = writeln!(
@@ -1859,8 +2506,7 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     let _ = writeln!(
         svg,
         "  <g class=\"relationship-hit-overlay\">\n  {}\n  </g>",
-        geometry
-            .edges
+        edges
             .iter()
             .map(render_hover_rail)
             .collect::<Vec<_>>()
@@ -1893,7 +2539,7 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
                         let around = geometry.frames.iter().filter(|frame| background && frame.steps.contains(&edge.id));
                         plate_layers(&label.text_box, around, &geometry.node_types, settings.container_fill_opacity)
                     });
-                    render_edge_label(edge, background, layers, tone, &geometry.style, paint).or_else(|| render_lone_hint_sign(edge, tone, &geometry.style, paint))
+                    render_edge_label(edge, background, layers, tone, paint).or_else(|| render_lone_hint_sign(edge, tone, paint))
                 })
                 .collect()
         )
@@ -1912,8 +2558,8 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
                     let block = !frame.steps.is_empty();
                     let background = settings.label_background == LabelBackground::Always
                         || (block
-                            && (geometry.trunks.iter().any(|trunk| overlap(rect_of(&frame.title, 0.0), line_rect(trunk.from, trunk.to)))
-                                || geometry.activations.iter().any(|bar| overlap(rect_of(&frame.title, 0.0), bar_rect(bar)))));
+                            && (geometry.trunks.iter().any(|trunk| overlaps(rect_of(&frame.title, 0.0), line_rect(trunk.from, trunk.to)))
+                                || geometry.activations.iter().any(|bar| overlaps(rect_of(&frame.title, 0.0), bar_rect(bar)))));
                     let around = geometry.frames.iter().filter(|other| block && background && frame.steps.iter().all(|step| other.steps.contains(step)));
                     let layers = plate_layers(&frame.title, around, &geometry.node_types, settings.container_fill_opacity);
                     render_frame_title(frame, &geometry.node_types, background, look.map(|_| layers.as_str()))
@@ -1930,7 +2576,7 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     let hints: Vec<String> = geometry
         .edges
         .iter()
-        .filter_map(|edge| render_hint(edge, tone_of(geometry, &edge.from), &geometry.style, look.map_or(text::HINT_FONT, |look| look.hint_font_pixels)))
+        .filter_map(|edge| render_hint(edge, tone_of(geometry, &edge.from), look.map_or(text::HINT_FONT, |look| look.hint_font_pixels)))
         .collect();
     if !hints.is_empty() {
         let _ = writeln!(svg, "  <g class=\"hint-layer\">\n  {}\n  </g>", hints.join("\n  "));
@@ -1940,6 +2586,9 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         "  <script><![CDATA[\n{}\n  ]]></script>",
         compact_script(HOVER_JS)
     );
+    if geometry.gantt.is_some() {
+        let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(TODAY_JS));
+    }
     if geometry.frames.iter().any(|frame| !frame.steps.is_empty()) {
         let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(BLOCK_HOVER_JS));
     }
@@ -1947,17 +2596,53 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         let chain = STEP_CHAIN_JS.replace("__SLOT__", &number(look.hover_slot_seconds)).replace("__FASTEST__", &number(look.hover_fastest_pixels_per_second));
         let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(&chain));
     }
-    // A rule of the look of a sequence goes only into a picture that uses it.
+    // A rule of the look of a sequence, of a lit face or of a volume goes only into a picture that uses it.
     let ink = if look.is_some_and(|look| look.step_color != StepColor::Neutral) { INK_CSS } else { "" };
+    let gantt_css = if geometry.gantt.is_some() { without_block_comments(GANTT_CSS) } else { String::new() };
+    let lit = if lit { lit_css(settings.node_lit_line[1]) } else { String::new() };
+    let mut colors: BTreeMap<&str, ([bool; 2], [crate::tones::Tones; 2])> = BTreeMap::new();
+    for (node, body) in geometry.nodes.iter().zip(&bodies).filter(|(_, body)| **body != Body::Flat) {
+        let tone = node_tone(&node.node_type, &geometry.node_types);
+        let entry = colors.entry(tone).or_insert_with(|| ([false; 2], side_tones(tone, &geometry.node_types, settings)));
+        entry.0[usize::from(matches!(body, Body::Stack(_)))] = true;
+    }
+    let volume = if colors.is_empty() { String::new() } else { volume_css(&colors) };
     let styles = compact_styles(&with_light_fallbacks(&format!(
-        "{}\n{}{ink}",
-        without_block_comments(STYLE_CSS),
+        "{}\n{}{ink}{lit}{volume}{gantt_css}",
+        // What a pointer does not light fades as much as the model says for the kind of the picture.
+        without_block_comments(STYLE_CSS).replace("__HOVER_DIM__", &number(1.0 - geometry.gantt.as_ref().map_or(look.map_or(settings.hover_fade, |look| look.hover_fade), |gantt| gantt.hover_fade))),
         node_type_css(&geometry.node_types)
     )));
     let fonts = crate::fonts::styles_for(&svg);
     svg.insert_str(styles_at, &format!("  <style><![CDATA[\n{fonts}\n{styles}\n  ]]></style>\n"));
+    // After the fonts: the characters of the spec are not drawn and take no glyphs.
+    if let Some(text) = &geometry.spec_text {
+        let _ = writeln!(svg, "  {SPEC_OPEN}{}{SPEC_CLOSE}", text.replace(CDATA_END, CDATA_SPLIT));
+    }
+    // The layout the picture was drawn from: a sequence and a Gantt chart have none.
+    if let Some(text) = &geometry.layout_text {
+        let _ = writeln!(svg, "  {LAYOUT_OPEN}{}{LAYOUT_CLOSE}", text.replace(CDATA_END, CDATA_SPLIT));
+    }
     svg.push_str("</svg>\n");
     svg
+}
+
+/// The text of the spec a picture carries, word for word as its file was; none in a picture drawn without one.
+pub fn spec_in(svg: &str) -> Option<String> {
+    carried(svg, SPEC_OPEN, SPEC_CLOSE)
+}
+
+/// The layout a picture of the search carries, one line of JSON; none in a sequence, a Gantt chart and a picture
+/// drawn without one.
+pub fn layout_in(svg: &str) -> Option<String> {
+    carried(svg, LAYOUT_OPEN, LAYOUT_CLOSE)
+}
+
+/// The text of a metadata element of the picture, its CDATA sections joined back.
+fn carried(svg: &str, open: &str, close: &str) -> Option<String> {
+    let start = svg.find(open)? + open.len();
+    let length = svg[start..].find(close)?;
+    Some(svg[start..start + length].replace(CDATA_SPLIT, CDATA_END))
 }
 
 #[cfg(test)]
@@ -1974,6 +2659,16 @@ mod tests {
         assert_eq!(render_cell("<b>a&b</b><c>"), r#"<tspan font-weight="700">a&amp;b</tspan>&lt;c&gt;"#);
         // A broken tag never reaches the picture as markup.
         assert_eq!(render_cell("<b>id"), "&lt;b&gt;id");
+    }
+
+    /// The picture carries the spec word for word, the end of a CDATA section in it too, and gives it back.
+    #[test]
+    fn a_picture_gives_back_its_spec_word_for_word() {
+        let text = "{\"title\": \"a]]>b\"}\n";
+        let carried = format!("<svg>\n  {SPEC_OPEN}{}{SPEC_CLOSE}\n</svg>\n", text.replace(CDATA_END, CDATA_SPLIT));
+        assert_eq!(spec_in(&carried).as_deref(), Some(text));
+        assert_eq!(carried.matches(CDATA_END).count(), 2);
+        assert_eq!(spec_in("<svg></svg>"), None);
     }
 
     /// Node types are styled by generated classes `c-<type>`, `t-<type>` and `s-<type>`. A class the styles write
@@ -1996,6 +2691,16 @@ mod tests {
         }
     }
 
+    /// The region of the shadow holds every layer — three blurs and its offset — on the smallest node.
+    #[test]
+    fn the_shadow_region_holds_its_layers_on_the_smallest_node() {
+        let filter = shadow_filter(&[[0.22, 1.5, 0.5, 2.0], [0.2, 7.0, 3.0, 8.0]], SHADOW_REGION_NODE);
+        // 18 px left, 13 up, 24 right, 29 down on a node of 144 × 72, rounded out.
+        assert!(filter.contains(r#"x="-13%" y="-19%" width="130%" height="160%""#), "{filter}");
+        assert!(filter.contains(r#"<feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/>"#));
+        assert!(filter.ends_with(r#"<feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter>"#));
+    }
+
     #[test]
     fn compacts_styles_and_script() {
         assert_eq!(
@@ -2006,6 +2711,60 @@ mod tests {
             compact_script("/* a */\n  // b\n  var u = 'http://x'; // c\n\n  f();\n"),
             "var u = 'http://x'; // c\nf();"
         );
+    }
+
+    /// The short outline of a lit face passes the very points of the outline of the face.
+    #[test]
+    fn the_short_outline_is_the_outline_of_the_face() {
+        let numbers = |path: &str| -> Vec<f64> {
+            let spaced = path.replace('-', " -");
+            spaced.split(|c: char| c.is_ascii_alphabetic() || c == ' ').filter(|part| !part.is_empty()).map(|part| part.parse().unwrap()).collect()
+        };
+        for (x, y, width, height) in [(24.0, 204.0, 216.0, 72.0), (10.5, 7.25, 144.0, 60.0), (0.0, 0.0, 12.0, 8.0)] {
+            let face = numbers(&smooth_rect(x, y, width, height, NODE_CORNER_RADIUS));
+            let short = smooth_rect_short(x, y, width, height, NODE_CORNER_RADIUS);
+            // Back to absolute points: a line moves one coordinate, a curve takes three points from where it starts.
+            let mut points = vec![numbers(&short)[..2].to_vec()];
+            let mut at = [points[0][0], points[0][1]];
+            for step in short[1..].split_inclusive(|c: char| c.is_ascii_alphabetic()).skip(1).zip(short.chars().filter(char::is_ascii_alphabetic).skip(1)) {
+                let (values, command) = (numbers(step.0.trim_end_matches(|c: char| c.is_ascii_alphabetic())), step.1);
+                match command {
+                    'h' => at[0] += values[0],
+                    'v' => at[1] += values[0],
+                    'c' => {
+                        points.push(vec![at[0] + values[0], at[1] + values[1]]);
+                        points.push(vec![at[0] + values[2], at[1] + values[3]]);
+                        at = [at[0] + values[4], at[1] + values[5]];
+                    }
+                    _ => continue,
+                }
+                points.push(at.to_vec());
+            }
+            let points: Vec<f64> = points.concat();
+            assert_eq!(points.len(), face.len(), "{short}");
+            assert!(points.iter().zip(&face).all(|(a, b)| (a - b).abs() < 0.03), "{short} against {face:?}");
+        }
+    }
+
+    /// An end on the bottom of a node with a volume lies on the bottom of the volume, an end on the right of a
+    /// stack on its right side; an end on another side, or on a flat node, stays.
+    #[test]
+    fn the_ends_of_a_line_land_on_the_volume() {
+        let tile = ([100.0, 100.0, 300.0, 172.0], [0.0, 7.0]);
+        let stack = ([400.0, 100.0, 600.0, 172.0], [6.0, 6.0]);
+        let volumes = [tile, stack];
+        // Into the bottom of the tile from below, and out of it downwards.
+        assert_eq!(landed(&[[200.0, 300.0], [200.0, 172.0]], &volumes), [[200.0, 300.0], [200.0, 179.0]]);
+        assert_eq!(landed(&[[200.0, 172.0], [200.0, 300.0], [350.0, 300.0]], &volumes), [[200.0, 179.0], [200.0, 300.0], [350.0, 300.0]]);
+        // The right side of a tile, its top, a flat node: as they were.
+        for points in [[[350.0, 136.0], [300.0, 136.0]], [[200.0, 20.0], [200.0, 100.0]], [[200.0, 400.0], [200.0, 372.0]]] {
+            assert_eq!(landed(&points, &volumes), points);
+        }
+        // A stack: by its full reach into the bottom and into the right side.
+        assert_eq!(landed(&[[500.0, 300.0], [500.0, 172.0]], &volumes), [[500.0, 300.0], [500.0, 178.0]]);
+        assert_eq!(landed(&[[700.0, 136.0], [600.0, 136.0]], &volumes), [[700.0, 136.0], [606.0, 136.0]]);
+        // A piece shorter than the reach keeps its end.
+        assert_eq!(landed(&[[200.0, 177.0], [200.0, 172.0]], &volumes), [[200.0, 177.0], [200.0, 172.0]]);
     }
 
     #[test]
@@ -2066,10 +2825,10 @@ mod tests {
         let text_box = TextBoxGeometry { x: 10.0, y: 20.0, width: 30.0, height: 14.0, size: 8.0 };
         let area = rect_of(&text_box, 1.5);
         // A line through the text and a line just under the plate count; a line a clearance away does not.
-        assert!(overlap(area, line_rect([0.0, 27.0], [100.0, 27.0])));
-        assert!(overlap(area, line_rect([0.0, 35.0], [100.0, 35.0])));
-        assert!(!overlap(area, line_rect([0.0, 38.5], [100.0, 38.5])));
-        assert!(!overlap(area, line_rect([50.0, 0.0], [50.0, 100.0])));
+        assert!(overlaps(area, line_rect([0.0, 27.0], [100.0, 27.0])));
+        assert!(overlaps(area, line_rect([0.0, 35.0], [100.0, 35.0])));
+        assert!(!overlaps(area, line_rect([0.0, 38.5], [100.0, 38.5])));
+        assert!(!overlaps(area, line_rect([50.0, 0.0], [50.0, 100.0])));
     }
 
     fn frame(frame_type: Option<&str>) -> FrameGeometry {

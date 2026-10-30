@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-freighter-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-freighter-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-burn { fill: var(--text-dim, #94a3b8); stroke: none; transform-box: fill-box; transform-origin: 100% 50%; animation: pic-freighter-quiet-smoulder 2s ease-in-out infinite; }
+    .pic-freighter-quiet-core { fill: var(--bg, #ffffff); opacity: 0.7; }
+    .pic-freighter-quiet-late { animation-delay: -0.7s; }
+    @keyframes pic-freighter-quiet-smoulder {
+      0%, 100% { opacity: 0.55; transform: scaleX(0.55); }
+      40% { opacity: 1; transform: scaleX(1); }
+      70% { opacity: 0.75; transform: scaleX(0.72); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-freighter-quiet-burn { animation: none; }
+    }
+  </style>
+  <g transform="translate(4 4.4) scale(0.92)">
+    <g class="pic-freighter-quiet-burn">
+      <path d="M6.6 17.4L-4 20.8L6.6 24.2Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 19.4L1 20.8L6.6 22.2Z"/>
+    </g>
+    <g class="pic-freighter-quiet-burn pic-freighter-quiet-late">
+      <path d="M6.6 26.8L-3 30.2L6.6 33.6Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 28.8L1.6 30.2L6.6 31.6Z"/>
+    </g>
+    <path class="pic-freighter-quiet-line" d="M25.5 12V7.5M23 7.5a2.5 2.5 0 0 0 5 0M33.5 18V8.5"/>
+    <path class="pic-freighter-quiet-hull" d="M20 18V14L22 12H29L31.5 18Z"/>
+    <path class="pic-freighter-quiet-load" d="M19 28H37V38.5H19ZM25 28v10.5M31 28v10.5"/>
+    <path class="pic-freighter-quiet-hull" d="M18 18H37V28H18Z"/>
+    <path class="pic-freighter-quiet-hull" d="M37 16H42L47.3 23V27.5L42 31H37Z"/>
+    <path class="pic-freighter-quiet-hull" d="M10.5 17L18 15V36L10.5 34Z"/>
+    <path class="pic-freighter-quiet-main" d="M10.5 19.5L7 18V23.6L10.5 22.1M10.5 28.9L7 27.4V33L10.5 31.5"/>
+    <path class="pic-freighter-quiet-line" d="M41.2 18.8L44.6 23.2H39.6V18.8ZM14.2 16.1v18.8M28 18v10M22.5 15h4.5M39.5 27.5h3M12 26.3l1.2-1"/>
+    <path class="pic-freighter-quiet-rivet" d="M20.3 22.3h1.4v1.4h-1.4zM23.8 22.3h1.4v1.4h-1.4zM30.3 22.3h1.4v1.4h-1.4zM33.8 22.3h1.4v1.4h-1.4z"/>
+    <circle class="pic-freighter-quiet-lamp" cx="33.5" cy="8" r="1.1"/>
+  </g>
+</svg>

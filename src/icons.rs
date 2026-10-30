@@ -52,6 +52,11 @@ impl IconFolder {
                 self.picture(name).map_err(|error| format!("node {}: picture {name}: {error}", node.id))?;
             }
         }
+        for container in &spec.containers {
+            if let Some(name) = &container.picture {
+                self.picture(name).map_err(|error| format!("container {}: picture {name}: {error}", container.id))?;
+            }
+        }
         Ok(())
     }
 

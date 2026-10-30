@@ -1,6 +1,6 @@
 {
   "title": "A freighter docks at the starport",
-  "style": { "signal_animation": "on" },
+  "style": { "animation": "on" },
   "nodes": [
     {
       "id": "captain",

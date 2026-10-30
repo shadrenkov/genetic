@@ -19,6 +19,7 @@ pub struct Settings {
     pub compaction: CompactionSettings,
     pub render: RenderSettings,
     pub sequence: SequenceSettings,
+    pub gantt: GanttSettings,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -329,6 +330,26 @@ pub struct RenderSettings {
     pub signal_pause_pixels: f64,
     pub signal_fan_thinning: f64,
     pub signal_speed_pixels_per_second: f64,
+    /// The layers of the shadow under a node with `style.shadow` on, each `[opacity, blur, right, down]`, the blur a
+    /// standard deviation, the rest in pixels.
+    pub node_shadow_layers: Vec<[f64; 4]>,
+    /// The light line along the top edge of a lit face, with `style.face` lit: its distance under the edge and its
+    /// width, in pixels.
+    pub node_lit_line: [f64; 2],
+    /// How much what a pointer does not light fades in an architecture: 0 — not at all, 1 — away.
+    pub hover_fade: f64,
+    /// The volume of a node with `style.volume`: how far a thin and a thick tile reach below the face, and how far
+    /// each card of a stack lies down and right of the one in front of it, in pixels.
+    pub node_volume_depths: [f64; 2],
+    pub node_stack_step: f64,
+    /// The tones of the sides of a tile, each `[rim, right, bottom]`: in the light theme the share of the type
+    /// stroke mixed with white; in the dark theme the share of the lightness of the face, in OKLCH, with
+    /// `node_side_dark_chroma` of the chroma and the hue of the type stroke.
+    pub node_side_light: [f64; 3],
+    pub node_side_dark: [f64; 3],
+    pub node_side_dark_chroma: f64,
+    /// The cards of a stack in the light theme, `[near, far]`: the share of black over the face of the type.
+    pub node_stack_light_shade: [f64; 2],
     /// Node types by the spec's `type`: legend order, label, icon, theme colours. They are read by
     /// the engine folder (`home.rs`) from `node.types.toml`, not by this file.
     #[serde(default)]
@@ -340,6 +361,7 @@ pub struct RenderSettings {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SequenceSettings {
+    pub hover_fade: f64,
     pub node_width_min_pixels: f64,
     pub node_name_lines: usize,
     pub node_name_font_min_pixels: f64,
@@ -381,6 +403,42 @@ pub struct SequenceSettings {
     pub hover_round: bool,
     pub hover_slot_seconds: f64,
     pub hover_fastest_pixels_per_second: f64,
+}
+
+/// The keys of `[gantt]`: the sizes of a Gantt chart in pixels — the picture, the header of periods, the columns of
+/// the group labels, the bars and their labels, the rows and the bands, the arrows and the today line.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GanttSettings {
+    pub width_pixels: f64,
+    pub page_aspect: f64,
+    pub label_column_max_pixels: f64,
+    pub outer_column_pixels: f64,
+    pub header_height_pixels: f64,
+    pub label_font_pixels: f64,
+    pub group_font_pixels: f64,
+    pub group_line_gap_pixels: f64,
+    pub group_label_lines_max: usize,
+    pub bar_line_pixels: f64,
+    pub label_line_step_pixels: f64,
+    pub label_lines_max: usize,
+    pub outside_label_width_pixels: f64,
+    pub row_gap_pixels: f64,
+    pub point_pixels: f64,
+    pub bar_min_pixels: f64,
+    pub bar_shift_pixels: f64,
+    pub milestone_overlap_pixels: f64,
+    pub cut_overhang_pixels: f64,
+    pub cut_wave_pixels: f64,
+    pub label_inset_pixels: f64,
+    pub label_gap_pixels: f64,
+    pub picture_pixels: f64,
+    pub band_padding_pixels: f64,
+    pub arrow_stub_pixels: f64,
+    pub hover_fade: f64,
+    pub today_width_pixels: f64,
+    pub today_mark_pixels: f64,
+    pub description_gap_pixels: f64,
 }
 
 /// The line of the trunks of a sequence.

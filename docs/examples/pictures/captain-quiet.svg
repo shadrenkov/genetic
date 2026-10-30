@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-captain-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-gold { fill: var(--text-dim, #94a3b8); stroke: var(--text-muted, #64748b); stroke-width: 1.2; stroke-linejoin: round; }
+    .pic-captain-quiet-glint { fill: var(--bg, #ffffff); stroke: none; opacity: 0; animation: pic-captain-quiet-shine 3s ease-in-out infinite; }
+    @keyframes pic-captain-quiet-shine {
+      0%, 20%, 100% { opacity: 0; transform: translateX(-2.6px); }
+      45% { opacity: 1; }
+      70% { opacity: 0; transform: translateX(2.6px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-captain-quiet-glint { animation: none; }
+    }
+  </style>
+  <path class="pic-captain-quiet-line" d="M20.5 31.6V34M27.5 31.6V34"/>
+  <path class="pic-captain-quiet-hull" d="M4 48V43.5Q4 37.5 10 35.8L19 33.2L24 38L29 33.2L38 35.8Q44 37.5 44 43.5V48Z"/>
+  <path class="pic-captain-quiet-main" d="M16.3 21.5V26.2L19.6 31.6H28.4L31.7 26.2V21.5"/>
+  <path class="pic-captain-quiet-hull" d="M8.5 11.5Q24 0.5 39.5 11.5L35 16H13Z"/>
+  <path class="pic-captain-quiet-hull" d="M13 16H35V19.2L37 21.3H11L13 19.2Z"/>
+  <circle class="pic-captain-quiet-gold" cx="24" cy="10.6" r="3.4"/>
+  <path class="pic-captain-quiet-gold" d="M17 23H23L22.4 27H18.1ZM25 23H31L29.9 27H25.6Z"/>
+  <path class="pic-captain-quiet-glint" d="M18.9 23.5h2.1l-0.5 3h-2.1zM26.9 23.5h2.1l-0.5 3h-2.1z"/>
+  <path class="pic-captain-quiet-gold" d="M8.3 36.8L15.5 34.7L16.3 37.4L9.1 39.7ZM39.7 36.8L32.5 34.7L31.7 37.4L38.9 39.7Z"/>
+  <path class="pic-captain-quiet-line" d="M21.6 29h4.8M24 38V48M19 33.2L17.5 39.5L24 38M29 33.2L30.5 39.5L24 38"/>
+</svg>

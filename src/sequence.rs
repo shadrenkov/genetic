@@ -10,17 +10,12 @@ use crate::geometry::{HintScene, check_types, finish_geometry, node_geometry, ro
 use crate::hints::Rect;
 use crate::settings::Settings;
 use crate::sizes::{FrameOffsets, RailSizes};
-use crate::spec::{Animation, DiagramSpec, LineStyle, SignalWords, block_steps, container_places};
+use crate::spec::{DiagramSpec, LineStyle, SignalWords, Switch, block_steps, container_places};
 use crate::text::{self, EdgeLabelShape};
 
 /// The reach of the rounded corner of a hook, as the renderer draws it: the mark of a hint on a loop stands
 /// between the arrow head and the corner.
 const HOOK_CORNER: f64 = 12.8;
-
-/// The widest variant of a label that fits the room, or the narrowest one when none does: words are not cut.
-fn label_for(shapes: &[EdgeLabelShape], room: f64) -> Option<&EdgeLabelShape> {
-    shapes.iter().find(|shape| shape.width <= room).or(shapes.last())
-}
 
 /// A label may take this many lines more than it needs on its whole arrow to stand between two trunks.
 const GAP_LINES: f64 = 1.0;
@@ -42,11 +37,11 @@ fn place_label(shapes: &[EdgeLabelShape], whole: [f64; 2], middle: f64, gaps: &[
         let left = middle - shape.width / 2.0;
         (shape.clone(), if shape.width <= room[1] - room[0] { left.clamp(room[0], room[1] - shape.width) } else { left })
     };
-    let across = label_for(shapes, whole[1] - whole[0]).expect("a label has a variant");
+    let across = text::label_for(shapes, whole[1] - whole[0]).expect("a label has a variant");
     let lines = |shape: &EdgeLabelShape| (shape.height / text::EDGE_LABEL_LINE_STEP).round();
     let mut best: Option<(f64, f64, &EdgeLabelShape, [f64; 2], f64)> = None;
     for &(gap, centre) in gaps.iter().filter(|_| gaps.len() > 1) {
-        let Some(shape) = label_for(shapes, gap[1] - gap[0]).filter(|shape| shape.width <= gap[1] - gap[0]) else { continue };
+        let Some(shape) = text::label_for(shapes, gap[1] - gap[0]).filter(|shape| shape.width <= gap[1] - gap[0]) else { continue };
         let (count, apart) = (lines(shape), (centre - middle).abs());
         if count <= lines(across) + GAP_LINES && best.is_none_or(|(fewest, nearest, ..)| count < fewest || (count == fewest && apart < nearest - 0.01)) {
             best = Some((count, apart, shape, gap, centre));
@@ -185,10 +180,10 @@ fn block_frames(spec: &DiagramSpec, blocks: &[Block], sides: &[[f64; 3]], edges:
 }
 
 /// The head of the arrow of a step, as the renderer draws it: its length along the line and its height across
-/// it. It grows with the line, more slowly than the line.
+/// it. It grows with the line, more slowly than the line; it is half as long as it is high.
 pub fn arrow_head(model: &crate::settings::SequenceSettings) -> [f64; 2] {
-    let length = (15.0 * (model.step_width_pixels / 1.5).sqrt()).round();
-    [length, (length * 0.7).round()]
+    let size = (15.0 * (model.step_width_pixels / 1.5).sqrt()).round();
+    [(size / 2.0).round(), (size * 0.7).round()]
 }
 
 /// The box of a label keeps this far from the base of the head of its arrow; its text stands farther by the
@@ -298,7 +293,7 @@ fn hint_scene(
         }));
     }
     obstacles.extend(more);
-    HintScene { lines: trunks.iter().map(|trunk| vec![trunk.from, trunk.to]).collect(), obstacles, font: None, label_room: 0.0, signs }
+    HintScene { lines: trunks.iter().map(|trunk| vec![trunk.from, trunk.to]).collect(), obstacles, font: None, label_room: 0.0, signs, reach: [0.0, 0.0] }
 }
 
 /// An arrow of a sequence as the activations read it: the places of its two nodes in the row and its marks.
@@ -717,7 +712,7 @@ pub fn build_sequence(
     frames.sort_by_key(|frame| std::cmp::Reverse(frame.depth));
     let trunk_x: Vec<f64> = nodes.iter().map(|node| round(node.x + node.width / 2.0)).collect();
     let place = |id: &str| spec.nodes.iter().position(|node| node.id == id).expect("the spec is checked");
-    let signals = render.signals && spec.style.signal_animation == Animation::On;
+    let signals = render.signals && spec.style.animation == Switch::On;
 
     // The steps, first from side to side: the arrow, the label and the boxes of each, counted from its anchor.
     let [head_length, head_height] = arrow_head(model);
@@ -762,7 +757,7 @@ pub fn build_sequence(
                 Some(next) => next + bar_reach(from + 1, index)[0] - inset - left,
                 None => model.loop_last_room_pixels,
             };
-            let shape = label_for(&shapes, room).cloned();
+            let shape = text::label_for(&shapes, room).cloned();
             let (label_width, label_height) = shape.as_ref().map_or((0.0, 0.0), |shape| (shape.width, shape.height));
             let height = model.loop_height_pixels;
             let sign = relation.hint.as_ref().map(|_| {
@@ -1097,9 +1092,111 @@ mod tests {
     }
 
     #[test]
+    fn a_shadow_under_the_nodes_comes_only_when_the_style_asks_for_it() {
+        let spec = |style: &str| format!(r#"{{"kind":"sequence",{style}"nodes":[{{"id":"a","name":"A"}},{{"id":"b","name":"B"}}],"relations":[{{"from":"a","to":"b"}}]}}"#);
+        let settings = Settings::for_tests();
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        // Off by default: neither the filter nor the element that casts the shadow.
+        let plain = svg(&spec(""));
+        assert!(!plain.contains(r#"id="node-shadow""#) && !plain.contains(r#"class="node-shadow""#));
+        // On: one filter of the two layers of the model, and the silhouette of every node first in its group, under its trunk.
+        let shadowed = svg(&spec(r#""style":{"shadow":"on"},"#));
+        assert!(shadowed.contains(r#"<filter id="node-shadow""#) && shadowed.matches(r#"class="node-shadow-paint""#).count() == 2, "{shadowed}");
+        for id in ["a", "b"] {
+            let group = &shadowed[shadowed.find(&format!(r#"data-node-id="{id}""#)).unwrap()..];
+            let first = &group[group.find('\n').unwrap()..];
+            assert!(first.trim_start().starts_with("<rect ") && first.find(r#"class="node-shadow""#).unwrap() < first.find("data-trunk-of").unwrap(), "{first}");
+        }
+    }
+
+    #[test]
+    fn a_lit_face_comes_only_when_the_style_asks_for_it() {
+        let spec = |style: &str| format!(r#"{{"kind":"sequence",{style}"nodes":[{{"id":"a","name":"A","type":"backend"}},{{"id":"b","name":"B","type":"backend"}},{{"id":"c","name":"C","type":"database"}}],"relations":[{{"from":"a","to":"b"}}]}}"#);
+        let settings = Settings::for_tests();
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        // Plain by default: no gradient, no wash, no rule of the lit face.
+        let plain = svg(&spec(""));
+        assert!(!plain.contains("lit-"), "{plain}");
+        // Lit: one gradient for each colour of the nodes, and over every face — after its border, before its texts —
+        // the wash and the line.
+        let lit = svg(&spec(r#""style":{"face":"lit"},"#));
+        assert_eq!(lit.matches("<linearGradient id=\"lit-").count(), 2, "{lit}");
+        assert!(lit.contains(r#"<linearGradient id="lit-backend" class="s-backend""#) && lit.contains(r#"<linearGradient id="lit-database" class="s-database""#));
+        assert!(lit.contains(".lit-shade{"), "{lit}");
+        for (id, tone) in [("a", "backend"), ("b", "backend"), ("c", "database")] {
+            let group = &lit[lit.find(&format!(r#"data-node-id="{id}""#)).unwrap()..];
+            let group = &group[..group.find("\n  </g>").unwrap()];
+            let wash = group.find(&format!(r#"fill="url(#lit-{tone})" class="lit"/><path d="M"#)).unwrap();
+            assert!(group.find(&format!(r#"class="c-{tone}" stroke-width"#)).unwrap() < wash && wash < group.find("<text").unwrap(), "{group}");
+            assert!(group.contains(r#"class="lit-line""#), "{group}");
+        }
+    }
+
+    #[test]
+    fn a_volume_lies_under_the_face_and_the_trunk_starts_under_it() {
+        let spec = |volumes: [&str; 3]| {
+            let node = |id: &str, kind: &str, volume: &str| format!(r#"{{"id":"{id}","name":"{id}","type":"{kind}","style":{{"volume":"{volume}"}}}}"#);
+            format!(
+                r#"{{"kind":"sequence","style":{{"shadow":"on"}},"nodes":[{},{},{}],"relations":[{{"from":"a","to":"b"}},{{"from":"b","to":"c"}}]}}"#,
+                node("a", "backend", volumes[0]),
+                node("b", "backend", volumes[1]),
+                node("c", "database", volumes[2])
+            )
+        };
+        let settings = Settings::for_tests();
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        // Flat by default: no tones, no gradient, no class of the volume.
+        let flat = svg(&spec(["flat"; 3]));
+        assert!(!flat.contains("v-edge") && !flat.contains("v-card") && !flat.contains("-rim") && !flat.contains("-near"), "{flat}");
+        let geometry = drawn(&spec(["thick", "thin", "stack"]));
+        let volume = svg(&spec(["thick", "thin", "stack"]));
+        let group = |id: &str| {
+            let start = volume.find(&format!(r#"<g id="node-{id}""#)).unwrap();
+            volume[start..start + volume[start..].find("\n  </g>").unwrap()].to_string()
+        };
+        let [thin, thick] = settings.render.node_volume_depths;
+        let step = settings.render.node_stack_step;
+        let node = &geometry.nodes[0];
+        let (right, bottom) = (node.x + node.width, node.y + node.height);
+        // A thick tile: from the right side where its corner starts, down by the depth, round the corners and
+        // along the bottom, up the left side — one path in the gradient of its type and width, outlined in the
+        // type stroke, after the shadow and the trunk and before the face.
+        let a = group("a");
+        let tile = format!(r#"<path d="M{right} {}v{thick}c0 7.68-1.92 9.6-9.6 9.6h"#, bottom - 9.6);
+        let at = a.find(&tile).unwrap_or_else(|| panic!("{a}"));
+        assert!(a[at..].contains(&format!(r#"-9.6v-{thick}" fill="url(#v-backend-{})" class="v-edge s-backend"/>"#, node.width)), "{a}");
+        assert!(a.find("node-shadow").unwrap() < a.find("data-trunk-of").unwrap() && a.find("data-trunk-of").unwrap() < at && at < a.rfind(r#"class="c-mask"/>"#).unwrap(), "{a}");
+        // The tiles of one type and width share one gradient: the rim at the left edge, the bottom between the
+        // corners, the right side at the right edge.
+        assert_eq!(volume.matches("<linearGradient id=\"v-backend-").count(), 1, "{volume}");
+        assert!(volume.contains(r#"<stop style="stop-color:var(--backend-rim)"/><stop offset="#) && volume.contains(r#"<stop offset="1" style="stop-color:var(--backend-right)"/></linearGradient>"#));
+        assert!(group("b").contains(&format!("v{thin}c0 7.68")), "{}", group("b"));
+        // A stack: the far card, then the near one, each moved down and right by the step.
+        let c = group("c");
+        let stack = &geometry.nodes[2];
+        let card = |cards: f64| format!(r#"<path d="M{} {}h"#, stack.x + 9.6 + cards * step, stack.y + cards * step);
+        assert!(c.find(&card(2.0)).unwrap() < c.find(&card(1.0)).unwrap(), "{c}");
+        assert!(c.contains(r#"class="v-card vf-database s-database"/>"#) && c.contains(r#"class="v-card vn-database s-database"/>"#), "{c}");
+        // The shadow covers the whole volume: a taller box under a tile, the three boxes of a stack.
+        assert!(a.contains(&format!(r#"height="{}" rx="6" class="node-shadow""#, node.height + thick)), "{a}");
+        let shadow = &c[c.find(r#"<g class="node-shadow">"#).unwrap()..];
+        assert_eq!(shadow[..shadow.find("</g>").unwrap()].matches("<rect ").count(), 3, "{c}");
+        // The trunk starts under the volume: under the tile, under the far card.
+        for (id, reach) in [("a", thick), ("b", thin), ("c", 2.0 * step)] {
+            let trunk = geometry.trunks.iter().find(|trunk| trunk.node == id).unwrap();
+            let line = format!(r#"d="M {} {} L"#, trunk.from[0], trunk.from[1] + reach);
+            assert!(group(id).contains(&line), "{line} in {}", group(id));
+        }
+        // Tones for the tiles of backend and the cards of database only, in each theme.
+        assert_eq!(volume.matches("--backend-rim:").count(), 3, "{volume}");
+        assert_eq!(volume.matches("--database-near:").count(), 3);
+        assert!(!volume.contains("--database-rim") && !volume.contains("--backend-near"));
+    }
+
+    #[test]
     fn the_signals_of_a_sequence_run_one_after_another_in_one_round() {
         let geometry = drawn(
-            r#"{"kind":"sequence","style":{"signal_animation":"on"},"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},{"id":"e","name":"E"}],
+            r#"{"kind":"sequence","style":{"animation":"on"},"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},{"id":"e","name":"E"}],
             "relations":[{"from":"a","to":"b","label":"asks","reply":"ok"},{"from":"b","to":"b"},{"from":"b","to":"c","signal":["one","two"]},{"from":"e","to":"a","label":"far back"}]}"#,
         );
         // The interval 0: a new dot leaves the first step when the last step is over.
@@ -1143,7 +1240,7 @@ mod tests {
     #[test]
     fn a_new_signal_leaves_the_first_step_every_interval() {
         let nodes = r#""nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},{"id":"e","name":"E"},{"id":"f","name":"F"},{"id":"g","name":"G"},{"id":"h","name":"H"}]"#;
-        let picture = |relations: &str| drawn(&format!(r#"{{"kind":"sequence","style":{{"signal_animation":"on"}},{nodes},"relations":[{relations}]}}"#));
+        let picture = |relations: &str| drawn(&format!(r#"{{"kind":"sequence","style":{{"animation":"on"}},{nodes},"relations":[{relations}]}}"#));
         let settings = Settings::for_tests();
         let model = &settings.sequence;
         let (slot, interval) = (model.signal_slot_seconds, model.signal_interval_seconds);
@@ -1253,7 +1350,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(heads, [15.0, 17.0, 21.0]);
+        assert_eq!(heads, [8.0, 9.0, 11.0]);
         // A label as long as its arrow ends before the head, whichever way the arrow points, and a reply too;
         // a short one stays on the middle of its arrow.
         let geometry = sequence(
@@ -1792,7 +1889,7 @@ mod tests {
         let gap = model.label_gap_pixels;
         // In a round every label stands at the gap of a label above its arrow: a step with a word of a reply, a
         // step pushed lower by a label, by a hook, by the title of a block or by the room of a word above it.
-        let signals = r#""style":{"signal_animation":"on"},"#;
+        let signals = r#""style":{"animation":"on"},"#;
         assert_eq!(gaps(&spec(signals), &settings), [gap; 5]);
         assert_eq!(gaps(&spec(""), &settings), [gap; 5]);
         // The word of a reply rides under the line, where the word of a signal does, in the turn after it.
@@ -1884,7 +1981,7 @@ mod tests {
     #[test]
     fn a_trunk_lies_in_the_group_of_its_node_under_the_steps() {
         let geometry = drawn(
-            r#"{"kind":"sequence","style":{"signal_animation":"on"},"nodes":[{"id":"a","name":"A","href":"docs/a.html"},{"id":"b","name":"B"}],
+            r#"{"kind":"sequence","style":{"animation":"on"},"nodes":[{"id":"a","name":"A","href":"docs/a.html"},{"id":"b","name":"B"}],
             "relations":[{"from":"a","to":"b","label":"asks","href":"docs/asks.html"},{"from":"b","to":"b","label":"thinks","signal":"hm"}]}"#,
         );
         let settings = Settings::for_tests();

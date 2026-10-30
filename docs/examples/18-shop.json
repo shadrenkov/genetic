@@ -1,6 +1,6 @@
 {
   "title": "Starport cargo exchange",
-  "style": { "signal_animation": "on" },
+  "style": { "animation": "on", "face": "lit", "shadow": "on" },
   "nodes": [
     {
       "id": "customer",
@@ -17,6 +17,8 @@
       "description": "cargo listings, hold booking and checkout rendered on the server",
       "technology": "React, Next.js",
       "type": "frontend",
+
+      "style": { "volume": "thin" },
       "icon": "react"
     },
     {
@@ -26,6 +28,8 @@
       "description": "checks pilot licences, limits request rates and routes calls",
       "technology": "APISIX",
       "type": "security",
+
+      "style": { "volume": "thin" },
       "icon": "apache-apisix"
     },
     {
@@ -34,6 +38,8 @@
       "description": "creates bookings, reserves hold space and takes credits",
       "technology": "Go",
       "type": "backend",
+
+      "style": { "volume": "thick" },
       "icon": "go",
       "picture": "freighter"
     },
@@ -44,6 +50,8 @@
       "description": "goods, prices and availability for the exchange",
       "technology": "Python, FastAPI",
       "type": "backend",
+
+      "style": { "volume": "thick" },
       "icon": "python"
     },
     {
@@ -51,6 +59,8 @@
       "name": "Freight ledger",
       "technology": "PostgreSQL",
       "type": "database",
+
+      "style": { "volume": "stack" },
       "icon": "postgresql",
       "picture": "ledger",
       "description": "bookings, captains, payments and launch status"
@@ -61,6 +71,8 @@
       "name": "Catalogue cache",
       "technology": "Redis",
       "type": "database",
+
+      "style": { "volume": "stack" },
       "icon": "redis",
       "description": "hot cargo cards and current prices"
     },
@@ -69,6 +81,8 @@
       "name": "Freight events",
       "technology": "Kafka",
       "type": "messagebus",
+
+      "style": { "volume": "thick" },
       "icon": "apache-kafka",
       "picture": "relay-dish",
       "description": "booked, paid, launched and cancelled freight events"
@@ -79,6 +93,8 @@
       "name": "Captain's mail",
       "description": "booking confirmations by subspace mail and wrist comm",
       "type": "backend",
+
+      "style": { "volume": "thick" },
       "technology": "Go"
     },
     {
@@ -88,6 +104,8 @@
       "description": "trade and route dashboards for the port master",
       "technology": "ClickHouse",
       "type": "database",
+
+      "style": { "volume": "stack" },
       "icon": "clickhouse"
     },
     {
@@ -96,6 +114,8 @@
       "name": "Galactic Credit Union",
       "description": "credits, wallets, refunds and chargebacks",
       "type": "external",
+
+      "style": { "volume": "thin" },
       "technology": "REST API"
     }
   ],

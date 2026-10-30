@@ -238,6 +238,7 @@ pub(crate) fn node_geometry(node: &SpecNode, x: f64, y: f64, width: f64, height:
         line: node.line.unwrap_or_default(),
         corner: node.corner.clone(),
         table,
+        volume: node.style.volume,
     }
 }
 
@@ -281,6 +282,9 @@ pub(crate) struct HintScene {
     pub label_room: f64,
     /// The place of the mark of a relation, by the index of the relation, where the builder has chosen it.
     pub signs: Vec<(usize, [f64; 2])>,
+    /// The far corner of what the builder draws besides its nodes, frames, trunks and relations — the bands of a
+    /// Gantt chart: the canvas and the legend lie beyond it.
+    pub reach: [f64; 2],
 }
 
 /// The picture from its elements in their places: the canvas around them, the legend under them, the hints of
@@ -313,6 +317,7 @@ pub(crate) fn finish_geometry(
     for trunk in &trunks {
         extend(trunk.to[0], trunk.to[1]);
     }
+    extend(hints.reach[0], hints.reach[1]);
     for edge in &edges {
         for point in &edge.points {
             extend(point[0], point[1]);
@@ -369,6 +374,8 @@ pub(crate) fn finish_geometry(
         engine_version: env!("CARGO_PKG_VERSION").to_string(),
         spec_hash: spec_hash.to_string(),
         source_version: None,
+        spec_text: None,
+        layout_text: None,
         title: spec.title.clone(),
         view_box: [width, height],
         nodes,
@@ -384,6 +391,7 @@ pub(crate) fn finish_geometry(
         style: spec.style.clone(),
         trunks,
         activations: Vec::new(),
+        gantt: None,
     };
     check_geometry(&geometry)?;
     Ok(geometry)

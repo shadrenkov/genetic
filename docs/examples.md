@@ -1,6 +1,6 @@
 # Examples
 
-Every feature of Genetic, from the simplest diagram to a full system. Each example is a spec in [`examples/`](examples/) and the SVG the engine drew from it; beside them lies the layout the search found, `<name>-layout.json` — all but the [sequence](#17-sequence), which has none. Rebuild any of them with:
+Every feature of Genetic, from the simplest diagram to a full system. Each example is a spec in [`examples/`](examples/) and the SVG the engine drew from it; the SVG carries the spec and the layout the search found — all but the [sequence](#18-sequence) and the [Gantt chart](#19-gantt-chart), which have none. Rebuild any of them with:
 
 ```sh
 genetic draw docs/examples/06-containers.json
@@ -68,10 +68,10 @@ Spec: [`05-main-flow.json`](examples/05-main-flow.json).
 
 ## 5. Signals
 
-A picture holds still unless its spec asks for motion. `signal_animation` in the `style` block switches the signals on: dots drift along every relation from its source to its target, in the colour of the source, so the direction of a line is seen without looking for its arrowhead.
+A picture holds still unless its spec asks for motion. `animation` in the `style` block switches the signals on: dots drift along every relation from its source to its target, in the colour of the source, so the direction of a line is seen without looking for its arrowhead.
 
 ```json
-"style": { "signal_animation": "on" }
+"style": { "animation": "on" }
 ```
 
 A relation may say what its dots carry. `signal` is the word that travels with the dots, from the source to the target. `reply` adds dots that drift back, in the colour of the target, with the word of the answer. The three relations of the example show the three cases: the relay is only told, so its line has plain dots; the ledger receives a booking; the console sends a request and gets a berth back.
@@ -86,9 +86,9 @@ A relation may say what its dots carry. `signal` is the word that travels with t
 
 Spec: [`20-signals.json`](examples/20-signals.json).
 
-A list of words — `"signal": ["charge", "refund", "hold"]` — gives variants: the node sends now one thing, now another; [the last example](#18-everything-together) has two such relations. The signals need no script: they move in `<img>` too. Without the `style` line the picture holds still and the words are not shown.
+A list of words — `"signal": ["charge", "refund", "hold"]` — gives variants: the node sends now one thing, now another; [the last example](#20-everything-together) has two such relations. The signals need no script: they move in `<img>` too. Without the `style` line the picture holds still and the words are not shown.
 
-The examples below are drawn with the signals on, except the ones about structure — containers and flows — and the one about hints: there nothing should draw the eye from the frames, the order of the blocks and the marks of the hints.
+The examples below are drawn with the signals on, except the ones about structure — containers, flows, a data model — the one about hints and the ones about the look of a node, its corner and its volume: there nothing should draw the eye from the frames, the order of the blocks, the marks of the hints and the boxes.
 
 ## 6. Containers
 
@@ -259,7 +259,7 @@ A picture is easy to get from Claude Code: give it the [requirements](reference.
 
 Spec: [`21-hints.json`](examples/21-hints.json).
 
-Hints need the script of the picture: they show when the SVG is embedded inline or opened directly, not inside `<img>` — there only the marks show. `"style": { "hint_animation": "off" }` makes a hint appear at once.
+Hints need the script of the picture: they show when the SVG is embedded inline or opened directly, not inside `<img>` — there only the marks show.
 
 ## 15. Corners
 
@@ -276,7 +276,25 @@ The engine gives the corner no meaning; the author of the diagrams gives it one.
 
 Spec: [`25-corners.json`](examples/25-corners.json).
 
-## 16. Tables
+## 16. Volume, face and shadow
+
+A node may stand out of the page. `style` on a node gives it a `volume`: `thin` and `thick` make it a tile, its box 4 or 7 px thick, the sides shaded in the colours of the type as if lit from the top left; `stack` puts two more cards of the box behind it, down and to the right; `flat`, the default, leaves the box alone. Two keys of the diagram's `style` finish the look: `"face": "lit"` lays a light wash over the upper half of every face, a shade at its foot and a thin light line along its top; `"shadow": "on"` casts a soft shadow of two layers under every node, its volume included — in the light theme only, a dark canvas gets none.
+
+```json
+"style": { "face": "lit", "shadow": "on" },
+"nodes": [
+  { "id": "dock", "name": "Dock control", "type": "backend", "icon": "go", "style": { "volume": "thick" } },
+  { "id": "ledger", "name": "Freight ledger", "type": "database", "icon": "postgresql", "style": { "volume": "stack" } }
+]
+```
+
+Here the volume tells the kind of a part: the services are thick tiles, the storages are stacks, the console, the gate and the bank are thin, and the captain, a person, stays flat. The volume changes the picture only: the layout is the same with it and without it, and a line that ends on the bottom of a tile or on the right of a stack ends on the edge of the volume.
+
+![Volume, a lit face and a shadow](examples/26-volume.svg)
+
+Spec: [`26-volume.json`](examples/26-volume.json).
+
+## 17. Tables
 
 `table` puts rows of short texts under the name and the description of a node: a list of rows, each a list of cells. A node with a table takes as many cells of the grid as its rows need — one, two or three — and its box ends under its last row; the nodes beside it keep their own height: Port, Captain and Ship stand in one column, and Booking, three cells high, beside the last two. No line runs under a tall node; every relation ends at the node as a whole, in the one port of its side.
 
@@ -296,7 +314,7 @@ Here the diagram is a data model: a node per entity, of the type `table`, a row 
 
 Spec: [`22-entities.json`](examples/22-entities.json).
 
-## 17. Sequence
+## 18. Sequence
 
 `"kind": "sequence"` draws one exchange in time. The nodes stand in a row in the order of `nodes`, a dashed trunk goes down from each, and the relations are arrows between the trunks, top to bottom in the order of `relations`, each in the colour of the node it leaves. Nothing is searched for: the picture is drawn at once and has no layout file.
 
@@ -330,7 +348,27 @@ The rest works as in the other examples: the words of the signals, two hints —
 
 Spec: [`23-sequence.json`](examples/23-sequence.json). A short sequence of eight steps, the one of the README: [`24-sequence-berth.json`](examples/24-sequence-berth.json), [picture](examples/24-sequence-berth.svg).
 
-## 18. Everything together
+## 19. Gantt chart
+
+`"kind": "gantt"` draws a roadmap at once, without a search. A node with `start` and `end` is a bar at its days, one with `start` alone a milestone; its `type` is its status. The `scale` here has three segments: months, quarters, a half-year. Today is fixed in the middle of 2034: the works behind it are done (green) or failed (red), those across it are on track (blue) or off track (red) with the part done, those ahead are planned (grey). The pictures are quiet versions of the others, so that they do not outshine the grey labels. Bars beyond it are cut with a wave; the dotted bar is a work not yet sure; the labels of short bars stand one under another; bars back to back interlock; `progress` deepens the part done; a milestone of a `flow` follows its work. Groups are bands with a picture, a label and a `description`; "Starport" holds two of them. The rules — [`reference.md`](reference.md#gantt-chart).
+
+```json
+"scale": [
+  { "start": "2026-01-01", "end": "2026-12-31", "unit": "months" },
+  { "start": "2027-01-01", "end": "2027-06-30", "unit": "quarters" },
+  { "start": "2027-07-01", "end": "2027-12-31", "unit": "halves" }
+],
+"nodes": [
+  { "id": "drive", "name": "Overhaul of the jump drives and their cooling loops", "start": "2026-03-23", "end": "2026-07-31", "type": "on-track", "picture": "loader-droid" },
+  { "id": "ready", "name": "Fleet ready for the trade season", "start": "2026-12-01" }
+]
+```
+
+![Gantt chart: the refit of a starport](examples/27-gantt.svg)
+
+Spec: [`27-gantt.json`](examples/27-gantt.json).
+
+## 20. Everything together
 
 A whole system on one diagram, with most of what the examples above show one by one:
 
@@ -339,6 +377,7 @@ A whole system on one diagram, with most of what the examples above show one by 
 - **Signals.** The dots on the relations carry a word — `signal`, what travels along the line — and some relations have a `reply`: dots that drift back with what is returned. Two relations carry a list of words and send now one thing, now another. See [Signals](#5-signals).
 - **Hints.** Four relations have a `hint`: a small mark on the line, and a callout with the explanation while the pointer is on the relation. See [Hints](#14-hints).
 - **Pictures.** Four nodes carry a `picture`: "Captain", "Freight orders", "Freight ledger" and "Freight events". Their texts are short, so the pictures cost no width: the nodes are as wide as without them. See [Pictures](#13-pictures).
+- **Volume.** The services and the topic are thick tiles, the storages are stacks of cards, the exchange, the gate and the bank are thin tiles, and the captain stays flat; every face is lit and every node casts a shadow. See [Volume, face and shadow](#16-volume-face-and-shadow).
 - **Hover.** Point at a node or a relation: its neighbours stay bright and the rest is dimmed, the frames with nothing bright inside among it.
 
 ```json
@@ -347,7 +386,7 @@ A whole system on one diagram, with most of what the examples above show one by 
   "hint": "Credits are <b>held</b> when the booking is made and <b>charged</b> when the freight launches. …" }
 ```
 
-The spec switches the signals on with `"style": { "signal_animation": "on" }`; without it the picture would hold still — see [Signals](#5-signals).
+The style of the diagram, `"style": { "animation": "on", "face": "lit", "shadow": "on" }`, switches the signals on, lights the faces and casts the shadows; without `animation` the picture would hold still — see [Signals](#5-signals).
 
 ![Starport cargo exchange](examples/18-shop.svg)
 

@@ -5,7 +5,8 @@ use crate::compaction::compact_layout;
 use crate::evaluation::{EvaluationContext, EvaluationSummary, evaluate};
 use crate::evolution::{SearchOutcome, search_layout};
 use crate::files::{
-    GeometryFile, LAYOUT_FORMAT_VERSION, LayoutFile, ScoreRecord, read_json, write_json,
+    GeometryFile, LAYOUT_FORMAT_VERSION, LayoutFile, ScoreRecord, layout_line, read_json, read_layout,
+    read_layout_carried,
 };
 use crate::genes::Genes;
 use crate::geometry::build_geometry;
@@ -18,14 +19,17 @@ use crate::spec::{LoadedSpec, load_spec};
 use crate::svg::render_svg;
 use std::path::{Path, PathBuf};
 
-/// Where and under which name to write the diagram files.
+/// Where and under which name to write the picture.
 pub struct OutputNames {
-    pub layout: PathBuf,
+    /// The layout file `<name>-layout.json` of an engine that wrote the layout beside the picture: read once when the
+    /// picture carries no layout, never written.
+    pub old_layout: PathBuf,
     pub svg: PathBuf,
 }
 
 impl OutputNames {
-    /// `<folder>/<name>-layout.json`, `.svg`. The default name is the spec name without `-spec` and `.json`.
+    /// `<folder>/<name>.svg`, and the old `<name>-layout.json` beside it. The default name is the spec name without
+    /// `-spec` and `.json`.
     pub fn new(spec_file: &Path, output_folder: Option<&Path>, name: Option<&str>) -> OutputNames {
         let default_name = spec_file
             .file_name()
@@ -42,7 +46,7 @@ impl OutputNames {
                 .unwrap_or_default()
         });
         OutputNames {
-            layout: folder.join(format!("{name}-layout.json")),
+            old_layout: folder.join(format!("{name}-layout.json")),
             svg: folder.join(format!("{name}.svg")),
         }
     }
@@ -58,8 +62,70 @@ pub struct LayoutRequest<'a> {
     pub source_version: Option<&'a str>,
     /// Search report folder, or None.
     pub trace_folder: Option<&'a Path>,
-    /// Previous layout `<name>-layout.json`: carried onto the spec, it becomes one of the search lineages.
-    pub previous_layout: Option<&'a Path>,
+    /// The previous layout given explicitly, a picture or a layout JSON; without it — the layout the target picture
+    /// carries. Carried onto the spec, it becomes one of the search lineages.
+    pub layout_file: Option<&'a Path>,
+    /// No previous layout: a new arrangement.
+    pub fresh: bool,
+}
+
+/// A layout found for a drawing: the layout, the text a picture carried word for word, and the file it came from.
+pub struct FoundLayout {
+    pub layout: LayoutFile,
+    pub carried: Option<String>,
+    pub file: PathBuf,
+}
+
+/// The layout of a drawing: the one given; else the one the target picture carries; else an old layout file beside
+/// it, read with a note — the picture carries the layout from then on. None — there is none of them.
+pub fn found_layout(given: Option<&Path>, outputs: &OutputNames) -> Result<Option<FoundLayout>, String> {
+    let pictured = || -> Result<Option<FoundLayout>, String> {
+        if !outputs.svg.exists() {
+            return Ok(None);
+        }
+        let file = &outputs.svg;
+        let svg = std::fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))?;
+        let Some(carried) = crate::svg::layout_in(&svg) else { return Ok(None) };
+        let layout = serde_json::from_str(&carried).map_err(|error| format!("{}: {error}", file.display()))?;
+        Ok(Some(FoundLayout { layout, carried: Some(carried), file: file.clone() }))
+    };
+    if let Some(file) = given {
+        // A caller written before the layout moved into the picture still names the old file beside it; the engine no
+        // longer writes that file, so once the picture is drawn the file is older than the picture. A file written
+        // or edited after the picture is meant: it wins.
+        if same_file(file, &outputs.old_layout) && older(file, &outputs.svg) {
+            if let Some(found) = pictured()? {
+                eprintln!("  note: {} is older than {}: the layout of the picture is taken", file.display(), found.file.display());
+                return Ok(Some(found));
+            }
+        }
+        let (layout, carried) = read_layout_carried(file)?;
+        return Ok(Some(FoundLayout { layout, carried, file: file.to_path_buf() }));
+    }
+    if let Some(found) = pictured()? {
+        return Ok(Some(found));
+    }
+    if outputs.old_layout.exists() {
+        let file = &outputs.old_layout;
+        let layout = read_json(file)?;
+        eprintln!("  note: the layout of {} — an old layout file; the picture carries it from now on", file.display());
+        return Ok(Some(FoundLayout { layout, carried: None, file: file.clone() }));
+    }
+    Ok(None)
+}
+
+/// The first file was last changed before the second; false when either time is unknown.
+fn older(first: &Path, second: &Path) -> bool {
+    let changed = |file: &Path| std::fs::metadata(file).and_then(|data| data.modified()).ok();
+    matches!((changed(first), changed(second)), (Some(first), Some(second)) if first < second)
+}
+
+/// Two paths of one file; a path that does not exist is the same only as itself.
+fn same_file(first: &Path, second: &Path) -> bool {
+    match (first.canonicalize(), second.canonicalize()) {
+        (Ok(first), Ok(second)) => first == second,
+        _ => first == second,
+    }
 }
 
 pub(crate) fn prepared(
@@ -67,7 +133,7 @@ pub(crate) fn prepared(
     settings: &Settings,
 ) -> Result<(LoadedSpec, DiagramGraph, RailSizes), String> {
     let loaded = load_spec(spec_file)?;
-    loaded.spec.refuse_sequence(spec_file)?;
+    loaded.spec.refuse_direct(spec_file)?;
     // The texts decide how many cells a node takes; the graph gives the search a cell for each of them.
     let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
     let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
@@ -109,9 +175,9 @@ fn warn_too_long(sizes: &RailSizes, settings: &Settings) {
     }
 }
 
-/// A spec of the kind sequence is drawn at once: its geometry, then the picture. No search, no layout file — `draw`
+/// A spec of a kind drawn at once — a sequence or a Gantt chart: its geometry, then the picture. No search, no layout file — `draw`
 /// and `redraw` are one command for it. None — the spec is of another kind and nothing is written.
-pub fn run_sequence(
+pub fn run_direct(
     spec_file: &Path,
     settings: &Settings,
     outputs: &OutputNames,
@@ -119,8 +185,23 @@ pub fn run_sequence(
     source_version: Option<&str>,
 ) -> Result<Option<GeometryFile>, String> {
     let loaded = load_spec(spec_file)?;
-    if !loaded.spec.is_sequence() {
+    if !loaded.spec.is_direct() {
         return Ok(None);
+    }
+    if loaded.spec.is_gantt() {
+        icons.check_pictures(&loaded.spec)?;
+        let (mut geometry, warnings) = crate::gantt::build_gantt(&loaded.spec, &loaded.spec_hash, settings, crate::gantt::today_utc())?;
+        for warning in warnings {
+            eprintln!("  warning: {warning}");
+        }
+        for hint in crate::gantt::stale_hints(&loaded.spec, crate::gantt::today_utc()) {
+            eprintln!("  hint: {hint}");
+        }
+        geometry.source_version = source_version.map(str::to_string);
+        geometry.spec_text = Some(loaded.text.clone());
+        std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
+            .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
+        return Ok(Some(geometry));
     }
     icons.check_pictures(&loaded.spec)?;
     let sizes = crate::sequence::sequence_sizes(&loaded.spec, settings);
@@ -133,6 +214,7 @@ pub fn run_sequence(
         eprintln!("  warning: {warning}");
     }
     geometry.source_version = source_version.map(str::to_string);
+    geometry.spec_text = Some(loaded.text.clone());
     std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
         .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
     Ok(Some(geometry))
@@ -190,7 +272,8 @@ pub(crate) fn geometry_of(
     Ok((geometry, evaluation.score))
 }
 
-/// Geometry and SVG from genes: the geometry with the source version, then the markup.
+/// Geometry and SVG from genes: the geometry with the source version, then the markup that carries the spec and the
+/// layout, one line of JSON.
 #[allow(clippy::too_many_arguments)]
 fn draw(
     loaded: &LoadedSpec,
@@ -202,9 +285,12 @@ fn draw(
     icons: &IconFolder,
     source_version: Option<&str>,
     routes_of: Option<&EvaluationSummary>,
+    layout_text: String,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (mut geometry, score) = geometry_of(loaded, graph, sizes, settings, genes, routes_of)?;
     geometry.source_version = source_version.map(str::to_string);
+    geometry.spec_text = Some(loaded.text.clone());
+    geometry.layout_text = Some(layout_text);
     std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
         .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
     Ok((geometry, score))
@@ -222,22 +308,14 @@ fn score_record(outcome_score: &crate::score::Score) -> ScoreRecord {
 }
 
 /// Previous layout carried onto the graph, or None with the reason in the log.
-fn previous_genes(file: &Path, graph: &DiagramGraph, log: &mut dyn FnMut(&str)) -> Option<Genes> {
-    if !file.exists() {
-        return None;
-    }
-    let layout: LayoutFile = match read_json(file) {
-        Ok(layout) => layout,
-        Err(error) => {
-            log(&format!("previous layout not read: {error}"));
-            return None;
-        }
-    };
+fn previous_genes(found: &FoundLayout, graph: &DiagramGraph, log: &mut dyn FnMut(&str)) -> Option<Genes> {
+    let layout = &found.layout;
+    log(&format!("previous layout: {}", found.file.display()));
     let Some(ids) = layout.ids.clone() else {
         log("previous layout has no node names: not carried over");
         return None;
     };
-    match previous::adapt_layout(graph, &layout, &ids) {
+    match previous::adapt_layout(graph, layout, &ids) {
         Some(adapted) => {
             log(&format!(
                 "previous layout carried over: {}",
@@ -268,9 +346,21 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
             eprintln!("  {message}");
         }
     };
-    let previous = request
-        .previous_layout
-        .and_then(|file| previous_genes(file, &graph, &mut log));
+    // Read before the search: the picture written after it takes the place of the target picture.
+    let found = match request.layout_file {
+        _ if request.fresh => None,
+        // An explicit file that is not there leaves the search without a previous layout, as before the picture
+        // carried the layout.
+        Some(file) if !file.exists() => {
+            log(&format!("previous layout {} not found: a new arrangement", file.display()));
+            None
+        }
+        given => found_layout(given, &request.outputs).unwrap_or_else(|error| {
+            log(&format!("previous layout not read: {error}"));
+            None
+        }),
+    };
+    let previous = found.as_ref().and_then(|found| previous_genes(found, &graph, &mut log));
     let outcome = search_layout(&context, previous, &mut |message| {
         if !quiet {
             eprintln!("  {message}");
@@ -279,7 +369,7 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
     let layout = LayoutFile {
         format_version: LAYOUT_FORMAT_VERSION,
         engine_version: env!("CARGO_PKG_VERSION").to_string(),
-        spec_hash: loaded.spec_hash.clone(),
+        spec_hash: loaded.layout_hash.clone(),
         source_version: request.source_version.map(str::to_string),
         random_seed: request.settings.search.random_seed,
         score: score_record(&outcome.best.summary.score),
@@ -288,7 +378,6 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
         routing: Some(outcome.best.summary.routing_record(&graph)),
         ids: Some(previous::layout_ids(&graph, &outcome.best.genes)),
     };
-    write_json(&request.outputs.layout, &layout)?;
     let (geometry, _) = draw(
         &loaded,
         &graph,
@@ -299,6 +388,7 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
         &request.icons,
         request.source_version,
         Some(&outcome.best.summary),
+        layout_line(&layout)?,
     )?;
     if let Some(folder) = request.trace_folder {
         crate::trace::write_trace_report(
@@ -314,7 +404,6 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
     Ok((outcome, geometry))
 }
 
-/// The redraw command: SVG from the genes of a ready layout, no search. Also returns the score of these genes.
 /// A move for `try`: put nodes into cells, a search move by name with its targets, or the search's own choice — the
 /// layout's defects and the moves that fit them. `Op` may keep only variants whose operation name is the given text
 /// or starts with it and a space: one branch of the move.
@@ -682,7 +771,8 @@ pub fn apply_try_move(
 }
 
 /// One move applied to a ready layout, no search: the child keeps the layout's routes of untouched relations.
-/// Writes the child's layout with its routes and its picture. For debugging moves: compare its score with the layout's.
+/// Writes the child's picture, which carries the child's layout with its routes. For debugging moves: compare its score
+/// with the layout's.
 pub fn run_try(
     spec_file: &Path,
     layout_file: Option<&Path>,
@@ -695,14 +785,14 @@ pub fn run_try(
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
     icons.check_pictures(&loaded.spec)?;
     let mut layout: LayoutFile = match layout_file {
-        Some(file) => read_json(file)?,
+        Some(file) => read_layout(file)?,
         None => {
             let mut genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
             genes.split_fans.clear();
             LayoutFile {
                 format_version: LAYOUT_FORMAT_VERSION,
                 engine_version: env!("CARGO_PKG_VERSION").to_string(),
-                spec_hash: loaded.spec_hash.clone(),
+                spec_hash: loaded.layout_hash.clone(),
                 source_version: None,
                 random_seed: 1,
                 score: ScoreRecord { total: 0.0, parts: Default::default() },
@@ -746,7 +836,7 @@ pub fn run_try(
     let record = LayoutFile {
         format_version: LAYOUT_FORMAT_VERSION,
         engine_version: env!("CARGO_PKG_VERSION").to_string(),
-        spec_hash: loaded.spec_hash.clone(),
+        spec_hash: loaded.layout_hash.clone(),
         source_version: None,
         random_seed: settings.search.random_seed,
         score: score_record(&evaluation.score),
@@ -755,7 +845,7 @@ pub fn run_try(
         routing: Some(evaluation.summary().routing_record(&graph)),
         ids: Some(previous::layout_ids(&graph, &child)),
     };
-    write_json(&outputs.layout, &record)?;
+    let record = layout_line(&record)?;
     let summary = evaluation.summary();
     drop(evaluation);
     // The picture is drawn from the child's own routes: nothing is routed anew.
@@ -771,13 +861,17 @@ pub fn run_try(
         icons,
         None,
         Some(&summary),
+        record,
     )?;
     Ok((geometry, score, operation))
 }
 
+/// The redraw command: the picture of a found layout, no search. The picture carries the layout it was drawn from: the
+/// text a picture gave, word for word, so that a redraw with nothing changed repeats the picture byte for byte; a
+/// layout JSON as one line, with the relations its routing record split at their source.
 pub fn run_redraw(
     spec_file: &Path,
-    layout_file: &Path,
+    found: FoundLayout,
     settings: &Settings,
     outputs: &OutputNames,
     icons: &IconFolder,
@@ -785,8 +879,13 @@ pub fn run_redraw(
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
     icons.check_pictures(&loaded.spec)?;
-    let mut layout: LayoutFile = read_json(layout_file)?;
+    let FoundLayout { mut layout, carried, file } = found;
+    let layout_file = file.as_path();
     layout.adopt_recorded_split(&graph);
+    let layout_text = match carried {
+        Some(text) => text,
+        None => layout_line(&layout)?,
+    };
     if layout.genes.row.len() != graph.real_nodes {
         return Err(format!(
             "{}: layout belongs to another spec — {} nodes, while the spec has {}",
@@ -796,13 +895,13 @@ pub fn run_redraw(
         ));
     }
     graph.restore_covered(&mut layout.genes);
-    if layout.spec_hash != loaded.spec_hash {
+    if layout.spec_hash != loaded.layout_hash {
         // The layout keeps the cells of the nodes, not the rows they cover: a table edited since may make its node
         // take other rows, onto a neighbour or out of its place in a flow or a frame.
         if graph.real_nodes < graph.nodes.len() && !crate::placement::placement_is_valid(&graph, &layout.genes) {
             return Err(format!(
                 "{}: the layout does not fit the spec — a node with a table takes other rows than the layout has room \
-                 for, or the structure changed; run genetic draw with --previous",
+                 for, or the structure changed; run genetic draw",
                 layout_file.display()
             ));
         }
@@ -823,5 +922,6 @@ pub fn run_redraw(
         icons,
         source_version.or(layout.source_version.as_deref()),
         saved_routes.as_ref(),
+        layout_text,
     )
 }

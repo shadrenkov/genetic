@@ -1,6 +1,6 @@
 {
   "title": "Signals",
-  "style": { "signal_animation": "on" },
+  "style": { "animation": "on" },
   "nodes": [
     { "id": "web", "name": "Captain's console", "description": "asks for a berth", "type": "frontend" },
     { "id": "api", "name": "Dock control", "description": "assigns berths", "type": "backend" },

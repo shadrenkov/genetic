@@ -17,6 +17,7 @@ mod fans;
 mod files;
 mod flows;
 mod fonts;
+mod gantt;
 mod genes;
 mod geometry;
 mod graph;
@@ -41,6 +42,7 @@ mod sizes;
 mod spec;
 mod svg;
 mod text;
+mod tones;
 mod trace;
 mod workers;
 
@@ -64,8 +66,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Draws a diagram from a spec: searches for a layout, writes <name>-layout.json and <name>.svg.
-    /// A sequence is drawn at once: <name>.svg alone, the search options are ignored.
+    /// Draws a diagram from a spec: searches for a layout, writes <name>.svg, which carries the spec and the layout.
+    /// The layout of the picture already there is the previous one: carried onto the spec, it becomes one of the
+    /// search lineages. A sequence and a Gantt chart are drawn at once, the search options are ignored.
     Draw {
         /// Spec file.
         spec: PathBuf,
@@ -79,15 +82,21 @@ enum Command {
         /// Do not print search progress.
         #[arg(long)]
         quiet: bool,
-        /// Previous layout <name>-layout.json: carried onto the spec, it becomes one of the search lineages.
-        #[arg(long)]
-        previous: Option<PathBuf>,
+        /// A new arrangement: the layout of the picture already there is left out.
+        #[arg(long, conflicts_with = "layout")]
+        fresh: bool,
+        /// For debugging: the previous layout given explicitly, a picture or a layout JSON, in place of the picture
+        /// already there.
+        // The alias `--previous` is kept for callers written before the layout moved into the picture.
+        #[arg(long, alias = "previous")]
+        layout: Option<PathBuf>,
     },
-    /// Draws the diagram again from a saved layout, no search: after editing texts, links, types or icons.
-    /// A sequence has no layout: it is drawn anew from the spec.
+    /// Draws the diagram again from the layout its picture <name>.svg carries, no search: after editing texts, links,
+    /// types or icons. A sequence and a Gantt chart have no layout: they are drawn anew from the spec.
     Redraw {
         spec: PathBuf,
-        /// Layout file <name>-layout.json. A sequence takes none.
+        /// For debugging: the layout given explicitly, a picture or a layout JSON, in place of the picture already
+        /// there. A sequence and a Gantt chart take none.
         #[arg(long)]
         layout: Option<PathBuf>,
         /// Write the exact score here: total and terms, for scripts that compare layouts.
@@ -96,11 +105,27 @@ enum Command {
         #[command(flatten)]
         common: CommonOptions,
     },
+    /// Takes the spec back out of a picture: the text of the spec file, word for word, as it was drawn.
+    Spec {
+        /// Picture <name>.svg drawn by Genetic.
+        picture: PathBuf,
+        /// Write the spec into this file; without it the spec goes to the standard output.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Takes the layout back out of a picture as JSON, for debugging and for tools that read layouts.
+    Layout {
+        /// Picture <name>.svg drawn by Genetic from a search; a sequence and a Gantt chart carry no layout.
+        picture: PathBuf,
+        /// Write the layout into this file; without it the layout goes to the standard output.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// One move applied to a ready layout, no search: for debugging moves.
     Try {
         spec: PathBuf,
-        /// Layout file <name>-layout.json with its routes. Without it the move starts from the initial placement of
-        /// seed 1 with no fan split.
+        /// The layout with its routes, a picture or a layout JSON. Without it the move starts from the initial
+        /// placement of seed 1 with no fan split. The picture of the child carries the child's layout.
         #[arg(long)]
         layout: Option<PathBuf>,
         /// Split this fan before the move; repeat for several fans.
@@ -143,7 +168,7 @@ enum Command {
         /// Number of initial placements to build, seeds from 1.
         #[arg(long, default_value = "39")]
         placements: u32,
-        /// A saved layout <name>-layout.json of the single spec: its defects must add up to its score.
+        /// A layout of the single spec, a picture or a layout JSON: its defects must add up to its score.
         #[arg(long)]
         layout: Option<PathBuf>,
         /// Only the initial placements: nothing is routed or scored.
@@ -252,7 +277,8 @@ fn run(cli: Cli) -> Result<(), String> {
             search,
             trace,
             quiet,
-            previous,
+            fresh,
+            layout,
         } => {
             let (mut settings, home) = common.load()?;
             search.apply(&mut settings);
@@ -261,7 +287,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 prepare_output(Some(trace))?;
             }
             let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
-            if draw_sequence(&spec, &settings, &outputs, &home, &common)? {
+            if draw_direct(&spec, &settings, &outputs, &home, &common)? {
                 return Ok(());
             }
             let request = LayoutRequest {
@@ -272,15 +298,11 @@ fn run(cli: Cli) -> Result<(), String> {
                 quiet,
                 source_version: common.source_version.as_deref(),
                 trace_folder: trace.as_deref(),
-                previous_layout: previous.as_deref(),
+                layout_file: layout.as_deref(),
+                fresh,
             };
             let (outcome, _) = run_layout(&request)?;
-            println!(
-                "{} → {}, {}",
-                spec.display(),
-                request.outputs.layout.display(),
-                request.outputs.svg.display()
-            );
+            println!("{} → {}", spec.display(), request.outputs.svg.display());
             println!("  score {}", outcome.best.summary.score.summary());
             let stats = &outcome.stats;
             println!(
@@ -308,13 +330,20 @@ fn run(cli: Cli) -> Result<(), String> {
             let (settings, home) = common.load()?;
             prepare_output(common.out.as_deref())?;
             let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
-            if draw_sequence(&spec, &settings, &outputs, &home, &common)? {
+            if draw_direct(&spec, &settings, &outputs, &home, &common)? {
                 return Ok(());
             }
-            let layout = layout.ok_or("redraw: --layout <name>-layout.json is required")?;
+            let found = pipeline::found_layout(layout.as_deref(), &outputs)?.ok_or_else(|| {
+                let picture = outputs.svg.display();
+                match outputs.svg.exists() {
+                    true => format!("redraw: no layout — {picture} carries none; run genetic draw"),
+                    false => format!("redraw: no layout — there is no {picture}; run genetic draw"),
+                }
+            })?;
+            let layout = found.file.clone();
             let (_, score) = run_redraw(
                 &spec,
-                &layout,
+                found,
                 &settings,
                 &outputs,
                 &home.brands(&spec),
@@ -329,6 +358,30 @@ fn run(cli: Cli) -> Result<(), String> {
                     .map(|(name, value)| (name.to_string(), serde_json::json!(value)))
                     .collect();
                 files::write_json(&json, &serde_json::json!({"total": score.total, "parts": parts}))?;
+            }
+            Ok(())
+        }
+        Command::Spec { picture, out } => {
+            let svg = std::fs::read_to_string(&picture).map_err(|error| format!("{}: {error}", picture.display()))?;
+            let text = svg::spec_in(&svg)
+                .ok_or_else(|| format!("{}: the picture carries no spec — draw it again", picture.display()))?;
+            match out {
+                Some(out) => std::fs::write(&out, text).map_err(|error| format!("{}: {error}", out.display()))?,
+                None => print!("{text}"),
+            }
+            Ok(())
+        }
+        Command::Layout { picture, out } => {
+            let svg = std::fs::read_to_string(&picture).map_err(|error| format!("{}: {error}", picture.display()))?;
+            let text = svg::layout_in(&svg)
+                .ok_or_else(|| format!("{}: the picture carries no layout — draw it again", picture.display()))?;
+            // Every field as the picture carries it, pretty: a person reads and edits it, --layout takes it back.
+            let value: serde_json::Value =
+                serde_json::from_str(&text).map_err(|error| format!("{}: {error}", picture.display()))?;
+            let pretty = serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?;
+            match out {
+                Some(out) => std::fs::write(&out, format!("{pretty}\n")).map_err(|error| format!("{}: {error}", out.display()))?,
+                None => println!("{pretty}"),
             }
             Ok(())
         }
@@ -437,8 +490,8 @@ fn run(cli: Cli) -> Result<(), String> {
     }
 }
 
-/// Draws a spec of the kind sequence and says so; false — the spec is of another kind and nothing is done.
-fn draw_sequence(
+/// Draws a spec of a kind drawn at once and says so; false — the spec is of another kind and nothing is done.
+fn draw_direct(
     spec: &Path,
     settings: &Settings,
     outputs: &pipeline::OutputNames,
@@ -446,12 +499,21 @@ fn draw_sequence(
     common: &CommonOptions,
 ) -> Result<bool, String> {
     let icons = home.brands(spec);
-    let Some(geometry) = pipeline::run_sequence(spec, settings, outputs, &icons, common.source_version.as_deref())?
+    let Some(geometry) = pipeline::run_direct(spec, settings, outputs, &icons, common.source_version.as_deref())?
     else {
         return Ok(false);
     };
     println!("{} → {}", spec.display(), outputs.svg.display());
-    println!("  sequence: {} nodes, {} steps, no search", geometry.nodes.len(), geometry.edges.len());
+    match &geometry.gantt {
+        Some(_) => {
+            let counts = gantt::Counts::of(&geometry);
+            println!(
+                "  gantt: {} works, {} milestones, {} rows, {} periods, no search",
+                counts.works, counts.milestones, counts.rows, counts.periods
+            );
+        }
+        None => println!("  sequence: {} nodes, {} steps, no search", geometry.nodes.len(), geometry.edges.len()),
+    }
     Ok(true)
 }
 

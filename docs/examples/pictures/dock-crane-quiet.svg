@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .pic-dock-crane-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-move { transform-box: fill-box; transform-origin: 50% 0; animation: pic-dock-crane-quiet-sway 1.7s ease-in-out infinite alternate; }
+    @keyframes pic-dock-crane-quiet-sway {
+      from { transform: rotate(-8deg); }
+      to { transform: rotate(8deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-dock-crane-quiet-move { animation: none; }
+    }
+  </style>
+  <path class="pic-dock-crane-quiet-line" d="M17 7.5L21 12L25 7.5L29 12L33 7.5L37 12L41 7.5M15 24L26 12M10.5 4V1"/>
+  <path class="pic-dock-crane-quiet-hull" d="M7 15H15V43H7Z"/>
+  <path class="pic-dock-crane-quiet-hull" d="M5 5H16L18 7.5V15H5Z"/>
+  <path class="pic-dock-crane-quiet-main" d="M18 7.5H45.5L43 12H18M3 43.5H21"/>
+  <path class="pic-dock-crane-quiet-hull" d="M30.5 12H37.5V14.6H30.5Z"/>
+  <path class="pic-dock-crane-quiet-line" d="M8 8H13V11.5H8ZM7 24H15M7 34H15M9.5 27.5h3M9.5 30h3M9.2 39.2l1.6-1.4"/>
+  <path class="pic-dock-crane-quiet-rivet" d="M8.6 17.3h1.3v1.3H8.6zM12.1 17.3h1.3v1.3h-1.3zM8.6 20.3h1.3v1.3H8.6zM12.1 20.3h1.3v1.3h-1.3z"/>
+  <circle class="pic-dock-crane-quiet-lamp" cx="10.5" cy="1.6" r="1.1"/>
+  <g class="pic-dock-crane-quiet-move">
+    <path class="pic-dock-crane-quiet-line" d="M34 14.6V25"/>
+    <path class="pic-dock-crane-quiet-main" d="M28.5 29.5V26.5L31 25H37L39.5 26.5V29.5"/>
+    <path class="pic-dock-crane-quiet-load" d="M27.5 29.5H40.5V38.5H27.5ZM31.8 29.5v9M36.2 29.5v9"/>
+  </g>
+</svg>

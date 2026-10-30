@@ -274,7 +274,8 @@ pub fn wrap_description(
     }
 }
 
-fn wrap_words(text: &str, available_width: f64, size: f64) -> Vec<String> {
+/// Words in lines no wider than `available_width`, each line as full as it goes; a word longer than a line is cut.
+pub(crate) fn wrap_words(text: &str, available_width: f64, size: f64) -> Vec<String> {
     let fits = |line: &str| text_width(line, size) <= available_width;
     let mut lines: Vec<String> = Vec::new();
     let mut current = String::new();
@@ -907,6 +908,11 @@ pub struct EdgeLabelShape {
 /// Relation technology line: `[technology]`.
 pub fn edge_technology_line(technology: &str) -> String {
     format!("[{technology}]")
+}
+
+/// The widest variant of a label that fits the room, or the narrowest one when none does: words are not cut.
+pub(crate) fn label_for(shapes: &[EdgeLabelShape], room: f64) -> Option<&EdgeLabelShape> {
+    shapes.iter().find(|shape| shape.width <= room).or(shapes.last())
 }
 
 /// Relation label variants: text on one, two and more lines, `max_lines` at most, wrapped by words. Lines are balanced:

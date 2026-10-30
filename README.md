@@ -62,16 +62,22 @@ A few seconds later you have `starport.svg`:
 
 ![Containers example](docs/examples/06-containers.svg)
 
-and `starport-layout.json` — the found layout. After editing texts, redraw instantly without a new search:
+One file: the picture carries its spec and the layout the search found. After editing texts, redraw instantly without a new search — the layout comes from the picture:
 
 ```sh
-genetic redraw starport.json --layout starport-layout.json
+genetic redraw starport.json
 ```
 
-After changing the structure, search again but keep the familiar arrangement:
+After changing the structure, search again: the same command keeps the familiar arrangement, since it starts from the layout of the picture already there (`--fresh` asks for a new one):
 
 ```sh
-genetic draw starport.json --previous starport-layout.json
+genetic draw starport.json
+```
+
+Lost the spec, got only the picture? Take it back out:
+
+```sh
+genetic spec starport.svg --out starport.json
 ```
 
 ## Draw a sequence
@@ -82,7 +88,7 @@ The same parts, one exchange in time. Add `"kind": "sequence"`: the nodes stand 
 {
   "title": "A captain books a berth",
   "kind": "sequence",
-  "style": { "signal_animation": "on" },
+  "style": { "animation": "on" },
   "nodes": [
     { "id": "captain", "name": "Captain", "type": "person" },
     { "id": "web", "name": "Captain's console", "type": "frontend", "icon": "react" },
@@ -107,7 +113,7 @@ The same parts, one exchange in time. Add `"kind": "sequence"`: the nodes stand 
 }
 ```
 
-`genetic draw berth.json` draws it at once — no search, no layout file. The bars on the lines are activations: the engine reads from the order of the arrows when each node is busy. With the signals on, a dot rides each arrow in turn, as the exchange goes, carrying the words of its `signal`.
+`genetic draw berth.json` draws it at once — no search, no layout. The bars on the lines are activations: the engine reads from the order of the arrows when each node is busy. With the signals on, a dot rides each arrow in turn, as the exchange goes, carrying the words of its `signal`.
 
 ![A sequence example](docs/examples/24-sequence-berth.svg)
 
@@ -138,15 +144,16 @@ The whole model, seven entities and a document — [`22-entities.json`](docs/exa
 - typed nodes with product logos, descriptions and technologies;
 - containers, nested as deep as you need;
 - relations with labels, a marked main story with step numbers on plates, and fans — many relations drawn as one trunk;
-- signals — dots on the lines with the words of what travels there and back;
+- signals — dots on the lines with the words of what travels there and back, where the spec switches them on;
 - hints — a few explaining paragraphs on a relation, shown on hover;
 - node pictures — a large drawing in a node, with a quiet animation of its own;
 - node tables — rows of short texts in a node: the attributes of an entity, the services of a server;
 - flows — a fixed order of steps or stages;
 - scenario diagrams with steps, conditions and exceptions;
 - sequence diagrams — the nodes in a row, a line down from each, the calls and the answers as arrows in the order of time, with `alt`, `opt` and `loop` blocks around them; drawn at once, without a search;
+- Gantt charts — dated works as bars in the bands of their groups, milestones, dependencies, four statuses and a today line that follows the reader's calendar; drawn at once, without a search;
 - links on nodes, frames and relations;
-- a switch in the spec for a picture that must hold still.
+- the look of a node — a volume: a tile or a stack of cards — and of the whole picture: a lit face and a soft shadow under the nodes.
 
 Three things make a diagram read well: give every node a `type`, label every relation, and mark the main story with `"role": "main"`.
 
@@ -158,7 +165,7 @@ Three things make a diagram read well: give every node a `type`, label every rel
 
 ## How it works
 
-A genetic algorithm evolves many candidate layouts on a grid, routes every relation for each of them, and keeps the ones with the fewest crossings, bends and wasted space. A sequence diagram needs no search: its picture follows from the order of the spec.
+A genetic algorithm evolves many candidate layouts on a grid, routes every relation for each of them, and keeps the ones with the fewest crossings, bends and wasted space. A sequence diagram and a Gantt chart need no search: the picture of one follows from the order of the spec, of the other from its days.
 
 ## License
 

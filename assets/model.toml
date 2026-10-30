@@ -267,16 +267,38 @@ label_overlap_margin_pixels = 1.5  # "auto": room around a relation label that s
 node_corner_pixels = 12            # the cut lower right corner of a node with `corner` in the spec: the length of its legs from the vertex of the box
 # Signals: glowing dots that drift along every relation from its source, in the colour of the source's type.
 # A relation with `reply` in the spec also carries dots that travel back, in the colour of the target's type.
-signals = true                     # false — no picture carries signals, whatever its spec says; a spec asks for them with style.signal_animation = "on"
+signals = true                     # false — no picture carries signals, whatever its spec says; a spec asks for them with style.animation = "on"
 signal_spacing_pixels = 180        # distance between two dots of one relation, at most
 signal_pause_pixels = 24           # a line shorter than the spacing sends its dots closer: the line and this stretch apart, so it stands empty only while a dot crosses the stretch; a value not below the spacing — one spacing for every line
 signal_fan_thinning = 0.5          # relations that share a trunk send their dots more rarely: the spacing grows by this share of itself for every other relation of the trunk; 1 — the trunk carries as many dots as a lone line, 0 — every relation as if alone
 signal_speed_pixels_per_second = 19
+# The shadow under every node of a spec with style.shadow = "on", in the light theme only: blurred layers of the
+# silhouette of the node, each [opacity, blur, right, down] — the blur a standard deviation, the offsets in pixels.
+# A tight layer at the foot and a wide soft one down and right; the colour is that of the styles.
+node_shadow_layers = [[0.22, 1.5, 0.5, 2], [0.2, 7, 3, 8]]
+# The lit face of every node of a spec with style.face = "lit": over the fill and the border a white wash at the
+# top fading out at the middle, a shade at the foot, and a thin light line along the top edge between the corners —
+# [inset, width]: its distance under the edge and its width, in pixels. The opacities and colours are those of the styles.
+node_lit_line = [1.7, 1.2]
+# A pointer on a node or a relation lights it and what it touches; the rest of the picture of an architecture fades
+# this much: 0 — not at all, 1 — away. Pale, but still readable. A sequence and a Gantt chart have their own.
+hover_fade = 0.75
+# The volume of a node with style.volume in the spec, under its face and lit from the top left. A tile — "thin" or
+# "thick" — is the outline of the face swept straight down: its bottom shows below the face, its rounded corners
+# pass from the bottom tone to the rim tone on the left and to the right tone on the right. A stack — "stack" — is
+# two more cards of the node behind the face, each down and right of the one in front.
+node_volume_depths = [4, 7]        # how far a thin and a thick tile reach below the face, in pixels
+node_stack_step = 3                # how far each card of a stack lies down and right of the one in front, in pixels
+node_side_light = [0.2, 0.36, 0.55]  # light theme, [rim, right, bottom]: the share of the type stroke mixed with white
+node_side_dark = [1, 0.94, 0.87]   # dark theme, [rim, right, bottom]: the share of the OKLCH lightness of the face — the mask under the type fill
+node_side_dark_chroma = 0.8        # dark theme: the share of the chroma of the type stroke the sides take, with its hue; lowered until the colour fits sRGB
+node_stack_light_shade = [0.04, 0.08]  # light theme, [near, far]: the share of black over the face of each card; the dark theme fills them with the right and the bottom tone
 
 [sequence]
 # A sequence — a spec of the kind "sequence" — is drawn at once, without a search: the nodes in a row in the order
 # of the spec, a trunk down from each, the relations as steps between the trunks in their order. Pixels.
 node_width_min_pixels = 144        # the smallest common node width of a sequence, narrower than that of [sizes]; the texts of the nodes make it wider, up to the widest of [sizes]
+hover_fade = 0.75                  # what a pointer does not light fades this much: 0 — not at all, 1 — away
 node_name_lines = 2                # the lines the name of a node may take before the nodes widen: 2 — a name wraps at a space or after "-", "/", "_" over a description that fits the two lines left; 1 — a name stands on one line, as in other diagrams
 node_name_font_min_pixels = 9      # the smallest font of a name before the nodes widen, from 11 down: a name that cannot wrap shrinks to it; 11 — a name never shrinks for a narrower node, as in other diagrams
 node_gap_pixels = 36               # between two nodes of the row
@@ -325,3 +347,37 @@ signal_round_pause_seconds = 0.9   # between the last step and the first one ane
 hover_round = true                 # the dashes run one after another in the order of the steps: the dash of a step leaves when the dash of the bright step before arrives, and after the last one the chain starts anew; a new hover starts it from its first step; false — along every bright step at once, as in other diagrams
 hover_slot_seconds = 1.35          # the time a dash rides its step, at least: the time it takes in other diagrams
 hover_fastest_pixels_per_second = 320 # a dash rides no faster: a longer step takes a longer time
+
+[gantt]
+# A Gantt chart — a spec of the kind "gantt" — is drawn at once, without a search: a header of periods, the groups
+# as bands with their labels on the left, the works as bars at their dates packed into rows, the milestones as
+# diamonds, the dependencies as arrows. Pixels.
+width_pixels = 1280                # the width of the picture: fits a full-screen monitor and an A4 landscape page
+page_aspect = 1.414                # the width to the height of the page a chart fits: A4 landscape; a taller chart has thinner bars
+label_column_max_pixels = 180      # the widest the column of group labels grows; a longer label wraps by words
+outer_column_pixels = 22           # the column of the turned labels of outer groups, left of the group labels
+header_height_pixels = 24          # the row of period labels over the chart
+label_font_pixels = 9              # the text of bars, milestones and period labels: one size for the whole chart
+group_font_pixels = 10             # the text of group labels
+group_line_gap_pixels = 3          # between two lines of a group label, over the font
+group_label_lines_max = 6          # the most lines of a group label in its column; a longer one is cut with a warning
+bar_line_pixels = 14               # a bar of one line of text; a diamond is as high, whatever the bars
+label_line_step_pixels = 10        # from one line of a label to the next: each line more makes every bar this much higher
+label_lines_max = 3                # the most lines of a label, inside a bar or outside it
+outside_label_width_pixels = 150   # the widest line of a label that stands after a bar or a diamond
+row_gap_pixels = 5                 # between two rows, and between two items of one row; two bars back to back need none
+point_pixels = 5                   # the pointed right end of a bar and the notch of its left end, back to back with the bar before
+bar_min_pixels = 8                 # the shortest bar: a work of a day is still seen
+bar_shift_pixels = 1               # every bar stands this far right of its days: its edge does not merge with the edge of a period
+milestone_overlap_pixels = 7       # a diamond is drawn over the bars and may cover the free end of a bar next to it this far: half a diamond, its centre on the end of the bar
+cut_overhang_pixels = 6            # a bar beyond the scale stands out of it this far and ends in a wave
+cut_wave_pixels = 2                # the depth of the wave of a cut bar end; a half-wave is three times as long
+label_inset_pixels = 5             # from the notch of a bar to its label inside, and from the label to the point
+label_gap_pixels = 4               # from a bar or a diamond to a label outside it, and from a picture to its label
+picture_pixels = 18                # the picture of a bar or a milestone, before its label: about two lines of text; a bar with it inside is two lines high
+band_padding_pixels = 6            # above the first and below the last row of a band, and around a group label
+arrow_stub_pixels = 6              # the shortest horizontal run of an arrow out of its source and into its target
+hover_fade = 0                     # a pointer lights its node alone: nothing else fades
+today_width_pixels = 1.5           # the today line: dashed, red, under the bars and the labels, from the top of the header
+today_mark_pixels = 7              # the side of the triangles at both ends of the today line, pointing down from the top of the header and up from the foot of the last band; the last band is as much higher
+description_gap_pixels = 3         # from the label of a group to its description under it
