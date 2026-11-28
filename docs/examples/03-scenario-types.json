@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    { "id": "s1", "name": "1. Step", "type": "step" },
+    { "id": "s2", "name": "2. Subscenario", "type": "subscenario" },
+    { "id": "c", "name": "3. Condition", "type": "condition" },
+    { "id": "s4", "name": "4. Step", "type": "step" },
+    { "id": "e", "name": "Exception", "type": "exception" }
+  ],
+  "relations": [
+    { "from": "s1", "to": "s2" },
+    { "from": "s2", "to": "c" },
+    { "from": "c", "to": "s4", "label": "yes" },
+    { "from": "c", "to": "e", "label": "no" }
+  ]
+}

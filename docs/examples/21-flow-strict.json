@@ -1,0 +1,33 @@
+{
+  "nodes": [
+    { "id": "harbour", "name": "Harbour office", "type": "backend", "description": "files the papers" },
+    { "id": "charts", "name": "charts/", "type": "cloud", "technology": "Folder" },
+    { "id": "coast", "name": "coastline.map", "type": "database", "technology": "File" },
+    { "id": "depths", "name": "depth-soundings.csv", "type": "database", "technology": "File" },
+    { "id": "logbook", "name": "logbook/", "type": "cloud", "technology": "Folder" },
+    { "id": "spring", "name": "spring-voyage.md", "type": "database", "technology": "File" },
+    { "id": "autumn", "name": "autumn-voyage.md", "type": "database", "technology": "File" },
+    { "id": "crew", "name": "crew/", "type": "cloud", "technology": "Folder" },
+    { "id": "watch", "name": "watch-roster.csv", "type": "database", "technology": "File" },
+    { "id": "pay", "name": "pay.csv", "type": "database", "technology": "File" },
+    { "id": "leave", "name": "shore-leave.txt", "type": "database", "technology": "File" }
+  ],
+  "relations": [
+    { "from": "harbour", "to": "charts", "label": "keeps" },
+    { "from": "charts", "to": "coast" },
+    { "from": "charts", "to": "depths" },
+    { "from": "harbour", "to": "logbook", "label": "keeps" },
+    { "from": "logbook", "to": "spring" },
+    { "from": "logbook", "to": "autumn" },
+    { "from": "harbour", "to": "crew", "label": "keeps" },
+    { "from": "crew", "to": "watch" },
+    { "from": "crew", "to": "pay" },
+    { "from": "crew", "to": "leave" }
+  ],
+  "flows": [
+    { "id": "folders", "kind": "row", "items": ["charts", "logbook", "crew"] },
+    { "id": "charts_files", "kind": "column", "items": ["charts", "coast", "depths"] },
+    { "id": "logbook_files", "kind": "column", "items": ["logbook", "spring", "autumn"] },
+    { "id": "crew_files", "kind": "column", "items": ["crew", "watch", "pay", "leave"] }
+  ]
+}

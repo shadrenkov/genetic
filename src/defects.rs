@@ -2,11 +2,11 @@
 //! with the reason each is kept. The search (`move_chances`, the choice of a defect), `genetic try --defects` and
 //! `genetic defects-table` read this one table.
 
-use crate::fans::is_block;
+use crate::bundles::{BundleSign, is_block};
 use crate::genes::Genes;
 use crate::graph::DiagramGraph;
 use crate::mutations::{Goals, Mutation, Pick};
-use crate::score::{Defect, DefectKind, Score};
+use crate::score::{Defect, DefectKind, Score, Term};
 use crate::settings::SearchSettings;
 
 /// Which defects of a kind a row covers: some kinds pick their moves by the state of the fan or by containers.
@@ -15,7 +15,7 @@ pub enum Case {
     Always,
     /// The fan is a block: members side by side, not split.
     FanBlock,
-    /// The fan is not a block now but may become one.
+    /// The fan is not a block now but may become one: split or loose.
     FanBlockable,
     /// The fan can not be a block.
     FanLoose,
@@ -59,84 +59,108 @@ impl Case {
 pub struct MoveEntry {
     pub mutation: Mutation,
     pub main: bool,
-    /// The main move of its row only while `reroute orders` is off; with it the row's main is `reroute orders`.
-    pub yields_to_orders: bool,
     pub why: &'static str,
+    /// A correction: offered with `search.gene_free_routing` alone, by the correction loop.
+    pub correction: bool,
+}
+
+/// A move that keeps the slots and routes relations anew: with `search.gene_free_routing` the correction loop's, not
+/// the search's.
+pub fn is_routing(mutation: Mutation) -> bool {
+    matches!(
+        mutation,
+        RerouteNear
+            | RerouteSides
+            | RerouteSidesAny
+            | RerouteFanSide
+            | RerouteOtherPort
+            | RerouteChainPorts
+            | RerouteFreeSide
+            | RerouteAddRails
+            | RerouteDropRails
+            | RerouteOrders
+            | RerouteTrunk
+    )
 }
 
 impl MoveEntry {
     /// Whether the settings keep the move in its row.
     pub fn enabled(&self, settings: &SearchSettings) -> bool {
-        match self.mutation {
-            CompactOuter => settings.unified.compact_outer,
-            RerouteOrders => settings.unified.reroute_orders,
-            _ => true,
-        }
+        (!self.correction || settings.gene_free_routing)
+            && match self.mutation {
+                RerouteOtherPort => settings.more_ports,
+                RerouteChainPorts => settings.more_ports,
+                _ => true,
+            }
     }
 
-    /// Whether the move is the main one of its row under these settings.
-    pub fn is_main(&self, settings: &SearchSettings) -> bool {
-        if self.yields_to_orders {
-            !settings.unified.reroute_orders
-        } else {
-            self.main
+    /// Whether the search draws the move: the settings keep it, and with `search.gene_free_routing` it moves nodes.
+    pub fn searched(&self, settings: &SearchSettings) -> bool {
+        self.enabled(settings) && !(settings.gene_free_routing && is_routing(self.mutation))
+    }
+
+    /// Whether the move fits this defect: a move that needs a container or a fan block among the culprits has one.
+    fn applies(&self, graph: &DiagramGraph, genes: &Genes, defect: &Defect) -> bool {
+        match self.mutation {
+            PlaceFanOfEnd => !crate::mutations::culprit_blocks(graph, genes, defect).is_empty(),
+            JoinFan => defect.fan.is_some_and(|fan| crate::mutations::joins_in_place(graph, genes, fan)),
+            _ => true,
         }
     }
 
     /// Whether the search draws the move for this defect: the settings keep it, and a move that needs a container
     /// or a fan block among the culprits has one.
     pub fn fits(&self, graph: &DiagramGraph, genes: &Genes, defect: &Defect, settings: &SearchSettings) -> bool {
-        self.enabled(settings)
-            && match self.mutation {
-                PlaceFanOfEnd => !crate::mutations::culprit_blocks(graph, genes, defect).is_empty(),
-                CompactOuter => !crate::mutations::sparse_outer_sides(graph, genes, defect).is_empty(),
-                _ => true,
-            }
+        self.searched(settings) && self.applies(graph, genes, defect)
     }
 }
 
 const fn main(mutation: Mutation, why: &'static str) -> MoveEntry {
-    MoveEntry { mutation, main: true, yields_to_orders: false, why }
+    MoveEntry { mutation, main: true, why, correction: false }
 }
 
 const fn fallback(mutation: Mutation, why: &'static str) -> MoveEntry {
-    MoveEntry { mutation, main: false, yields_to_orders: false, why }
+    MoveEntry { mutation, main: false, why, correction: false }
 }
 
-/// The main move of a row while `reroute orders` is off, a fallback with it.
-const fn main_unless_orders(mutation: Mutation, why: &'static str) -> MoveEntry {
-    MoveEntry { mutation, main: true, yields_to_orders: true, why }
+/// A move of the correction loop alone (`search.gene_free_routing`): a fallback the search never draws.
+const fn correction(mutation: Mutation, why: &'static str) -> MoveEntry {
+    MoveEntry { mutation, main: false, why, correction: true }
 }
 
 // The unit `move_unit` takes from a defect and its goals.
-const NODE: Mutation = MoveUnit(Pick::Culprit, Goals::Cells);
-const END: Mutation = MoveUnit(Pick::End, Goals::Cells);
+const NODE: Mutation = MoveUnit(Pick::Culprit, Goals::Slots);
+const END: Mutation = MoveUnit(Pick::End, Goals::Slots);
 const NODE_ALL: Mutation = MoveUnit(Pick::Culprit, Goals::All);
 const END_ALL: Mutation = MoveUnit(Pick::End, Goals::All);
-const BLOCK: Mutation = MoveUnit(Pick::Fan, Goals::Cells);
-const CONTAINER: Mutation = MoveUnit(Pick::Container, Goals::Cells);
-const CONTAINER_NODE: Mutation = MoveUnit(Pick::ContainerNode, Goals::Cells);
+const BLOCK: Mutation = MoveUnit(Pick::Fan, Goals::Slots);
+const CONTAINER: Mutation = MoveUnit(Pick::Container, Goals::Slots);
+const CONTAINER_NODE: Mutation = MoveUnit(Pick::ContainerNode, Goals::Slots);
 
 /// One row: a defect kind (and case), the score terms it covers, its culprits and moves. Moves keep the order the
 /// search draws them in.
 pub struct DefectRow {
     pub kind: DefectKind,
     pub case: Case,
-    /// Score terms whose points this defect carries.
-    pub parts: &'static [&'static str],
     /// When the defect appears and what its penalty is.
     pub what: &'static str,
     /// Culprits the moves pick their targets from.
     pub culprits: &'static str,
     pub moves: &'static [MoveEntry],
-    /// The defect appears only with `score.complete_defects`.
-    pub complete_only: bool,
 }
 
 impl DefectRow {
-    /// The row's name: the defect kind, with the case if the kind has several rows — `fan loose`.
+    /// The score terms whose points this defect carries: the table of the terms (`score::Term`) names its kind.
+    pub fn parts(&self) -> Vec<&'static str> {
+        Term::ALL.iter().filter(|term| term.defects().contains(&self.kind)).map(|term| term.name()).collect()
+    }
+
+    /// The row's name: the defect kind, with the case if the kind has several rows — `fan loose`, or with its sign —
+    /// `bundle side`.
     pub fn name(&self) -> String {
-        if self.case == Case::Always {
+        if let DefectKind::Bundle(sign) = self.kind {
+            format!("{} {}", self.kind.name(), sign.name())
+        } else if self.case == Case::Always {
             self.kind.name().to_string()
         } else {
             format!("{} {}", self.kind.name(), self.case.name())
@@ -145,15 +169,15 @@ impl DefectRow {
 
     /// The chance that the row's defect is answered by one of its fallbacks.
     pub fn fallback_chance(&self, settings: &SearchSettings) -> f64 {
-        let chances = &settings.unified.fallback_chances;
+        let chances = &settings.fallback_chances;
         if chances.is_empty() {
-            return settings.unified.fallback_chance;
+            return settings.fallback_chance;
         }
         chances
             .get(&self.name())
             .or_else(|| chances.get(self.kind.name()))
             .copied()
-            .unwrap_or(settings.unified.fallback_chance)
+            .unwrap_or(settings.fallback_chance)
     }
 }
 
@@ -164,145 +188,140 @@ pub static DEFECTS: &[DefectRow] = &[
     DefectRow {
         kind: DefectKind::Unrouted,
         case: Case::Always,
-        parts: &["unrouted"],
-        what: "a relation found no route",
+        what: "a relation found no route, or a band no corridor that holds it whole",
         culprits: "both ends, the relation",
         moves: &[
             main(RerouteOrders, "a relation routed earlier took the port or the room: another order lets this one go first"),
-            main_unless_orders(NODE, "the ends stand where no corridor can hold the route"),
+            fallback(NODE, "the ends stand where no corridor can hold the route"),
             fallback(RerouteAddRails, "the corridor is a rail too narrow for the route"),
             fallback(RerouteNear, "other lines took the corridor: routed again together"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::ComplexRoute,
         case: Case::Always,
-        parts: &["bends", "detour", "frameCrossing"],
         what: "three or more bends, a detour beyond detour_allowance or an extra frame crossing",
         culprits: "both ends, the relation",
         moves: &[
-            main(NODE, "an end in another cell straightens the route"),
+            main(NODE, "an end in another slot straightens the route"),
             fallback(RerouteSides, "the route turns around its own node: another port side"),
             fallback(RerouteNear, "other lines force the detour: routed again together"),
+            fallback(RerouteOtherPort, "another port of the side — a row port of a tall node — removes a bend"),
+            correction(RerouteAddRails, "the corridor of the straight route is a rail too narrow: the route goes around"),
         ],
-        complete_only: false,
+    },
+    DefectRow {
+        kind: DefectKind::GridOutside,
+        case: Case::Always,
+        what: "a relation's line runs outside the outer rectangle of the author's grid: the rails outside",
+        culprits: "both ends, the relation",
+        moves: &[
+            main(RerouteNear, "other lines took the room inside the grid: routed again together"),
+            fallback(END, "an end in another slot opens a way inside the grid"),
+            fallback(RerouteSides, "another port side leads the line inward"),
+        ],
     },
     DefectRow {
         kind: DefectKind::Step,
         case: Case::Always,
-        parts: &["bends"],
         what: "one or two bends of a route that is not complex",
         culprits: "both ends, the relation",
         moves: &[
             main(NODE, "an end on its neighbour's line makes the route straight"),
             fallback(RerouteSides, "ports on facing sides make a step of two bends; another side makes one"),
+            fallback(RerouteOtherPort, "another port of the side — a row port of a tall node — makes the route straight"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::Crossing,
         case: Case::Always,
-        parts: &["crossings", "junction", "parallel"],
         what: "lines of two groups cross, a fork and a merge meet in one point, or lines run side by side on several rails of one corridor",
         culprits: "the relations of both groups; for parallel lines — the relations of the corridor",
         moves: &[
             fallback(RerouteNear, "the lines routed again together go around each other"),
             main(END_ALL, "the order of the nodes forces the crossing: an end moves or trades places"),
             fallback(PlaceFanOfEnd, "the ends of a fan block stand in the wrong order or on the wrong side"),
+            fallback(RerouteOtherPort, "two lines cross by a node: one of them leaves by another port of the side"),
+            correction(RerouteSides, "a line of the crossing laid out of or into another side of its node goes around the other line"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Reverse,
         case: Case::Always,
-        parts: &["direction"],
         what: "the target stands left of the source",
         culprits: "both ends, the relation",
         moves: &[
-            main(NODE_ALL, "the target to the right of the source; the ends trade places when no free cell is right"),
+            main(NODE_ALL, "the target to the right of the source; the ends trade places when no free slot is right"),
             fallback(PlaceFanOfEnd, "an end in a fan block: the block on the other side of its shared node"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Direction,
         case: Case::Always,
-        parts: &["direction"],
         what: "the target stands above, below or diagonally from the source, not left",
         culprits: "both ends, the relation",
         moves: &[
-            main(NODE_ALL, "an end on the line of the other end, to the right; the ends trade places when no cell is free"),
+            main(NODE_ALL, "an end on the line of the other end, to the right; the ends trade places when no slot is free"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::Arrow,
         case: Case::Always,
-        parts: &["arrow"],
         what: "the last segment points against where the target stands",
         culprits: "the target, the relation",
         moves: &[
             main(RerouteSides, "another port side of the relation turns its last segment"),
             fallback(RerouteNear, "other lines hold the side: routed again together"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::SharedPort,
         case: Case::Always,
-        parts: &["sharedPort", "parallelSharedPort", "mixedPort"],
-        what: "several groups at one port; with an entry and an exit at the port — mixedPort",
+        what: "several groups at one port; with an entry and an exit at the port — mixedPort; a port of a side beyond its middle one in use — extraPort",
         culprits: "the port's node, all relations of the port",
         moves: &[
             main(END, "the other end stands so that every side leads through the port"),
             fallback(RerouteSidesAny, "one relation of the port can take another port side"),
             fallback(RerouteNear, "the port was the only free way: routed again together"),
+            fallback(RerouteOtherPort, "an entry and an exit part to two ports of the side; an extra port joins the middle one"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::SplitMisaligned,
         case: Case::Always,
-        parts: &["splitMisaligned"],
-        what: "relations of one port turn off a shared segment in one cell on different rails",
+        what: "relations of one port turn off a shared segment in one slot on different rails",
         culprits: "the two relations",
         moves: &[
             main(RerouteNear, "routed again together, the relations turn off at one point"),
             fallback(RerouteSidesAny, "a relation leaves the shared segment by another port side"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Fan,
         case: Case::FanBlock,
-        parts: &["fan", "fanComb", "fanSides"],
-        what: "a fan block off its shared node: spread, holes, no trunk, comb, odd sides",
+        what: "a fan block that breaks a sign of a bundle — port, side, trunk, crossing, line, gap, comb, center — or is off the shape of a fan: the sum",
         culprits: "the shared node, the members, the fan",
         moves: &[
             main(PlaceFanBlock, "puts the whole block opposite the shared node"),
-            fallback(BLOCK, "the block a cell off its place: a shift"),
+            fallback(BLOCK, "the block a slot off its place: a shift"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Fan,
         case: Case::FanBlockable,
-        parts: &["fan", "fanComb", "fanSides", "fanSplit"],
-        what: "a fan that is not a block: split, spread, holes, no trunk, comb, odd sides",
+        what: "a fan that is not a block, split or loose, that breaks a sign of a bundle or is off the shape of a fan: the sum",
         culprits: "the shared node, the members, the fan",
         moves: &[
             main(PlaceFan, "makes the members a block next to the shared node"),
+            fallback(JoinFan, "the members stand where a flow or the main path wants them: a split fan joins there, as a block or one tree"),
             fallback(PlaceFanLine, "lines the members up without making a block"),
             fallback(NODE, "a single member out of line"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Fan,
         case: Case::FanLoose,
-        parts: &["fan", "fanComb", "fanSides"],
-        what: "a fan that can not be a block: spread, holes, no trunk, comb, odd sides",
+        what: "a fan that can not be a block and breaks a sign of a bundle or is off the shape of a fan: the sum",
         culprits: "the shared node, the members, the fan",
         moves: &[
             // The member line is on the path of a winner to the best pit, though it is rarely better than its
@@ -311,48 +330,48 @@ pub static DEFECTS: &[DefectRow] = &[
             fallback(NODE, "a single member out of line"),
             fallback(RerouteNear, "no trunk: the fan's lines routed again together"),
             fallback(RerouteFanSide, "members entered from different sides"),
+            correction(RerouteSidesAny, "a member leaves by a side away from the trunk: another side joins it"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::FarFan,
         case: Case::FanBlock,
-        parts: &["length"],
         what: "a fan block in a line lines away from the shared node: the rails of the lines between",
         culprits: "the shared node, the members, the fan",
         moves: &[
             main(PlaceFanBlock, "puts the block next to the shared node"),
-            fallback(BLOCK, "the block a cell closer to the shared node: a shift"),
+            fallback(BLOCK, "the block a slot closer to the shared node: a shift"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::FarFan,
         case: Case::FanLoose,
-        parts: &["length"],
         what: "fan members in a line lines away from the shared node: the rails of the lines between",
         culprits: "the shared node, the members, the fan",
         moves: &[main(NODE, "the shared node or a member closer to the other side")],
-        complete_only: true,
+    },
+    DefectRow {
+        kind: DefectKind::FarFan,
+        case: Case::FanBlockable,
+        what: "members of a fan that is not a block, loose or split, in a line lines away from the shared node: the rails of the lines between",
+        culprits: "the shared node, the members, the fan",
+        moves: &[main(NODE, "the shared node or a member closer to the other side")],
     },
     DefectRow {
         kind: DefectKind::Length,
         case: Case::Always,
-        parts: &["length", "sharedLength"],
         what: "the length share of a group of lines: a relation or a fan, less a far fan block",
         culprits: "the ends of the group's relations, its relations",
         moves: &[
             main(NODE, "an end next to its neighbours shortens the lines"),
             fallback(PlaceFanOfEnd, "the group of lines is a fan block: the block beside its shared node"),
-            fallback(Compact, "an end a cell closer, the cell freed by a chain; the lines between are long for free space"),
+            fallback(Compact, "an end a slot closer, the slot freed by a chain; the lines between are long for free space"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::Label,
         case: Case::Always,
-        parts: &["labelMissing"],
-        what: "a label found no place",
+        what: "a label found no place, or only a relaxed one",
         culprits: "the ends of the label's relations, the relations",
         moves: &[
             main(RerouteAddRails, "widens the corridor so the label fits"),
@@ -360,65 +379,66 @@ pub static DEFECTS: &[DefectRow] = &[
             fallback(RerouteSides, "another port side gives the relation a longer straight piece"),
             fallback(NODE, "the ends too close for a label"),
             fallback(RerouteOrders, "a relation routed earlier took the room: another order lets this one go first"),
+            correction(RerouteTrunk, "a fan member's piece before the trunk is too short: the trunk moves over"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::LabelPoor,
         case: Case::Always,
-        parts: &["labels"],
-        what: "a placed label above label_bad_threshold; with complete defects — any label off its best place",
+        what: "a placed label off its best place",
         culprits: "both ends, the relation",
         moves: &[
             fallback(RerouteNear, "routed again, the relation gets a better piece for the label"),
             main(NODE, "the ends too close for a good piece"),
             fallback(RerouteAddRails, "the corridor too narrow for the label"),
+            correction(RerouteTrunk, "a fan member's piece before the trunk is too short for its label: the trunk moves over"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::FanLabelLeaf,
         case: Case::Always,
-        parts: &["fanLabelLeaf"],
-        what: "the shared label of a fan with a root off that root: on the spine past the first branch or on a leaf",
+        what: "the shared label of a fan with a trunk off that trunk: on a branch past the first fork or on a leaf",
         culprits: "the shared node, the fan's relations, the fan",
         moves: &[
-            main(RerouteNear, "other lines or labels take the room at the root: routed again together"),
-            fallback(RerouteAddRails, "a wider corridor at the shared node makes the root long enough for the label"),
-            fallback(RerouteFanSide, "another side of the shared node gives a longer root"),
-            fallback(NODE, "the shared node too close to the members for a root with a label"),
+            main(RerouteNear, "other lines or labels take the room at the trunk: routed again together"),
+            fallback(RerouteAddRails, "a wider corridor at the shared node makes the trunk long enough for the label"),
+            fallback(RerouteFanSide, "another side of the shared node gives a longer trunk"),
+            fallback(NODE, "the shared node too close to the members for a trunk with a label"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::Frame,
         case: Case::Always,
-        parts: &["frames", "frameAlign", "frameSize", "flowSize", "flowLine"],
-        what: "frames too close, sibling frames off line or of different size, flow containers of different size or off one line",
+        what: "frames too close, sibling frames off line, flow containers of different size or off one line",
         culprits: "the containers and their nodes",
         moves: &[
             main(CONTAINER, "moves a whole container"),
             fallback(CONTAINER_NODE, "one node of a container changes the frame's size"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::ContainerEmpty,
         case: Case::Always,
-        parts: &["containerEmpty", "sparseLine", "size"],
-        what: "empty cells inside a frame; empty cells of a line without a main relation, a flow item or a fan's shared node, with no container; without complete defects also size beyond comfort, with no container",
-        culprits: "the container's nodes; for a sparse line — its nodes; for size — all nodes",
+        what: "empty slots inside a frame; empty slots of a line without a main relation, a flow item or a fan's shared node, with no container",
+        culprits: "the container's nodes; for a sparse line — its nodes",
         moves: &[
-            main(NODE, "a node of the container into the empty cell"),
+            main(NODE, "a node of the container into the empty slot"),
             fallback(Compact, "empty lines across the whole layout"),
-            fallback(CompactOuter, "the empty cells lie on an outermost line of the layout: the line goes inward"),
         ],
-        complete_only: false,
+    },
+    DefectRow {
+        kind: DefectKind::GridOffCentre,
+        case: Case::Always,
+        what: "the content of a cell of the grid off its centre: the slots of difference between the empty slots on its two sides; up and down the band of a grid of columns, the empty slots above it",
+        culprits: "the nodes of the cell on the line nearer to its border; along the band, on the line farther from its place",
+        moves: &[
+            main(NODE, "a node of the crowded side a slot toward the centre"),
+            fallback(Compact, "the empty slots on the far side are an empty line across the layout"),
+        ],
     },
     DefectRow {
         kind: DefectKind::FlowGap,
         case: Case::WithContainers,
-        parts: &["flowGap"],
         what: "a gap between neighbouring flow items, one of them a container",
         culprits: "the items' nodes and containers",
         moves: &[
@@ -426,24 +446,20 @@ pub static DEFECTS: &[DefectRow] = &[
             main(CONTAINER, "moves the container next to its neighbour in the flow"),
             fallback(Compact, "the gap is an empty line"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::FlowGap,
         case: Case::WithoutContainers,
-        parts: &["flowGap"],
         what: "a gap between neighbouring flow items, both nodes",
         culprits: "the items' nodes",
         moves: &[
-            main(NODE_ALL, "a node next to its neighbour in the flow; the neighbour's cell is taken: trade places"),
+            main(NODE_ALL, "a node next to its neighbour in the flow; the neighbour's slot is taken: trade places"),
             fallback(Compact, "the gap is an empty line"),
         ],
-        complete_only: false,
     },
     DefectRow {
         kind: DefectKind::ExcessSpace,
         case: Case::AddedRails,
-        parts: &["area", "rows", "size", "expansion"],
         what: "area, rows and size above the lower bound of the spec, and added rails, in a layout with added rails",
         culprits: "nodes on the outer lines",
         moves: &[
@@ -451,28 +467,103 @@ pub static DEFECTS: &[DefectRow] = &[
             fallback(Compact, "the rails are needed: removes empty lines, pulls all units towards each side"),
             fallback(NODE, "a node off an outer line empties it"),
         ],
-        complete_only: true,
     },
     DefectRow {
         kind: DefectKind::ExcessSpace,
         case: Case::Always,
-        parts: &["area", "rows", "size", "expansion"],
         what: "area, rows and size above the lower bound of the spec, and added rails",
         culprits: "nodes on the outer lines",
         moves: &[
             main(Compact, "removes empty lines, pulls all units towards each side"),
             fallback(NODE, "a node off an outer line empties it"),
         ],
-        complete_only: true,
+    },
+    DefectRow {
+        kind: DefectKind::StickOut,
+        case: Case::Always,
+        what: "a tall node whose box reaches below the bottoms, or above the tops, of all other nodes: per row beyond them",
+        culprits: "the tall node",
+        moves: &[
+            main(NODE, "the tall node to a slot where other nodes reach its rows"),
+            fallback(Compact, "units pulled towards a side bring the other nodes level with the tall node"),
+        ],
+    },
+    DefectRow {
+        kind: DefectKind::BandChain,
+        case: Case::Always,
+        what: "bands of one look enter a node and leave it: by the opposite side at another level band_level and band_level_rail per rail between them, by an adjacent side band_turn, by the same side twice that, times the smaller importance; a fan or a merge its straightest branch",
+        culprits: "the node, the far ends of its chain's bands, those bands",
+        moves: &[
+            main(NODE, "a node of the chain to a slot level with its neighbours in the chain, where one level reaches all three and the chain goes straight through"),
+            fallback(RerouteNear, "the chain's bands routed again together: the later one takes the level of the earlier"),
+            fallback(RerouteOtherPort, "a band of the chain off its port, to a port level with the other band or on the opposite side"),
+            fallback(RerouteChainPorts, "nodes of different heights: their middle ports stand apart, a band takes the port of its side level with the other band"),
+        ],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Port),
+        case: Case::Always,
+        what: "relations of a gathered bundle that leave (enter) the shared node by another port than its lines: the sign port each; without lines the bundle's relations but one",
+        culprits: "the shared node, the ends of the relations off the port, those relations",
+        moves: &[
+            main(RerouteFreeSide, "the relation steered to the bundle's side of the node, a relation the other way off it"),
+            fallback(RerouteSides, "another side of the node leads the relation into the bundle's port"),
+        ],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Side),
+        case: Case::Always,
+        what: "relations of a gathered bundle at its port that enter (leave) their ends from another side than its lines: the sign side each",
+        culprits: "the shared node, the ends of the odd relations, those relations",
+        moves: &[
+            main(RerouteFreeSide, "the relation steered to the bundle's side of its end, a relation the other way off it"),
+            fallback(RerouteSides, "another side of the end turns the relation onto the bundle's side"),
+        ],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Trunk),
+        case: Case::Always,
+        what: "a gathered bundle whose lines share no trunk: the sign trunk",
+        culprits: "the shared node, the ends, the bundle's relations",
+        moves: &[main(RerouteNear, "the bundle's lines routed again together find the shared trunk")],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Crossing),
+        case: Case::Always,
+        what: "lines of one gathered bundle cross: the sign crossing each",
+        culprits: "the ends, the bundle's relations",
+        moves: &[
+            main(RerouteNear, "the bundle's lines routed again together go around each other"),
+            fallback(MoveUnit(Pick::Culprit, Goals::Trade), "the ends stand in the wrong order: two of them trade places"),
+        ],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Line),
+        case: Case::Always,
+        what: "the ends of a gathered bundle off one row or column: the sign line per slot of the smaller span",
+        culprits: "the ends, the bundle's relations",
+        moves: &[main(END, "an end into the line of the others")],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Gap),
+        case: Case::Always,
+        what: "empty slots among the ends of a gathered bundle in one line: the sign gap each",
+        culprits: "the ends, the bundle's relations",
+        moves: &[main(END, "an end next to the others")],
+    },
+    DefectRow {
+        kind: DefectKind::Bundle(BundleSign::Facing),
+        case: Case::Always,
+        what: "the shared node of a gathered bundle along the line of its ends or off their middle: the signs comb and center per slot",
+        culprits: "the shared node, the bundle's relations",
+        moves: &[main(NODE, "the shared node opposite the middle of the ends' line")],
     },
     DefectRow {
         kind: DefectKind::Any,
         case: Case::Always,
-        parts: &[],
         what: "not a defect: the search's random move",
         culprits: "one random node",
         moves: &[main(NODE, "random move")],
-        complete_only: false,
     },
 ];
 
@@ -481,10 +572,10 @@ pub fn row_of(graph: &DiagramGraph, genes: &Genes, defect: &Defect) -> &'static 
     DEFECTS
         .iter()
         .find(|row| row.kind == defect.kind && row.case.fits(graph, genes, defect))
-        .expect("every defect kind has a row")
+        .unwrap_or_else(|| panic!("every defect kind has a row: {:?} has none", defect.kind))
 }
 
-/// Debugging: `GENETIC_MAIN="label=MoveUnit(Culprit, Cells);fan loose=PlaceFanLine"` names the main move of rows for
+/// Debugging: `GENETIC_MAIN="label=MoveUnit(Culprit, Slots);fan loose=PlaceFanLine"` names the main move of rows for
 /// the search instead of the table's.
 fn debug_main(row: &DefectRow) -> Option<String> {
     static FORCED: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
@@ -525,7 +616,7 @@ pub fn move_chances(
     let forced = debug_main(row);
     let is_main = |entry: &MoveEntry| match &forced {
         Some(name) => format!("{:?}", entry.mutation) == *name,
-        None => entry.is_main(settings),
+        None => entry.main,
     };
     let mains = entries.iter().filter(|entry| is_main(entry)).count();
     let fallbacks = entries.len() - mains;
@@ -544,14 +635,45 @@ pub fn move_chances(
         .collect()
 }
 
+/// The moves of the correction loop for a defect (`search.gene_free_routing`): every routing move of its row the
+/// settings keep, in the row's order.
+pub fn correction_moves(graph: &DiagramGraph, genes: &Genes, defect: &Defect, settings: &SearchSettings) -> Vec<Mutation> {
+    row_of(graph, genes, defect)
+        .moves
+        .iter()
+        // The order is no gene of the loop: every routing takes the one order.
+        .filter(|entry| is_routing(entry.mutation) && !matches!(entry.mutation, RerouteOrders))
+        .filter(|entry| entry.enabled(settings) && entry.applies(graph, genes, defect))
+        .map(|entry| entry.mutation)
+        .collect()
+}
+
+/// The defects the correction loop answers: those of the search's choice (`search_defects`) with the search's routing
+/// moves taken back — every mendable defect with a routing move, the heaviest first.
+pub fn correction_defects<'a>(graph: &DiagramGraph, genes: &Genes, score: &'a Score, settings: &SearchSettings) -> Vec<&'a Defect> {
+    let mut weighted: Vec<(&Defect, f64)> = score
+        .defects
+        .iter()
+        .filter_map(|defect| {
+            let weight = settings.defect_weight(defect.kind.name());
+            (weight > 0.0 && defect.mendable && !correction_moves(graph, genes, defect, settings).is_empty())
+                .then(|| (defect, defect.penalty * weight))
+        })
+        .collect();
+    weighted.sort_by(|first, second| second.1.total_cmp(&first.1));
+    weighted.truncate(settings.defects_considered);
+    weighted.into_iter().map(|(defect, _)| defect).collect()
+}
+
 /// The index of the move the search takes for a defect among `move_chances`.
 pub fn pick_move(moves: &[(Mutation, bool, f64)], random: &mut crate::random::Random) -> usize {
     let chances: Vec<f64> = moves.iter().map(|(_, _, chance)| *chance).collect();
     random.weighted_index(&chances)
 }
 
-/// Defects the search chooses from: those with a move and a non-zero weight, the `defects_considered` heaviest by
-/// penalty × kind weight, with these weights for the choice. Equal weights keep the order of the score's defects.
+/// Defects the search chooses from: those with a move, judged mendable by the heuristics, with a non-zero weight; the
+/// `defects_considered` heaviest by penalty × kind weight, with these weights for the choice. Equal weights keep the
+/// order of the score's defects.
 pub fn search_defects<'a>(
     graph: &DiagramGraph,
     genes: &Genes,
@@ -563,7 +685,14 @@ pub fn search_defects<'a>(
         .iter()
         .filter_map(|defect| {
             let weight = settings.defect_weight(defect.kind.name());
-            (weight > 0.0 && !row_of(graph, genes, defect).moves.is_empty()).then(|| (defect, defect.penalty * weight))
+            let row = row_of(graph, genes, defect);
+            let moves = if settings.gene_free_routing {
+                row.moves.iter().any(|entry| entry.searched(settings))
+            } else {
+                !row.moves.is_empty()
+            };
+            (weight > 0.0 && defect.mendable && moves)
+                .then(|| (defect, defect.penalty * weight))
         })
         .collect();
     if !settings.defect_weights.is_empty() {
@@ -580,22 +709,21 @@ pub fn table_json(settings: &SearchSettings) -> serde_json::Value {
             .iter()
             .map(|row| {
                 let moves: Vec<&MoveEntry> = row.moves.iter().filter(|entry| entry.enabled(settings)).collect();
-                let main = moves.iter().find(|entry| entry.is_main(settings));
+                let main = moves.iter().find(|entry| entry.main);
                 serde_json::json!({
                     "kind": row.kind.name(),
                     "case": row.case.name(),
-                    "parts": row.parts,
+                    "parts": row.parts(),
                     "what": row.what,
                     "culprits": row.culprits,
                     "main": main.map(|entry| format!("{:?}", entry.mutation)),
                     "main_why": main.map(|entry| entry.why),
                     "fallback_chance": row.fallback_chance(settings),
-                    "fallbacks": moves.iter().filter(|entry| !entry.is_main(settings)).map(|entry| serde_json::json!({
+                    "fallbacks": moves.iter().filter(|entry| !entry.main).map(|entry| serde_json::json!({
                         "move": format!("{:?}", entry.mutation),
                         "why": entry.why,
                     })).collect::<Vec<_>>(),
                     "search_order": moves.iter().map(|entry| format!("{:?}", entry.mutation)).collect::<Vec<_>>(),
-                    "complete_only": row.complete_only,
                 })
             })
             .collect(),
@@ -614,20 +742,19 @@ pub fn table_text(settings: &SearchSettings) -> String {
         let moves: Vec<&MoveEntry> = row.moves.iter().filter(|entry| entry.enabled(settings)).collect();
         let main = moves
             .iter()
-            .find(|entry| entry.is_main(settings))
+            .find(|entry| entry.main)
             .map_or("no move".to_string(), |entry| format!("{:?}", entry.mutation));
         let fallbacks: Vec<String> = moves
             .iter()
-            .filter(|entry| !entry.is_main(settings))
+            .filter(|entry| !entry.main)
             .map(|entry| format!("{:?}", entry.mutation))
             .collect();
         out.push_str(&format!(
-            "{:42} {:26} {:26} {}{}\n",
-            row.parts.join(", "),
+            "{:42} {:26} {:26} {}\n",
+            row.parts().join(", "),
             kind,
             main,
-            fallbacks.join(", "),
-            if row.complete_only { "  [complete_defects]" } else { "" }
+            fallbacks.join(", ")
         ));
     }
     out
@@ -638,21 +765,37 @@ mod tests {
     use super::*;
     use crate::settings::Settings;
 
-    /// The price of a fan's shared label off the root is on by default.
+    /// The table of the terms and the defect table agree: every defect a term names has a row, and every row but the
+    /// random move carries some term.
     #[test]
-    fn fan_label_leaf_is_priced_by_default() {
-        assert!(Settings::for_tests().score.costs.fan_label_leaf > 0.0);
-    }
-
-    #[test]
-    fn every_row_has_one_main_move() {
+    fn the_term_and_move_tables_agree() {
+        for term in Term::ALL {
+            assert!(term.defects().iter().all(|kind| DEFECTS.iter().any(|row| row.kind == *kind)), "{}", term.name());
+        }
         let settings = Settings::for_tests().search;
         for row in DEFECTS {
+            assert!(row.kind == DefectKind::Any || !row.parts().is_empty());
             assert!(
-                row.moves.is_empty() || row.moves.iter().filter(|entry| entry.is_main(&settings) && entry.enabled(&settings)).count() == 1,
+                row.moves.is_empty() || row.moves.iter().filter(|entry| entry.main && entry.enabled(&settings)).count() == 1,
                 "{}: one main move",
                 row.name()
             );
+        }
+    }
+
+    #[test]
+    fn a_row_override_wins_over_its_kind_and_the_default_chance() {
+        let row = DEFECTS.iter().find(|row| row.kind == DefectKind::Fan && row.case == Case::FanLoose).unwrap();
+        let mut settings = Settings::for_tests().search;
+        settings.fallback_chance = 0.0;
+        for (overrides, expected) in [
+            (vec![], 0.0),
+            (vec![("label", 1.0)], 0.0),
+            (vec![("fan", 1.0)], 1.0),
+            (vec![("fan", 1.0), ("fan loose", 0.5)], 0.5),
+        ] {
+            settings.fallback_chances = overrides.into_iter().map(|(name, chance)| (name.to_string(), chance)).collect();
+            assert_eq!(row.fallback_chance(&settings), expected);
         }
     }
 }

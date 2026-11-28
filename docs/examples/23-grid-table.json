@@ -1,0 +1,27 @@
+{
+  "grid": {
+    "rows": [
+      { "id": "crew", "label": "Crew" },
+      { "id": "port", "label": "Port" }
+    ],
+    "columns": [
+      { "id": "approach", "label": "1. Approach" },
+      { "id": "dock", "label": "2. Dock" },
+      { "id": "unload", "label": "3. Unload" }
+    ],
+    "border": "dashed"
+  },
+  "nodes": [
+    { "id": "pilot", "name": "Pilot console", "type": "frontend", "row": "crew", "column": "approach" },
+    { "id": "berth", "name": "Berth office", "type": "backend", "row": "port", "column": "approach" },
+    { "id": "clamps", "name": "Docking clamps", "type": "backend", "row": "port", "column": "dock" },
+    { "id": "hatches", "name": "Hold hatches", "type": "backend", "row": "crew", "column": "unload" },
+    { "id": "crane", "name": "Dock crane", "type": "backend", "row": "port", "column": "unload" }
+  ],
+  "relations": [
+    { "from": "pilot", "to": "berth", "label": "requests a berth", "role": "main" },
+    { "from": "berth", "to": "clamps", "label": "locks the ship", "role": "main" },
+    { "from": "clamps", "to": "hatches", "label": "opens the hold", "role": "main" },
+    { "from": "crane", "to": "hatches", "label": "lifts the crates" }
+  ]
+}

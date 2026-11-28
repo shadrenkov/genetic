@@ -1,0 +1,20 @@
+{
+  "grid": {
+    "rows": [
+      { "id": "crew", "label": "Crew" },
+      { "id": "port", "label": "Port authority" },
+      { "id": "ledger", "label": "Ledger" }
+    ]
+  },
+  "nodes": [
+    { "id": "pilot", "name": "Pilot console", "description": "asks for a berth on approach", "type": "frontend", "row": "crew" },
+    { "id": "berth", "name": "Berth office", "description": "grants berths and clears the cargo", "type": "backend", "row": "port" },
+    { "id": "crane", "name": "Crane scheduler", "description": "plans the unloading", "type": "backend", "row": "port" },
+    { "id": "books", "name": "Cargo books", "description": "berths, cargo and fees", "type": "database", "row": "ledger" }
+  ],
+  "relations": [
+    { "from": "pilot", "to": "berth", "label": "requests a berth", "role": "main" },
+    { "from": "berth", "to": "crane", "label": "schedules the unloading" },
+    { "from": "berth", "to": "books", "label": "records the fees", "technology": "SQL" }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- A tag picture: a solid shield with a check cut out of it, in the text colour a plate sets. -->
+  <style>
+    .pic-customs-seal-shield { fill: var(--text, #0f172a); fill-rule: evenodd; stroke: none; }
+  </style>
+  <path class="pic-customs-seal-shield" d="M24 3L41 9.5V22C41 33 33.5 40.5 24 45C14.5 40.5 7 33 7 22V9.5ZM14 24.5L20.5 31L34 17.5L37 20.5L20.5 37L11 27.5Z"/>
+</svg>

@@ -1,23 +1,28 @@
-//! Initial placement of nodes on cells: structural, highly random, deliberately sparse.
-//! A container is a block of cells; its members and nested blocks are laid out the same way inside.
-//! Columns follow flow layers; column order, empty cells and fan block orientation are random.
-//! A share of placements is compact: the columns of layers are folded one under the other.
+//! Initial placement of nodes on slots: structural, highly random, deliberately sparse.
+//! A container is a block of slots; its members and nested blocks are laid out the same way inside.
+//! Columns follow flow layers; column order, empty slots and fan block orientation are random.
+//! The cells of the author's grid stand as a matrix in the order of its rows and columns.
 //! The placement validity check lives here too.
 
-use crate::fans::{BlockOrientation, block_cells_valid, is_block};
-use crate::flows::{CONCRETE_KINDS, FlowItem, FlowKind};
+use crate::bundles::{block_slots_valid, is_block};
+use crate::slots::Axis;
+use crate::flows::{CONCRETE_KINDS, FlowItem, FlowKind, item_nodes};
 use crate::genes::{ALL_ROUTING_ORDERS, Genes};
 use crate::graph::{DiagramGraph, FanDirection};
+use crate::grid::{BandSpan, GridArea};
 use crate::random::Random;
-use crate::settings::PlacementSettings;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::settings::{PlacementSettings, QuickSettings};
+use std::collections::BTreeMap;
+use crate::hashing::{HashMap, HashSet};
 
 /// Placement layers: sources on the left, targets on the right. Fan block targets share a layer:
 /// as a column — the one after the shared node (or before it for an incoming fan), as a row — the shared node's layer.
 /// Other nodes are pulled right so that relations between different components go left to right.
+/// The quick placement lays a cycle out in the order of its story instead (`story_back_edges`).
 fn placement_layers(
     graph: &DiagramGraph,
-    fan_orientation: &[Option<BlockOrientation>],
+    fan_orientation: &[Option<Axis>],
+    story_cycles: bool,
 ) -> Vec<i32> {
     let node_count = graph.nodes.len();
     let mut layer = graph.flow_layer.clone();
@@ -25,23 +30,58 @@ fn placement_layers(
     let flow_edges: Vec<usize> = (0..graph.edges.len())
         .filter(|&edge| graph.edges[edge].primary || !graph.has_primary_edges)
         .collect();
+    let back = if story_cycles { story_back_edges(graph, &flow_edges) } else { HashSet::default() };
+    // A cycle through an item of a flow keeps its one layer: the flow places its items itself.
+    let mut flow_cycle = vec![false; node_count];
+    if story_cycles {
+        for flow in &graph.flows {
+            for &item in &flow.items {
+                for node in item_nodes(graph, item) {
+                    flow_cycle[graph.component_of_node[node]] = true;
+                }
+            }
+        }
+    }
     let mut oriented_fans: Vec<usize> = (0..graph.fans.len())
         .filter(|&fan| fan_orientation[fan].is_some())
         .collect();
     oriented_fans.sort_by_key(|&fan| layer[graph.fans[fan].common_node]);
+    // Rings: a member of a fan block takes the fan's layer, so a cycle through one is no ring.
+    let in_block: HashSet<usize> = oriented_fans.iter().flat_map(|&fan| graph.fans[fan].members.iter().copied()).collect();
+    let rings: Vec<Vec<(usize, i32)>> = if story_cycles {
+        story_rings(graph, &flow_edges, &back, &flow_cycle)
+            .into_iter()
+            .filter(|ring| ring.iter().all(|(node, _)| !in_block.contains(node)))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let ring_of: HashSet<usize> = rings.iter().map(|ring| graph.component_of_node[ring[0].0]).collect();
     let relax = |layer: &mut Vec<i32>, fixed: &[bool]| {
         for _ in 0..node_count {
             let mut changed = false;
-            for &edge in &flow_edges {
-                let edge = &graph.edges[edge];
-                if fixed[edge.target]
-                    || graph.component_of_node[edge.source] == graph.component_of_node[edge.target]
-                {
+            for &index in &flow_edges {
+                let edge = &graph.edges[index];
+                let component = graph.component_of_node[edge.source];
+                let cycle = component == graph.component_of_node[edge.target];
+                let story = story_cycles && !flow_cycle[component];
+                let kept = if story { back.contains(&index) || (cycle && ring_of.contains(&component)) } else { cycle };
+                if fixed[edge.target] || kept {
                     continue;
                 }
                 if layer[edge.target] < layer[edge.source] + 1 {
                     layer[edge.target] = layer[edge.source] + 1;
                     changed = true;
+                }
+            }
+            // A ring keeps the offsets of its members from its first: the one pushed furthest sets them all.
+            for ring in &rings {
+                let base = ring.iter().map(|&(node, offset)| layer[node] - offset).max().unwrap_or(0);
+                for &(node, offset) in ring {
+                    if layer[node] != base + offset {
+                        layer[node] = base + offset;
+                        changed = true;
+                    }
                 }
             }
             if !changed {
@@ -53,7 +93,7 @@ fn placement_layers(
         relax(&mut layer, &fixed);
         let base = layer[graph.fans[fan].common_node];
         let target = match (fan_orientation[fan], graph.fans[fan].direction) {
-            (Some(BlockOrientation::Row), _) => base,
+            (Some(Axis::Right), _) => base,
             (_, FanDirection::Outgoing) => base + 1,
             (_, FanDirection::Incoming) => base - 1,
         };
@@ -63,14 +103,117 @@ fn placement_layers(
         }
     }
     relax(&mut layer, &fixed);
-    // A covered cell stands in the layer of its node.
+    // A covered slot stands in the layer of its node.
     for node in 0..graph.real_nodes {
-        for cell in graph.covered_cells(node) {
-            layer[cell] = layer[node];
+        for slot in graph.covered_slots(node) {
+            layer[slot] = layer[node];
         }
     }
     let minimum = *layer.iter().min().unwrap_or(&0);
     layer.iter().map(|value| value - minimum).collect()
+}
+
+/// The relations that close a cycle in the order of the story; the quick placement leaves them out of its layers, so
+/// the rest of a cycle runs left to right step by step instead of standing in one layer. The story is the step numbers
+/// — the number a label, or its fan's label, starts with —, then the order of the spec. A depth-first walk over the
+/// relations that set the layers takes the relations out of a node in that order; it starts at the nodes none of them
+/// enters, by the first step out of them, then in the order of the spec, then at the rest the same way; a relation into
+/// a node the walk is still inside closes a cycle. A cycle through an item of a flow stands in one layer, as before: the
+/// flow places its items itself.
+fn story_back_edges(graph: &DiagramGraph, flow_edges: &[usize]) -> HashSet<usize> {
+    let step = |index: usize| {
+        let edge = &graph.edges[index];
+        let label = edge.label.as_deref().or_else(|| edge.fan.and_then(|fan| graph.fans[fan].label.as_deref()));
+        label
+            .and_then(|label| crate::text::step_number(label.lines().next().unwrap_or_default()))
+            .and_then(|number| number.trim_end_matches('.').parse::<u32>().ok())
+            .unwrap_or(u32::MAX)
+    };
+    let node_count = graph.nodes.len();
+    let mut out: Vec<Vec<usize>> = vec![Vec::new(); node_count];
+    let mut entered = vec![false; node_count];
+    for &index in flow_edges {
+        out[graph.edges[index].source].push(index);
+        entered[graph.edges[index].target] = true;
+    }
+    for edges in &mut out {
+        edges.sort_by_key(|&index| (step(index), index));
+    }
+    let mut starts: Vec<usize> = (0..node_count).collect();
+    starts.sort_by_key(|&node| (entered[node], out[node].first().map_or(u32::MAX, |&index| step(index)), node));
+    // The walk: not met, inside, done.
+    let (unmet, inside, done) = (0u8, 1u8, 2u8);
+    let mut state = vec![unmet; node_count];
+    let mut back = HashSet::default();
+    for start in starts {
+        if state[start] != unmet {
+            continue;
+        }
+        state[start] = inside;
+        let mut stack = vec![(start, 0)];
+        while let Some(top) = stack.last_mut() {
+            let (node, next) = *top;
+            let Some(&index) = out[node].get(next) else {
+                state[node] = done;
+                stack.pop();
+                continue;
+            };
+            top.1 += 1;
+            let target = graph.edges[index].target;
+            if state[target] == unmet {
+                state[target] = inside;
+                stack.push((target, 0));
+            } else if state[target] == inside {
+                back.insert(index);
+            }
+        }
+    }
+    back
+}
+
+/// The simple cycles of three nodes or more laid as rings: the first half of a cycle's story runs right along one row,
+/// the rest comes back under it, its last node under the second, so the cycle closes in a loop instead of a line as
+/// long as the cycle. A simple cycle is a component of as many relations among its nodes as it has nodes; its story
+/// starts where the relation that closes it (`story_back_edges`) ends. Each ring is its nodes with their layer offsets
+/// from the first; a cycle through an item of a flow is none.
+fn story_rings(graph: &DiagramGraph, flow_edges: &[usize], back: &HashSet<usize>, flow_cycle: &[bool]) -> Vec<Vec<(usize, i32)>> {
+    const SHORTEST_RING: usize = 3;
+    let mut inside: Vec<Vec<usize>> = vec![Vec::new(); graph.component_sizes.len()];
+    for &index in flow_edges {
+        let edge = &graph.edges[index];
+        let component = graph.component_of_node[edge.source];
+        if edge.source != edge.target && component == graph.component_of_node[edge.target] {
+            inside[component].push(index);
+        }
+    }
+    let mut rings = Vec::new();
+    for (component, edges) in inside.iter().enumerate() {
+        let size = graph.component_sizes[component];
+        if flow_cycle[component] || size < SHORTEST_RING || edges.len() != size {
+            continue;
+        }
+        let Some(&closing) = edges.iter().find(|index| back.contains(index)) else { continue };
+        let start = graph.edges[closing].target;
+        let mut path = vec![start];
+        while let Some(&next) = edges.iter().find(|&&index| graph.edges[index].source == *path.last().expect("a node")) {
+            let target = graph.edges[next].target;
+            if target == start || path.contains(&target) {
+                break;
+            }
+            path.push(target);
+        }
+        if path.len() != size {
+            continue;
+        }
+        let top = size.div_ceil(2);
+        rings.push(
+            path.into_iter()
+                .enumerate()
+                .map(|(at, node)| (node, if at < top { at as i32 } else { (2 * top - 1 - at) as i32 }))
+                .collect(),
+        );
+    }
+    rings
 }
 
 /// Main path: the longest chain of main relations going forward over flow layers. Empty if shorter than two relations.
@@ -104,12 +247,6 @@ fn main_path(graph: &DiagramGraph) -> Vec<usize> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Item {
-    Node(usize),
-    Container(usize),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
 enum ColumnAlignment {
     Top,
     Center,
@@ -119,24 +256,44 @@ enum ColumnAlignment {
 struct PlacementStyle {
     sparse_chance: f64,
     alignment: ColumnAlignment,
-    fan_orientation: Vec<Option<BlockOrientation>>,
+    /// The axis the members of a fan block follow one another along: `Down` — a column, `Right` — a row.
+    fan_orientation: Vec<Option<Axis>>,
     /// Fan as a row: +1 — below the shared node, -1 — above.
     fan_row_side: Vec<f64>,
     /// Kind of each flow in this placement.
     flow_kinds: Vec<FlowKind>,
-    /// Frames of one parent get one size: the smaller ones are stretched with empty cells.
+    /// Frames of one parent get one size: the smaller ones are stretched with empty slots.
     uniform_frames: bool,
-    /// Compact placement: the columns of every group are folded to a height of the square root of the group's
-    /// cells times this stretch; None — a column per layer.
-    compact: Option<f64>,
+    /// The quick placement: no chance at all, rows by the neighbours, wide groups folded into bands.
+    quick: Option<QuickStyle>,
 }
 
-/// Block of items: size in cells and node cells relative to the top-left corner.
+/// One variant of the quick placement: the choices no rule settles, tried side by side.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct QuickVariant {
+    /// The most bands a group is folded into, as evenly wide as its columns allow; 1 — no group is folded; 0 — as many
+    /// as the width of the group asks for, each band filled up to that width.
+    pub max_bands: usize,
+    /// The kind every `auto` flow takes; None — down when the flow is longer than the picture is wide, else right.
+    pub auto_flow: Option<FlowKind>,
+    /// Every frame with no frames inside stands transposed: its layers run down, not to the right.
+    pub transpose_frames: bool,
+}
+
+#[derive(Clone)]
+struct QuickStyle {
+    settings: QuickSettings,
+    variant: QuickVariant,
+    /// The sweeps of the rows take the noise of the random placement (`quick_placement_drawn`); else none.
+    noisy: bool,
+}
+
+/// Block of items: size in slots and node slots relative to the top-left corner.
 #[derive(Clone)]
 struct Unit {
     width: i32,
     height: i32,
-    cells: Vec<(usize, i32, i32)>,
+    slots: Vec<(usize, i32, i32)>,
     layer: f64,
     order_key: f64,
     nodes: Vec<usize>,
@@ -148,37 +305,79 @@ struct Unit {
     container: Option<usize>,
 }
 
-/// Initial placement from a seed: node cells, other genes at defaults.
+/// Initial placement from a seed: node slots, other genes at defaults.
 pub fn initial_placement(graph: &DiagramGraph, seed: u32, settings: &PlacementSettings) -> Genes {
-    let (genes, uniform_frames, compact) = build_placement(graph, seed, settings, true, true);
-    if !(uniform_frames || compact) || placement_is_valid(graph, &genes) {
+    let (genes, uniform_frames) = build_placement(graph, seed, settings, true, None);
+    if !uniform_frames || placement_is_valid(graph, &genes) {
         return genes;
     }
     // A reshaped frame may still break the placement: it is then built again with the frames as they are.
-    if uniform_frames {
-        let (genes, _, compact) = build_placement(graph, seed, settings, false, true);
-        if !compact || placement_is_valid(graph, &genes) {
-            return genes;
-        }
-    }
-    // So may folded columns: the placement is then built with a column per layer.
-    build_placement(graph, seed, settings, false, false).0
+    build_placement(graph, seed, settings, false, None).0
 }
 
-/// The placement, whether frames of one parent were given one size in it and whether its columns were folded.
+/// The placement of the quick mode: no chance decides anything. Items keep the order of the spec, then sweeps of
+/// neighbour barycentres order every column; each item stands at the row of its neighbours where it is free; a group
+/// wider than its share of a square-ish picture is folded into bands; fans stand as columns; an `auto` flow runs
+/// down when it is longer than the picture is wide.
+pub fn quick_placement(
+    graph: &DiagramGraph,
+    seed: u32,
+    settings: &PlacementSettings,
+    quick: &QuickSettings,
+    variant: QuickVariant,
+) -> Genes {
+    let style = QuickStyle { settings: quick.clone(), variant, noisy: false };
+    squeezed(graph, build_placement(graph, seed, settings, false, Some(&style)).0)
+}
+
+/// Rows and columns no node stands in are dropped, where the placement stays valid without them.
+fn squeezed(graph: &DiagramGraph, genes: Genes) -> Genes {
+    let mut squeezed = genes.clone();
+    squeezed.row = squeeze_empty_lines(&genes.row);
+    squeezed.column = squeeze_empty_lines(&genes.column);
+    if placement_is_valid(graph, &squeezed) { squeezed } else { genes }
+}
+
+/// The quick placement with its forks drawn from `seed` (`search.quick_drawn_share`): the variant — the bands, the
+/// kind of the auto flows, frames transposed —, cycles in the order of their story or not, the weight of a chain's row
+/// between 1 and `quick.chain_weight`, and the noise of the random placement in the sweeps of the rows.
+pub fn quick_placement_drawn(graph: &DiagramGraph, seed: u32, settings: &PlacementSettings, quick: &QuickSettings) -> Genes {
+    let mut random = Random::new(seed);
+    let mut drawn = quick.clone();
+    drawn.story_cycles = quick.story_cycles && random.chance(0.5);
+    drawn.chain_weight = 1.0 + random.next_fraction() * (quick.chain_weight - 1.0).max(0.0);
+    let bands: Vec<usize> = (0..=quick.max_bands).filter(|&bands| bands != 0 || quick.filled_bands).collect();
+    let auto = graph.flows.iter().any(|flow| flow.kind == FlowKind::Auto);
+    let variant = QuickVariant {
+        max_bands: bands.get(random.below(bands.len().max(1))).copied().unwrap_or(1),
+        auto_flow: auto.then(|| *random.pick(&[FlowKind::LeftToRight, FlowKind::TopToBottom])),
+        transpose_frames: !graph.containers.is_empty() && random.chance(0.5),
+    };
+    let style = QuickStyle { settings: drawn, variant, noisy: true };
+    squeezed(graph, build_placement(graph, random.fork_seed(), settings, false, Some(&style)).0)
+}
+
+/// The number of columns a group of this many slots aims at: the width of a picture that is not much wider than tall,
+/// slots being wider than tall.
+fn quick_width(quick: &QuickSettings, slots: f64) -> i32 {
+    ((quick.width_per_slot * slots).sqrt().ceil() as i32).max(quick.min_width)
+}
+
+/// The placement and whether frames of one parent were given one size in it.
 fn build_placement(
     graph: &DiagramGraph,
     seed: u32,
     settings: &PlacementSettings,
     allow_uniform: bool,
-    allow_compact: bool,
-) -> (Genes, bool, bool) {
+    quick_style: Option<&QuickStyle>,
+) -> (Genes, bool) {
+    let quick = quick_style.map(|style| &style.settings);
     let mut random = Random::new(seed);
     // Temporary fans: a random part of the candidates stands as blocks in this placement only. The genes, routing
     // and score know only the spec fans, so a temporary fan gets neither the costs nor the gains of a fan.
     let original = graph;
     let with_temporary_fans;
-    let graph = if graph.free_fans.is_empty() || settings.temporary_fan_chance <= 0.0 {
+    let graph = if graph.free_fans.is_empty() || settings.temporary_fan_chance <= 0.0 || quick.is_some() {
         graph
     } else {
         let mut extended = graph.clone();
@@ -201,19 +400,20 @@ fn build_placement(
         })
         .collect();
     // Main path in one line: its nodes (and the containers holding them) go first in their columns, the columns
-    // are aligned to the top and have no empty cells above, so the path stands in one row. A fan block with a target
+    // are aligned to the top and have no empty slots above, so the path stands in one row. A fan block with a target
     // on the path would pull the path apart: such fans start split, the search may join them later.
     // A diagram with flows keeps their order instead: the two would pull blocks in different directions.
     let spine: HashSet<usize> = if settings.main_path_chance > 0.0
+        && quick.is_none()
         && graph.flows.is_empty()
         && random.chance(settings.main_path_chance)
     {
         main_path(graph).into_iter().collect()
     } else {
-        HashSet::new()
+        HashSet::default()
     };
     let on_spine = |fan: &crate::graph::Fan| fan.members.iter().any(|member| spine.contains(member));
-    let fan_orientation: Vec<Option<BlockOrientation>> = graph
+    let fan_orientation: Vec<Option<Axis>> = graph
         .fans
         .iter()
         .map(|fan| {
@@ -223,12 +423,13 @@ fn build_placement(
             let same_container =
                 graph.nodes[fan.common_node].container == graph.nodes[fan.members[0]].container;
             if same_container
+                && quick.is_none()
                 && fan.members.len() <= settings.fan_row_max
                 && random.chance(settings.fan_row_chance)
             {
-                Some(BlockOrientation::Row)
+                Some(Axis::Right)
             } else {
-                Some(BlockOrientation::Column)
+                Some(Axis::Down)
             }
         })
         .collect();
@@ -248,14 +449,19 @@ fn build_placement(
             }
         })
         .collect();
-    let layer = placement_layers(graph, &fan_orientation);
-    // Flow kind: set by the spec; for auto — a random concrete one, the search changes it later.
+    let layer = placement_layers(graph, &fan_orientation, quick.is_some_and(|quick| quick.story_cycles));
+    // Flow kind: set by the spec; for auto — a random concrete one, the search changes it later. The quick placement
+    // runs an auto flow down when it is longer than the picture is wide, else to the right.
+    let picture_width = quick.map(|quick| quick_width(quick, graph.real_nodes as f64));
     let flow_kinds: Vec<FlowKind> = graph
         .flows
         .iter()
-        .map(|flow| match flow.kind {
-            FlowKind::Auto => *random.pick(&CONCRETE_KINDS),
-            kind => kind,
+        .map(|flow| match (flow.kind, picture_width, quick_style.and_then(|style| style.variant.auto_flow)) {
+            (FlowKind::Auto, Some(_), Some(kind)) => kind,
+            (FlowKind::Auto, Some(width), None) if flow.items.len() as i32 > width => FlowKind::TopToBottom,
+            (FlowKind::Auto, Some(_), None) => FlowKind::LeftToRight,
+            (FlowKind::Auto, None, _) => *random.pick(&CONCRETE_KINDS),
+            (kind, _, _) => kind,
         })
         .collect();
     let sparse_chance = settings.sparse_chance[0]
@@ -265,7 +471,7 @@ fn build_placement(
         ColumnAlignment::Center,
         ColumnAlignment::Jitter,
     ]);
-    let (sparse_chance, alignment) = if spine.is_empty() {
+    let (sparse_chance, alignment) = if spine.is_empty() && quick.is_none() {
         (sparse_chance, alignment)
     } else {
         (0.0, ColumnAlignment::Top)
@@ -274,17 +480,6 @@ fn build_placement(
     // random stream stays as before.
     let uniform_frames =
         settings.uniform_frames_chance > 0.0 && random.chance(settings.uniform_frames_chance) && allow_uniform;
-    // A share of placements is compact: folded columns, no empty cells. The main path in one row needs a column
-    // per layer. The draws are skipped at zero chance, so the random stream stays as before.
-    let compact = if settings.compact_chance > 0.0 {
-        let drawn = random.chance(settings.compact_chance);
-        let stretch = settings.compact_stretch[0]
-            + random.next_fraction() * (settings.compact_stretch[1] - settings.compact_stretch[0]);
-        (drawn && allow_compact && spine.is_empty()).then_some(stretch)
-    } else {
-        None
-    };
-    let sparse_chance = if compact.is_some() { 0.0 } else { sparse_chance };
     let style = PlacementStyle {
         sparse_chance,
         alignment,
@@ -292,27 +487,36 @@ fn build_placement(
         fan_row_side,
         flow_kinds,
         uniform_frames,
-        compact,
+        quick: quick_style.cloned(),
     };
     let order_noise = random.next_fraction() * settings.order_noise;
     let node_count = graph.nodes.len();
     let mut row = vec![0; node_count];
     let mut column = vec![0; node_count];
-    // First pass — random order in a column, second — neighbour barycentres with noise.
-    for pass in 0..2 {
-        let use_random_order = pass == 0 || random.chance(settings.keep_random_order_chance);
+    // First pass — random order in a column, second — neighbour barycentres with noise. The quick placement starts
+    // from the order of the spec and sweeps the barycentres with no noise.
+    let passes = quick.map_or(2, |quick| 1 + quick.order_sweeps);
+    for pass in 0..passes {
+        let use_random_order = quick.is_none() && (pass == 0 || random.chance(settings.keep_random_order_chance));
         let previous_row = row.clone();
-        let mut order_key = |item: Item, random: &mut Random| -> f64 {
+        let noisy = quick_style.is_none_or(|style| style.noisy);
+        let order_noise = if noisy { order_noise } else { 0.0 };
+        let mut order_key = |item: FlowItem, random: &mut Random| -> f64 {
             if !spine.is_empty() && item_nodes(graph, item).iter().any(|node| spine.contains(node)) {
                 return f64::MIN;
             }
-            let base = if use_random_order {
+            let base = if quick.is_some() && pass == 0 {
+                item_nodes(graph, item).iter().copied().min().unwrap_or(0) as f64
+            } else if use_random_order {
                 random.next_fraction()
             } else {
-                barycenter_key(graph, item, &previous_row, random, order_noise)
+                barycenter_key(graph, item, &previous_row, random, order_noise, &|edge| edge_weight(graph, quick, edge))
             };
             base + sink_bias(graph, item) * settings.sink_bias
         };
+        // The rows of the neighbours place the items in the last sweep alone: sweeps that each pushed an item down to
+        // its neighbours' rows would push the whole picture down sweep by sweep.
+        let rows = (quick.is_some() && pass > 0 && pass + 1 == passes).then_some(previous_row.as_slice());
         let root = build_group(
             graph,
             &root_items(graph),
@@ -320,64 +524,42 @@ fn build_placement(
             &mut order_key,
             &mut random,
             &style,
+            rows,
         );
-        for (node, cell_row, cell_column) in root.cells {
-            row[node] = cell_row + settings.margin_cells;
-            column[node] = cell_column + settings.margin_cells;
+        for (node, slot_row, slot_column) in root.slots {
+            row[node] = slot_row;
+            column[node] = slot_column;
         }
     }
-    // A fan touching the main path starts split unless the placement already made it a proper block: targets side
-        // by side, the shared node opposite.
+    // A fan with a flow item among its targets is no block: as one its targets would stand side by side across the
+    // flow order, so it starts split. A fan touching the main path starts split unless the placement already made it a
+    // proper block: targets side by side, the shared node opposite.
+    let in_flow = |fan: usize| original.fans[fan].members.iter().any(|member| flow_nodes.contains(member));
     let split_fans: Vec<usize> = (0..original.fans.len())
-            .filter(|&fan| {
-                original.fans[fan].blockable
-                    && (original.fans[fan]
-                        .members
-                        .iter()
-                        .any(|member| flow_nodes.contains(member))
-                        || (on_spine(&original.fans[fan])
-                            && !block_cells_valid(original, &row, &column, fan)))
-            })
-            .collect();
+        .filter(|&fan| {
+            original.fans[fan].blockable
+                && (in_flow(fan) || (on_spine(&original.fans[fan]) && !block_slots_valid(original, &row, &column, fan)))
+        })
+        .collect();
     let genes = Genes {
-        row,
-        column,
-        extra_column_rails: Vec::new(),
-        extra_row_rails: Vec::new(),
-        routing_order: ALL_ROUTING_ORDERS[(seed as usize) % ALL_ROUTING_ORDERS.len()],
-        routing_seed: seed,
-        avoided_sides: BTreeMap::new(),
-        // A fan whose targets are flow items is routed relation by relation: as a block its targets would stand side by side
-        // across the flow order. The search may assemble it again.
+        // The search joins a split fan as a block beside its shared node or in place.
         split_fans,
         flow_kinds: style.flow_kinds,
-        split_at_source: Vec::new(),
-        changed_edges: Vec::new(),
         operation: format!("init {seed}"),
-        cause: String::new(),
-        picked: String::new(),
-        path: String::new(),
-        shift: (0, 0),
+        ..Genes::new(row, column, ALL_ROUTING_ORDERS[(seed as usize) % ALL_ROUTING_ORDERS.len()], seed)
     };
+
     // A flow the chain did not cover (items at different nesting levels) is repaired by moving.
     if original.flows.is_empty() || placement_is_valid(original, &genes) {
-        return (genes, uniform_frames, compact.is_some());
+        return (genes, uniform_frames);
     }
     let mut repaired = crate::flows::repair(original, &genes, placement_is_valid).unwrap_or(genes);
     repaired.operation = format!("init {seed}");
-    (repaired, uniform_frames, compact.is_some())
-}
-
-/// Nodes of an item: the node itself or all nodes of the container.
-fn item_nodes(graph: &DiagramGraph, item: Item) -> Vec<usize> {
-    match item {
-        Item::Node(node) => vec![node],
-        Item::Container(container) => graph.containers[container].all_nodes.clone(),
-    }
+    (repaired, uniform_frames)
 }
 
 /// (incoming − outgoing) / all relations of the node: +1 — only incoming, −1 — only outgoing. For a container — the mean.
-fn sink_bias(graph: &DiagramGraph, item: Item) -> f64 {
+fn sink_bias(graph: &DiagramGraph, item: FlowItem) -> f64 {
     let nodes = item_nodes(graph, item);
     let mut sum = 0.0;
     for &node in &nodes {
@@ -390,24 +572,34 @@ fn sink_bias(graph: &DiagramGraph, item: Item) -> f64 {
     sum / nodes.len() as f64
 }
 
+/// The pull of a relation on the rows of its ends: 1 for the random placement; in the quick placement a band and a
+/// main relation pull harder, so the order of a column crosses them last.
+fn edge_weight(graph: &DiagramGraph, quick: Option<&QuickSettings>, edge: usize) -> f64 {
+    let Some(quick) = quick else { return 1.0 };
+    let band = if graph.band(edge).is_some() { quick.band_weight } else { 1.0 };
+    let main = if graph.edges[edge].primary && graph.has_primary_edges { quick.main_weight } else { 1.0 };
+    band * main
+}
+
 /// Column order key: mean row of the item's outside neighbours from the previous pass, plus noise.
 fn barycenter_key(
     graph: &DiagramGraph,
-    item: Item,
+    item: FlowItem,
     previous_row: &[i32],
     random: &mut Random,
     noise: f64,
+    weight: &dyn Fn(usize) -> f64,
 ) -> f64 {
     let nodes = item_nodes(graph, item);
     let inside: HashSet<usize> = nodes.iter().copied().collect();
     let mut sum = 0.0;
     let mut count = 0.0;
     for &node in &nodes {
-        for &edge in graph.outgoing_edges[node]
+        for &index in graph.outgoing_edges[node]
             .iter()
             .chain(&graph.incoming_edges[node])
         {
-            let edge = &graph.edges[edge];
+            let edge = &graph.edges[index];
             let neighbour = if edge.source == node {
                 edge.target
             } else {
@@ -416,8 +608,8 @@ fn barycenter_key(
             if inside.contains(&neighbour) {
                 continue;
             }
-            sum += previous_row[neighbour] as f64;
-            count += 1.0;
+            sum += weight(index) * previous_row[neighbour] as f64;
+            count += weight(index);
         }
     }
     let own = nodes
@@ -428,30 +620,30 @@ fn barycenter_key(
     (if count > 0.0 { sum / count } else { own }) + (random.next_fraction() - 0.5) * noise
 }
 
-fn root_items(graph: &DiagramGraph) -> Vec<Item> {
-    let mut items: Vec<Item> = (0..graph.nodes.len())
+fn root_items(graph: &DiagramGraph) -> Vec<FlowItem> {
+    let mut items: Vec<FlowItem> = (0..graph.nodes.len())
         .filter(|&node| graph.nodes[node].container.is_none())
-        .map(Item::Node)
+        .map(FlowItem::Node)
         .collect();
     items.extend(
         (0..graph.containers.len())
             .filter(|&container| graph.containers[container].parent.is_none())
-            .map(Item::Container),
+            .map(FlowItem::Container),
     );
     items
 }
 
-fn container_items(graph: &DiagramGraph, container: usize) -> Vec<Item> {
-    let mut items: Vec<Item> = graph.containers[container]
+fn container_items(graph: &DiagramGraph, container: usize) -> Vec<FlowItem> {
+    let mut items: Vec<FlowItem> = graph.containers[container]
         .direct_nodes
         .iter()
-        .map(|&node| Item::Node(node))
+        .map(|&node| FlowItem::Node(node))
         .collect();
     items.extend(
         graph.containers[container]
             .children
             .iter()
-            .map(|&child| Item::Container(child)),
+            .map(|&child| FlowItem::Container(child)),
     );
     items
 }
@@ -459,19 +651,20 @@ fn container_items(graph: &DiagramGraph, container: usize) -> Vec<Item> {
 /// Lays out a group of items as a block: columns by layer, a stack inside each column.
 fn build_group(
     graph: &DiagramGraph,
-    items: &[Item],
+    items: &[FlowItem],
     layer: &[i32],
-    order_key: &mut dyn FnMut(Item, &mut Random) -> f64,
+    order_key: &mut dyn FnMut(FlowItem, &mut Random) -> f64,
     random: &mut Random,
     style: &PlacementStyle,
+    previous_row: Option<&[i32]>,
 ) -> Unit {
     let mut units = Vec::new();
     for &item in items {
         match item {
-            Item::Node(node) => units.push(Unit {
+            FlowItem::Node(node) => units.push(Unit {
                 width: 1,
                 height: 1,
-                cells: vec![(node, 0, 0)],
+                slots: vec![(node, 0, 0)],
                 layer: layer[node] as f64,
                 order_key: order_key(item, random),
                 nodes: vec![node],
@@ -479,15 +672,26 @@ fn build_group(
                 single_node: Some(node),
                 container: None,
             }),
-            Item::Container(container) => {
-                let block = build_group(
+            FlowItem::Container(container) => {
+                let mut block = build_group(
                     graph,
                     &container_items(graph, container),
                     layer,
                     order_key,
                     random,
                     style,
+                    previous_row,
                 );
+                if style.quick.as_ref().is_some_and(|quick| quick.variant.transpose_frames)
+                    && graph.containers[container].children.is_empty()
+                {
+                    block = Unit {
+                        width: block.height,
+                        height: block.width,
+                        slots: block.slots.iter().map(|&(node, row, column)| (node, column, row)).collect(),
+                        ..block
+                    };
+                }
                 let all_nodes = &graph.containers[container].all_nodes;
                 let mean_layer = all_nodes
                     .iter()
@@ -505,6 +709,12 @@ fn build_group(
                 });
             }
         }
+    }
+    // The cells of the grid: a matrix of their blocks, in the order of the rows and of the columns.
+    let area_of = |unit: &Unit| unit.container.and_then(|container| graph.containers[container].area);
+    if !units.is_empty() && units.iter().all(|unit| area_of(unit).is_some()) {
+        let areas: Vec<GridArea> = units.iter().map(|unit| area_of(unit).expect("an area")).collect();
+        return compose_grid(&units, &areas);
     }
     if style.uniform_frames {
         uniform_sibling_frames(graph, &mut units, random);
@@ -526,8 +736,8 @@ fn build_group(
     for stack in &mut stacks {
         stack.sort_by(|first, second| first.order_key.total_cmp(&second.order_key));
     }
-    if let Some(stretch) = style.compact {
-        stacks = fold_stacks(stacks, stretch);
+    if let Some(quick) = &style.quick {
+        return quick_stacks(graph, stacks, quick, layer, previous_row);
     }
     // Stacks left to right, sometimes with an empty column between them; sometimes an empty row inside a stack.
     // A fan as a row sticks right below or above its shared node.
@@ -573,7 +783,7 @@ fn build_group(
         .max()
         .unwrap_or(1)
         .max(1);
-    let mut cells = Vec::new();
+    let mut slots = Vec::new();
     let mut height = 0;
     for stack in &placed {
         let dy = match style.alignment {
@@ -585,8 +795,8 @@ fn build_group(
         };
         for (unit, y) in &stack.parts {
             let dx = (stack.width - unit.width) / 2;
-            for &(node, cell_row, cell_column) in &unit.cells {
-                cells.push((node, cell_row + y + dy, cell_column + stack.x + dx));
+            for &(node, slot_row, slot_column) in &unit.slots {
+                slots.push((node, slot_row + y + dy, slot_column + stack.x + dx));
             }
             height = height.max(y + dy + unit.height);
         }
@@ -594,7 +804,7 @@ fn build_group(
     Unit {
         width: x.max(1),
         height: height.max(1),
-        cells,
+        slots,
         layer: 0.0,
         order_key: 0.0,
         nodes: Vec::new(),
@@ -604,30 +814,175 @@ fn build_group(
     }
 }
 
-/// Folds the columns of a group: neighbouring columns are joined, the later one under the earlier, while the joined
-/// column is not higher than the target — the square root of the group's cells times `stretch`, and not lower than
-/// the tallest block. The layers then read top to bottom inside a column and left to right between columns.
-fn fold_stacks(stacks: Vec<Vec<Unit>>, stretch: f64) -> Vec<Vec<Unit>> {
-    let units = || stacks.iter().flatten();
-    let area: i32 = units().map(|unit| unit.width * unit.height).sum();
-    let tallest = units().map(|unit| unit.height).max().unwrap_or(1);
-    let target = (((area as f64).sqrt() * stretch).ceil() as i32).max(tallest);
-    let mut folded: Vec<Vec<Unit>> = Vec::new();
-    let mut height = 0;
-    for stack in stacks {
-        let stack_height: i32 = stack.iter().map(|unit| unit.height).sum();
-        match folded.last_mut() {
-            Some(last) if height + stack_height <= target => {
-                last.extend(stack);
-                height += stack_height;
+/// The stacks of a group in the quick placement. Each unit stands at the row its outside neighbours stood at in the
+/// previous sweep, where that row is still free in its stack: lines between neighbours run straight. A group wider
+/// than its share of the picture is folded into bands of whole stacks, one under another; with `quick.snake` every
+/// other band runs right to left, so the end of a band stands over the start of the next.
+fn quick_stacks(
+    graph: &DiagramGraph,
+    stacks: Vec<Vec<Unit>>,
+    style: &QuickStyle,
+    layer: &[i32],
+    previous_row: Option<&[i32]>,
+) -> Unit {
+    let quick = &style.settings;
+    let origin = previous_row.map_or(0, |rows| {
+        stacks.iter().flatten().flat_map(|unit| unit.slots.iter().map(|&(node, _, _)| rows[node])).min().unwrap_or(0)
+    });
+    // The row of the unit's top its outside neighbours ask for, in the group's own rows. A unit with one outside
+    // neighbour in an earlier layer — a link of a chain, where its story comes from — weighs that neighbour
+    // `quick.chain_weight` times more: a chain keeps its row rather than drift down to what hangs after it. A unit
+    // several lines meet at weighs them all alike.
+    let wanted = |unit: &Unit| -> Option<f64> {
+        let rows = previous_row?;
+        let inside: HashSet<usize> = unit.slots.iter().map(|&(node, _, _)| node).collect();
+        let neighbour_of = |node: usize, index: usize| {
+            let edge = &graph.edges[index];
+            if edge.source == node { edge.target } else { edge.source }
+        };
+        let earlier: HashSet<usize> = unit
+            .slots
+            .iter()
+            .flat_map(|&(node, _, _)| {
+                graph.outgoing_edges[node].iter().chain(&graph.incoming_edges[node]).map(move |&index| (node, index))
+            })
+            .map(|(node, index)| (node, neighbour_of(node, index)))
+            .filter(|&(node, neighbour)| !inside.contains(&neighbour) && layer[neighbour] < layer[node])
+            .map(|(_, neighbour)| neighbour)
+            .collect();
+        let chain = earlier.len() == 1;
+        let (mut sum, mut count) = (0.0, 0.0);
+        for &(node, row, _) in &unit.slots {
+            for &index in graph.outgoing_edges[node].iter().chain(&graph.incoming_edges[node]) {
+                let neighbour = neighbour_of(node, index);
+                if !inside.contains(&neighbour) {
+                    let earlier = if chain && layer[neighbour] < layer[node] { quick.chain_weight } else { 1.0 };
+                    let weight = edge_weight(graph, Some(quick), index) * earlier;
+                    sum += weight * f64::from(rows[neighbour] - origin - row);
+                    count += weight;
+                }
             }
+        }
+        (count > 0.0).then(|| sum / count)
+    };
+    struct Stack {
+        parts: Vec<(Unit, i32)>,
+        width: i32,
+        height: i32,
+    }
+    let mut placed: Vec<Stack> = Vec::new();
+    for stack in stacks {
+        let width = stack.iter().map(|unit| unit.width).max().unwrap_or(1);
+        let mut parts = Vec::new();
+        let mut free = 0;
+        for unit in stack {
+            let top = wanted(&unit).map_or(free, |row| (row.round() as i32).max(free));
+            free = top + unit.height;
+            parts.push((unit, top));
+        }
+        placed.push(Stack { parts, width, height: free });
+    }
+    // Rows no stack starts at are dropped from the top.
+    let first = placed.iter().filter_map(|stack| stack.parts.first().map(|part| part.1)).min().unwrap_or(0);
+    for stack in &mut placed {
+        for part in &mut stack.parts {
+            part.1 -= first;
+        }
+        stack.height -= first;
+    }
+    let area: i32 = placed.iter().flat_map(|stack| stack.parts.iter().map(|(unit, _)| unit.width * unit.height)).sum();
+    let target = quick_width(quick, f64::from(area));
+    let widths: Vec<i32> = placed.iter().map(|stack| stack.width).collect();
+    let total: i32 = widths.iter().sum();
+    let needed = ((total + target - 1) / target).max(1) as usize;
+    let bands = if style.variant.max_bands == 0 {
+        filled_bands(&widths, target)
+    } else {
+        balanced_bands(&widths, needed.min(style.variant.max_bands))
+    };
+    let full_width =
+        bands.iter().map(|band| band.iter().map(|&index| placed[index].width).sum::<i32>()).max().unwrap_or(1);
+    let mut slots = Vec::new();
+    let mut band_top = 0;
+    for (number, band) in bands.iter().enumerate() {
+        let reverse = quick.snake && number % 2 == 1;
+        let mut x = 0;
+        for &index in band {
+            let stack = &placed[index];
+            let left = if reverse { full_width - x - stack.width } else { x };
+            for (unit, top) in &stack.parts {
+                let dx = (stack.width - unit.width) / 2;
+                slots.extend(unit.slots.iter().map(|&(node, row, column)| (node, row + top + band_top, column + left + dx)));
+            }
+            x += stack.width;
+        }
+        band_top += band.iter().map(|&index| placed[index].height).max().unwrap_or(1);
+    }
+    Unit {
+        width: full_width.max(1),
+        height: band_top.max(1),
+        slots,
+        layer: 0.0,
+        order_key: 0.0,
+        nodes: Vec::new(),
+        glued: false,
+        single_node: None,
+        container: None,
+    }
+}
+
+/// Consecutive stacks of these widths in bands, each filled up to the target width; a stack wider than it stands alone.
+fn filled_bands(widths: &[i32], target: i32) -> Vec<Vec<usize>> {
+    let mut bands: Vec<Vec<usize>> = Vec::new();
+    let mut band_width = 0;
+    for (index, &width) in widths.iter().enumerate() {
+        match bands.last_mut() {
+            Some(band) if band_width + width <= target => band.push(index),
             _ => {
-                folded.push(stack);
-                height = stack_height;
+                bands.push(vec![index]);
+                band_width = 0;
+            }
+        }
+        band_width += width;
+    }
+    bands
+}
+
+/// Consecutive stacks of these widths split into this many bands, the widest band as narrow as it can be.
+fn balanced_bands(widths: &[i32], count: usize) -> Vec<Vec<usize>> {
+    let count = count.clamp(1, widths.len().max(1));
+    // best[k][i] — the narrowest widest band of the first i stacks in k bands, cut[k][i] — where its last band starts.
+    let size = widths.len();
+    let mut prefix = vec![0; size + 1];
+    for index in 0..size {
+        prefix[index + 1] = prefix[index] + widths[index];
+    }
+    let mut best = vec![vec![i32::MAX; size + 1]; count + 1];
+    let mut cut = vec![vec![0; size + 1]; count + 1];
+    best[0][0] = 0;
+    for bands in 1..=count {
+        for end in 1..=size {
+            for start in bands - 1..end {
+                if best[bands - 1][start] == i32::MAX {
+                    continue;
+                }
+                let widest = best[bands - 1][start].max(prefix[end] - prefix[start]);
+                if widest < best[bands][end] {
+                    best[bands][end] = widest;
+                    cut[bands][end] = start;
+                }
             }
         }
     }
-    folded
+    let mut bands = Vec::new();
+    let mut end = size;
+    for band in (1..=count).rev() {
+        let start = cut[band][end];
+        bands.push((start..end).collect());
+        end = start;
+    }
+    bands.reverse();
+    bands
 }
 
 /// Frames of one group get one shape. The shape is a random one of the smallest that hold the largest frame: for six
@@ -635,12 +990,13 @@ fn fold_stacks(stacks: Vec<Vec<Unit>>, stretch: f64) -> Vec<Vec<Unit>> {
 /// by columns or by rows. A frame with nested frames, and a frame whose fan block would fall apart either way,
 /// stays as built.
 fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut Random) {
+    // A cell of the grid keeps the shape of its own block: its band gives it its size.
     let frames: Vec<usize> = (0..units.len())
-        .filter(|&index| units[index].container.is_some())
+        .filter(|&index| units[index].container.is_some_and(|container| graph.containers[container].area.is_none()))
         .collect();
     let largest = frames
         .iter()
-        .map(|&index| units[index].cells.len() as i32)
+        .map(|&index| units[index].slots.len() as i32)
         .max()
         .unwrap_or(0);
     if frames.len() < 2 || largest < 2 {
@@ -662,19 +1018,19 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
     for &index in &frames {
         let unit = &mut units[index];
         let container = unit.container.expect("frame unit");
-        let count = unit.cells.len();
+        let count = unit.slots.len();
         let by_columns = random.chance(0.5);
         if count < 2 || !graph.containers[container].children.is_empty() {
             continue;
         }
-        // A frame with a rigid group keeps its cells.
-        if unit.cells.iter().any(|&(node, _, _)| graph.rigid_of_node[node].is_some()) {
+        // A frame with a rigid group keeps its slots.
+        if unit.slots.iter().any(|&(node, _, _)| graph.rigid_of_node[node].is_some()) {
             continue;
         }
-        let mut order = unit.cells.clone();
+        let mut order = unit.slots.clone();
         order.sort_by_key(|&(_, row, column)| (column, row));
         let old: HashMap<usize, (i32, i32)> =
-            unit.cells.iter().map(|&(node, row, column)| (node, (row, column))).collect();
+            unit.slots.iter().map(|&(node, row, column)| (node, (row, column))).collect();
         for by_columns in [by_columns, !by_columns] {
             let (lines, depth) = if by_columns { (width, height) } else { (height, width) };
             let mut places: Vec<(i32, i32)> = Vec::with_capacity(count);
@@ -694,7 +1050,7 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
             if places.iter().all(|&(_, step)| step < depth - 1) {
                 places[count - 1].1 = depth - 1;
             }
-            let cells: Vec<(usize, i32, i32)> = order
+            let slots: Vec<(usize, i32, i32)> = order
                 .iter()
                 .zip(&places)
                 .map(|(&(node, _, _), &(line, step))| {
@@ -706,9 +1062,9 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
                 })
                 .collect();
             let new: HashMap<usize, (i32, i32)> =
-                cells.iter().map(|&(node, row, column)| (node, (row, column))).collect();
-            let block_holds = |cells: &HashMap<usize, (i32, i32)>, members: &[usize]| -> bool {
-                let at = |member: usize| cells[&member];
+                slots.iter().map(|&(node, row, column)| (node, (row, column))).collect();
+            let block_holds = |slots: &HashMap<usize, (i32, i32)>, members: &[usize]| -> bool {
+                let at = |member: usize| slots[&member];
                 let same_column = members.iter().all(|&member| at(member).1 == at(members[0]).1);
                 let same_row = members.iter().all(|&member| at(member).0 == at(members[0]).0);
                 if !same_column && !same_row {
@@ -726,7 +1082,7 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
                     || block_holds(&new, &fan.members)
             });
             if fans_hold {
-                unit.cells = cells;
+                unit.slots = slots;
                 unit.width = width;
                 unit.height = height;
                 break;
@@ -735,8 +1091,8 @@ fn uniform_sibling_frames(graph: &DiagramGraph, units: &mut [Unit], random: &mut
     }
 }
 
-/// Rigid groups of this group of items become ready blocks: every node in its relative cell. The block of a tall
-/// node outside the strict flows — the node over its covered cells — stays the block of that node: a flow chain
+/// Rigid groups of this group of items become ready blocks: every node in its relative slot. The block of a tall
+/// node outside the strict flows — the node over its covered slots — stays the block of that node: a flow chain
 /// takes it as its item.
 fn merge_rigid_units(graph: &DiagramGraph, mut units: Vec<Unit>) -> Vec<Unit> {
     for (index, group) in graph.rigid_groups.iter().enumerate() {
@@ -753,7 +1109,7 @@ fn merge_rigid_units(graph: &DiagramGraph, mut units: Vec<Unit>) -> Vec<Unit> {
         let block = Unit {
             width: group.width,
             height: group.height,
-            cells: group.nodes.iter().zip(&group.cells).map(|(&node, &(row, column))| (node, row, column)).collect(),
+            slots: group.nodes.iter().zip(&group.slots).map(|(&node, &(row, column))| (node, row, column)).collect(),
             layer: positions.iter().map(|&position| units[position].layer).sum::<f64>() / count,
             order_key: positions.iter().map(|&position| units[position].order_key).sum::<f64>() / count,
             nodes: group.nodes.clone(),
@@ -809,8 +1165,8 @@ fn merge_flow_units(
                 let composed = compose_chain(
                     &chain,
                     style.flow_kinds[index],
-                    flow.same_size,
                     style.sparse_chance,
+                    style.quick.is_some(),
                     random,
                 );
                 let mut sorted = positions.clone();
@@ -828,20 +1184,11 @@ fn merge_flow_units(
 
 /// A chain of flow blocks as one block. Left to right — the next one is to the right, in a row next to the previous;
 /// top to bottom — below, in a column next to it; sector — right or below, never left or above.
-/// With same_size the chain step is the largest size: stretched frames do not overlap neighbours.
-fn compose_chain(
-    chain: &[Unit],
-    kind: FlowKind,
-    same_size: bool,
-    sparse_chance: f64,
-    random: &mut Random,
-) -> Unit {
-    let widest = chain.iter().map(|unit| unit.width).max().unwrap_or(1);
-    let tallest = chain.iter().map(|unit| unit.height).max().unwrap_or(1);
-    let step_width = |unit: &Unit| if same_size { widest } else { unit.width };
-    let step_height = |unit: &Unit| if same_size { tallest } else { unit.height };
+fn compose_chain(chain: &[Unit], kind: FlowKind, sparse_chance: f64, quick: bool, random: &mut Random) -> Unit {
+    // The quick placement stands the chain on one line: no jitter, a sector runs to the right.
+    let kind = if quick && kind == FlowKind::LeftToRightTopToBottom { FlowKind::LeftToRight } else { kind };
     let jitter = |random: &mut Random| -> i32 {
-        if random.chance(0.7) {
+        if quick || random.chance(0.7) {
             0
         } else if random.chance(0.5) {
             1
@@ -858,24 +1205,14 @@ fn compose_chain(
             let (px, py) = placed[index - 1];
             let previous = &chain[index - 1];
             match kind {
-                FlowKind::LeftToRight => (
-                    px + previous.width + gap,
-                    py + if same_size { 0 } else { jitter(random) },
-                ),
-                FlowKind::TopToBottom => (
-                    px + if same_size { 0 } else { jitter(random) },
-                    py + previous.height + gap,
-                ),
+                FlowKind::LeftToRight => (px + previous.width + gap, py + jitter(random)),
+                FlowKind::TopToBottom => (px + jitter(random), py + previous.height + gap),
                 _ => {
-                    let step = if !same_size && random.chance(0.3) {
-                        1
-                    } else {
-                        0
-                    };
+                    let step = if random.chance(0.3) { 1 } else { 0 };
                     if random.chance(0.5) {
-                        (px + step_width(previous) + gap, py + step)
+                        (px + previous.width + gap, py + step)
                     } else {
-                        (px + step, py + step_height(previous) + gap)
+                        (px + step, py + previous.height + gap)
                     }
                 }
             }
@@ -884,12 +1221,12 @@ fn compose_chain(
     }
     let min_x = placed.iter().map(|p| p.0).min().unwrap_or(0);
     let min_y = placed.iter().map(|p| p.1).min().unwrap_or(0);
-    let mut cells = Vec::new();
+    let mut slots = Vec::new();
     let (mut width, mut height) = (1, 1);
     for (unit, &(x, y)) in chain.iter().zip(&placed) {
         let (x, y) = (x - min_x, y - min_y);
-        for &(node, cell_row, cell_column) in &unit.cells {
-            cells.push((node, cell_row + y, cell_column + x));
+        for &(node, slot_row, slot_column) in &unit.slots {
+            slots.push((node, slot_row + y, slot_column + x));
         }
         width = width.max(x + unit.width);
         height = height.max(y + unit.height);
@@ -898,10 +1235,58 @@ fn compose_chain(
     Unit {
         width,
         height,
-        cells,
+        slots,
         layer: chain.iter().map(|unit| unit.layer).sum::<f64>() / count,
         order_key: chain.iter().map(|unit| unit.order_key).sum::<f64>() / count,
         nodes: chain.iter().flat_map(|unit| unit.nodes.clone()).collect(),
+        glued: false,
+        single_node: None,
+        container: None,
+    }
+}
+
+/// The areas of the grid as one block: every area a block built as a container is, the column bands side by side,
+/// each as wide as its widest area of one column, the row bands one under another, each as tall as its tallest area
+/// of one row; an area over several bands that does not fit them grows its last band. Every area at the top left of
+/// its place, no jitter. A grid of rows alone has one column band, of columns alone one row band.
+fn compose_grid(units: &[Unit], areas: &[GridArea]) -> Unit {
+    // The bands that hold an area, in spec order, and the offset of each: the sum of the sizes before it.
+    let offsets = |span_of: &dyn Fn(&GridArea) -> Option<BandSpan>, size: &dyn Fn(&Unit) -> i32| {
+        let mut sizes: BTreeMap<Option<usize>, i32> = BTreeMap::new();
+        let (single, spanning): (Vec<_>, Vec<_>) =
+            units.iter().zip(areas).partition(|(_, area)| span_of(area).is_none_or(|span| span.first == span.last));
+        for (unit, area) in single {
+            let size = size(unit);
+            sizes.entry(span_of(area).map(|span| span.first)).and_modify(|largest| *largest = (*largest).max(size)).or_insert(size);
+        }
+        // A band only spanning areas cover keeps one slot; a spanning area that does not fit grows its last band.
+        for (unit, area) in spanning {
+            let span = span_of(area).expect("a span");
+            let room: i32 = (span.first..=span.last).map(|band| *sizes.entry(Some(band)).or_insert(1)).sum();
+            *sizes.entry(Some(span.last)).or_insert(0) += (size(unit) - room).max(0);
+        }
+        let mut offset = 0;
+        let mut at = BTreeMap::new();
+        for (band, size) in sizes {
+            at.insert(band, offset);
+            offset += size;
+        }
+        (at, offset)
+    };
+    let (row_at, height) = offsets(&|area| area.row, &|unit| unit.height);
+    let (column_at, width) = offsets(&|area| area.column, &|unit| unit.width);
+    let mut slots = Vec::new();
+    for (unit, area) in units.iter().zip(areas) {
+        let (y, x) = (row_at[&area.row.map(|span| span.first)], column_at[&area.column.map(|span| span.first)]);
+        slots.extend(unit.slots.iter().map(|&(node, row, column)| (node, row + y, column + x)));
+    }
+    Unit {
+        width,
+        height,
+        slots,
+        layer: 0.0,
+        order_key: 0.0,
+        nodes: units.iter().flat_map(|unit| unit.nodes.clone()).collect(),
         glued: false,
         single_node: None,
         container: None,
@@ -932,31 +1317,36 @@ fn merge_fan_units(graph: &DiagramGraph, units: Vec<Unit>, style: &PlacementStyl
         for &index in &member_units {
             used[index] = true;
         }
-        let as_row = orientation == BlockOrientation::Row;
-        let cells: Vec<(usize, i32, i32)> = fan
-            .members
-            .iter()
-            .enumerate()
-            .map(|(position, &member)| {
-                if as_row {
-                    (member, 0, position as i32)
-                } else {
-                    (member, position as i32, 0)
-                }
-            })
-            .collect();
-        let count = cells.len() as i32;
+        let as_row = orientation == Axis::Right;
+        // Each target brings the slots of its own block: a tall target the slots it covers. In a column the next
+        // target starts under the previous one's block; in a row the tops stand on one row.
+        let mut slots: Vec<(usize, i32, i32)> = Vec::new();
+        let mut nodes = Vec::new();
+        let (mut width, mut height) = (0, 0);
+        for &index in &member_units {
+            let member = &units[index];
+            let (row, column) = if as_row { (0, width) } else { (height, 0) };
+            slots.extend(member.slots.iter().map(|&(node, slot_row, slot_column)| (node, slot_row + row, slot_column + column)));
+            nodes.extend(member.nodes.iter().copied());
+            if as_row {
+                width += member.width;
+                height = height.max(member.height);
+            } else {
+                height += member.height;
+                width = width.max(member.width);
+            }
+        }
         let mut unit = Unit {
-            width: if as_row { count } else { 1 },
-            height: if as_row { 1 } else { count },
-            cells,
+            width,
+            height,
+            slots,
             layer: units[member_units[0]].layer,
             order_key: member_units
                 .iter()
                 .map(|&index| units[index].order_key)
                 .sum::<f64>()
                 / member_units.len() as f64,
-            nodes: fan.members.clone(),
+            nodes,
             glued: false,
             single_node: None,
             container: None,
@@ -981,18 +1371,18 @@ fn merge_fan_units(graph: &DiagramGraph, units: Vec<Unit>, style: &PlacementStyl
     result
 }
 
-/// Whether a placement is valid: one cell holds one node, the cells a tall node covers stand under it, fan blocks
-/// stand side by side, containers hold no foreign nodes, containers are either nested as a tree or disjoint, flow
-/// order holds.
+/// Whether a placement is valid: one slot holds one node, the slots a tall node covers stand under it, fan blocks
+/// stand side by side, containers hold no foreign nodes, containers are either nested as a tree or disjoint, the
+/// bands of every binding and the flows keep their order.
 pub fn placement_is_valid(graph: &DiagramGraph, genes: &Genes) -> bool {
     placement_is_valid_among(graph, genes, &vec![true; graph.nodes.len()])
 }
 
-/// Validity of a placement of placed nodes only: other nodes occupy no cells, a container frame
+/// Validity of a placement of placed nodes only: other nodes occupy no slots, a container frame
 /// encloses its placed nodes, a fan block is checked once all its targets are placed.
 pub fn placement_is_valid_among(graph: &DiagramGraph, genes: &Genes, placed: &[bool]) -> bool {
     let (row, column) = (&genes.row, &genes.column);
-    let mut occupied = HashSet::new();
+    let mut occupied = HashSet::default();
     for node in (0..graph.nodes.len()).filter(|&node| placed[node]) {
         if row[node] < 0 || column[node] < 0 || !occupied.insert((row[node], column[node])) {
             return false;
@@ -1004,13 +1394,13 @@ pub fn placement_is_valid_among(graph: &DiagramGraph, genes: &Genes, placed: &[b
     for fan in 0..graph.fans.len() {
         if is_block(graph, genes, fan)
             && graph.fans[fan].members.iter().all(|&member| placed[member])
-            && !block_cells_valid(graph, row, column, fan)
+            && !block_slots_valid(graph, row, column, fan)
         {
             return false;
         }
     }
-    // Container rectangles with same_size stretching: a stretched frame also accepts no foreign nodes.
-    let rects = crate::flows::container_rects_among(graph, genes, placed);
+    // The bound container rectangles: a stretched frame also accepts no foreign nodes.
+    let rects = crate::flows::bound_rects(graph, genes, placed);
     for (container_index, container) in graph.containers.iter().enumerate() {
         let Some(rect) = rects[container_index] else {
             continue;
@@ -1046,6 +1436,10 @@ pub fn placement_is_valid_among(graph: &DiagramGraph, genes: &Genes, placed: &[b
             }
         }
     }
+    // Every binding keeps its bands in order: the rows and the columns of a grid as the spec lists them.
+    if crate::flows::bindings(graph).any(|binding| crate::flows::first_violation(binding, &rects).is_some()) {
+        return false;
+    }
     crate::flows::flows_valid_among(graph, genes, &rects, placed)
 }
 
@@ -1062,7 +1456,7 @@ pub fn accept(graph: &DiagramGraph, child: Genes) -> Option<(Genes, bool)> {
     repaired.map(|repaired| (repaired, true))
 }
 
-/// Removes empty rows and columns: cells shift left and up.
+/// Removes empty rows and columns: slots shift left and up.
 pub fn squeeze_empty_lines(values: &[i32]) -> Vec<i32> {
     let mut distinct: Vec<i32> = values.to_vec();
     distinct.sort_unstable();
@@ -1100,10 +1494,10 @@ mod tests {
         }
     }
 
-    /// Tall nodes: free, in a frame, in a strict column, as a target of a fan. Every placement keeps the cells a
+    /// Tall nodes: free, in a frame, in a strict column, as a target of a fan. Every placement keeps the slots a
     /// node covers under it, and no node stands in them.
     #[test]
-    fn initial_placement_keeps_covered_cells() {
+    fn initial_placement_keeps_covered_slots() {
         let spec = spec_from_json(
             r#"{"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},
                          {"id":"e","name":"E"},{"id":"f","name":"F"},{"id":"g","name":"G"}],
@@ -1113,14 +1507,14 @@ mod tests {
                "relations":[{"from":"a","to":"b"},{"from":"b","to":"c"},{"from":"c","to":"d"},
                             {"from":"a","to":"f","fan":"fan"},{"from":"a","to":"g","fan":"fan"}]}"#,
         );
-        // a 3 cells, b 2, d 2, f 2.
+        // a 3 slots, b 2, d 2, f 2.
         let graph = DiagramGraph::with_spans(&spec, &[3, 2, 1, 2, 1, 2, 1]).unwrap();
         assert_eq!((graph.real_nodes, graph.nodes.len(), graph.strict_groups), (7, 12, 1));
-        assert_eq!(graph.covered_cells(0), 7..9);
+        assert_eq!(graph.covered_slots(0), 7..9);
         assert_eq!((graph.span_of(0), graph.span_of(2), graph.span_of(8), graph.owner_of(8)), (3, 1, 1, 0));
-        // The strict column steps past the cells of its tall item; a fan with a tall target is not a block.
+        // The strict column steps past the slots of its tall item; a fan with a tall target is not a block.
         let list = &graph.rigid_groups[0];
-        assert_eq!((&list.nodes, &list.cells, list.height), (&vec![3, 4, 10], &vec![(0, 0), (2, 0), (1, 0)], 3));
+        assert_eq!((&list.nodes, &list.slots, list.height), (&vec![3, 4, 10], &vec![(0, 0), (2, 0), (1, 0)], 3));
         assert!(!graph.fans[0].blockable);
         assert_eq!(graph.rigid_groups.len(), 4);
         let settings = Settings::for_tests();
@@ -1128,12 +1522,12 @@ mod tests {
             let genes = initial_placement(&graph, seed, &settings.placement);
             assert!(placement_is_valid(&graph, &genes), "seed {seed}: {:?} {:?}", genes.row, genes.column);
             assert!(crate::flows::rigid_groups_hold(&graph, &genes), "seed {seed}");
-            // A layout file keeps the cells of the nodes; the covered ones come back on reading.
+            // A layout file keeps the slots of the nodes; the covered ones come back on reading.
             let mut read = graph.stored_genes(&genes);
             assert_eq!(read.row.len(), 7);
             graph.restore_covered(&mut read);
             assert_eq!((&read.row, &read.column), (&genes.row, &genes.column));
-            // A node put into a covered cell is not a valid placement.
+            // A node put into a covered slot is not a valid placement.
             let mut broken = genes.clone();
             (broken.row[2], broken.column[2]) = (genes.row[0] + 1, genes.column[0]);
             assert!(!placement_is_valid(&graph, &broken));

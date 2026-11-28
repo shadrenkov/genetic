@@ -1,0 +1,402 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 588 436" width="588" height="436" role="img" aria-label="16-children" data-spec-hash="517bae89bfe3" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--api-fill:rgba(74,222,128,0.32);--api-stroke:#16a34a;--backend-fill:rgba(52,211,153,0.18);--backend-stroke:#059669;--database-fill:rgba(167,139,250,0.2);--database-stroke:#7c3aed;--messagebus-fill:rgba(251,146,60,0.15);--messagebus-stroke:#ea580c;--security-fill:rgba(251,113,133,0.15);--security-stroke:#e11d48;}svg[data-theme="dark"]{--api-fill:rgba(22,163,74,0.45);--api-stroke:#4ade80;--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--messagebus-fill:rgba(251,146,60,0.3);--messagebus-stroke:#fb923c;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--api-fill:rgba(22,163,74,0.45);--api-stroke:#4ade80;--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--messagebus-fill:rgba(251,146,60,0.3);--messagebus-stroke:#fb923c;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;}}.c-api{fill:rgba(74,222,128,0.32);fill:var(--api-fill);stroke:#16a34a;stroke:var(--api-stroke);}.t-api{fill:#16a34a;fill:var(--api-stroke);}svg .s-api{color:#16a34a;color:var(--api-stroke);}.c-backend{fill:rgba(52,211,153,0.18);fill:var(--backend-fill);stroke:#059669;stroke:var(--backend-stroke);}.t-backend{fill:#059669;fill:var(--backend-stroke);}svg .s-backend{color:#059669;color:var(--backend-stroke);}.c-database{fill:rgba(167,139,250,0.2);fill:var(--database-fill);stroke:#7c3aed;stroke:var(--database-stroke);}.t-database{fill:#7c3aed;fill:var(--database-stroke);}svg .s-database{color:#7c3aed;color:var(--database-stroke);}.c-messagebus{fill:rgba(251,146,60,0.15);fill:var(--messagebus-fill);stroke:#ea580c;stroke:var(--messagebus-stroke);}.t-messagebus{fill:#ea580c;fill:var(--messagebus-stroke);}svg .s-messagebus{color:#ea580c;color:var(--messagebus-stroke);}.c-security{fill:rgba(251,113,133,0.15);fill:var(--security-fill);stroke:#e11d48;stroke:var(--security-stroke);}.t-security{fill:#e11d48;fill:var(--security-stroke);}svg .s-security{color:#e11d48;color:var(--security-stroke);}svg,svg[data-theme="light"]{--ch-api-backend:#c0f0d2;--ch-messagebus-backend:#efdfd2;--ch-none-backend:#cdeadf;--ch-none-database:#e0dbf1;--ch-security-backend:#f1dcdf;}svg[data-theme="dark"]{--ch-api-backend:#01452a;--ch-messagebus-backend:#4c3226;--ch-none-backend:#1f3f43;--ch-none-database:#382c69;--ch-security-backend:#542842;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--ch-api-backend:#01452a;--ch-messagebus-backend:#4c3226;--ch-none-backend:#1f3f43;--ch-none-database:#382c69;--ch-security-backend:#542842;}}.ch-api-backend{fill:#c0f0d2;fill:var(--ch-api-backend);}.ch-messagebus-backend{fill:#efdfd2;fill:var(--ch-messagebus-backend);}.ch-none-backend{fill:#cdeadf;fill:var(--ch-none-backend);}.ch-none-database{fill:#e0dbf1;fill:var(--ch-none-database);}.ch-security-backend{fill:#f1dcdf;fill:var(--ch-security-backend);}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  
+  </g>
+  <!-- Relations -->
+  <g>
+  <path data-edge-from="berths" data-edge-to="cargo" data-edge-id="r0" data-edge-label="hands over the ship" d="M 144 144 L 144 197.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="berths" data-edge-to="ledger" data-edge-id="r1" data-edge-label="books the berth" d="M 252 84 L 341.25 84" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="cargo" data-edge-to="ledger" data-edge-id="r2" data-edge-label="files the manifests" data-flow-d="M 252 276 L 311.2 276 C 321.44 276 324 273.44 324 263.2 L 324 96.8 C 324 86.56 326.56 84 336.8 84 L 348 84" d="M 252 276 L 311.2 276 C 321.44 276 324 273.44 324 263.2 L 324 96.8 C 324 86.56 326.56 84 336.8 84" class="a-default" stroke-width="1.5"/>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 144 144 L 144 204"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 252 84 L 348 84"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 252 276 L 311.2 276 C 321.44 276 324 273.44 324 263.2 L 324 96.8 C 324 86.56 326.56 84 336.8 84 L 348 84"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-berths" class="type-backend" data-node-id="berths" data-node-label="Berth control" data-node-kind="backend" data-node-child-kinds="api messagebus security" data-node-frames="" aria-label="Berth control · gives every ship a berth" tabindex="0">
+    <path d="M 45.6 24 L 242.4 24 C 250.08 24 252 25.92 252 33.6 L 252 134.4 C 252 142.08 250.08 144 242.4 144 L 45.6 144 C 37.92 144 36 142.08 36 134.4 L 36 33.6 C 36 25.92 37.92 24 45.6 24 Z" class="c-mask"/>
+    <path d="M 45.6 24 L 242.4 24 C 250.08 24 252 25.92 252 33.6 L 252 134.4 C 252 142.08 250.08 144 242.4 144 L 45.6 144 C 37.92 144 36 142.08 36 134.4 L 36 33.6 C 36 25.92 37.92 24 45.6 24 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(42 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="144" y="39.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Berth control</text>
+    <text x="144" y="54" class="t-muted" font-size="9" text-anchor="middle">gives every ship a berth</text>
+    <path d="M50.8 68h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-api-backend s-api type-api" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><g aria-hidden="true" class="semantic-sigil s-api" transform="translate(52 71.75) scale(0.69)"><path d="M5.8 1.8v3.2M10.2 1.8v3.2M3.6 5h8.8v2.2a4.4 4.4 0 0 1-8.8 0ZM8 11.6v2.6"/></g><text x="67" y="80.35" class="t-primary" font-size="8.5" font-weight="500">Slot API</text>
+    <path d="M50.8 90.5h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-security-backend s-security type-security" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><g aria-hidden="true" class="semantic-sigil s-security" transform="translate(52 94.25) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g><text x="67" y="102.85" class="t-primary" font-size="8.5" font-weight="500">Pilot licence check</text>
+    <path d="M50.8 113h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-messagebus-backend s-messagebus type-messagebus" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(52 116.75) scale(0.69)"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5" cy="4.5" r="1" class="sigil-fill"/><circle cx="10.5" cy="8" r="1" class="sigil-fill"/><circle cx="7" cy="11.5" r="1" class="sigil-fill"/></g><text x="67" y="125.35" class="t-primary" font-size="8.5" font-weight="500">Docking queue</text>
+  </g>
+  <g id="node-cargo" class="type-backend" data-node-id="cargo" data-node-label="Cargo handling" data-node-kind="backend" data-node-frames="" aria-label="Cargo handling · unloads the docked ships" tabindex="0">
+    <path d="M 45.6 204 L 242.4 204 C 250.08 204 252 205.92 252 213.6 L 252 338.4 C 252 346.08 250.08 348 242.4 348 L 45.6 348 C 37.92 348 36 346.08 36 338.4 L 36 213.6 C 36 205.92 37.92 204 45.6 204 Z" class="c-mask"/>
+    <path d="M 45.6 204 L 242.4 204 C 250.08 204 252 205.92 252 213.6 L 252 338.4 C 252 346.08 250.08 348 242.4 348 L 45.6 348 C 37.92 348 36 346.08 36 338.4 L 36 213.6 C 36 205.92 37.92 204 45.6 204 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(42 210) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="144" y="219.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo handling</text>
+    <text x="144" y="234" class="t-muted" font-size="9" text-anchor="middle">unloads the docked ships</text>
+    <path d="M50.8 248h186.4c3.84 0 4.8 0.96 4.8 4.8v18.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-18.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-backend s-backend" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><g aria-hidden="true" data-brand-mark="go" class="brand-mark" transform="translate(225 251.75) scale(0.6875)"><rect width="16" height="16" rx="4" class="brand-mark-badge"/><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHRpdGxlPkdvPC90aXRsZT48cGF0aCBmaWxsPSIjMDBBREQ4IiBkPSJNMS44MTEgMTAuMjMxYy0uMDQ3IDAtLjA1OC0uMDIzLS4wMzUtLjA1OWwuMjQ2LS4zMTVjLjAyMy0uMDM1LjA4MS0uMDU4LjEyOC0uMDU4aDQuMTcyYy4wNDYgMCAuMDU4LjAzNS4wMzUuMDdsLS4xOTkuMzAzYy0uMDIzLjAzNi0uMDgyLjA3LS4xMTcuMDd6TS4wNDcgMTEuMzA2Yy0uMDQ3IDAtLjA1OS0uMDIzLS4wMzUtLjA1OGwuMjQ1LS4zMTZjLjAyMy0uMDM1LjA4Mi0uMDU4LjEyOS0uMDU4aDUuMzI4Yy4wNDcgMCAuMDcuMDM1LjA1OC4wN2wtLjA5My4yOGMtLjAxMi4wNDctLjA1OC4wNy0uMTA1LjA3em0yLjgyOCAxLjA3NWMtLjA0NyAwLS4wNTktLjAzNS0uMDM1LS4wN2wuMTYzLS4yOTJjLjAyMy0uMDM1LjA3LS4wNy4xMTctLjA3aDIuMzM3Yy4wNDcgMCAuMDcuMDM1LjA3LjA4MmwtLjAyMy4yOGMwIC4wNDctLjA0Ny4wODItLjA4Mi4wODJ6bTEyLjEyOS0yLjM2Yy0uNzM2LjE4Ny0xLjIzOS4zMjctMS45NjMuNTE0LS4xNzYuMDQ2LS4xODcuMDU4LS4zNC0uMTE3LS4xNzQtLjE5OS0uMzAzLS4zMjctLjU0OC0uNDQ0LS43MzctLjM2Mi0xLjQ1LS4yNTctMi4xMTUuMTc1LS43OTUuNTE0LTEuMjA0IDEuMjc0LTEuMTkyIDIuMjIuMDExLjkzNS42NTQgMS43MDYgMS41NzcgMS44MzUuNzk1LjEwNSAxLjQ2LS4xNzUgMS45ODctLjc3LjEwNS0uMTMuMTk4LS4yNy4zMTUtLjQzNEgxMC40N2MtLjI0NSAwLS4zMDQtLjE1Mi0uMjIyLS4zNS4xNTItLjM2Mi40MzItLjk3LjU5Ni0xLjI3NGEuMzE1LjMxNSAwIDAxLjI5Mi0uMTg3aDQuMjUzYy0uMDIzLjMxNi0uMDIzLjYzMS0uMDcuOTQ3YTQuOTgzIDQuOTgzIDAgMDEtLjk1OCAyLjI5Yy0uODQxIDEuMTEtMS45NCAxLjgtMy4zMyAxLjk4Ni0xLjE0NS4xNTItMi4yMDktLjA3LTMuMTQzLS43Ny0uODY1LS42NTUtMS4zNTYtMS41Mi0xLjQ4NC0yLjU5NS0uMTUyLTEuMjc0LjIyMi0yLjQxOS45OTMtMy40MjQuODMtMS4wODYgMS45MjgtMS43NzYgMy4yNzItMi4wMiAxLjA5OC0uMiAyLjE1LS4wNyAzLjA5Ni41NzEuNjIuNDEgMS4wNjMuOTcgMS4zNTYgMS42NDguMDcuMTA1LjAyMy4xNjQtLjExNy4ybTMuODY4IDYuNDYxYy0xLjA2NC0uMDI0LTIuMDM0LS4zMjgtMi44NTItMS4wMjlhMy42NjUgMy42NjUgMCAwMS0xLjI2Mi0yLjI1NWMtLjIxLTEuMzIuMTUyLTIuNDg5Ljk0Ny0zLjUyOS44NTMtMS4xMjIgMS44ODEtMS43MDYgMy4yNzItMS45NSAxLjE5Mi0uMjEgMi4zMTQtLjA5NSAzLjMzLjU5NS45MjMuNjMgMS40OTYgMS40ODQgMS42NDggMi42MDUuMTk4IDEuNTc4LS4yNTcgMi44NjMtMS4zNDQgMy45NjItLjc3MS43ODMtMS43MTggMS4yNzMtMi44MDUgMS40OTUtLjMxNS4wNi0uNjMuMDctLjkzNC4xMDZ6bTIuNzgtNC43MmMtLjAxMS0uMTUzLS4wMTEtLjI3LS4wMzQtLjM4Ny0uMjEtMS4xNTctMS4yNzQtMS44MS0yLjM4NC0xLjU1NC0xLjA4Ny4yNDUtMS43ODguOTM1LTIuMDQ1IDIuMDMzLS4yMS45MTIuMjM0IDEuODM1IDEuMDc1IDIuMjEuNjQzLjI4IDEuMjg1LjI0NCAxLjkwNS0uMDcuOTIzLS40OCAxLjQyNS0xLjIyOCAxLjQ4NC0yLjIzM3oiLz48L3N2Zz4K" x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet"/><rect width="16" height="16" rx="4" class="brand-mark-frame"/></g><text x="52" y="260.35" class="t-primary" font-size="8.5" font-weight="500">Crane scheduler</text><text x="52" y="270.35" class="t-muted" font-size="7.5">plans lifts by mass</text>
+    <path d="M50.8 280.5h186.4c3.84 0 4.8 0.96 4.8 4.8v18.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-18.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-backend s-backend" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><g aria-hidden="true" data-brand-mark="python" class="brand-mark" transform="translate(225 284.25) scale(0.6875)"><rect width="16" height="16" rx="4" class="brand-mark-badge"/><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHRpdGxlPlB5dGhvbjwvdGl0bGU+PHBhdGggZmlsbD0iIzM3NzZBQiIgZD0iTTE0LjI1LjE4bC45LjIuNzMuMjYuNTkuMy40NS4zMi4zNC4zNC4yNS4zNC4xNi4zMy4xLjMuMDQuMjYuMDIuMi0uMDEuMTNWOC41bC0uMDUuNjMtLjEzLjU1LS4yMS40Ni0uMjYuMzgtLjMuMzEtLjMzLjI1LS4zNS4xOS0uMzUuMTQtLjMzLjEtLjMuMDctLjI2LjA0LS4yMS4wMkg4Ljc3bC0uNjkuMDUtLjU5LjE0LS41LjIyLS40MS4yNy0uMzMuMzItLjI3LjM1LS4yLjM2LS4xNS4zNy0uMS4zNS0uMDcuMzItLjA0LjI3LS4wMi4yMXYzLjA2SDMuMTdsLS4yMS0uMDMtLjI4LS4wNy0uMzItLjEyLS4zNS0uMTgtLjM2LS4yNi0uMzYtLjM2LS4zNS0uNDYtLjMyLS41OS0uMjgtLjczLS4yMS0uODgtLjE0LTEuMDUtLjA1LTEuMjMuMDYtMS4yMi4xNi0xLjA0LjI0LS44Ny4zMi0uNzEuMzYtLjU3LjQtLjQ0LjQyLS4zMy40Mi0uMjQuNC0uMTYuMzYtLjEuMzItLjA1LjI0LS4wMWguMTZsLjA2LjAxaDguMTZ2LS44M0g2LjE4bC0uMDEtMi43NS0uMDItLjM3LjA1LS4zNC4xMS0uMzEuMTctLjI4LjI1LS4yNi4zMS0uMjMuMzgtLjIuNDQtLjE4LjUxLS4xNS41OC0uMTIuNjQtLjEuNzEtLjA2Ljc3LS4wNC44NC0uMDIgMS4yNy4wNXptLTYuMyAxLjk4bC0uMjMuMzMtLjA4LjQxLjA4LjQxLjIzLjM0LjMzLjIyLjQxLjA5LjQxLS4wOS4zMy0uMjIuMjMtLjM0LjA4LS40MS0uMDgtLjQxLS4yMy0uMzMtLjMzLS4yMi0uNDEtLjA5LS40MS4wOXptMTMuMDkgMy45NWwuMjguMDYuMzIuMTIuMzUuMTguMzYuMjcuMzYuMzUuMzUuNDcuMzIuNTkuMjguNzMuMjEuODguMTQgMS4wNC4wNSAxLjIzLS4wNiAxLjIzLS4xNiAxLjA0LS4yNC44Ni0uMzIuNzEtLjM2LjU3LS40LjQ1LS40Mi4zMy0uNDIuMjQtLjQuMTYtLjM2LjA5LS4zMi4wNS0uMjQuMDItLjE2LS4wMWgtOC4yMnYuODJoNS44NGwuMDEgMi43Ni4wMi4zNi0uMDUuMzQtLjExLjMxLS4xNy4yOS0uMjUuMjUtLjMxLjI0LS4zOC4yLS40NC4xNy0uNTEuMTUtLjU4LjEzLS42NC4wOS0uNzEuMDctLjc3LjA0LS44NC4wMS0xLjI3LS4wNC0xLjA3LS4xNC0uOS0uMi0uNzMtLjI1LS41OS0uMy0uNDUtLjMzLS4zNC0uMzQtLjI1LS4zNC0uMTYtLjMzLS4xLS4zLS4wNC0uMjUtLjAyLS4yLjAxLS4xM3YtNS4zNGwuMDUtLjY0LjEzLS41NC4yMS0uNDYuMjYtLjM4LjMtLjMyLjMzLS4yNC4zNS0uMi4zNS0uMTQuMzMtLjEuMy0uMDYuMjYtLjA0LjIxLS4wMi4xMy0uMDFoNS44NGwuNjktLjA1LjU5LS4xNC41LS4yMS40MS0uMjguMzMtLjMyLjI3LS4zNS4yLS4zNi4xNS0uMzYuMS0uMzUuMDctLjMyLjA0LS4yOC4wMi0uMjFWNi4wN2gyLjA5bC4xNC4wMXptLTYuNDcgMTQuMjVsLS4yMy4zMy0uMDguNDEuMDguNDEuMjMuMzMuMzMuMjMuNDEuMDguNDEtLjA4LjMzLS4yMy4yMy0uMzMuMDgtLjQxLS4wOC0uNDEtLjIzLS4zMy0uMzMtLjIzLS40MS0uMDgtLjQxLjA4eiIvPjwvc3ZnPgo=" x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet"/><rect width="16" height="16" rx="4" class="brand-mark-frame"/></g><text x="52" y="292.85" class="t-primary" font-size="8.5" font-weight="500">Manifest reader</text><text x="52" y="302.85" class="t-muted" font-size="7.5">parses the manifests</text>
+    <path d="M50.8 313h186.4c3.84 0 4.8 0.96 4.8 4.8v18.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-18.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-backend s-backend" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><text x="52" y="325.35" class="t-primary" font-size="8.5" font-weight="500">Trim keeper</text><text x="52" y="335.35" class="t-muted" font-size="7.5">keeps the hull level</text>
+  </g>
+  <g id="node-ledger" class="type-database" data-node-id="ledger" data-node-label="Port ledger" data-node-kind="database" data-node-frames="" aria-label="Port ledger · the record of every berth" tabindex="0">
+    <path d="M 357.6 24 L 554.4 24 C 562.08 24 564 25.92 564 33.6 L 564 134.4 C 564 142.08 562.08 144 554.4 144 L 357.6 144 C 349.92 144 348 142.08 348 134.4 L 348 33.6 C 348 25.92 349.92 24 357.6 24 Z" class="c-mask"/>
+    <path d="M 357.6 24 L 554.4 24 C 562.08 24 564 25.92 564 33.6 L 564 134.4 C 564 142.08 562.08 144 554.4 144 L 357.6 144 C 349.92 144 348 142.08 348 134.4 L 348 33.6 C 348 25.92 349.92 24 357.6 24 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(354 30) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <g aria-hidden="true" data-brand-mark="postgresql" class="brand-mark" transform="translate(542 30)"><rect width="16" height="16" rx="4" class="brand-mark-badge"/><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHRpdGxlPlBvc3RncmVTUUw8L3RpdGxlPjxwYXRoIGZpbGw9IiM0MTY5RTEiIGQ9Ik0yMy41NTk0IDE0LjcyMjhhLjUyNjkuNTI2OSAwIDAgMC0uMDU2My0uMTE5MWMtLjEzOS0uMjYzMi0uNDc2OC0uMzQxOC0xLjAwNzQtLjIzMjEtMS42NTMzLjM0MTEtMi4yOTM1LjEzMTItMi41MjU2LS4wMTkxIDEuMzQyLTIuMDQ4MiAyLjQ0NS00LjUyMiAzLjA0MTEtNi44Mjk3LjI3MTQtMS4wNTA3Ljc5ODItMy41MjM3LjEyMjItNC43MzE2YTEuNTY0MSAxLjU2NDEgMCAwIDAtLjE1MDktLjIzNUMyMS42OTMxLjkwODYgMTkuODAwNy4wMjQ4IDE3LjUwOTkuMDAwNWMtMS40OTQ3LS4wMTU4LTIuNzcwNS4zNDYxLTMuMTE2MS40Nzk0YTkuNDQ5IDkuNDQ5IDAgMCAwLS41MTU5LS4wODE2IDguMDQ0IDguMDQ0IDAgMCAwLTEuMzExNC0uMTI3OGMtMS4xODIyLS4wMTg0LTIuMjAzOC4yNjQyLTMuMDQ5OC44NDA2LS44NTczLS4zMjExLTQuNzg4OC0xLjY0NS03LjIyMTkuMDc4OEMuOTM1OSAyLjE1MjYuMzA4NiAzLjg3MzMuNDMwMiA2LjMwNDNjLjA0MDkuODE4LjUwNjkgMy4zMzQgMS4yNDIzIDUuNzQzNi40NTk4IDEuNTA2NS45Mzg3IDIuNzAxOSAxLjQzMzQgMy41ODIuNTUzLjk5NDIgMS4xMjU5IDEuNTkzMyAxLjcxNDMgMS43ODk1LjQ0NzQuMTQ5MSAxLjEzMjcuMTQ0MSAxLjg1ODEtLjcyNzkuODAxMi0uOTYzNSAxLjU5MDMtMS44MjU4IDEuOTQ0Ni0yLjIwNjkuNDM1MS4yMzU1LjkwNjQuMzYyNSAxLjM5LjM3NzJhLjA1NjkuMDU2OSAwIDAgMCAuMDAwNC4wMDQxIDExLjAzMTIgMTEuMDMxMiAwIDAgMC0uMjQ3Mi4zMDU0Yy0uMzM4OS40MzAyLS40MDk0LjUxOTctMS41MDAyLjc0NDMtLjMxMDIuMDY0LTEuMTM0NC4yMzM5LTEuMTQ2NC44MTE1LS4wMDI1LjEyMjQuMDMyOS4yMzA5LjA5MTkuMzI2OC4yMjY5LjQyMzEuOTIxNi42MDk3IDEuMDE1LjYzMzEgMS4zMzQ1LjMzMzUgMi41MDQ0LjA5MiAzLjM3MTQtLjY3ODctLjAxNyAyLjIzMS4wNzc1IDQuNDE3NC4zNDU0IDUuMDg3NC4yMjEyLjU1MjkuNzYxOCAxLjkwNDUgMi40NjkyIDEuOTA0My4yNTA1IDAgLjUyNjMtLjAyOTEuODI5Ni0uMDk0MSAxLjc4MTktLjM4MjEgMi41NTU3LTEuMTY5NiAyLjg1NS0yLjkwNTkuMTUwMy0uODcwNy40MDE2LTIuODc1My41Mzg4LTQuMTAxMi4wMTY5LS4wNzAzLjAzNTctLjEyMDcuMDU3LS4xMzYyLjAwMDctLjAwMDUuMDY5Ny0uMDQ3MS40MjcyLjAzMDdhLjM2NzMuMzY3MyAwIDAgMCAuMDQ0My4wMDY4bC4yNTM5LjAyMjMuMDE0OS4wMDFjLjg0NjguMDM4NCAxLjkxMTQtLjE0MjYgMi41MzEyLS40MzA4LjY0MzgtLjI5ODggMS44MDU3LTEuMDMyMyAxLjU5NTEtMS42Njk4ek0yLjM3MSAxMS44NzY1Yy0uNzQzNS0yLjQzNTgtMS4xNzc5LTQuODg1MS0xLjIxMjMtNS41NzE5LS4xMDg2LTIuMTcxNC40MTcxLTMuNjgyOSAxLjU2MjMtNC40OTI3IDEuODM2Ny0xLjI5ODYgNC44Mzk4LS41NDA4IDYuMTA4LS4xMy0uMDAzMi4wMDMyLS4wMDY2LjAwNjEtLjAwOTguMDA5NC0yLjAyMzggMi4wNDQtMS45NzU4IDUuNTM2LTEuOTcwOCA1Ljc0OTUtLjAwMDIuMDgyMy4wMDY2LjE5ODkuMDE2Mi4zNTkzLjAzNDguNTg3My4wOTk2IDEuNjgwNC0uMDczNSAyLjkxODQtLjE2MDkgMS4xNTA0LjE5MzcgMi4yNzY0Ljk3MjggMy4wODkyLjA4MDYuMDg0MS4xNjQ4LjE2MzEuMjUxOC4yMzc0LS4zNDY4LjM3MTQtMS4xMDA0IDEuMTkyNi0xLjkwMjUgMi4xNTc2LS41Njc3LjY4MjUtLjk1OTcuNTUxNy0xLjA4ODYuNTA4Ny0uMzkxOS0uMTMwNy0uODEzLS41ODcxLTEuMjM4MS0xLjMyMjMtLjQ3OTYtLjgzOS0uOTYzNS0yLjAzMTctMS40MTU1LTMuNTEyNnptNi4wMDcyIDUuMDg3MWMtLjE3MTEtLjA0MjgtLjMyNzEtLjExMzItLjQzMjItLjE3NzIuMDg4OS0uMDM5NC4yMzc0LS4wOTAyLjQ4MzMtLjE0MDkgMS4yODMzLS4yNjQxIDEuNDgxNS0uNDUwNiAxLjkxNDMtMS4wMDAyLjA5OTItLjEyNi4yMTE2LS4yNjg3LjM2NzMtLjQ0MjZhLjM1NDkuMzU0OSAwIDAgMCAuMDczNy0uMTI5OGMuMTcwOC0uMTUxMy4yNzI0LS4xMDk5LjQzNjktLjA0MTcuMTU2LjA2NDYuMzA3OC4yNi4zNjk1LjQ3NTIuMDI5MS4xMDE2LjA2MTkuMjk0NS0uMDQ1Mi40NDQ0LS45MDQzIDEuMjY1OC0yLjIyMTYgMS4yNDk0LTMuMTY3NiAxLjAxMjh6bTIuMDk0LTMuOTg4LS4wNTI1LjE0MWMtLjEzMy4zNTY2LS4yNTY3LjY4ODEtLjMzMzQgMS4wMDMtLjY2NzQtLjAwMjEtMS4zMTY4LS4yODcyLTEuODEwNS0uODAyNC0uNjI3OS0uNjU1MS0uOTEzMS0xLjU2NjQtLjc4MjUtMi41MDA0LjE4MjgtMS4zMDc5LjExNTMtMi40NDY4LjA3OS0zLjA1ODYtLjAwNS0uMDg1Ny0uMDA5NS0uMTYwNy0uMDEyMi0uMjE5OS4yOTU3LS4yNjIxIDEuNjY1OS0uOTk2MiAyLjY0MjktLjc3MjQuNDQ1OS4xMDIyLjcxNzYuNDA1Ny44MzA1LjkyOC41ODQ2IDIuNzAzOC4wNzc0IDMuODMwNy0uMzMwMiA0LjczNjMtLjA4NC4xODY2LS4xNjMzLjM2MjktLjIzMTEuNTQ1NHptNy4zNjM3IDQuNTcyNWMtLjAxNjkuMTc2OC0uMDM1OC4zNzYtLjA2MTguNTk1OWwtLjE0Ni40MzgzYS4zNTQ3LjM1NDcgMCAwIDAtLjAxODIuMTA3N2MtLjAwNTkuNDc0Ny0uMDU0LjY0ODktLjExNS44NjkzLS4wNjM0LjIyOTItLjEzNTMuNDg5MS0uMTc5NCAxLjA1NzUtLjExIDEuNDE0My0uODc4MiAyLjIyNjctMi40MTcyIDIuNTU2NS0xLjUxNTUuMzI1MS0xLjc4NDMtLjQ5NjgtMi4wMjEyLTEuMjIxN2E2LjU4MjQgNi41ODI0IDAgMCAwLS4wNzY5LS4yMjY2Yy0uMjE1NC0uNTg1OC0uMTkxMS0xLjQxMTktLjE1NzQtMi41NTUxLjAxNjUtLjU2MTItLjAyNDktMS45MDEzLS4zMzAyLTIuNjQ2Mi4wMDQ0LS4yOTMyLjAxMDYtLjU5MDkuMDE5LS44OTE4YS4zNTI5LjM1MjkgMCAwIDAtLjAxNTMtLjExMjYgMS40OTI3IDEuNDkyNyAwIDAgMC0uMDQzOS0uMjA4Yy0uMTIyNi0uNDI4My0uNDIxMy0uNzg2Ni0uNzc5Ny0uOTM1MS0uMTQyNC0uMDU5LS40MDM4LS4xNjcyLS43MTc4LS4wODY5LjA2Ny0uMjc2LjE4MzEtLjU4NzUuMzA5LS45MjQ5bC4wNTI5LS4xNDJjLjA1OTUtLjE2LjEzNC0uMzI1Ny4yMTMtLjUwMTIuNDI2NS0uOTQ3NiAxLjAxMDYtMi4yNDUzLjM3NjYtNS4xNzcyLS4yMzc0LTEuMDk4MS0xLjAzMDQtMS42MzQzLTIuMjMyNC0xLjUwOTgtLjcyMDcuMDc0Ni0xLjM3OTkuMzY1NC0xLjcwODguNTMyMWE1LjY3MTYgNS42NzE2IDAgMCAwLS4xOTU4LjEwNDFjLjA5MTgtMS4xMDY0LjQzODYtMy4xNzQxIDEuNzM1Ny00LjQ4MjNhNC4wMzA2IDQuMDMwNiAwIDAgMSAuMzAzMy0uMjc2LjM1MzIuMzUzMiAwIDAgMCAuMTQ0Ny0uMDY0NGMuNzUyNC0uNTcwNiAxLjY5NDUtLjg1MDYgMi44MDItLjgzMjUuNDA5MS4wMDY3LjgwMTcuMDMzOSAxLjE3NDIuMDgxIDEuOTM5LjM1NDQgMy4yNDM5IDEuNDQ2OCA0LjAzNTkgMi4zODI3LjgxNDMuOTYyMyAxLjI1NTIgMS45MzE1IDEuNDMxMiAyLjQ1NDMtMS4zMjMyLS4xMzQ2LTIuMjIzNC4xMjY4LTIuNjc5Ny43NzktLjk5MjYgMS40MTg5LjU0MyA0LjE3MjkgMS4yODExIDUuNDk2NC4xMzUzLjI0MjYuMjUyMi40NTIyLjI4ODkuNTQxMy4yNDAzLjU4MjUuNTUxNS45NzEzLjc3ODcgMS4yNTUyLjA2OTYuMDg3LjEzNzIuMTcxNC4xODg1LjI0NS0uNDAwOC4xMTU1LTEuMTIwOC4zODI1LTEuMDU1MiAxLjcxNy0uMDEyMy4xNTYzLS4wNDIzLjQ0NjktLjA4MzQuODE0OC0uMDQ2MS4yMDc3LS4wNzAyLjQ2MDMtLjA5OTQuNzY2MnptLjg5MDUtMS42MjExYy0uMDQwNS0uODMxNi4yNjkxLS45MTg1LjU5NjctMS4wMTA1YTIuODU2NiAyLjg1NjYgMCAwIDAgLjEzNS0uMDQwNiAxLjIwMiAxLjIwMiAwIDAgMCAuMTM0Mi4xMDNjLjU3MDMuMzc2NSAxLjU4MjMuNDIxMyAzLjAwNjguMTM0NC0uMjAxNi4xNzY5LS41MTg5LjM5OTQtLjk1MzMuNjAxMS0uNDA5OC4xOTAzLTEuMDk1Ny4zMzMtMS43NDczLjM2MzYtLjcxOTcuMDMzNi0xLjA4NTktLjA4MDctMS4xNzIxLS4xNTF6bS41Njk1LTkuMjcxMmMtLjAwNTkuMzUwOC0uMDU0Mi42NjkyLS4xMDU0IDEuMDAxNy0uMDU1LjM1NzYtLjExMi43Mjc0LS4xMjY0IDEuMTc2Mi0uMDE0Mi40MzY4LjA0MDQuODkwOS4wOTMyIDEuMzMwMS4xMDY2Ljg4Ny4yMTYgMS44MDAzLS4yMDc1IDIuNzAxNGEzLjUyNzIgMy41MjcyIDAgMCAxLS4xODc2LS4zODU2Yy0uMDUyNy0uMTI3Ni0uMTY2OS0uMzMyNi0uMzI1MS0uNjE2Mi0uNjE1Ni0xLjEwNDEtMi4wNTc0LTMuNjg5Ni0xLjMxOTMtNC43NDQ2LjM3OTUtLjU0MjcgMS4zNDA4LS41NjYxIDIuMTc4MS0uNDYzem0uMjI4NCA3LjAxMzdhMTIuMzc2MiAxMi4zNzYyIDAgMCAwLS4wODUzLS4xMDc0bC0uMDM1NS0uMDQ0NGMuNzI2Mi0xLjE5OTUuNTg0Mi0yLjM4NjIuNDU3OC0zLjQzODUtLjA1MTktLjQzMTgtLjEwMDktLjgzOTYtLjA4ODUtMS4yMjI2LjAxMjktLjQwNjEuMDY2Ni0uNzU0My4xMTg1LTEuMDkxMS4wNjM5LS40MTUuMTI4OC0uODQ0My4xMTA5LTEuMzUwNS4wMTM0LS4wNTMxLjAxODgtLjExNTguMDExOC0uMTkwMi0uMDQ1Ny0uNDg1NS0uNTk5OS0xLjkzOC0xLjcyOTQtMy4yNTMtLjYwNzYtLjcwNzMtMS40ODk2LTEuNDk3Mi0yLjY4ODktMi4wMzk1LjUyNTEtLjEwNjYgMS4yMzI4LS4yMDM1IDIuMDI0NC0uMTg1OSAyLjA1MTUuMDQ1NiAzLjY3NDYuODEzNSA0LjgyNDIgMi4yODI0YS45MDguOTA4IDAgMCAxIC4wNjY3LjEwMDJjLjcyMzEgMS4zNTU2LS4yNzYyIDYuMjc1MS0yLjk4NjcgMTAuNTQwNXptLTguODE2Ni02LjExNjJjLS4wMjUuMTc5NC0uMzA4OS40MjI1LS42MjExLjQyMjVhLjU4MjEuNTgyMSAwIDAgMS0uMDgwOS0uMDA1NmMtLjE4NzMtLjAyNi0uMzc2NS0uMTQ0LS41MDU5LS4zMTU2LS4wNDU4LS4wNjA1LS4xMjAzLS4xNzgtLjEwNTUtLjI4NDQuMDA1NS0uMDQwMS4wMjYxLS4wOTg1LjA5MjUtLjE0ODguMTE4Mi0uMDg5NC4zNTE4LS4xMjI2LjYwOTYtLjA4NjcuMzE2My4wNDQxLjY0MjYuMTkzOC42MTEzLjQxODZ6bTcuOTMwNS0uNDExNGMuMDExMS4wNzkyLS4wNDkuMjAxLS4xNTMxLjMxMDItLjA2ODMuMDcxNy0uMjEyLjE5NjEtLjQwNzkuMjIzMmEuNTQ1Ni41NDU2IDAgMCAxLS4wNzUuMDA1MmMtLjI5MzUgMC0uNTQxNC0uMjM0NC0uNTYwNy0uMzcxNy0uMDI0LS4xNzY1LjI2NDEtLjMxMDYuNTYxMS0uMzUyLjI5Ny0uMDQxNC42MTExLjAwODguNjM1Ni4xODUxeiIvPjwvc3ZnPgo=" x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet"/><rect width="16" height="16" rx="4" class="brand-mark-frame"/></g>
+    <text x="456" y="39.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Port ledger</text>
+    <text x="456" y="54" class="t-muted" font-size="9" text-anchor="middle">the record of every berth</text>
+    <path d="M362.8 68h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-database s-database" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><text x="364" y="80.35" class="t-primary" font-size="8.5" font-weight="500">Berths</text>
+    <path d="M362.8 90.5h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-database s-database" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><text x="364" y="102.85" class="t-primary" font-size="8.5" font-weight="500">Ships</text>
+    <a href="https://example.com/diagrams/bookings" target="_top" class="diagram-link"><path d="M362.8 113h186.4c3.84 0 4.8 0.96 4.8 4.8v8.9c0 3.84-0.96 4.8-4.8 4.8h-186.4c-3.84 0-4.8-0.96-4.8-4.8v-8.9c0-3.84 0.96-4.8 4.8-4.8z" class="ch-none-database s-database" stroke="currentcolor" stroke-width="1" stroke-opacity="0.6"/><path d="M 553.75 124.5 L 553.75 126.7 C 553.75 130.34 552.84 131.25 549.2 131.25 L 547 131.25 Z" class="t-database"/><path d="M 554 124.5 L 547 131.5" class="node-corner s-database" stroke-width="1"/><text x="364" y="125.35" class="t-primary" font-size="8.5" font-weight="500">Bookings</text></a>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g data-edge-from="berths" data-edge-to="cargo" data-edge-id="r0" data-edge-label="hands over the ship"><rect x="38.3" y="167" width="101.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="88.9" y="177" class="t-muted" font-size="8" text-anchor="middle">hands over the ship</text></g>
+  <g data-edge-from="berths" data-edge-to="ledger" data-edge-id="r1" data-edge-label="books the berth"><rect x="273.4" y="55.5" width="53.2" height="24" rx="3" fill="none" pointer-events="all"/><text x="300" y="65.5" class="t-muted" font-size="8" text-anchor="middle">books</text><text x="300" y="75.5" class="t-muted" font-size="8" text-anchor="middle">the berth</text></g>
+  <g data-edge-from="cargo" data-edge-to="ledger" data-edge-id="r2" data-edge-label="files the manifests"><rect x="261.4" y="247.5" width="53.2" height="24" rx="3" fill="none" pointer-events="all"/><text x="288" y="257.5" class="t-muted" font-size="8" text-anchor="middle">files the</text><text x="288" y="267.5" class="t-muted" font-size="8" text-anchor="middle">manifests</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  
+  </g>
+  <g data-legend="">
+    <text x="24" y="388" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-backend" data-legend-semantic-kind="backend"><rect x="24" y="399" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="48" y="408" class="t-muted" font-size="10" font-weight="600">Service</text></g>
+    <g class="type-api" data-legend-semantic-kind="api"><rect x="108" y="399" width="16" height="10" rx="2.5" class="c-api" stroke-width="1"/><text x="132" y="408" class="t-muted" font-size="10" font-weight="600">API</text></g>
+    <g class="type-database" data-legend-semantic-kind="database"><rect x="167" y="399" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="191" y="408" class="t-muted" font-size="10" font-weight="600">Storage</text></g>
+    <g class="type-security" data-legend-semantic-kind="security"><rect x="251" y="399" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/><text x="275" y="408" class="t-muted" font-size="10" font-weight="600">Security</text></g>
+    <g class="type-messagebus" data-legend-semantic-kind="messagebus"><rect x="341" y="399" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/><text x="365" y="408" class="t-muted" font-size="10" font-weight="600">Topic</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M463.79 399.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 473.19 408)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "nodes": [
+    { "id": "berths", "name": "Berth control", "description": "gives every ship a berth", "type": "backend", "children": [{ "name": "Slot API", "type": "api" }, { "name": "Pilot licence check", "type": "security" }, { "name": "Docking queue", "type": "messagebus" }] },
+    { "id": "cargo", "name": "Cargo handling", "description": "unloads the docked ships", "type": "backend", "children": [{ "name": "Crane scheduler", "description": "plans lifts by mass", "brand": "Go" }, { "name": "Manifest reader", "description": "parses the manifests", "brand": "Python" }, { "name": "Trim keeper", "description": "keeps the hull level" }] },
+    { "id": "ledger", "name": "Port ledger", "description": "the record of every berth", "type": "database", "brand": "PostgreSQL", "children": [{ "name": "Berths" }, { "name": "Ships" }, { "name": "Bookings", "href": "https://example.com/diagrams/bookings", "corner": "auto" }] }
+  ],
+  "relations": [
+    { "from": "berths", "to": "cargo", "label": "hands over the ship" },
+    { "from": "berths", "to": "ledger", "label": "books the berth" },
+    { "from": "cargo", "to": "ledger", "label": "files the manifests" }
+  ]
+}
+]]></metadata>
+  <metadata id="genetic-layout"><![CDATA[{"format_version":1,"engine_version":"0.1.0","spec_hash":"6d884c910ec8","structure_hash":"54b7429cb19b","random_seed":1,"score":{"total":186.64,"parts":{"length":45.0,"bends":20.0,"direction":15.0,"bundleSigns":2.0,"labels":12.6,"stickOut":40.0,"area":7.04,"rows":45.0}},"stats":{"evaluations":1802,"generations":20,"milliseconds":279,"cpu_milliseconds":688,"threads":4,"stopped_because":"every lineage unchanged for 15 generations"},"genes":{"row":[0,2,0],"column":[0,0,1],"extra_column_rails":[],"extra_row_rails":[],"routing_order":"primary-first","routing_seed":1,"avoided_sides":{},"split_fans":[]},"ids":{"nodes":["berths","cargo","ledger"],"edges":["berths>cargo#1","berths>ledger#1","cargo>ledger#1"]}}]]></metadata>
+</svg>

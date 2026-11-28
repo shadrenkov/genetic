@@ -1,0 +1,592 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 708" width="960" height="708" role="img" aria-label="28-data-model" data-spec-hash="a2e0af0bcb58" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--er-1-01-fill:rgba(167,139,250,0.09);--er-1-01-stroke:#9f8be8;--er-1-01-line:var(--arrow);--er-1-0n-fill:rgba(167,139,250,0.09);--er-1-0n-stroke:#9f8be8;--er-1-0n-line:var(--arrow);--export-fill:rgba(52,211,153,0.18);--export-stroke:#059669;--export-line:var(--arrow);--file-fill:rgba(250,250,249,0.9);--file-stroke:#8a8a85;--table-fill:rgba(167,139,250,0.09);--table-stroke:#9f8be8;}svg[data-theme="dark"]{--er-1-01-fill:rgba(76,29,149,0.2);--er-1-01-stroke:#b4a5ee;--er-1-01-line:var(--arrow);--er-1-0n-fill:rgba(76,29,149,0.2);--er-1-0n-stroke:#b4a5ee;--er-1-0n-line:var(--arrow);--export-fill:rgba(6,78,59,0.4);--export-stroke:#34d399;--export-line:var(--arrow);--file-fill:rgba(64,64,64,0.35);--file-stroke:#b8b8b3;--table-fill:rgba(76,29,149,0.2);--table-stroke:#b4a5ee;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--er-1-01-fill:rgba(76,29,149,0.2);--er-1-01-stroke:#b4a5ee;--er-1-01-line:var(--arrow);--er-1-0n-fill:rgba(76,29,149,0.2);--er-1-0n-stroke:#b4a5ee;--er-1-0n-line:var(--arrow);--export-fill:rgba(6,78,59,0.4);--export-stroke:#34d399;--export-line:var(--arrow);--file-fill:rgba(64,64,64,0.35);--file-stroke:#b8b8b3;--table-fill:rgba(76,29,149,0.2);--table-stroke:#b4a5ee;}}.c-er-1-01{fill:rgba(167,139,250,0.09);fill:var(--er-1-01-fill);stroke:#9f8be8;stroke:var(--er-1-01-stroke);}.t-er-1-01{fill:#9f8be8;fill:var(--er-1-01-stroke);}svg .s-er-1-01{color:#9f8be8;color:var(--er-1-01-stroke);}.c-er-1-0n{fill:rgba(167,139,250,0.09);fill:var(--er-1-0n-fill);stroke:#9f8be8;stroke:var(--er-1-0n-stroke);}.t-er-1-0n{fill:#9f8be8;fill:var(--er-1-0n-stroke);}svg .s-er-1-0n{color:#9f8be8;color:var(--er-1-0n-stroke);}.c-export{fill:rgba(52,211,153,0.18);fill:var(--export-fill);stroke:#059669;stroke:var(--export-stroke);}.t-export{fill:#059669;fill:var(--export-stroke);}svg .s-export{color:#059669;color:var(--export-stroke);}.c-file{fill:rgba(250,250,249,0.9);fill:var(--file-fill);stroke:#8a8a85;stroke:var(--file-stroke);}.t-file{fill:#8a8a85;fill:var(--file-stroke);}svg .s-file{color:#8a8a85;color:var(--file-stroke);}.c-table{fill:rgba(167,139,250,0.09);fill:var(--table-fill);stroke:#9f8be8;stroke:var(--table-stroke);}.t-table{fill:#9f8be8;fill:var(--table-stroke);}svg .s-table{color:#9f8be8;color:var(--table-stroke);}.l-er-1-01{stroke:#94a3b8;stroke:var(--er-1-01-line);fill:none;}.hf-er-1-01{fill:#94a3b8;fill:var(--er-1-01-line);stroke:none;}.hs-er-1-01{fill:none;stroke:#94a3b8;stroke:var(--er-1-01-line);}.l-er-1-0n{stroke:#94a3b8;stroke:var(--er-1-0n-line);fill:none;}.hf-er-1-0n{fill:#94a3b8;fill:var(--er-1-0n-line);stroke:none;}.hs-er-1-0n{fill:none;stroke:#94a3b8;stroke:var(--er-1-0n-line);}.l-export{stroke:#94a3b8;stroke:var(--export-line);fill:none;}.hf-export{fill:#94a3b8;fill:var(--export-line);stroke:none;}.hs-export{fill:none;stroke:#94a3b8;stroke:var(--export-line);}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}.genetic-hint-underline{fill:none;stroke:#64748b;stroke:var(--text-muted);stroke-width:0.8;stroke-linecap:round;stroke-dasharray:0.01 1.8;pointer-events:none;}.genetic-hint-holder{overflow:visible;pointer-events:none;visibility:hidden;opacity:0;}.genetic-hint-holder[data-hint-open]{visibility:visible;opacity:1;transition:opacity 0.12s;}.genetic-hint{--hint-face:var(--genetic-hint-background,var(--mask));--hint-ink:var(--genetic-hint-color,var(--text));--hint-edge:var(--genetic-hint-border,1px solid var(--panel-border));--hint-shadow:var(--genetic-hint-shadow,0 3px 12px #0f172a2e);box-sizing:border-box;width:max-content;max-width:300px;max-width:var(--genetic-hint-max-width,300px);margin:12px;padding:6px 9px;padding:var(--genetic-hint-padding,6px 9px);border-radius:6px;border-radius:var(--genetic-hint-radius,6px);background:var(--hint-face);color:var(--hint-ink);border:var(--hint-edge);box-shadow:var(--hint-shadow);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:11px;font-size:var(--genetic-hint-font-size,11px);font-weight:400;line-height:1.4;text-align:left;overflow-wrap:break-word;}.genetic-hint{--hint-muted:var(--genetic-hint-muted,var(--text-muted));--hint-rule:var(--genetic-hint-rule,var(--panel-border));--hint-tint:var(--genetic-hint-tint,color-mix(in srgb,var(--hint-ink) 8%,transparent));}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin:0;}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details) + :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin-top:0.5em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6){font-size:1em;font-weight:650;line-height:1.3;}.genetic-hint h1{font-size:1.2em;}.genetic-hint h2{font-size:1.1em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6) + *{margin-top:0.2em;}.genetic-hint th{font-weight:650;}.genetic-hint :is(b,strong){font-weight:600;color:currentcolor;color:var(--genetic-hint-accent,var(--hint-accent,currentcolor));}.genetic-hint ul{padding-left:1.3em;}.genetic-hint ol{padding-left:2.2em;}.genetic-hint dl{display:grid;grid-template-columns:max-content auto;gap:0.15em 0.75em;}.genetic-hint dt{grid-column:1;color:var(--hint-muted);}.genetic-hint dd{grid-column:2;margin:0;}.genetic-hint table{border-collapse:collapse;font-size:inherit;}.genetic-hint :is(th,td){padding:1px 0.6em 1px 0;border-bottom:1px solid var(--hint-rule);text-align:left;vertical-align:top;}.genetic-hint :is(th,td):last-child{padding-right:0;}.genetic-hint hr{border:0;border-top:1px solid var(--hint-rule);}.genetic-hint blockquote{padding-left:0.6em;border-left:2px solid var(--hint-rule);color:var(--hint-muted);}.genetic-hint :is(code,pre){font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-code-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:0.92em;}.genetic-hint code{padding:0 0.25em;border-radius:3px;background:var(--hint-tint);}.genetic-hint pre{padding:0.3em 0.5em;border-radius:4px;background:var(--hint-tint);white-space:pre-wrap;}.genetic-hint pre code{padding:0;background:none;}.genetic-hint small{font-size:0.85em;color:var(--hint-muted);}.genetic-hint mark{color:inherit;background:#facc1559;background:var(--genetic-hint-mark,#facc1559);}.genetic-hint :is(sub,sup){line-height:0;}.genetic-hint img{max-width:100%;height:auto;vertical-align:middle;}@media (prefers-reduced-motion:reduce){.genetic-hint-holder[data-hint-open]{transition:none;}}@media print{.genetic-hint-holder,.genetic-hint-underline{display:none;}}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <marker id="head-er-mandatory-one-er-1-0n" markerWidth="4.9" markerHeight="5" refX="4.9" refY="2.5" orient="auto-start-reverse" overflow="visible"><path d="M1.1 0 V5 M3.5 0 V5" class="hs-er-1-0n" stroke-width="1" stroke-linejoin="round"/></marker>
+    <marker id="head-er-zero-many-er-1-0n" markerWidth="8.2" markerHeight="5" refX="0" refY="2.5" orient="auto-start-reverse" overflow="visible"><path d="M0 2.5 A1.9 1.9 0 1 0 3.8 2.5 A1.9 1.9 0 1 0 0 2.5 Z M3.8 2.5 H8.2 M3.8 2.5 L8.2 0 M3.8 2.5 L8.2 5" class="hs-er-1-0n" stroke-width="1" stroke-linejoin="round"/></marker>
+    <marker id="head-er-mandatory-one-er-1-01" markerWidth="4.9" markerHeight="5" refX="4.9" refY="2.5" orient="auto-start-reverse" overflow="visible"><path d="M1.1 0 V5 M3.5 0 V5" class="hs-er-1-01" stroke-width="1" stroke-linejoin="round"/></marker>
+    <marker id="head-er-zero-one-er-1-01" markerWidth="6.9" markerHeight="5" refX="0" refY="2.5" orient="auto-start-reverse" overflow="visible"><path d="M0 2.5 A1.9 1.9 0 1 0 3.8 2.5 A1.9 1.9 0 1 0 0 2.5 Z M3.8 2.5 H6.9 M5.3 0 V5" class="hs-er-1-01" stroke-width="1" stroke-linejoin="round"/></marker>
+    <marker id="head-open-export" markerWidth="5" markerHeight="7" refX="4.5" refY="3.5" orient="auto-start-reverse" overflow="visible"><path d="M0 0 L5 3.5 L0 7" class="hs-export" stroke-width="1" stroke-linejoin="round"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  <path data-frame-id="harbour" d="M 55.2 36 L 280.8 36 C 296.16 36 300 39.84 300 55.2 L 300 252.8 C 300 268.16 296.16 272 280.8 272 L 55.2 272 C 39.84 272 36 268.16 36 252.8 L 36 55.2 C 36 39.84 39.84 36 55.2 36 Z" class="c-region line-dashed" stroke-width="1"/>
+  <path data-frame-id="fleet" d="M 379.2 36 L 916.8 36 C 932.16 36 936 39.84 936 55.2 L 936 252.8 C 936 268.16 932.16 272 916.8 272 L 379.2 272 C 363.84 272 360 268.16 360 252.8 L 360 55.2 C 360 39.84 363.84 36 379.2 36 Z" class="c-region line-dashed" stroke-width="1"/>
+  <path data-frame-id="freight" d="M 379.2 324 L 916.8 324 C 932.16 324 936 327.84 936 343.2 L 936 600.8 C 936 616.16 932.16 620 916.8 620 L 379.2 620 C 363.84 620 360 616.16 360 600.8 L 360 343.2 C 360 327.84 363.84 324 379.2 324 Z" class="c-region line-dashed" stroke-width="1"/>
+  </g>
+  <!-- Relations -->
+  <g>
+  <path data-edge-from="port" data-edge-to="dock" data-edge-id="r0" data-edge-kind="er-1-0n" data-edge-label="has" d="M 168 132.75 L 168 166.95" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/>
+  <path data-edge-from="port" data-edge-to="captain" data-edge-id="r1" data-edge-kind="er-1-0n" data-edge-label="is home of" d="M 276.75 96 L 370.95 96" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/>
+  <path data-edge-from="captain" data-edge-to="ship" data-edge-id="r2" data-edge-kind="er-1-0n" data-edge-label="commands" d="M 600.75 108 L 682.95 108" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/>
+  <path data-edge-from="captain" data-edge-to="booking" data-edge-id="r3" data-edge-kind="er-1-0n" data-edge-label="places" d="M 492 180.75 L 492 334.95" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/>
+  <path data-edge-from="ship" data-edge-to="booking" data-edge-id="r4" data-edge-kind="er-1-0n" data-edge-label="carries" data-flow-d="M 804 156 L 804 287.2 C 804 297.44 801.44 300 791.2 300 L 504.8 300 C 494.56 300 492 302.56 492 312.8 L 492 348" d="M 804 156.75 L 804 287.2 C 804 297.44 801.44 300 791.2 300 L 504.8 300 C 494.56 300 492 302.56 492 312.8" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)"/>
+  <path data-edge-from="dock" data-edge-to="booking" data-edge-id="r5" data-edge-kind="er-1-0n" data-edge-label="launches" data-flow-d="M 168 252 L 168 287.2 C 168 297.44 170.56 300 180.8 300 L 479.2 300 C 489.44 300 492 302.56 492 312.8 L 492 348" d="M 168 252.75 L 168 287.2 C 168 297.44 170.56 300 180.8 300 L 479.2 300 C 489.44 300 492 302.56 492 312.8" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)"/>
+  <path data-edge-from="booking" data-edge-to="cargo" data-edge-id="r6" data-edge-kind="er-1-0n" data-edge-label="holds" d="M 600.75 504 L 682.95 504" class="l-er-1-0n type-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/>
+  <path data-edge-from="booking" data-edge-to="payment" data-edge-id="r7" data-edge-kind="er-1-01" data-edge-label="is paid by" d="M 600.75 384 L 684.9 384" class="l-er-1-01 type-er-1-01" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-01)" marker-end="url(#head-er-zero-one-er-1-01)"/>
+  <path data-edge-from="booking" data-edge-to="manifest" data-edge-id="r8" data-edge-kind="export" data-edge-label="is exported to" d="M 384 516 L 277.5 516" class="l-export line-dashed type-export" stroke-width="1.5" marker-end="url(#head-open-export)"/>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 168 132 L 168 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 276 96 L 384 96"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 600 108 L 696 108"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 492 180 L 492 348"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 804 156 L 804 287.2 C 804 297.44 801.44 300 791.2 300 L 504.8 300 C 494.56 300 492 302.56 492 312.8 L 492 348"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 168 252 L 168 287.2 C 168 297.44 170.56 300 180.8 300 L 479.2 300 C 489.44 300 492 302.56 492 312.8 L 492 348"/>
+  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 600 504 L 696 504"/>
+  <path class="relationship-hit-rail" data-hit-edge="r7" data-hint="&lt;p&gt;A booking is paid &lt;b&gt;once&lt;/b&gt;: the payment takes the id of its booking as its own key.&lt;/p&gt;&lt;p&gt;A booking without a payment is still &lt;b&gt;on hold&lt;/b&gt;; the credits are charged when the freight launches.&lt;/p&gt;" d="M 600 384 L 696 384"/>
+  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 384 516 L 276 516"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-port" class="type-table" data-node-id="port" data-node-label="Port" data-node-kind="table" data-node-frames="0" aria-label="Port" tabindex="0">
+    <path d="M 69.6 60 L 266.4 60 C 274.08 60 276 61.92 276 69.6 L 276 122.4 C 276 130.08 274.08 132 266.4 132 L 69.6 132 C 61.92 132 60 130.08 60 122.4 L 60 69.6 C 60 61.92 61.92 60 69.6 60 Z" class="c-mask"/>
+    <path d="M 69.6 60 L 266.4 60 C 274.08 60 276 61.92 276 69.6 L 276 122.4 C 276 130.08 274.08 132 266.4 132 L 69.6 132 C 61.92 132 60 130.08 60 122.4 L 60 69.6 C 60 61.92 61.92 60 69.6 60 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(66 66) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="168" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Port</text>
+    <g class="s-table" font-size="8"><path d="M60 88H276" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="70" y="100"><tspan font-weight="700">id</tspan></tspan><tspan x="70" y="112">name</tspan></text><text class="t-muted"><tspan x="160.8" y="100">uuid</tspan><tspan x="160.8" y="112">text</tspan></text><text class="t-muted"><tspan x="256.4" y="100">PK</tspan><tspan x="256.4" y="112">UQ</tspan></text></g>
+  </g>
+  <g id="node-dock" class="type-table" data-node-id="dock" data-node-label="Dock" data-node-kind="table" data-node-frames="0" aria-label="Dock" tabindex="0">
+    <path d="M 69.6 180 L 266.4 180 C 274.08 180 276 181.92 276 189.6 L 276 242.4 C 276 250.08 274.08 252 266.4 252 L 69.6 252 C 61.92 252 60 250.08 60 242.4 L 60 189.6 C 60 181.92 61.92 180 69.6 180 Z" class="c-mask"/>
+    <path d="M 69.6 180 L 266.4 180 C 274.08 180 276 181.92 276 189.6 L 276 242.4 C 276 250.08 274.08 252 266.4 252 L 69.6 252 C 61.92 252 60 250.08 60 242.4 L 60 189.6 C 60 181.92 61.92 180 69.6 180 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(66 186) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="168" y="198" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Dock</text>
+    <g class="s-table" font-size="8"><path d="M60 208H276" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="70" y="220"><tspan font-weight="700">id</tspan></tspan><tspan x="70" y="232">port_id</tspan></text><text class="t-muted"><tspan x="160.8" y="220">uuid</tspan><tspan x="160.8" y="232">uuid</tspan></text><text class="t-muted"><tspan x="256.4" y="220">PK</tspan><tspan x="256.4" y="232">FK</tspan></text></g>
+  </g>
+  <g id="node-captain" class="type-table" data-node-id="captain" data-node-label="Captain" data-node-kind="table" data-node-frames="1" aria-label="Captain · a pilot with a licence who books freight" tabindex="0">
+    <path d="M 393.6 60 L 590.4 60 C 598.08 60 600 61.92 600 69.6 L 600 170.4 C 600 178.08 598.08 180 590.4 180 L 393.6 180 C 385.92 180 384 178.08 384 170.4 L 384 69.6 C 384 61.92 385.92 60 393.6 60 Z" class="c-mask"/>
+    <path d="M 393.6 60 L 590.4 60 C 598.08 60 600 61.92 600 69.6 L 600 170.4 C 600 178.08 598.08 180 590.4 180 L 393.6 180 C 385.92 180 384 178.08 384 170.4 L 384 69.6 C 384 61.92 385.92 60 393.6 60 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(390 66) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="492" y="75.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Captain</text>
+    <text x="492" y="90" class="t-muted" font-size="9" text-anchor="middle">a pilot with a licence who books</text>
+    <text x="492" y="100" class="t-muted" font-size="9" text-anchor="middle">freight</text>
+    <g class="s-table" font-size="8"><path d="M384 109H600" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="394" y="121"><tspan font-weight="700">id</tspan></tspan><tspan x="394" y="133">name</tspan><tspan x="394" y="145">licence</tspan><tspan x="394" y="157">home_port_id</tspan><tspan x="394" y="169">joined_at</tspan></text><text class="t-muted"><tspan x="484.8" y="121">uuid</tspan><tspan x="484.8" y="133">text</tspan><tspan x="484.8" y="145">text</tspan><tspan x="484.8" y="157">uuid</tspan><tspan x="484.8" y="169">timestamp</tspan></text><text class="t-muted"><tspan x="580.4" y="121">PK</tspan><tspan x="580.4" y="145">UQ</tspan><tspan x="580.4" y="157">FK</tspan></text></g>
+  </g>
+  <g id="node-ship" class="type-table" data-node-id="ship" data-node-label="Ship" data-node-kind="table" data-node-frames="1" aria-label="Ship · a freighter and the room of its hold" tabindex="0">
+    <path d="M 705.6 60 L 902.4 60 C 910.08 60 912 61.92 912 69.6 L 912 146.4 C 912 154.08 910.08 156 902.4 156 L 705.6 156 C 697.92 156 696 154.08 696 146.4 L 696 69.6 C 696 61.92 697.92 60 705.6 60 Z" class="c-mask"/>
+    <path d="M 705.6 60 L 902.4 60 C 910.08 60 912 61.92 912 69.6 L 912 146.4 C 912 154.08 910.08 156 902.4 156 L 705.6 156 C 697.92 156 696 154.08 696 146.4 L 696 69.6 C 696 61.92 697.92 60 705.6 60 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(702 66) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="804" y="75.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ship</text>
+    <text x="804" y="90" class="t-muted" font-size="9" text-anchor="middle">a freighter and the room of its hold</text>
+    <g class="s-table" font-size="8"><path d="M696 99H912" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="706" y="111"><tspan font-weight="700">id</tspan></tspan><tspan x="706" y="123">captain_id</tspan><tspan x="706" y="135">call_sign</tspan><tspan x="706" y="147">hold_tonnes</tspan></text><text class="t-muted"><tspan x="796.8" y="111">uuid</tspan><tspan x="796.8" y="123">uuid</tspan><tspan x="796.8" y="135">text</tspan><tspan x="796.8" y="147">integer</tspan></text><text class="t-muted"><tspan x="892.4" y="111">PK</tspan><tspan x="892.4" y="123">FK</tspan><tspan x="892.4" y="135">UQ</tspan></text></g>
+  </g>
+  <g id="node-booking" class="type-table" data-node-id="booking" data-node-label="Booking" data-node-kind="table" data-node-frames="2" aria-label="Booking · one freight order from a dock to a port" tabindex="0">
+    <path d="M 393.6 348 L 590.4 348 C 598.08 348 600 349.92 600 357.6 L 600 566.4 C 600 574.08 598.08 576 590.4 576 L 393.6 576 C 385.92 576 384 574.08 384 566.4 L 384 357.6 C 384 349.92 385.92 348 393.6 348 Z" class="c-mask"/>
+    <path d="M 393.6 348 L 590.4 348 C 598.08 348 600 349.92 600 357.6 L 600 566.4 C 600 574.08 598.08 576 590.4 576 L 393.6 576 C 385.92 576 384 574.08 384 566.4 L 384 357.6 C 384 349.92 385.92 348 393.6 348 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(390 354) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="492" y="363.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Booking</text>
+    <text x="492" y="378" class="t-muted" font-size="9" text-anchor="middle">one freight order from a dock to a</text>
+    <text x="492" y="388" class="t-muted" font-size="9" text-anchor="middle">port</text>
+    <g class="s-table" font-size="8"><path d="M384 397H600" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="394" y="409"><tspan font-weight="700">id</tspan></tspan><tspan x="394" y="421">captain_id</tspan><tspan x="394" y="433">ship_id</tspan><tspan x="394" y="445">dock_id</tspan><tspan x="394" y="457">destination</tspan><tspan x="394" y="469">launch_window</tspan><tspan x="394" y="481">status</tspan><tspan x="394" y="493">priority</tspan><tspan x="394" y="505">insured</tspan><tspan x="394" y="517">total_tonnes</tspan><tspan x="394" y="529">total_credits</tspan><tspan x="394" y="541">created_at</tspan><tspan x="394" y="553">confirmed_at</tspan><tspan x="394" y="565">cancelled_at</tspan></text><text class="t-muted"><tspan x="484.8" y="409">uuid</tspan><tspan x="484.8" y="421">uuid</tspan><tspan x="484.8" y="433">uuid</tspan><tspan x="484.8" y="445">uuid</tspan><tspan x="484.8" y="457">text</tspan><tspan x="484.8" y="469">tstzrange</tspan><tspan x="484.8" y="481">booking_status</tspan><tspan x="484.8" y="493">smallint</tspan><tspan x="484.8" y="505">boolean</tspan><tspan x="484.8" y="517">integer</tspan><tspan x="484.8" y="529">numeric(12,2)</tspan><tspan x="484.8" y="541">timestamp</tspan><tspan x="484.8" y="553">timestamp</tspan><tspan x="484.8" y="565">timestamp</tspan></text><text class="t-muted"><tspan x="580.4" y="409">PK</tspan><tspan x="580.4" y="421">FK</tspan><tspan x="580.4" y="433">FK</tspan><tspan x="580.4" y="445">FK</tspan></text></g>
+  </g>
+  <g id="node-cargo" class="type-table" data-node-id="cargo" data-node-label="Cargo item" data-node-kind="table" data-node-frames="2" aria-label="Cargo item · a line of the manifest of a booking" tabindex="0">
+    <path d="M 705.6 468 L 902.4 468 C 910.08 468 912 469.92 912 477.6 L 912 578.4 C 912 586.08 910.08 588 902.4 588 L 705.6 588 C 697.92 588 696 586.08 696 578.4 L 696 477.6 C 696 469.92 697.92 468 705.6 468 Z" class="c-mask"/>
+    <path d="M 705.6 468 L 902.4 468 C 910.08 468 912 469.92 912 477.6 L 912 578.4 C 912 586.08 910.08 588 902.4 588 L 705.6 588 C 697.92 588 696 586.08 696 578.4 L 696 477.6 C 696 469.92 697.92 468 705.6 468 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(702 474) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="804" y="483.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo item</text>
+    <text x="804" y="498" class="t-muted" font-size="9" text-anchor="middle">a line of the manifest of a booking</text>
+    <g class="s-table" font-size="8"><path d="M696 507H912" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="706" y="519"><tspan font-weight="700">id</tspan></tspan><tspan x="706" y="531">booking_id</tspan><tspan x="706" y="543">goods</tspan><tspan x="706" y="555">tonnes</tspan><tspan x="706" y="567">hazard_class</tspan><tspan x="706" y="579">price_credits</tspan></text><text class="t-muted"><tspan x="796.8" y="519">uuid</tspan><tspan x="796.8" y="531">uuid</tspan><tspan x="796.8" y="543">text</tspan><tspan x="796.8" y="555">integer</tspan><tspan x="796.8" y="567">smallint</tspan><tspan x="796.8" y="579">numeric(12,2)</tspan></text><text class="t-muted"><tspan x="892.4" y="519">PK</tspan><tspan x="892.4" y="531">FK</tspan></text></g>
+  </g>
+  <g id="node-payment" class="type-table" data-node-id="payment" data-node-label="Payment" data-node-kind="table" data-node-frames="2" aria-label="Payment" tabindex="0">
+    <path d="M 705.6 348 L 902.4 348 C 910.08 348 912 349.92 912 357.6 L 912 410.4 C 912 418.08 910.08 420 902.4 420 L 705.6 420 C 697.92 420 696 418.08 696 410.4 L 696 357.6 C 696 349.92 697.92 348 705.6 348 Z" class="c-mask"/>
+    <path d="M 705.6 348 L 902.4 348 C 910.08 348 912 349.92 912 357.6 L 912 410.4 C 912 418.08 910.08 420 902.4 420 L 705.6 420 C 697.92 420 696 418.08 696 410.4 L 696 357.6 C 696 349.92 697.92 348 705.6 348 Z" class="c-table" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-table" transform="translate(702 354) scale(0.69)"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.6h11M6.6 6.6V13"/></g>
+    <text x="804" y="366" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Payment</text>
+    <g class="s-table" font-size="8"><path d="M696 376H912" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="706" y="388"><tspan font-weight="700">booking_id</tspan></tspan><tspan x="706" y="400">credits</tspan></text><text class="t-muted"><tspan x="796.8" y="388">uuid</tspan><tspan x="796.8" y="400">numeric(12,2)</tspan></text><text class="t-muted"><tspan x="892.4" y="388">PK</tspan></text></g>
+  </g>
+  <g id="node-manifest" class="type-file" data-node-id="manifest" data-node-label="Manifest" data-node-kind="file" data-node-frames="" aria-label="Manifest · the cargo of a booking, exported for the customs" tabindex="0">
+    <path d="M 69.6 468 L 266.4 468 C 274.08 468 276 469.92 276 477.6 L 276 554.4 C 276 562.08 274.08 564 266.4 564 L 69.6 564 C 61.92 564 60 562.08 60 554.4 L 60 477.6 C 60 469.92 61.92 468 69.6 468 Z" class="c-mask"/>
+    <path d="M 69.6 468 L 266.4 468 C 274.08 468 276 469.92 276 477.6 L 276 554.4 C 276 562.08 274.08 564 266.4 564 L 69.6 564 C 61.92 564 60 562.08 60 554.4 L 60 477.6 C 60 469.92 61.92 468 69.6 468 Z" class="c-file" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-file" transform="translate(66 474) scale(0.69)"><path d="M9.2 2H4.8a1.3 1.3 0 0 0-1.3 1.3v9.4A1.3 1.3 0 0 0 4.8 14h6.4a1.3 1.3 0 0 0 1.3-1.3V5.3Z"/><path d="M9.2 2v3.3h3.3"/></g>
+    <text x="168" y="483.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Manifest</text>
+    <text x="168" y="498" class="t-muted" font-size="9" text-anchor="middle">the cargo of a booking, exported for</text>
+    <text x="168" y="508" class="t-muted" font-size="9" text-anchor="middle">the customs</text>
+    <g class="s-file" font-size="8"><path d="M60 517H276" stroke="currentcolor" stroke-opacity="0.45" fill="none"/><text class="t-primary"><tspan x="70" y="529"><tspan font-weight="700">booking</tspan></tspan><tspan x="70" y="541">items</tspan><tspan x="70" y="553">signed_at</tspan></text><text class="t-muted"><tspan x="160.8" y="529">uuid</tspan><tspan x="160.8" y="541">list</tspan><tspan x="160.8" y="553">timestamp</tspan></text></g>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g class="type-er-1-0n" data-edge-from="port" data-edge-to="dock" data-edge-id="r0" data-edge-kind="er-1-0n" data-edge-label="has"><rect x="129" y="149" width="30" height="14" rx="3" fill="none" pointer-events="all"/><text x="144" y="159" class="t-muted" font-size="8" text-anchor="middle">has</text></g>
+  <g class="type-er-1-0n" data-edge-from="port" data-edge-to="captain" data-edge-id="r1" data-edge-kind="er-1-0n" data-edge-label="is home of"><rect x="308.2" y="66.75" width="43.6" height="24" rx="3" fill="none" pointer-events="all"/><text x="330" y="76.75" class="t-muted" font-size="8" text-anchor="middle">is</text><text x="330" y="86.75" class="t-muted" font-size="8" text-anchor="middle">home of</text></g>
+  <g class="type-er-1-0n" data-edge-from="captain" data-edge-to="ship" data-edge-id="r2" data-edge-kind="er-1-0n" data-edge-label="commands"><rect x="623.8" y="89.5" width="48.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="648" y="99.5" class="t-muted" font-size="8" text-anchor="middle">commands</text></g>
+  <g class="type-er-1-0n" data-edge-from="captain" data-edge-to="booking" data-edge-id="r3" data-edge-kind="er-1-0n" data-edge-label="places"><rect x="448.7" y="219" width="38.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="468.1" y="229" class="t-muted" font-size="8" text-anchor="middle">places</text></g>
+  <g class="type-er-1-0n" data-edge-from="ship" data-edge-to="booking" data-edge-id="r4" data-edge-kind="er-1-0n" data-edge-label="carries"><rect x="626.35" y="281.5" width="43.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="648.15" y="291.5" class="t-muted" font-size="8" text-anchor="middle">carries</text></g>
+  <g class="type-er-1-0n" data-edge-from="dock" data-edge-to="booking" data-edge-id="r5" data-edge-kind="er-1-0n" data-edge-label="launches"><rect x="305.65" y="281.5" width="48.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="329.85" y="291.5" class="t-muted" font-size="8" text-anchor="middle">launches</text></g>
+  <g class="type-er-1-0n" data-edge-from="booking" data-edge-to="cargo" data-edge-id="r6" data-edge-kind="er-1-0n" data-edge-label="holds"><rect x="631" y="485.5" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="648" y="495.5" class="t-muted" font-size="8" text-anchor="middle">holds</text></g>
+  <g class="type-er-1-01" data-edge-from="booking" data-edge-to="payment" data-edge-id="r7" data-edge-kind="er-1-01" data-edge-label="is paid by"><rect x="619" y="365.5" width="58" height="14" rx="3" fill="none" pointer-events="all"/><text x="648" y="375.5" class="t-muted" font-size="8" text-anchor="middle">is paid by</text><path d="M 624 377.9 h 48" class="genetic-hint-underline"/></g>
+  <g class="type-export" data-edge-from="booking" data-edge-to="manifest" data-edge-id="r8" data-edge-kind="export" data-edge-label="is exported to"><rect x="279.4" y="520.5" width="77.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="318" y="530.5" class="t-muted" font-size="8" text-anchor="middle">is exported to</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  <g data-frame-title="harbour"><rect x="40" y="40" width="47.8" height="16" rx="3" fill="none" pointer-events="all"/><text x="44" y="53" class="t-frame" font-size="9" font-weight="600">Harbour</text></g>
+  <g data-frame-title="fleet"><rect x="364" y="40" width="37" height="16" rx="3" fill="none" pointer-events="all"/><text x="368" y="53" class="t-frame" font-size="9" font-weight="600">Fleet</text></g>
+  <g data-frame-title="freight"><rect x="364" y="328" width="47.8" height="16" rx="3" fill="none" pointer-events="all"/><text x="368" y="341" class="t-frame" font-size="9" font-weight="600">Freight</text></g>
+  </g>
+  <g data-legend="">
+    <text x="24" y="660" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-table" data-legend-semantic-kind="table"><rect x="24" y="671" width="16" height="10" rx="2.5" class="c-table" stroke-width="1"/><text x="48" y="680" class="t-muted" font-size="10" font-weight="600">Table</text></g>
+    <g class="type-file" data-legend-semantic-kind="file"><rect x="95" y="671" width="16" height="10" rx="2.5" class="c-file" stroke-width="1"/><text x="119" y="680" class="t-muted" font-size="10" font-weight="600">File</text></g>
+    <g class="type-er-1-01" data-legend-semantic-kind="er-1-01"><path d="M160 676 H177.65" class="l-er-1-01" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-01)" marker-end="url(#head-er-zero-one-er-1-01)"/><text x="196" y="680" class="t-muted" font-size="10" font-weight="600">One to zero or one</text></g>
+    <g class="type-er-1-0n" data-legend-semantic-kind="er-1-0n"><path d="M324 676 H339.7" class="l-er-1-0n" stroke-width="1.5" marker-start="url(#head-er-mandatory-one-er-1-0n)" marker-end="url(#head-er-zero-many-er-1-0n)"/><text x="360" y="680" class="t-muted" font-size="10" font-weight="600">One to many</text></g>
+    <g class="type-export" data-legend-semantic-kind="export"><path d="M445 676 H472.25" class="l-export line-dashed" stroke-width="1.5" marker-end="url(#head-open-export)"/><text x="481" y="680" class="t-muted" font-size="10" font-weight="600">Export</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M835.79 671.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 845.19 680)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <foreignObject class="genetic-hint-holder" width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="genetic-hint"></div></foreignObject>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+var holder = svg && svg.querySelector('.genetic-hint-holder');
+var block = holder && holder.firstElementChild;
+if (!block || !svg.getScreenCTM || !svg.createSVGPoint) return;
+var DELAY = 500;
+var AFTER = [12, 20];
+var BEFORE = [8, 8];
+var ROOM = 12;
+var MEASURE = 4096;
+var current = null, open = false, timer = 0, closed = -Infinity, pointer = [0, 0];
+function hinted(el) {
+var at = el && el.closest ? el.closest('[data-hint], g[data-edge-id], [data-frame-title]') : null;
+if (at && !at.hasAttribute('data-hint')) {
+var edge = at.getAttribute('data-edge-id');
+at = svg.querySelector(edge !== null ? '.relationship-hit-rail[data-hit-edge="' + CSS.escape(edge) + '"]' : '[data-hint][data-frame-id="' + CSS.escape(at.getAttribute('data-frame-title')) + '"], [data-frame-border="' + CSS.escape(at.getAttribute('data-frame-title')) + '"]');
+}
+return at && at.hasAttribute('data-hint') ? at : null;
+}
+function fill(text) {
+block.replaceChildren.apply(block, new DOMParser().parseFromString(text, 'text/html').body.childNodes);
+holder.setAttribute('width', MEASURE);
+holder.setAttribute('height', MEASURE);
+holder.setAttribute('width', block.offsetWidth + 2 * ROOM);
+holder.setAttribute('height', block.offsetHeight + 2 * ROOM);
+}
+function place() {
+var ctm = svg.getScreenCTM();
+if (!ctm) return;
+var box = svg.getBoundingClientRect();
+var low = [Math.max(box.left, 0), Math.max(box.top, 0)];
+var high = [Math.min(box.right, window.innerWidth), Math.min(box.bottom, window.innerHeight)];
+var w = block.offsetWidth, h = block.offsetHeight, x = pointer[0], y = pointer[1];
+var right = x + AFTER[0], left = x - BEFORE[0] - w, below = y + AFTER[1], above = y - BEFORE[1] - h;
+function fits(start, size, axis) { return start >= low[axis] && start + size <= high[axis]; }
+var top = fits(below, h, 1) ? below : fits(above, h, 1) ? above : null;
+var spot = top === null ? [high[0] - x > x - low[0] ? right : left, y - h / 2] : [fits(right, w, 0) ? right : left, top];
+var at = svg.createSVGPoint();
+at.x = Math.max(low[0], Math.min(spot[0], high[0] - w)) - ROOM;
+at.y = Math.max(low[1], Math.min(spot[1], high[1] - h)) - ROOM;
+at = at.matrixTransform(ctm.inverse());
+holder.setAttribute('transform', 'translate(' + at.x + ' ' + at.y + ') scale(' + 1 / Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) + ')');
+}
+function accent(at) {
+var edge = at.getAttribute('data-hit-edge');
+var line = edge !== null ? svg.querySelector('g[data-edge-id="' + CSS.escape(edge) + '"]') : null;
+var node = line ? svg.querySelector('[data-node-id="' + CSS.escape(line.getAttribute('data-edge-from') || '') + '"]') : at.closest('[data-node-kind]');
+var kind = node && node.getAttribute('data-node-kind');
+return kind ? 'var(--' + CSS.escape(kind) + '-stroke)' : '';
+}
+function show() {
+open = true;
+holder.parentNode.appendChild(holder);
+block.style.setProperty('--hint-accent', accent(current));
+fill(current.getAttribute('data-hint'));
+place();
+holder.setAttribute('data-hint-open', '');
+}
+function close() {
+clearTimeout(timer);
+if (!open) return;
+open = false;
+closed = Date.now();
+holder.removeAttribute('data-hint-open');
+}
+svg.addEventListener('pointerover', function (e) {
+pointer = [e.clientX, e.clientY];
+var at = hinted(e.target);
+if (at === current) return;
+var soon = open || Date.now() - closed < DELAY;
+close();
+current = at;
+if (at) {
+if (soon) show();
+else timer = setTimeout(show, DELAY);
+}
+});
+svg.addEventListener('pointermove', function (e) {
+pointer = [e.clientX, e.clientY];
+if (open) place();
+});
+svg.addEventListener('pointerleave', function () {
+close();
+current = null;
+});
+svg.addEventListener('pointerdown', function () {
+close();
+closed = -Infinity;
+});
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function light(e) {
+var item = e.target && e.target.closest && (e.target.closest('[data-legend-kinds]') || e.target.closest('[data-legend-semantic-kind]'));
+if (!item) return;
+var kinds = (item.getAttribute('data-legend-kinds') || item.getAttribute('data-legend-semantic-kind')).split(' ');
+svg.querySelectorAll('[data-edge-kind]').forEach(function (el) {
+if (kinds.some(function (kind) { return el.getAttribute('data-edge-kind') === kind; })) el.setAttribute('data-focus-match', '');
+});
+}
+svg.addEventListener('pointerover', light);
+svg.addEventListener('focusin', light);
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "types": {
+    "export": { "legend": "Export", "line": "dashed", "end": "open" }
+  },
+  "nodes": [
+    { "id": "port", "name": "Port", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text", "UQ"]] },
+    { "id": "dock", "name": "Dock", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["port_id", "uuid", "FK"]] },
+    { "id": "captain", "name": "Captain", "description": "a pilot with a licence who books freight", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text"], ["licence", "text", "UQ"], ["home_port_id", "uuid", "FK"], ["joined_at", "timestamp"]] },
+    { "id": "ship", "name": "Ship", "description": "a freighter and the room of its hold", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["captain_id", "uuid", "FK"], ["call_sign", "text", "UQ"], ["hold_tonnes", "integer"]] },
+    { "id": "booking", "name": "Booking", "description": "one freight order from a dock to a port", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["captain_id", "uuid", "FK"], ["ship_id", "uuid", "FK"], ["dock_id", "uuid", "FK"], ["destination", "text"], ["launch_window", "tstzrange"], ["status", "booking_status"], ["priority", "smallint"], ["insured", "boolean"], ["total_tonnes", "integer"], ["total_credits", "numeric(12,2)"], ["created_at", "timestamp"], ["confirmed_at", "timestamp"], ["cancelled_at", "timestamp"]] },
+    { "id": "cargo", "name": "Cargo item", "description": "a line of the manifest of a booking", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["booking_id", "uuid", "FK"], ["goods", "text"], ["tonnes", "integer"], ["hazard_class", "smallint"], ["price_credits", "numeric(12,2)"]] },
+    { "id": "payment", "name": "Payment", "type": "table", "table": [["<b>booking_id</b>", "uuid", "PK"], ["credits", "numeric(12,2)"]] },
+    { "id": "manifest", "name": "Manifest", "description": "the cargo of a booking, exported for the customs", "type": "file", "table": [["<b>booking</b>", "uuid"], ["items", "list"], ["signed_at", "timestamp"]] }
+  ],
+  "containers": [
+    { "id": "harbour", "label": "Harbour", "contains": ["port", "dock"] },
+    { "id": "fleet", "label": "Fleet", "contains": ["captain", "ship"] },
+    { "id": "freight", "label": "Freight", "contains": ["booking", "cargo", "payment"] }
+  ],
+  "relations": [
+    { "from": "port", "to": "dock", "label": "has", "type": "er-1-0n" },
+    { "from": "port", "to": "captain", "label": "is home of", "type": "er-1-0n" },
+    { "from": "captain", "to": "ship", "label": "commands", "type": "er-1-0n" },
+    { "from": "captain", "to": "booking", "label": "places", "type": "er-1-0n" },
+    { "from": "ship", "to": "booking", "label": "carries", "type": "er-1-0n" },
+    { "from": "dock", "to": "booking", "label": "launches", "type": "er-1-0n" },
+    { "from": "booking", "to": "cargo", "label": "holds", "type": "er-1-0n" },
+    { "from": "booking", "to": "payment", "label": "is paid by", "type": "er-1-01", "hint": "A booking is paid <b>once</b>: the payment takes the id of its booking as its own key.\n\nA booking without a payment is still <b>on hold</b>; the credits are charged when the freight launches." },
+    { "from": "booking", "to": "manifest", "label": "is exported to", "type": "export" }
+  ]
+}
+]]></metadata>
+  <metadata id="genetic-layout"><![CDATA[{"format_version":1,"engine_version":"0.1.0","spec_hash":"911b7c60f996","structure_hash":"fe264568e8ff","random_seed":1,"score":{"total":441.81333333333333,"parts":{"length":144.0,"bends":40.0,"direction":60.0,"extraPort":5.0,"bundleSigns":10.0,"labels":5.399999999999999,"frameAlign":80.0,"area":22.41333333333333,"rows":75.0}},"stats":{"evaluations":18974,"generations":36,"milliseconds":6077,"cpu_milliseconds":22338,"threads":4,"stopped_because":"every lineage unchanged for 15 generations"},"genes":{"row":[0,1,0,0,2,3,2,3],"column":[0,0,1,2,1,2,2,0],"extra_column_rails":[],"extra_row_rails":[],"routing_order":"primary-first","routing_seed":1,"avoided_sides":{},"split_fans":[]},"ids":{"nodes":["port","dock","captain","ship","booking","cargo","payment","manifest"],"edges":["port>dock#1","port>captain#1","captain>ship#1","captain>booking#1","ship>booking#1","dock>booking#1","booking>cargo#1","booking>payment#1","booking>manifest#1"]}}]]></metadata>
+</svg>

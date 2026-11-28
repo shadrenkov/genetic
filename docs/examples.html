@@ -41,211 +41,314 @@
   <button id="theme" type="button">Dark theme</button>
 </header>
 <main>
-<p>Every feature of Genetic, from the simplest diagram to a full system. Each example is a spec in <a href="examples/"><code>examples/</code></a> and the SVG the engine drew from it; the SVG carries the spec and the layout the search found — all but the <a href="#18-sequence">sequence</a> and the <a href="#19-gantt-chart">Gantt chart</a>, which have none. Rebuild any of them with:</p>
-<pre><code>genetic draw docs/examples/06-containers.json</code></pre>
-<p>The spec format, the commands and the advice on writing a spec are in <a href="reference.md"><code>reference.md</code></a>.</p>
-<p>The pictures on this page are images: where an example switches the signals on they drift along its relations, but nothing answers the pointer. For hover highlighting, hints and a theme toggle, open <a href="examples.html"><code>examples.html</code></a> from a copy of the repository in a browser and point at a node or a relation. The page shows the pictures of <a href="examples/"><code>examples/</code></a> from their files.</p>
-<h2 id="1-two-nodes-and-a-relation">1. Two nodes and a relation</h2>
+<p>Two kinds of examples. The <a href="#minimal-examples">minimal examples</a> introduce the features one at a time, each on a diagram of a few nodes that holds nothing of the sections after it. The <a href="#full-examples">full examples</a> put the features together: one for every kind of diagram, each telling one story. Every feature with its fields and its example is listed in <a href="features.md"><code>features.md</code></a>; the rules are in <a href="reference.md"><code>reference.md</code></a>.</p>
+<p>Each example is a spec in <a href="examples/"><code>examples/</code></a> and the SVG the engine drew from it; the SVG carries the spec and, for an architecture diagram, the layout the search found. Rebuild any of them with:</p>
+<pre><code>genetic draw docs/examples/07-containers.json</code></pre>
+<p>The pictures on this page are images: signals drift along the lines where an example switches them on, but nothing answers the pointer. For hover highlighting, hints, links and a theme toggle, open <a href="examples.html"><code>examples.html</code></a> from a copy of the repository in a browser and point at a node or a relation.</p>
+<h2 id="minimal-examples">Minimal examples</h2>
+<h3 id="1-two-nodes-and-a-relation">1. Two nodes and a relation</h3>
 <p>The smallest diagram. You name the nodes and the relations — Genetic finds where to put them and how to route the lines.</p>
 <pre><code>{
-  &quot;title&quot;: &quot;Hello, Genetic&quot;,
   &quot;nodes&quot;: [
-    { &quot;id&quot;: &quot;web&quot;, &quot;name&quot;: &quot;Captain&#39;s console&quot;, &quot;type&quot;: &quot;frontend&quot; },
-    { &quot;id&quot;: &quot;api&quot;, &quot;name&quot;: &quot;Dock control&quot;, &quot;type&quot;: &quot;backend&quot; }
+    { &quot;id&quot;: &quot;web&quot;, &quot;name&quot;: &quot;Captain&#39;s console&quot; },
+    { &quot;id&quot;: &quot;api&quot;, &quot;name&quot;: &quot;Dock control&quot; }
   ],
   &quot;relations&quot;: [{ &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;api&quot;, &quot;label&quot;: &quot;requests a berth&quot; }]
 }</code></pre>
 <div class="diagram"><object type="image/svg+xml" data="examples/01-hello.svg" width="576" height="184" style="aspect-ratio: 576 / 184; --w: 576; --h: 184" aria-label="Two nodes and a relation"><img src="examples/01-hello.svg" alt="Two nodes and a relation"></object></div>
-<h2 id="2-node-types-and-brand-icons">2. Node types and brand icons</h2>
-<p><code>type</code> picks the colour and the small icon in the top-left corner. The types and what each is for are listed in <a href="../node.types.toml"><code>node.types.toml</code></a>; here are the types of an architecture diagram. <code>icon</code> adds a product logo in the top-right corner from <a href="../assets/brands/"><code>assets/brands/</code></a>. The legend lists the types in use.</p>
-<pre><code>{ &quot;id&quot;: &quot;db&quot;, &quot;name&quot;: &quot;Freight ledger&quot;, &quot;type&quot;: &quot;database&quot;, &quot;icon&quot;: &quot;postgresql&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/02-node-types.svg" width="1176" height="424" style="aspect-ratio: 1176 / 424; --w: 1176; --h: 424" aria-label="Node types and brand icons"><img src="examples/02-node-types.svg" alt="Node types and brand icons"></object></div>
+<h3 id="2-node-types">2. Node types</h3>
+<p><code>type</code> gives a node its role: the colour, the small icon in the top-left corner and an item of the legend. Here every node is named as its type reads in the legend. The types and what each is for are listed in <a href="../node.types.toml"><code>node.types.toml</code></a>.</p>
+<pre><code>{ &quot;id&quot;: &quot;database&quot;, &quot;name&quot;: &quot;Storage&quot;, &quot;type&quot;: &quot;database&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/02-node-types.svg" width="1368" height="424" style="aspect-ratio: 1368 / 424; --w: 1368; --h: 424" aria-label="Node types"><img src="examples/02-node-types.svg" alt="Node types"></object></div>
 <p>Spec: <a href="examples/02-node-types.json"><code>02-node-types.json</code></a>.</p>
-<p>Four more types are for scenario diagrams — a process drawn step by step: <code>step</code>, <code>subscenario</code> and <code>condition</code> are dark slate, <code>exception</code> is red. Here the steps stand in a flow, the condition branches, and the failure path ends in an exception. Scenario types mix freely with the regular ones.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/03-scenario.svg" width="1092" height="424" style="aspect-ratio: 1092 / 424; --w: 1092; --h: 424" aria-label="Scenario"><img src="examples/03-scenario.svg" alt="Scenario"></object></div>
-<p>Spec: <a href="examples/03-scenario.json"><code>03-scenario.json</code></a>.</p>
-<h2 id="3-descriptions-labels-and-technologies">3. Descriptions, labels and technologies</h2>
-<p>A node shows its <code>name</code>, a <code>description</code> and a <code>technology</code> in brackets. A long description wraps by words onto up to three lines; a long relation label wraps onto two or three lines. A relation <code>technology</code> goes under its label.</p>
-<pre><code>{ &quot;from&quot;: &quot;editor&quot;, &quot;to&quot;: &quot;catalog&quot;,
-  &quot;label&quot;: &quot;saves a chart draft with beacons and hazards&quot;, &quot;technology&quot;: &quot;REST&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/04-text.svg" width="936" height="196" style="aspect-ratio: 936 / 196; --w: 936; --h: 196" aria-label="Descriptions, labels and technologies"><img src="examples/04-text.svg" alt="Descriptions, labels and technologies"></object></div>
-<p>Spec: <a href="examples/04-text.json"><code>04-text.json</code></a>.</p>
-<h2 id="4-main-relations-set-the-reading-direction">4. Main relations set the reading direction</h2>
-<p><code>&quot;role&quot;: &quot;main&quot;</code> marks the relations of the main story. The search lays them out left to right; the other relations fit around them. A label that starts with a step number — <code>&quot;1. books a berth&quot;</code> — gets the number on a small plate, so the story is read by its numbers.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/05-main-flow.svg" width="1176" height="304" style="aspect-ratio: 1176 / 304; --w: 1176; --h: 304" aria-label="Main relations"><img src="examples/05-main-flow.svg" alt="Main relations"></object></div>
-<p>Spec: <a href="examples/05-main-flow.json"><code>05-main-flow.json</code></a>.</p>
-<h2 id="5-signals">5. Signals</h2>
-<p>A picture holds still unless its spec asks for motion. <code>animation</code> in the <code>style</code> block switches the signals on: dots drift along every relation from its source to its target, in the colour of the source, so the direction of a line is seen without looking for its arrowhead.</p>
-<pre><code>&quot;style&quot;: { &quot;animation&quot;: &quot;on&quot; }</code></pre>
-<p>A relation may say what its dots carry. <code>signal</code> is the word that travels with the dots, from the source to the target. <code>reply</code> adds dots that drift back, in the colour of the target, with the word of the answer. The three relations of the example show the three cases: the relay is only told, so its line has plain dots; the ledger receives a booking; the console sends a request and gets a berth back.</p>
-<pre><code>{ &quot;from&quot;: &quot;api&quot;, &quot;to&quot;: &quot;relay&quot;, &quot;label&quot;: &quot;announces the landing&quot; },
-{ &quot;from&quot;: &quot;api&quot;, &quot;to&quot;: &quot;db&quot;, &quot;label&quot;: &quot;2. stores the booking&quot;, &quot;signal&quot;: &quot;booking&quot; },
-{ &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;api&quot;, &quot;label&quot;: &quot;1. asks for a berth&quot;, &quot;signal&quot;: &quot;request&quot;, &quot;reply&quot;: &quot;berth&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/20-signals.svg" width="876" height="304" style="aspect-ratio: 876 / 304; --w: 876; --h: 304" aria-label="Signals"><img src="examples/20-signals.svg" alt="Signals"></object></div>
-<p>Spec: <a href="examples/20-signals.json"><code>20-signals.json</code></a>.</p>
-<p>A list of words — <code>&quot;signal&quot;: </code><a href="#20-everything-together">&quot;charge&quot;, &quot;refund&quot;, &quot;hold&quot;]<code> — gives variants: the node sends now one thing, now another; [the last example</code></a> has two such relations. The signals need no script: they move in <code>&lt;img&gt;</code> too. Without the <code>style</code> line the picture holds still and the words are not shown.</p>
-<p>The examples below are drawn with the signals on, except the ones about structure — containers, flows, a data model — the one about hints and the ones about the look of a node, its corner and its volume: there nothing should draw the eye from the frames, the order of the blocks, the marks of the hints and the boxes.</p>
-<h2 id="6-containers">6. Containers</h2>
-<p>A container draws a frame around the nodes in <code>contains</code>. Its label sits in the top-left corner.</p>
+<h4 id="types-as-a-library">Types as a library</h4>
+<p>A type is a set of values any element may name, like a class of CSS: here <code>postgres</code> is made of <code>database</code> and adds a brand and a technology, and the mixin <code>proposed</code> adds a dashed line to <code>backend</code>. A node&#39;s own values win: <code>Legacy ledger</code> drops the logo with <code>&quot;unset&quot;</code> and takes its own fill and legend label. A project keeps such types in its <code>genetic.toml</code>; the rules — <a href="reference.md#25-types"><code>reference.md</code></a>.</p>
+<pre><code>&quot;types&quot;: {
+  &quot;postgres&quot;: { &quot;type&quot;: &quot;database&quot;, &quot;brand&quot;: &quot;PostgreSQL 16&quot;, &quot;technology&quot;: &quot;PostgreSQL&quot; },
+  &quot;proposed&quot;: { &quot;line&quot;: &quot;dashed&quot; }
+},
+&quot;nodes&quot;: [
+  { &quot;id&quot;: &quot;planner&quot;, &quot;name&quot;: &quot;Berth planner&quot;, &quot;type&quot;: [&quot;backend&quot;, &quot;proposed&quot;] },
+  { &quot;id&quot;: &quot;ledger&quot;, &quot;name&quot;: &quot;Freight ledger&quot;, &quot;type&quot;: &quot;postgres&quot; },
+  { &quot;id&quot;: &quot;old&quot;, &quot;name&quot;: &quot;Legacy ledger&quot;, &quot;type&quot;: &quot;postgres&quot;, &quot;brand&quot;: &quot;unset&quot;, &quot;light&quot;: { &quot;fill&quot;: &quot;#fef3c7&quot; }, &quot;legend&quot;: &quot;Legacy storage&quot; }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/33-types.svg" width="1116" height="184" style="aspect-ratio: 1116 / 184; --w: 1116; --h: 184" aria-label="Types as a library"><img src="examples/33-types.svg" alt="Types as a library"></object></div>
+<p>Spec: <a href="examples/33-types.json"><code>33-types.json</code></a>.</p>
+<p>Four more types draw a scenario — a process step by step: <code>step</code>, <code>subscenario</code> and <code>condition</code> are dark slate, <code>exception</code> is red. They mix freely with the types above.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/03-scenario-types.svg" width="816" height="424" style="aspect-ratio: 816 / 424; --w: 816; --h: 424" aria-label="Scenario types"><img src="examples/03-scenario-types.svg" alt="Scenario types"></object></div>
+<p>Spec: <a href="examples/03-scenario-types.json"><code>03-scenario-types.json</code></a>.</p>
+<h3 id="3-texts-and-brand-icons">3. Texts and brand icons</h3>
+<p>A node shows its <code>name</code>, a <code>description</code> under it and a <code>technology</code> in brackets; <code>brand</code> adds a product logo in the top-right corner from <a href="../assets/brands/"><code>assets/brands/</code></a>. A relation shows its <code>label</code> and its <code>technology</code> under it. Long texts wrap by words.</p>
+<pre><code>{ &quot;id&quot;: &quot;catalog&quot;, &quot;name&quot;: &quot;Chart service&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;brand&quot;: &quot;Python&quot;, &quot;technology&quot;: &quot;Python&quot;,
+  &quot;description&quot;: &quot;stores chart versions and broadcasts a snapshot to every ship each night&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/04-texts.svg" width="936" height="196" style="aspect-ratio: 936 / 196; --w: 936; --h: 196" aria-label="Texts and brand icons"><img src="examples/04-texts.svg" alt="Texts and brand icons"></object></div>
+<p>Spec: <a href="examples/04-texts.json"><code>04-texts.json</code></a>.</p>
+<h3 id="4-the-main-story">4. The main story</h3>
+<p><code>&quot;role&quot;: &quot;main&quot;</code> marks the relations of the main story: the search lays them out left to right, and the other relations fit around them. A label that starts with a number — <code>&quot;1. requests landing&quot;</code> — gets the number on a small plate, so the story is read by its numbers.</p>
+<pre><code>{ &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;api&quot;, &quot;label&quot;: &quot;2. books a berth&quot;, &quot;role&quot;: &quot;main&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/05-main-story.svg" width="1164" height="304" style="aspect-ratio: 1164 / 304; --w: 1164; --h: 304" aria-label="The main story"><img src="examples/05-main-story.svg" alt="The main story"></object></div>
+<p>Spec: <a href="examples/05-main-story.json"><code>05-main-story.json</code></a>.</p>
+<h3 id="5-signals">5. Signals</h3>
+<p>A picture holds still unless its spec asks for motion. <code>&quot;style&quot;: { &quot;animation&quot;: &quot;on&quot; }</code> switches the signals on: dots drift along every relation in the colour of its source. <code>signal</code> is the word the dots carry; <code>reply</code> adds dots that drift back with the word of the answer.</p>
+<pre><code>&quot;style&quot;: { &quot;animation&quot;: &quot;on&quot; },
+&quot;relations&quot;: [
+  { &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;api&quot;, &quot;label&quot;: &quot;1. asks for a berth&quot;, &quot;signal&quot;: &quot;request&quot;, &quot;reply&quot;: &quot;berth&quot;, &quot;role&quot;: &quot;main&quot; },
+  { &quot;from&quot;: &quot;api&quot;, &quot;to&quot;: &quot;db&quot;, &quot;label&quot;: &quot;2. stores the booking&quot;, &quot;signal&quot;: &quot;booking&quot;, &quot;role&quot;: &quot;main&quot; },
+  { &quot;from&quot;: &quot;api&quot;, &quot;to&quot;: &quot;relay&quot;, &quot;label&quot;: &quot;announces the landing&quot; }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/06-signals.svg" width="876" height="304" style="aspect-ratio: 876 / 304; --w: 876; --h: 304" aria-label="Signals"><img src="examples/06-signals.svg" alt="Signals"></object></div>
+<p>Spec: <a href="examples/06-signals.json"><code>06-signals.json</code></a>.</p>
+<p>The signals need no script: they move in <code>&lt;img&gt;</code> too. A list of words — <code>&quot;signal&quot;: [&quot;charge&quot;, &quot;refund&quot;]</code> — sends now one thing, now another. The other minimal examples hold still; the full examples switch the signals on.</p>
+<h3 id="6-containers">6. Containers</h3>
+<p>A container draws a frame around the nodes of its <code>contains</code>, with its <code>label</code> in the top-left corner.</p>
 <pre><code>&quot;containers&quot;: [
   { &quot;id&quot;: &quot;app&quot;, &quot;label&quot;: &quot;Starport&quot;, &quot;contains&quot;: [&quot;api&quot;, &quot;worker&quot;] },
   { &quot;id&quot;: &quot;data&quot;, &quot;label&quot;: &quot;Archives&quot;, &quot;contains&quot;: [&quot;db&quot;, &quot;cache&quot;] }
 ]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/06-containers.svg" width="924" height="396" style="aspect-ratio: 924 / 396; --w: 924; --h: 396" aria-label="Containers"><img src="examples/06-containers.svg" alt="Containers"></object></div>
-<p>Spec: <a href="examples/06-containers.json"><code>06-containers.json</code></a>.</p>
-<h2 id="7-nested-containers">7. Nested containers</h2>
-<p>A container may contain other containers: list their ids in <code>contains</code>. Nesting goes as deep as you need; nested frames never share a border.</p>
-<pre><code>{ &quot;id&quot;: &quot;cloud&quot;, &quot;label&quot;: &quot;Orbital ring&quot;, &quot;contains&quot;: [&quot;cluster&quot;, &quot;vm&quot;] },
-{ &quot;id&quot;: &quot;cluster&quot;, &quot;label&quot;: &quot;Hangar deck&quot;, &quot;contains&quot;: [&quot;pod&quot;] },
-{ &quot;id&quot;: &quot;pod&quot;, &quot;label&quot;: &quot;Control pod&quot;, &quot;contains&quot;: [&quot;api&quot;, &quot;sidecar&quot;] }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/07-nested.svg" width="996" height="544" style="aspect-ratio: 996 / 544; --w: 996; --h: 544" aria-label="Nested containers"><img src="examples/07-nested.svg" alt="Nested containers"></object></div>
-<p>Spec: <a href="examples/07-nested.json"><code>07-nested.json</code></a>.</p>
-<h2 id="8-typed-containers">8. Typed containers</h2>
-<p><code>type</code> on a container names a node type: the frame and its title take the type&#39;s colour, the title starts with the type&#39;s icon, and the frame is filled with a pale tint of it. A container that stands for a service looks like a service.</p>
-<pre><code>{ &quot;id&quot;: &quot;svc&quot;, &quot;label&quot;: &quot;Dock services&quot;, &quot;type&quot;: &quot;backend&quot;,
-  &quot;contains&quot;: [&quot;dock&quot;, &quot;droids&quot;, &quot;data&quot;] },
-{ &quot;id&quot;: &quot;data&quot;, &quot;label&quot;: &quot;Archives&quot;, &quot;type&quot;: &quot;database&quot;, &quot;contains&quot;: [&quot;ledger&quot;, &quot;cache&quot;] }</code></pre>
-<p>&quot;Dock services&quot; is a frame of the type <code>backend</code> and holds &quot;Archives&quot;, a frame of the type <code>database</code>: the tints add up, so the inner frame stands out from the outer one. The nodes keep their own colours inside any frame. The title of &quot;Dock services&quot; is also a link — see <a href="#links">Links</a>.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/08-typed-containers.svg" width="984" height="396" style="aspect-ratio: 984 / 396; --w: 984; --h: 396" aria-label="Typed containers"><img src="examples/08-typed-containers.svg" alt="Typed containers"></object></div>
-<p>Spec: <a href="examples/08-typed-containers.json"><code>08-typed-containers.json</code></a>.</p>
-<h2 id="9-line-styles">9. Line styles</h2>
-<p><code>line</code> sets the border of a node or a frame and the line of a relation: <code>solid</code>, <code>dashed</code> or <code>dotted</code>. Frames are dashed by default, nodes and relations are solid. Use it for planned, legacy or optional parts — the meaning is yours.</p>
-<pre><code>{ &quot;from&quot;: &quot;api&quot;, &quot;to&quot;: &quot;new&quot;, &quot;label&quot;: &quot;dashed&quot;, &quot;line&quot;: &quot;dashed&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/09-lines.svg" width="900" height="340" style="aspect-ratio: 900 / 340; --w: 900; --h: 340" aria-label="Line styles"><img src="examples/09-lines.svg" alt="Line styles"></object></div>
+<div class="diagram"><object type="image/svg+xml" data="examples/07-containers.svg" width="924" height="396" style="aspect-ratio: 924 / 396; --w: 924; --h: 396" aria-label="Containers"><img src="examples/07-containers.svg" alt="Containers"></object></div>
+<p>Spec: <a href="examples/07-containers.json"><code>07-containers.json</code></a>.</p>
+<h3 id="7-nested-and-typed-containers">7. Nested and typed containers</h3>
+<p>A container may hold containers, as deep as you need; nested frames never share a border. <code>type</code> on a container names a node type: the frame takes its colour, its icon and a pale tint, and the tints of nested frames add up.</p>
+<pre><code>{ &quot;id&quot;: &quot;plain&quot;, &quot;label&quot;: &quot;Plain frame&quot;, &quot;contains&quot;: [&quot;gate&quot;, &quot;backend&quot;] },
+{ &quot;id&quot;: &quot;backend&quot;, &quot;label&quot;: &quot;Backend frame&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;contains&quot;: [&quot;dock&quot;, &quot;droids&quot;, &quot;database&quot;] },
+{ &quot;id&quot;: &quot;database&quot;, &quot;label&quot;: &quot;Database frame&quot;, &quot;type&quot;: &quot;database&quot;, &quot;contains&quot;: [&quot;ledger&quot;, &quot;cache&quot;] }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/08-nested-containers.svg" width="1296" height="432" style="aspect-ratio: 1296 / 432; --w: 1296; --h: 432" aria-label="Nested and typed containers"><img src="examples/08-nested-containers.svg" alt="Nested and typed containers"></object></div>
+<p>Spec: <a href="examples/08-nested-containers.json"><code>08-nested-containers.json</code></a>.</p>
+<h3 id="8-style">8. Style</h3>
+<p>How the nodes and the lines look. None of it moves a node but a band, which needs room between the nodes: after a new band <code>genetic draw</code> searches; any other change here is drawn at once.</p>
+<h4 id="lines">Lines</h4>
+<p><code>line</code> sets the border of a node or a frame and the line of a relation: <code>solid</code>, <code>dashed</code> or <code>dotted</code>. Frames are dashed by default — solid in a sequence —, nodes and relations solid. The meaning is yours: planned, legacy, optional.</p>
+<pre><code>{ &quot;id&quot;: &quot;dotted&quot;, &quot;name&quot;: &quot;Dotted&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;line&quot;: &quot;dotted&quot; },
+{ &quot;from&quot;: &quot;solid&quot;, &quot;to&quot;: &quot;dashed&quot;, &quot;label&quot;: &quot;dashed&quot;, &quot;line&quot;: &quot;dashed&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/09-lines.svg" width="900" height="360" style="aspect-ratio: 900 / 360; --w: 900; --h: 360" aria-label="Line styles"><img src="examples/09-lines.svg" alt="Line styles"></object></div>
 <p>Spec: <a href="examples/09-lines.json"><code>09-lines.json</code></a>.</p>
-<h2 id="10-fans">10. Fans</h2>
-<p>Relations with a shared end and the same <code>fan</code> are drawn as one trunk that branches to every target. The fan&#39;s own <code>label</code> is written once, on the trunk.</p>
+<h4 id="kinds-of-relations">Kinds of relations</h4>
+<p>The section <code>types</code> of a spec gives a kind of relation a look of its own — a colour, a width, a line, a head at each end from the catalogue — and an item of the legend with a sample of its line. A relation names its kind in <code>type</code>; one without a type takes the look of its source&#39;s type: here every line out of a storage.</p>
+<pre><code>&quot;types&quot;: {
+  &quot;call&quot;:     { &quot;legend&quot;: &quot;Call&quot;, &quot;color&quot;: &quot;#2563eb&quot; },
+  &quot;reply&quot;:    { &quot;legend&quot;: &quot;Reply&quot;, &quot;color&quot;: &quot;#16a34a&quot;, &quot;line&quot;: &quot;dashed&quot;, &quot;end&quot;: &quot;open&quot; },
+  &quot;holds&quot;:    { &quot;legend&quot;: &quot;Holds&quot;, &quot;start&quot;: &quot;er-one&quot;, &quot;end&quot;: &quot;er-zero-many&quot; },
+  &quot;database&quot;: { &quot;color&quot;: &quot;#b45309&quot;, &quot;end&quot;: &quot;diamond-empty&quot; }
+},
+&quot;relations&quot;: [{ &quot;from&quot;: &quot;orders&quot;, &quot;to&quot;: &quot;web&quot;, &quot;type&quot;: &quot;reply&quot;, &quot;label&quot;: &quot;booking number&quot; }]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/10-relation-types.svg" width="1464" height="196" style="aspect-ratio: 1464 / 196; --w: 1464; --h: 196" aria-label="Kinds of relations"><img src="examples/10-relation-types.svg" alt="Kinds of relations"></object></div>
+<p>Spec: <a href="examples/10-relation-types.json"><code>10-relation-types.json</code></a>. The heads and the rules — <a href="reference.md#25-types"><code>reference.md</code></a>.</p>
+<h4 id="legend-groups">Legend groups</h4>
+<p>Marks of one caption make one item of the legend, whatever they mark: they stand side by side and the caption follows once. Here a kiosk and a tracker of two node types read as one sort, <code>Self-service</code>, and a solid and a dashed <code>Call</code> as two kinds of one thing — a call that waits for its answer and one that does not.</p>
+<pre><code>&quot;types&quot;: {
+  &quot;self-service&quot;: { &quot;legend&quot;: &quot;Self-service&quot; },
+  &quot;call&quot;:         { &quot;legend&quot;: &quot;Call&quot;, &quot;color&quot;: &quot;#2563eb&quot;, &quot;color_dark&quot;: &quot;#60a5fa&quot; },
+  &quot;async&quot;:        { &quot;type&quot;: &quot;call&quot;, &quot;line&quot;: &quot;dashed&quot; }
+},
+&quot;nodes&quot;: [
+  { &quot;id&quot;: &quot;kiosk&quot;, &quot;name&quot;: &quot;Berth kiosk&quot;, &quot;type&quot;: [&quot;frontend&quot;, &quot;self-service&quot;] },
+  { &quot;id&quot;: &quot;tracker&quot;, &quot;name&quot;: &quot;Crate tracker&quot;, &quot;type&quot;: [&quot;backend&quot;, &quot;self-service&quot;] }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/37-legend-groups.svg" width="852" height="304" style="aspect-ratio: 852 / 304; --w: 852; --h: 304" aria-label="Legend groups"><img src="examples/37-legend-groups.svg" alt="Legend groups"></object></div>
+<p>Spec: <a href="examples/37-legend-groups.json"><code>37-legend-groups.json</code></a>. The rules of the legend — <a href="reference.md#252-legend"><code>reference.md</code></a>.</p>
+<h4 id="corners-and-links">Corners and links</h4>
+<p><code>corner</code> cuts the lower right corner of a node or a child: <code>auto</code> fills it with the colour of the border, <code>empty</code> with the colour of the canvas, <code>#rgb</code> or <code>#rrggbb</code> with that colour. <code>href</code> makes a node, a child, the title of a frame or a relation a link. The engine ties no meaning to a corner; a good convention is to mark where a link leads: a filled corner — to another diagram, an empty one — to a text page.</p>
+<pre><code>{ &quot;id&quot;: &quot;auto&quot;, &quot;name&quot;: &quot;Auto corner&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;href&quot;: &quot;https://example.com/diagrams/dock-control&quot;, &quot;corner&quot;: &quot;auto&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/11-corners.svg" width="816" height="304" style="aspect-ratio: 816 / 304; --w: 816; --h: 304" aria-label="Corners"><img src="examples/11-corners.svg" alt="Corners"></object></div>
+<p>Spec: <a href="examples/11-corners.json"><code>11-corners.json</code></a>. Links work where the picture runs its script — in <a href="examples.html"><code>examples.html</code></a>, not in an image.</p>
+<h4 id="volume-face-and-shadow">Volume, face and shadow</h4>
+<p><code>style</code> on a node gives it a <code>volume</code>: <code>thin</code> and <code>thick</code> make it a tile, <code>stack</code> puts two cards behind it, <code>flat</code> is the default. Two keys of the diagram&#39;s <code>style</code> finish the look: <code>&quot;face&quot;: &quot;lit&quot;</code> lights every face from above, <code>&quot;shadow&quot;: &quot;on&quot;</code> casts a soft shadow under every node, in the light theme.</p>
+<pre><code>&quot;style&quot;: { &quot;face&quot;: &quot;lit&quot;, &quot;shadow&quot;: &quot;on&quot; },
+&quot;nodes&quot;: [
+  { &quot;id&quot;: &quot;thick&quot;, &quot;name&quot;: &quot;Thick&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;style&quot;: { &quot;volume&quot;: &quot;thick&quot; } },
+  { &quot;id&quot;: &quot;stack&quot;, &quot;name&quot;: &quot;Stack&quot;, &quot;type&quot;: &quot;database&quot;, &quot;style&quot;: { &quot;volume&quot;: &quot;stack&quot; } }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/12-volume.svg" width="1092" height="184" style="aspect-ratio: 1092 / 184; --w: 1092; --h: 184" aria-label="Volume, a lit face and a shadow"><img src="examples/12-volume.svg" alt="Volume, a lit face and a shadow"></object></div>
+<p>Spec: <a href="examples/12-volume.json"><code>12-volume.json</code></a>.</p>
+<h4 id="own-css">Own CSS</h4>
+<p>A type, or an element, may carry CSS declarations for a look the attributes do not give — here a glow. They are written into the picture once and apply to the elements of the type and to its legend item, in both themes; they never move or resize anything.</p>
+<pre><code>&quot;types&quot;: { &quot;urgent&quot;: { &quot;type&quot;: &quot;backend&quot;, &quot;legend&quot;: &quot;Urgent service&quot;, &quot;css&quot;: &quot;filter: drop-shadow(0 0 4px #f59e0b)&quot; } }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/34-css.svg" width="828" height="184" style="aspect-ratio: 828 / 184; --w: 828; --h: 184" aria-label="Own CSS"><img src="examples/34-css.svg" alt="Own CSS"></object></div>
+<p>Spec: <a href="examples/34-css.json"><code>34-css.json</code></a>.</p>
+<h4 id="bands">Bands</h4>
+<p>A type with a <code>band</code> — its width in pixels — draws its relations as wide arrows with an outline and a block head: the main flow, louder than any line. The band takes the fill and the border of its type, <code>light</code> and <code>dark</code>; with <code>&quot;shadow&quot;: &quot;on&quot;</code> it casts the shadow of a node. Two kinds of bands here: the main flow of the crates and the way to an inspection.</p>
+<pre><code>&quot;style&quot;: { &quot;shadow&quot;: &quot;on&quot; },
+&quot;types&quot;: {
+  &quot;main-flow&quot;:  { &quot;legend&quot;: &quot;Main flow&quot;, &quot;band&quot;: 14,
+                  &quot;light&quot;: { &quot;fill&quot;: &quot;#dbeafe&quot;, &quot;stroke&quot;: &quot;#2563eb&quot; }, &quot;dark&quot;: { &quot;fill&quot;: &quot;#1e3a5f&quot;, &quot;stroke&quot;: &quot;#60a5fa&quot; } },
+  &quot;inspection&quot;: { &quot;legend&quot;: &quot;Inspection&quot;, &quot;band&quot;: 12,
+                  &quot;light&quot;: { &quot;fill&quot;: &quot;#ccfbf1&quot;, &quot;stroke&quot;: &quot;#0d9488&quot; }, &quot;dark&quot;: { &quot;fill&quot;: &quot;#134e4a&quot;, &quot;stroke&quot;: &quot;#2dd4bf&quot; } }
+},
+&quot;relations&quot;: [{ &quot;from&quot;: &quot;scale&quot;, &quot;to&quot;: &quot;customs&quot;, &quot;type&quot;: &quot;main-flow&quot;, &quot;label&quot;: &quot;weighed&quot;, &quot;role&quot;: &quot;main&quot; }]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/13-bands.svg" width="1116" height="304" style="aspect-ratio: 1116 / 304; --w: 1116; --h: 304" aria-label="Bands"><img src="examples/13-bands.svg" alt="Bands"></object></div>
+<p>Spec: <a href="examples/13-bands.json"><code>13-bands.json</code></a>.</p>
+<h3 id="9-draw-io">9. draw.io</h3>
+<p><code>--drawio</code> makes the picture a draw.io diagram as well. Here it is shown as an image, the same picture as ever; opened in draw.io, every node is a shape and every relation a connector attached at the ports Genetic chose, through its bends, with its label. Move a node: its connectors follow and keep their bends. *Arrange › Waypoints › Clear* hands a connector to draw.io&#39;s router. The spec stays inside the file, and a save in draw.io keeps it.</p>
+<pre><code>genetic draw docs/examples/32-drawio.json --drawio            # the picture, also a draw.io diagram
+open -a draw.io docs/examples/32-drawio.svg                   # macOS; elsewhere File › Open in draw.io
+genetic spec docs/examples/32-drawio.svg --out 32-drawio.json # the spec back, after a save in draw.io too</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/32-drawio.svg" width="864" height="184" style="aspect-ratio: 864 / 184; --w: 864; --h: 184" aria-label="A picture that is also a draw.io diagram"><img src="examples/32-drawio.svg" alt="A picture that is also a draw.io diagram"></object></div>
+<p>Spec: <a href="examples/32-drawio.json"><code>32-drawio.json</code></a>. What draw.io keeps, what it leaves out and the guard against overwriting an edited file — <a href="reference.md#45-drawio"><code>reference.md</code></a>.</p>
+<h3 id="10-pictures">10. Pictures</h3>
+<p><code>picture</code> puts a large drawing into the left part of a node, from the folder <code>pictures/</code> beside the spec — here <a href="examples/pictures/"><code>examples/pictures/</code></a>. A picture takes its colours from the theme and may move a little: the captain&#39;s glasses glint, the engines of the freighter flare. Give pictures to the few nodes the story turns on. How to draw one — <a href="reference.md#54-pictures"><code>reference.md</code></a>.</p>
+<pre><code>{ &quot;id&quot;: &quot;ship&quot;, &quot;name&quot;: &quot;Star freighter&quot;, &quot;type&quot;: &quot;external&quot;, &quot;picture&quot;: &quot;freighter&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/14-pictures.svg" width="864" height="184" style="aspect-ratio: 864 / 184; --w: 864; --h: 184" aria-label="Pictures"><img src="examples/14-pictures.svg" alt="Pictures"></object></div>
+<p>Spec: <a href="examples/14-pictures.json"><code>14-pictures.json</code></a>.</p>
+<h3 id="11-tables">11. Tables</h3>
+<p><code>table</code> puts rows of short texts under the name of a node: a list of rows, each a list of cells. <code>&lt;b&gt;…&lt;/b&gt;</code> makes a cell bold. A node of the type <code>table</code> with a table is an entity of a data model; the columns line up across the boxes, and a long table makes its node taller.</p>
+<pre><code>{ &quot;id&quot;: &quot;ship&quot;, &quot;name&quot;: &quot;Ship&quot;, &quot;type&quot;: &quot;table&quot;, &quot;description&quot;: &quot;a freighter and its hold&quot;,
+  &quot;table&quot;: [[&quot;&lt;b&gt;id&lt;/b&gt;&quot;, &quot;uuid&quot;, &quot;PK&quot;], [&quot;captain_id&quot;, &quot;uuid&quot;, &quot;FK&quot;], [&quot;call_sign&quot;, &quot;text&quot;, &quot;UQ&quot;], [&quot;hold_tonnes&quot;, &quot;integer&quot;]] }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/15-tables.svg" width="852" height="208" style="aspect-ratio: 852 / 208; --w: 852; --h: 208" aria-label="Tables"><img src="examples/15-tables.svg" alt="Tables"></object></div>
+<p>Spec: <a href="examples/15-tables.json"><code>15-tables.json</code></a>. A whole data model — <a href="#21-data-model-the-freight-ledger">21</a>.</p>
+<h3 id="12-children">12. Children</h3>
+<p><code>children</code> lists what a node consists of as small framed rows under its texts. A child has a <code>name</code> and may have a <code>description</code>, a <code>type</code>, an <code>icon</code>, an <code>href</code> and a <code>corner</code>. Berth control shows its parts by type, Cargo handling gives them descriptions and icons, and the tables of Port ledger take the hue of their node; Bookings links to a diagram of its own and marks it with a corner.</p>
+<pre><code>{ &quot;id&quot;: &quot;cargo&quot;, &quot;name&quot;: &quot;Cargo handling&quot;, &quot;type&quot;: &quot;backend&quot;,
+  &quot;children&quot;: [{ &quot;name&quot;: &quot;Crane scheduler&quot;, &quot;description&quot;: &quot;plans lifts by mass&quot;, &quot;brand&quot;: &quot;Go&quot; }] }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/16-children.svg" width="588" height="436" style="aspect-ratio: 588 / 436; --w: 588; --h: 436" aria-label="Children"><img src="examples/16-children.svg" alt="Children"></object></div>
+<p>Spec: <a href="examples/16-children.json"><code>16-children.json</code></a>.</p>
+<h3 id="13-tags">13. Tags</h3>
+<p><code>tags</code> sorts the nodes by a criterion of yours: a layer, a reliability class, a role. The top-level <code>tags</code> defines each tag once — <code>label</code>, <code>description</code>, <code>color</code>, <code>picture</code> — and a node lists the ids of its tags; each is a coloured plate at the bottom of the node, explained in the legend. In <a href="examples.html"><code>examples.html</code></a>, point at a plate and the nodes that carry it stay bright.</p>
+<pre><code>&quot;tags&quot;: [
+  { &quot;id&quot;: &quot;critical&quot;, &quot;label&quot;: &quot;critical&quot;, &quot;color&quot;: &quot;#dc2626&quot;, &quot;description&quot;: &quot;the port stops without it&quot; },
+  { &quot;id&quot;: &quot;night&quot;, &quot;picture&quot;: &quot;night-watch&quot;, &quot;description&quot;: &quot;runs through the night watch&quot; }
+],
+&quot;nodes&quot;: [
+  { &quot;id&quot;: &quot;events&quot;, &quot;name&quot;: &quot;Dock events&quot;, &quot;type&quot;: &quot;messagebus&quot;, &quot;tags&quot;: [&quot;critical&quot;, &quot;night&quot;] }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/17-tags.svg" width="864" height="326" style="aspect-ratio: 864 / 326; --w: 864; --h: 326" aria-label="Tags"><img src="examples/17-tags.svg" alt="Tags"></object></div>
+<p>Spec: <a href="examples/17-tags.json"><code>17-tags.json</code></a>.</p>
+<h3 id="14-hints">14. Hints</h3>
+<p><code>hint</code> gives any element a few explaining paragraphs: a relation, a node, a child, a container, a tag. In <a href="examples.html"><code>examples.html</code></a>, rest the pointer on the gate, on Dock control, or on a relation whose label has a dotted underline, and the hint opens by the pointer and follows it. A hint is plain text — an empty line separates paragraphs, <code>&lt;b&gt;…&lt;/b&gt;</code> marks words — or HTML with any tags, classes and styles but scripts and the like: Dock control holds a heading, a key-value list, a rule and a list. Hints need the scripts of the picture: in an image only the underlines show.</p>
+<pre><code>{ &quot;id&quot;: &quot;gate&quot;, &quot;name&quot;: &quot;Shield gate&quot;, &quot;description&quot;: &quot;checks the pilot licence&quot;, &quot;type&quot;: &quot;security&quot;,
+  &quot;hint&quot;: &quot;The gate stands at the edge of the port: every ship that asks for a berth passes it, and it holds the list of &lt;b&gt;revoked licences&lt;/b&gt;.&quot; },
+{ &quot;id&quot;: &quot;api&quot;, &quot;name&quot;: &quot;Dock control&quot;, &quot;description&quot;: &quot;assigns berths and orders unloading&quot;, &quot;type&quot;: &quot;backend&quot;,
+  &quot;hint&quot;: &quot;&lt;h4&gt;Dock control&lt;/h4&gt;&lt;dl&gt;&lt;dt&gt;Owner&lt;/dt&gt;&lt;dd&gt;Harbour office&lt;/dd&gt;&lt;dt&gt;Berths&lt;/dt&gt;&lt;dd&gt;48 on four piers&lt;/dd&gt;&lt;dt&gt;Call&lt;/dt&gt;&lt;dd&gt;&lt;code&gt;POST /berths&lt;/code&gt;&lt;/dd&gt;&lt;/dl&gt;&lt;hr&gt;&lt;ul&gt;&lt;li&gt;assigns a berth for the arrival window;&lt;/li&gt;&lt;li&gt;orders the unloading.&lt;/li&gt;&lt;/ul&gt;&quot; },
+{ &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;gate&quot;, &quot;label&quot;: &quot;1. sends a landing request&quot;, &quot;role&quot;: &quot;main&quot;,
+  &quot;hint&quot;: &quot;The console sends the class of the ship and its arrival window.\n\nA request without a valid &lt;b&gt;pilot licence&lt;/b&gt; stops at the gate and never reaches the dock.&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/18-hints.svg" width="1188" height="184" style="aspect-ratio: 1188 / 184; --w: 1188; --h: 184" aria-label="Hints"><img src="examples/18-hints.svg" alt="Hints"></object></div>
+<p>Spec: <a href="examples/18-hints.json"><code>18-hints.json</code></a>.</p>
+<h3 id="15-fans">15. Fans</h3>
+<p>Relations with a shared end and the same <code>fan</code> are drawn as one trunk that branches to every end. The fan&#39;s <code>label</code> is written once, on the trunk.</p>
 <pre><code>&quot;relations&quot;: [
   { &quot;from&quot;: &quot;bus&quot;, &quot;to&quot;: &quot;mail&quot;, &quot;fan&quot;: &quot;consumers&quot; },
   { &quot;from&quot;: &quot;bus&quot;, &quot;to&quot;: &quot;stock&quot;, &quot;fan&quot;: &quot;consumers&quot; },
   { &quot;from&quot;: &quot;bus&quot;, &quot;to&quot;: &quot;bi&quot;, &quot;fan&quot;: &quot;consumers&quot; }
 ],
 &quot;fans&quot;: [{ &quot;id&quot;: &quot;consumers&quot;, &quot;label&quot;: &quot;relays the signal&quot; }]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/10-fans.svg" width="864" height="376" style="aspect-ratio: 864 / 376; --w: 864; --h: 376" aria-label="Fans"><img src="examples/10-fans.svg" alt="Fans"></object></div>
-<p>Spec: <a href="examples/10-fans.json"><code>10-fans.json</code></a>.</p>
-<h2 id="11-flows-fixed-order-of-blocks">11. Flows: fixed order of blocks</h2>
-<p>A flow fixes the order of its <code>items</code> — nodes or containers. A layout that breaks the order is never accepted. <code>kind</code> sets what &quot;next&quot; means. Items also try to stand edge to edge on one line.</p>
-<pre><code>&quot;flows&quot;: [{ &quot;id&quot;: &quot;steps&quot;, &quot;kind&quot;: &quot;left-to-right&quot;, &quot;items&quot;: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;] }]</code></pre>
-<h3 id="left-to-right"><code>left-to-right</code></h3>
-<p>Each next item is strictly to the right of the previous one.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/11-flow-left-to-right.svg" width="1092" height="184" style="aspect-ratio: 1092 / 184; --w: 1092; --h: 184" aria-label="Flow left-to-right"><img src="examples/11-flow-left-to-right.svg" alt="Flow left-to-right"></object></div>
-<h3 id="top-to-bottom"><code>top-to-bottom</code></h3>
-<p>Each next item is strictly below the previous one.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/12-flow-top-to-bottom.svg" width="264" height="544" style="aspect-ratio: 264 / 544; --w: 264; --h: 544" aria-label="Flow top-to-bottom"><img src="examples/12-flow-top-to-bottom.svg" alt="Flow top-to-bottom"></object></div>
-<h3 id="left-to-right-top-to-bottom"><code>left-to-right-top-to-bottom</code></h3>
-<p>Each next item is to the right or below — never to the left or above. The chain may turn, which keeps long flows compact.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/13-flow-sector.svg" width="1368" height="544" style="aspect-ratio: 1368 / 544; --w: 1368; --h: 544" aria-label="Flow left-to-right-top-to-bottom"><img src="examples/13-flow-sector.svg" alt="Flow left-to-right-top-to-bottom"></object></div>
-<h3 id="auto"><code>auto</code></h3>
-<p>The search picks the kind that gives the best layout.</p>
-<p>Specs: <a href="examples/11-flow-left-to-right.json"><code>11</code></a>, <a href="examples/12-flow-top-to-bottom.json"><code>12</code></a>, <a href="examples/13-flow-sector.json"><code>13</code></a>.</p>
-<h3 id="row-and-column-strict-lines"><code>row</code> and <code>column</code>: strict lines</h3>
-<p>The kinds above leave a choice: in <code>top-to-bottom</code> the next item is below, yet it may stand to the left or to the right. <code>row</code> and <code>column</code> leave none: the items stand in neighbouring cells of one row or one column, in order, with no gap. Use them when a diagram has one obvious arrangement.</p>
-<p>A node may stand in several strict flows. Here the folders are a <code>row</code>, and every folder starts a <code>column</code> with its files. Genetic lays the row of folders first and hangs each column under its folder. The whole group keeps its shape; the search only finds places for the free nodes around it.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/19-fans.svg" width="864" height="376" style="aspect-ratio: 864 / 376; --w: 864; --h: 376" aria-label="Fans"><img src="examples/19-fans.svg" alt="Fans"></object></div>
+<p>Spec: <a href="examples/19-fans.json"><code>19-fans.json</code></a>.</p>
+<h3 id="16-flows">16. Flows</h3>
+<p>A flow fixes the order of its <code>items</code> — nodes or containers. A layout that breaks the order is never taken.</p>
+<h4 id="soft-flows">Soft flows</h4>
+<p><code>kind</code> says what &quot;next&quot; means: <code>left-to-right</code>, <code>top-to-bottom</code>, their backward twins <code>right-to-left</code> and <code>bottom-to-top</code>, <code>left-to-right-top-to-bottom</code> — to the right or below, so a long chain may turn — or <code>auto</code>, the default, where the search picks. The order holds; the exact places stay free. Here the steps go down:</p>
+<pre><code>&quot;flows&quot;: [{ &quot;id&quot;: &quot;steps&quot;, &quot;kind&quot;: &quot;top-to-bottom&quot;, &quot;items&quot;: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;] }]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/20-flow.svg" width="264" height="544" style="aspect-ratio: 264 / 544; --w: 264; --h: 544" aria-label="A soft flow"><img src="examples/20-flow.svg" alt="A soft flow"></object></div>
+<p>Spec: <a href="examples/20-flow.json"><code>20-flow.json</code></a>.</p>
+<h4 id="up-and-to-the-left">Up and to the left</h4>
+<p><code>bottom-to-top</code> and <code>right-to-left</code> read the other way: the next item stands above, or to the left. A flow per side puts each neighbour of a step where it belongs — the control above, the resource below, the arrival on the right — and each flow names its items in the direction of the relation:</p>
+<pre><code>&quot;flows&quot;: [
+  { &quot;id&quot;: &quot;control&quot;, &quot;kind&quot;: &quot;top-to-bottom&quot;, &quot;items&quot;: [&quot;plan&quot;, &quot;refuel&quot;] },
+  { &quot;id&quot;: &quot;resources&quot;, &quot;kind&quot;: &quot;bottom-to-top&quot;, &quot;items&quot;: [&quot;depot&quot;, &quot;refuel&quot;] },
+  { &quot;id&quot;: &quot;arrival&quot;, &quot;kind&quot;: &quot;right-to-left&quot;, &quot;items&quot;: [&quot;ship&quot;, &quot;refuel&quot;] }
+]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/20-flow-backward.svg" width="540" height="424" style="aspect-ratio: 540 / 424; --w: 540; --h: 424" aria-label="Flows up and to the left"><img src="examples/20-flow-backward.svg" alt="Flows up and to the left"></object></div>
+<p>Spec: <a href="examples/20-flow-backward.json"><code>20-flow-backward.json</code></a>.</p>
+<h4 id="strict-rows-and-columns">Strict rows and columns</h4>
+<p><code>row</code> and <code>column</code> leave no choice: the items stand in neighbouring slots of one row or one column. Strict flows that share nodes make a tree: here the folders are a row, and every folder starts a column of its files.</p>
 <pre><code>&quot;flows&quot;: [
   { &quot;id&quot;: &quot;folders&quot;, &quot;kind&quot;: &quot;row&quot;, &quot;items&quot;: [&quot;charts&quot;, &quot;logbook&quot;, &quot;crew&quot;] },
-  { &quot;id&quot;: &quot;charts_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;charts&quot;, &quot;coast&quot;, &quot;depths&quot;, &quot;tides&quot;] },
-  { &quot;id&quot;: &quot;logbook_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;logbook&quot;, &quot;spring&quot;, &quot;autumn&quot;] },
-  { &quot;id&quot;: &quot;crew_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;crew&quot;, &quot;watch&quot;, &quot;pay&quot;, &quot;oaths&quot;, &quot;leave&quot;] }
+  { &quot;id&quot;: &quot;charts_files&quot;, &quot;kind&quot;: &quot;column&quot;, &quot;items&quot;: [&quot;charts&quot;, &quot;coast&quot;, &quot;depths&quot;] }
 ]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/16-flow-strict.svg" width="828" height="700" style="aspect-ratio: 828 / 700; --w: 828; --h: 700" aria-label="Strict rows and columns"><img src="examples/16-flow-strict.svg" alt="Strict rows and columns"></object></div>
-<p>Spec: <a href="examples/16-flow-strict.json"><code>16-flow-strict.json</code></a>.</p>
-<p>Strict flows may also be nested into a tree: a row under a node, a column or one more row under each node of that row. That is how a hierarchy is drawn — an organisation chart, a tree of folders, a breakdown of a product into parts. The rules are in the <a href="reference.md#flows">reference</a>.</p>
-<h2 id="12-a-flow-of-containers-with-one-size">12. A flow of containers with one size</h2>
-<p>Flow items can be containers — stages of a pipeline. <code>&quot;same_size&quot;: true</code> makes their frames equal: in a left-to-right flow they share the same height.</p>
-<pre><code>&quot;flows&quot;: [{ &quot;id&quot;: &quot;stages&quot;, &quot;kind&quot;: &quot;left-to-right&quot;,
-            &quot;items&quot;: [&quot;ingest&quot;, &quot;process&quot;, &quot;serve&quot;], &quot;same_size&quot;: true }]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/17-flow-same-size.svg" width="1548" height="336" style="aspect-ratio: 1548 / 336; --w: 1548; --h: 336" aria-label="Flow of containers"><img src="examples/17-flow-same-size.svg" alt="Flow of containers"></object></div>
-<p>Spec: <a href="examples/17-flow-same-size.json"><code>17-flow-same-size.json</code></a>.</p>
-<h2 id="13-pictures">13. Pictures</h2>
-<p><code>picture</code> puts a large drawing into the left part of a node, from the folder <code>pictures/</code> beside the spec — here <a href="examples/pictures/"><code>examples/pictures/</code></a>. The text of such a node is aligned left and the small type icon is not drawn; the brand icon stays. A picture takes its colours from the theme and may carry a quiet animation of its own. How to draw one — <a href="reference.md#pictures"><code>reference.md</code></a>.</p>
-<pre><code>{ &quot;id&quot;: &quot;ship&quot;, &quot;name&quot;: &quot;Star freighter&quot;, &quot;type&quot;: &quot;external&quot;, &quot;picture&quot;: &quot;freighter&quot; }</code></pre>
-<p>Every node carries a picture, and each picture moves a little: the captain&#39;s glasses glint, the engines of the freighter flare, the relay sends a wave, the radar of the control tower turns, two lamps of the berth board take turns, the load of the crane sways, the droid lifts a crate, the ledger ticks off its lines.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/19-pictures.svg" width="1224" height="480" style="aspect-ratio: 1224 / 480; --w: 1224; --h: 480" aria-label="A freighter docks at the starport"><img src="examples/19-pictures.svg" alt="A freighter docks at the starport"></object></div>
-<p>Spec: <a href="examples/19-pictures.json"><code>19-pictures.json</code></a>.</p>
-<p>A picture is easy to get from Claude Code: give it the <a href="reference.md#pictures">requirements</a> as the brief, say what to draw and in what style, and look at the result in both themes. A ready request to start from is in the reference.</p>
-<h2 id="14-hints">14. Hints</h2>
-<p><code>hint</code> gives a relation a few explaining paragraphs. Such a relation carries a small mark on its line. Point at the relation in <a href="examples.html"><code>examples.html</code></a>: a callout grows out of the mark, tied to the line by a thin leader — text under a rule or beside a bar, never a box, so it is not taken for a node. <code>&lt;b&gt;…&lt;/b&gt;</code> marks words in the colour of the source; an empty line separates paragraphs.</p>
-<pre><code>{ &quot;from&quot;: &quot;web&quot;, &quot;to&quot;: &quot;gate&quot;, &quot;label&quot;: &quot;1. sends a landing request&quot;,
-  &quot;hint&quot;: &quot;The console sends the class of the ship and its arrival window.\n\nA request without a valid &lt;b&gt;pilot licence&lt;/b&gt; stops at the gate and never reaches the dock.&quot; }</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/21-hints.svg" width="1212" height="240" style="aspect-ratio: 1212 / 240; --w: 1212; --h: 240" aria-label="Hints on relations"><img src="examples/21-hints.svg" alt="Hints on relations"></object></div>
-<p>Spec: <a href="examples/21-hints.json"><code>21-hints.json</code></a>.</p>
-<p>Hints need the script of the picture: they show when the SVG is embedded inline or opened directly, not inside <code>&lt;img&gt;</code> — there only the marks show.</p>
-<h2 id="15-corners">15. Corners</h2>
-<p><code>corner</code> cuts the lower right corner of a node: a small triangle inside the border, its hypotenuse in the colour of the border. <code>auto</code> fills it with the colour of the border, <code>empty</code> with the colour of the canvas, a colour <code>#rgb</code> or <code>#rrggbb</code> with that colour. The corner moves nothing: the layout is the same with it and without it.</p>
-<pre><code>{ &quot;id&quot;: &quot;dock&quot;, &quot;name&quot;: &quot;Dock control&quot;, &quot;type&quot;: &quot;backend&quot;,
-  &quot;href&quot;: &quot;https://example.com/diagrams/dock-control&quot;, &quot;corner&quot;: &quot;auto&quot; }</code></pre>
-<p>The engine gives the corner no meaning; the author of the diagrams gives it one. Here it says where the link of a node leads: a filled corner — to another diagram, the reader can step down into Dock control or Freight ledger; an empty one — to a text page, as the Customs gate; the Berth board picks a colour of its own. The Captain&#39;s console has no link and no corner.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/25-corners.svg" width="1152" height="304" style="aspect-ratio: 1152 / 304; --w: 1152; --h: 304" aria-label="Corners mark where a link leads"><img src="examples/25-corners.svg" alt="Corners mark where a link leads"></object></div>
-<p>Spec: <a href="examples/25-corners.json"><code>25-corners.json</code></a>.</p>
-<h2 id="16-volume-face-and-shadow">16. Volume, face and shadow</h2>
-<p>A node may stand out of the page. <code>style</code> on a node gives it a <code>volume</code>: <code>thin</code> and <code>thick</code> make it a tile, its box 4 or 7 px thick, the sides shaded in the colours of the type as if lit from the top left; <code>stack</code> puts two more cards of the box behind it, down and to the right; <code>flat</code>, the default, leaves the box alone. Two keys of the diagram&#39;s <code>style</code> finish the look: <code>&quot;face&quot;: &quot;lit&quot;</code> lays a light wash over the upper half of every face, a shade at its foot and a thin light line along its top; <code>&quot;shadow&quot;: &quot;on&quot;</code> casts a soft shadow of two layers under every node, its volume included — in the light theme only, a dark canvas gets none.</p>
-<pre><code>&quot;style&quot;: { &quot;face&quot;: &quot;lit&quot;, &quot;shadow&quot;: &quot;on&quot; },
-&quot;nodes&quot;: [
-  { &quot;id&quot;: &quot;dock&quot;, &quot;name&quot;: &quot;Dock control&quot;, &quot;type&quot;: &quot;backend&quot;, &quot;icon&quot;: &quot;go&quot;, &quot;style&quot;: { &quot;volume&quot;: &quot;thick&quot; } },
-  { &quot;id&quot;: &quot;ledger&quot;, &quot;name&quot;: &quot;Freight ledger&quot;, &quot;type&quot;: &quot;database&quot;, &quot;icon&quot;: &quot;postgresql&quot;, &quot;style&quot;: { &quot;volume&quot;: &quot;stack&quot; } }
+<div class="diagram"><object type="image/svg+xml" data="examples/21-flow-strict.svg" width="828" height="628" style="aspect-ratio: 828 / 628; --w: 828; --h: 628" aria-label="Strict rows and columns"><img src="examples/21-flow-strict.svg" alt="Strict rows and columns"></object></div>
+<p>Spec: <a href="examples/21-flow-strict.json"><code>21-flow-strict.json</code></a>.</p>
+<h3 id="17-grid">17. Grid</h3>
+<p><code>grid</code> divides the diagram into rows and columns you name and order, and every node names its cell. The search never changes the order of the bands.</p>
+<h4 id="lanes">Lanes</h4>
+<p>A grid of <code>rows</code> draws lanes — who does what: frames across the diagram, one under another. Every node names its <code>row</code>.</p>
+<pre><code>&quot;grid&quot;: { &quot;rows&quot;: [{ &quot;id&quot;: &quot;crew&quot;, &quot;label&quot;: &quot;Crew&quot; }, { &quot;id&quot;: &quot;port&quot;, &quot;label&quot;: &quot;Port authority&quot; }, { &quot;id&quot;: &quot;ledger&quot;, &quot;label&quot;: &quot;Ledger&quot; }] },
+&quot;nodes&quot;: [{ &quot;id&quot;: &quot;pilot&quot;, &quot;name&quot;: &quot;Pilot console&quot;, &quot;type&quot;: &quot;frontend&quot;, &quot;row&quot;: &quot;crew&quot; }]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/22-grid-lanes.svg" width="628" height="560" style="aspect-ratio: 628 / 560; --w: 628; --h: 560" aria-label="Lanes"><img src="examples/22-grid-lanes.svg" alt="Lanes"></object></div>
+<p>Spec: <a href="examples/22-grid-lanes.json"><code>22-grid-lanes.json</code></a>.</p>
+<h4 id="a-table">A table</h4>
+<p>A grid of <code>columns</code> draws phases — what happens when; a grid of both draws a table, and every node names a <code>row</code> and a <code>column</code>. A title that starts with a number gets it on a plate. <code>border</code> sets the line between the bands: dashed by default.</p>
+<pre><code>&quot;grid&quot;: {
+  &quot;rows&quot;: [{ &quot;id&quot;: &quot;crew&quot;, &quot;label&quot;: &quot;Crew&quot; }, { &quot;id&quot;: &quot;port&quot;, &quot;label&quot;: &quot;Port&quot; }],
+  &quot;columns&quot;: [{ &quot;id&quot;: &quot;approach&quot;, &quot;label&quot;: &quot;1. Approach&quot; }, { &quot;id&quot;: &quot;dock&quot;, &quot;label&quot;: &quot;2. Dock&quot; }, { &quot;id&quot;: &quot;unload&quot;, &quot;label&quot;: &quot;3. Unload&quot; }]
+}</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/23-grid-table.svg" width="928" height="392" style="aspect-ratio: 928 / 392; --w: 928; --h: 392" aria-label="A table"><img src="examples/23-grid-table.svg" alt="A table"></object></div>
+<p>Spec: <a href="examples/23-grid-table.json"><code>23-grid-table.json</code></a>.</p>
+<h4 id="the-look-of-rows-and-columns">The look of rows and columns</h4>
+<p>A row or a column takes a node&#39;s look: a <code>type</code> tints its cells and colours its title, a <code>line</code> draws the lines beside it. A <code>description</code> and a <code>picture</code> make a rich title, and the grid is drawn as a table with a column of titles. Each row here is named after its look.</p>
+<pre><code>&quot;rows&quot;: [
+  { &quot;id&quot;: &quot;customs&quot;, &quot;label&quot;: &quot;Security&quot;, &quot;type&quot;: &quot;security&quot; },
+  { &quot;id&quot;: &quot;harbour&quot;, &quot;label&quot;: &quot;Rich title&quot;, &quot;description&quot;: &quot;a description and a picture make the grid a table&quot;, &quot;picture&quot;: &quot;tide-beacon&quot; },
+  { &quot;id&quot;: &quot;archive&quot;, &quot;label&quot;: &quot;Dotted&quot;, &quot;line&quot;: &quot;dotted&quot; }
 ]</code></pre>
-<p>Here the volume tells the kind of a part: the services are thick tiles, the storages are stacks, the console, the gate and the bank are thin, and the captain, a person, stays flat. The volume changes the picture only: the layout is the same with it and without it, and a line that ends on the bottom of a tile or on the right of a stack ends on the edge of the volume.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/26-volume.svg" width="1476" height="304" style="aspect-ratio: 1476 / 304; --w: 1476; --h: 304" aria-label="Volume, a lit face and a shadow"><img src="examples/26-volume.svg" alt="Volume, a lit face and a shadow"></object></div>
-<p>Spec: <a href="examples/26-volume.json"><code>26-volume.json</code></a>.</p>
-<h2 id="17-tables">17. Tables</h2>
-<p><code>table</code> puts rows of short texts under the name and the description of a node: a list of rows, each a list of cells. A node with a table takes as many cells of the grid as its rows need — one, two or three — and its box ends under its last row; the nodes beside it keep their own height: Port, Captain and Ship stand in one column, and Booking, three cells high, beside the last two. No line runs under a tall node; every relation ends at the node as a whole, in the one port of its side.</p>
-<pre><code>{ &quot;id&quot;: &quot;ship&quot;, &quot;name&quot;: &quot;Ship&quot;, &quot;description&quot;: &quot;a freighter and the room of its hold&quot;, &quot;type&quot;: &quot;table&quot;,
-  &quot;table&quot;: [
-    [&quot;&lt;b&gt;id&lt;/b&gt;&quot;, &quot;uuid&quot;, &quot;PK&quot;],
-    [&quot;captain_id&quot;, &quot;uuid&quot;, &quot;FK&quot;],
-    [&quot;call_sign&quot;, &quot;text&quot;, &quot;UQ&quot;],
-    [&quot;hold_tonnes&quot;, &quot;integer&quot;]
-  ] }</code></pre>
-<p>Here the diagram is a data model: a node per entity, of the type <code>table</code>, a row per attribute with its type and a key mark, a relation per reference. The primary key of every entity is bold: <code>&lt;b&gt;</code> and <code>&lt;/b&gt;</code> around the text of a cell, or of a part of it. Manifest is not an entity but a document exported from a booking — a node of the type <code>file</code>. The same field draws a deployment — a node per server, a row per service with its port. Rows may differ in length, and the first column takes the colour of the name. Every table spans its box, and the columns stand on the same verticals in every box. The table of Booking has 14 rows: it is drawn whole, and the command advises to shorten a table of more than 12. The rules — <a href="reference.md#tables"><code>reference.md</code></a>.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/22-entities.svg" width="864" height="592" style="aspect-ratio: 864 / 592; --w: 864; --h: 592" aria-label="Freight ledger entities"><img src="examples/22-entities.svg" alt="Freight ledger entities"></object></div>
-<p>Spec: <a href="examples/22-entities.json"><code>22-entities.json</code></a>.</p>
-<h2 id="18-sequence">18. Sequence</h2>
-<p><code>&quot;kind&quot;: &quot;sequence&quot;</code> draws one exchange in time. The nodes stand in a row in the order of <code>nodes</code>, a dashed trunk goes down from each, and the relations are arrows between the trunks, top to bottom in the order of <code>relations</code>, each in the colour of the node it leaves. Nothing is searched for: the picture is drawn at once and has no layout file.</p>
-<p>Fourteen steps of a booking: steps over several trunks and leftwards, two loops where a node works on its own, and answers as dashed relations of their own. The nodes are narrower than in the other examples, and the arrows stand close: each a notch below the one before, lower only where its label needs the room. A label lies within its arrow, on one line or on four; the label of a step over several trunks stands in a gap between two of them. &quot;Freight service&quot; is a container of two neighbours in the row. The frames among the steps are blocks of steps: containers that list relations by their <code>id</code> and other blocks.</p>
-<p>The narrow bars on the trunks are activations: a node is busy from the top of its bar to the bottom. The spec marks none of them — the engine reads them from the order of the arrows. The captain&#39;s bar runs from the first step to the answer he gets; &quot;booking confirmed&quot; and &quot;booking refused&quot;, the two branches of the <code>alt</code>, end on the one bar of the exchange; &quot;clears the launch&quot;, a call nobody answers, has a short bar at each end.</p>
-<pre><code>&quot;containers&quot;: [
-  { &quot;id&quot;: &quot;freight&quot;, &quot;label&quot;: &quot;Freight service&quot;, &quot;contains&quot;: [&quot;orders&quot;, &quot;ledger&quot;] },
-  { &quot;id&quot;: &quot;space&quot;, &quot;label&quot;: &quot;alt: hold space&quot;, &quot;type&quot;: &quot;condition&quot;, &quot;contains&quot;: [&quot;free&quot;, &quot;full&quot;] },
-  { &quot;id&quot;: &quot;free&quot;, &quot;label&quot;: &quot;space is free&quot;, &quot;type&quot;: &quot;condition&quot;, &quot;contains&quot;: [&quot;number&quot;, &quot;pad&quot;, &quot;crates&quot;, &quot;window&quot;, &quot;confirmed&quot;] },
-  { &quot;id&quot;: &quot;crates&quot;, &quot;label&quot;: &quot;loop: every crate&quot;, &quot;type&quot;: &quot;loop&quot;, &quot;contains&quot;: [&quot;weigh&quot;] },
-  { &quot;id&quot;: &quot;full&quot;, &quot;label&quot;: &quot;the hold is full&quot;, &quot;type&quot;: &quot;exception&quot;, &quot;contains&quot;: [&quot;no-space&quot;, &quot;refused&quot;] },
-  { &quot;id&quot;: &quot;launch&quot;, &quot;label&quot;: &quot;opt: the pad is clear&quot;, &quot;contains&quot;: [&quot;go&quot;] }
+<div class="diagram"><object type="image/svg+xml" data="examples/24-grid-look.svg" width="808" height="500" style="aspect-ratio: 808 / 500; --w: 808; --h: 500" aria-label="The look of rows"><img src="examples/24-grid-look.svg" alt="The look of rows"></object></div>
+<p>Spec: <a href="examples/24-grid-look.json"><code>24-grid-look.json</code></a>.</p>
+<h4 id="areas">Areas</h4>
+<p><code>area_map</code> merges cells: a word is the id of the area a cell belongs to, <code>.</code> is a plain cell. The area is drawn as one block with its title, and a node names it in <code>area</code>. Without an item in <code>areas</code> an area takes its id as its title.</p>
+<pre><code>&quot;area_map&quot;: [
+  &quot;.        .        .&quot;,
+  &quot;billing  billing  .&quot;,
+  &quot;Services Services Services&quot;
 ],
-&quot;relations&quot;: [
-  { &quot;id&quot;: &quot;number&quot;, &quot;from&quot;: &quot;ledger&quot;, &quot;to&quot;: &quot;orders&quot;, &quot;label&quot;: &quot;booking number&quot;, &quot;line&quot;: &quot;dashed&quot;, &quot;signal&quot;: &quot;number&quot; },
-  { &quot;id&quot;: &quot;pad&quot;, &quot;from&quot;: &quot;orders&quot;, &quot;to&quot;: &quot;dock&quot;, &quot;label&quot;: &quot;asks for a pad and a loading crew&quot;, &quot;href&quot;: &quot;https://example.com/docs/launch-pads&quot; },
-  { &quot;id&quot;: &quot;weigh&quot;, &quot;from&quot;: &quot;dock&quot;, &quot;to&quot;: &quot;dock&quot;, &quot;label&quot;: &quot;weighs the crate and seals the hold&quot; }
+&quot;areas&quot;: [{ &quot;id&quot;: &quot;billing&quot;, &quot;label&quot;: &quot;Billing system&quot;, &quot;type&quot;: &quot;backend&quot; }]</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/35-grid-areas.svg" width="1072" height="548" style="aspect-ratio: 1072 / 548; --w: 1072; --h: 548" aria-label="Areas"><img src="examples/35-grid-areas.svg" alt="Areas"></object></div>
+<p>Spec: <a href="examples/35-grid-areas.json"><code>35-grid-areas.json</code></a>.</p>
+<h4 id="a-canvas">A canvas</h4>
+<p>A grid of <code>area_map</code> alone is a canvas: no titles of rows and columns, only areas. A name of several words stands in brackets.</p>
+<pre><code>&quot;grid&quot;: {
+  &quot;area_map&quot;: [
+    &quot;Problem [Our recipe] Value Channels&quot;,
+    &quot;Costs   Costs        Costs Costs&quot;
+  ]
+}</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/36-grid-canvas.svg" width="1312" height="476" style="aspect-ratio: 1312 / 476; --w: 1312; --h: 476" aria-label="A canvas"><img src="examples/36-grid-canvas.svg" alt="A canvas"></object></div>
+<p>Spec: <a href="examples/36-grid-canvas.json"><code>36-grid-canvas.json</code></a>.</p>
+<h3 id="18-sequence">18. Sequence</h3>
+<p><code>&quot;kind&quot;: &quot;sequence&quot;</code> draws one exchange in time, at once, without a search. The nodes stand in a row in the order of <code>nodes</code>; the relations are arrows between their lines, top to bottom in the order of <code>relations</code>. A relation of a node to itself is work inside it. A container that lists relations by their <code>id</code> frames them as a block of steps — here an <code>alt</code> with two branches; its <code>type</code> gives the colour. The bars on the lines are activations, read from the order of the arrows. With the signals on, a dot rides each arrow in turn.</p>
+<pre><code>&quot;kind&quot;: &quot;sequence&quot;,
+&quot;containers&quot;: [
+  { &quot;id&quot;: &quot;berth&quot;, &quot;label&quot;: &quot;alt: a berth is free&quot;, &quot;type&quot;: &quot;condition&quot;, &quot;contains&quot;: [&quot;free&quot;, &quot;busy&quot;] },
+  { &quot;id&quot;: &quot;free&quot;, &quot;label&quot;: &quot;free&quot;, &quot;type&quot;: &quot;condition&quot;, &quot;contains&quot;: [&quot;hold&quot;, &quot;booked&quot;] },
+  { &quot;id&quot;: &quot;busy&quot;, &quot;label&quot;: &quot;all berths taken&quot;, &quot;type&quot;: &quot;exception&quot;, &quot;contains&quot;: [&quot;refused&quot;] }
 ]</code></pre>
-<p>The <code>alt</code> holds a block for each of its two branches, and the first branch a <code>loop</code> of one step: three levels, each frame inside the one around it and as wide as its own arrows. The words <code>alt</code>, <code>loop</code> and <code>opt</code> are text of the titles — the engine reads none of them. The colour and the icon of a block come from its <code>type</code>: <code>condition</code> for the <code>alt</code> and its first branch, <code>exception</code> for the branch that refuses, <code>loop</code> for the repeat; the <code>opt</code> has no type and is the standard frame.</p>
-<p>The signals run one after another, as the exchange goes: a dot rides the first arrow, the next one leaves when it arrives, and a new dot starts from the first step every few seconds, so several are on their way at once, each on an arrow of its own. The <code>reply</code> on &quot;passes the booking&quot; sends its dot back before the next step goes.</p>
-<p>The rest works as in the other examples: the words of the signals, two hints — one on a loop — a picture in &quot;Cargo exchange&quot;, links on &quot;Customs gate&quot; and on &quot;asks for a pad and a loading crew&quot;. In <a href="examples.html"><code>examples.html</code></a>, point at a node, at its trunk or at one of its bars: its steps stay bright with the blocks around them, and a dot runs along them one after another, top to bottom; point at a step: the blocks around it stay bright with it. The rules — <a href="reference.md#kind"><code>reference.md</code></a>.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/23-sequence.svg" width="1353.2" height="745" style="aspect-ratio: 1353.2 / 745; --w: 1353.2; --h: 745" aria-label="Sequence: a crate leaves the star port"><img src="examples/23-sequence.svg" alt="Sequence: a crate leaves the star port"></object></div>
-<p>Spec: <a href="examples/23-sequence.json"><code>23-sequence.json</code></a>. A short sequence of eight steps, the one of the README: <a href="examples/24-sequence-berth.json"><code>24-sequence-berth.json</code></a>, <a href="examples/24-sequence-berth.svg">picture</a>.</p>
-<h2 id="19-gantt-chart">19. Gantt chart</h2>
-<p><code>&quot;kind&quot;: &quot;gantt&quot;</code> draws a roadmap at once, without a search. A node with <code>start</code> and <code>end</code> is a bar at its days, one with <code>start</code> alone a milestone; its <code>type</code> is its status. The <code>scale</code> here has three segments: months, quarters, a half-year. Today is fixed in the middle of 2034: the works behind it are done (green) or failed (red), those across it are on track (blue) or off track (red) with the part done, those ahead are planned (grey). The pictures are quiet versions of the others, so that they do not outshine the grey labels. Bars beyond it are cut with a wave; the dotted bar is a work not yet sure; the labels of short bars stand one under another; bars back to back interlock; <code>progress</code> deepens the part done; a milestone of a <code>flow</code> follows its work. Groups are bands with a picture, a label and a <code>description</code>; &quot;Starport&quot; holds two of them. The rules — <a href="reference.md#gantt-chart"><code>reference.md</code></a>.</p>
-<pre><code>&quot;scale&quot;: [
-  { &quot;start&quot;: &quot;2026-01-01&quot;, &quot;end&quot;: &quot;2026-12-31&quot;, &quot;unit&quot;: &quot;months&quot; },
-  { &quot;start&quot;: &quot;2027-01-01&quot;, &quot;end&quot;: &quot;2027-06-30&quot;, &quot;unit&quot;: &quot;quarters&quot; },
-  { &quot;start&quot;: &quot;2027-07-01&quot;, &quot;end&quot;: &quot;2027-12-31&quot;, &quot;unit&quot;: &quot;halves&quot; }
+<div class="diagram"><object type="image/svg+xml" data="examples/25-sequence.svg" width="732" height="491" style="aspect-ratio: 732 / 491; --w: 732; --h: 491" aria-label="Sequence"><img src="examples/25-sequence.svg" alt="Sequence"></object></div>
+<p>Spec: <a href="examples/25-sequence.json"><code>25-sequence.json</code></a>.</p>
+<h3 id="19-gantt-chart">19. Gantt chart</h3>
+<p><code>&quot;kind&quot;: &quot;gantt&quot;</code> draws works in time, at once. A node with <code>start</code> and <code>end</code> is a bar, one with <code>start</code> alone a milestone; its <code>type</code> is its status — <code>done</code>, <code>planned</code>, <code>on-track</code> or <code>off-track</code> — and <code>progress</code> deepens the part done. The <code>scale</code> here has two segments: months, then quarters. <code>today</code> fixes the red line; without it the line follows the reader&#39;s day. Containers are groups, and a <code>flow</code> keeps a milestone right after its work. A relation is a dependency: an arrow from the end of one work to the start of the next — the full <a href="#23-gantt-chart-the-refit-of-a-starport">roadmap</a> has one.</p>
+<pre><code>&quot;kind&quot;: &quot;gantt&quot;,
+&quot;scale&quot;: [
+  { &quot;start&quot;: &quot;2034-01-01&quot;, &quot;end&quot;: &quot;2034-12-31&quot;, &quot;unit&quot;: &quot;months&quot; },
+  { &quot;start&quot;: &quot;2035-01-01&quot;, &quot;end&quot;: &quot;2035-06-30&quot;, &quot;unit&quot;: &quot;quarters&quot; }
 ],
+&quot;today&quot;: &quot;2034-07-15&quot;,
 &quot;nodes&quot;: [
-  { &quot;id&quot;: &quot;drive&quot;, &quot;name&quot;: &quot;Overhaul of the jump drives and their cooling loops&quot;, &quot;start&quot;: &quot;2026-03-23&quot;, &quot;end&quot;: &quot;2026-07-31&quot;, &quot;type&quot;: &quot;on-track&quot;, &quot;picture&quot;: &quot;loader-droid&quot; },
-  { &quot;id&quot;: &quot;ready&quot;, &quot;name&quot;: &quot;Fleet ready for the trade season&quot;, &quot;start&quot;: &quot;2026-12-01&quot; }
+  { &quot;id&quot;: &quot;drive&quot;, &quot;name&quot;: &quot;Overhaul of the jump drives&quot;, &quot;start&quot;: &quot;2034-03-20&quot;, &quot;end&quot;: &quot;2034-09-29&quot;, &quot;type&quot;: &quot;on-track&quot;, &quot;progress&quot;: 70 },
+  { &quot;id&quot;: &quot;ready&quot;, &quot;name&quot;: &quot;Fleet ready for the season&quot;, &quot;start&quot;: &quot;2035-03-01&quot; }
 ]</code></pre>
-<div class="diagram"><object type="image/svg+xml" data="examples/27-gantt.svg" width="1280" height="558.2" style="aspect-ratio: 1280 / 558.2; --w: 1280; --h: 558.2" aria-label="Gantt chart: the refit of a starport"><img src="examples/27-gantt.svg" alt="Gantt chart: the refit of a starport"></object></div>
-<p>Spec: <a href="examples/27-gantt.json"><code>27-gantt.json</code></a>.</p>
-<h2 id="20-everything-together">20. Everything together</h2>
-<p>A whole system on one diagram, with most of what the examples above show one by one:</p>
-<ul><li><strong>Structure.</strong> Nested containers, typed nodes with brand icons, multi-line descriptions and labels, a technology on every node and relation.</li><li><strong>The main story.</strong> Five main relations, numbered: the numbers stand on plates and lead the eye from the captain to the freight events.</li><li><strong>Signals.</strong> The dots on the relations carry a word — <code>signal</code>, what travels along the line — and some relations have a <code>reply</code>: dots that drift back with what is returned. Two relations carry a list of words and send now one thing, now another. See <a href="#5-signals">Signals</a>.</li><li><strong>Hints.</strong> Four relations have a <code>hint</code>: a small mark on the line, and a callout with the explanation while the pointer is on the relation. See <a href="#14-hints">Hints</a>.</li><li><strong>Pictures.</strong> Four nodes carry a <code>picture</code>: &quot;Captain&quot;, &quot;Freight orders&quot;, &quot;Freight ledger&quot; and &quot;Freight events&quot;. Their texts are short, so the pictures cost no width: the nodes are as wide as without them. See <a href="#13-pictures">Pictures</a>.</li><li><strong>Volume.</strong> The services and the topic are thick tiles, the storages are stacks of cards, the exchange, the gate and the bank are thin tiles, and the captain stays flat; every face is lit and every node casts a shadow. See <a href="#16-volume-face-and-shadow">Volume, face and shadow</a>.</li><li><strong>Hover.</strong> Point at a node or a relation: its neighbours stay bright and the rest is dimmed, the frames with nothing bright inside among it.</li></ul>
-<pre><code>{ &quot;from&quot;: &quot;orders&quot;, &quot;to&quot;: &quot;pay&quot;, &quot;label&quot;: &quot;charges credits and handles refunds&quot;,
-  &quot;signal&quot;: [&quot;charge&quot;, &quot;refund&quot;, &quot;hold&quot;], &quot;reply&quot;: [&quot;receipt&quot;, &quot;declined&quot;],
-  &quot;hint&quot;: &quot;Credits are &lt;b&gt;held&lt;/b&gt; when the booking is made and &lt;b&gt;charged&lt;/b&gt; when the freight launches. …&quot; }</code></pre>
-<p>The style of the diagram, <code>&quot;style&quot;: { &quot;animation&quot;: &quot;on&quot;, &quot;face&quot;: &quot;lit&quot;, &quot;shadow&quot;: &quot;on&quot; }</code>, switches the signals on, lights the faces and casts the shadows; without <code>animation</code> the picture would hold still — see <a href="#5-signals">Signals</a>.</p>
-<div class="diagram"><object type="image/svg+xml" data="examples/18-shop.svg" width="1728" height="628" style="aspect-ratio: 1728 / 628; --w: 1728; --h: 628" aria-label="Starport cargo exchange"><img src="examples/18-shop.svg" alt="Starport cargo exchange"></object></div>
-<p>Spec: <a href="examples/18-shop.json"><code>18-shop.json</code></a>.</p>
-<h2 id="links">Links</h2>
-<p><code>href</code> on a node, a container or a relation turns it into a link: the node, the title of the frame — its type icon and label, not the frame line or its fill — or the line with its label. The cursor turns into a pointer over a link, and a relation with a link glows on hover, while one without a link only gets slightly thicker. A node glows on hover with or without a link. Links work when the SVG is embedded inline or opened directly, not inside <code>&lt;img&gt;</code>.</p>
-<pre><code>{ &quot;id&quot;: &quot;api&quot;, &quot;name&quot;: &quot;Dock control&quot;, &quot;href&quot;: &quot;https://example.com/docs/dock-control&quot; }</code></pre>
+<div class="diagram"><object type="image/svg+xml" data="examples/26-gantt.svg" width="1280" height="195" style="aspect-ratio: 1280 / 195; --w: 1280; --h: 195" aria-label="Gantt chart"><img src="examples/26-gantt.svg" alt="Gantt chart"></object></div>
+<p>Spec: <a href="examples/26-gantt.json"><code>26-gantt.json</code></a>.</p>
+<h2 id="full-examples">Full examples</h2>
+<p>One story of a starport for every kind of diagram, with as many features as the story uses.</p>
+<h3 id="20-architecture-a-starport-cargo-exchange">20. Architecture: a starport cargo exchange</h3>
+<p>A captain books freight. The five numbered relations of the main story lead from the captain through the exchange and the customs gate to the freight orders, the ledger and the freight events; the rest — prices from the catalogue, credits from the bank, the confirmation by mail, the trade stats — fits around them.</p>
+<ul><li><strong>Structure.</strong> Nested containers — the orbital ring, its outer dock, port services and archives —, typed nodes with brand icons, descriptions and technologies.</li><li><strong>Content.</strong> Every node carries a picture; Freight orders shows its three parts as children, Freight ledger its four tables.</li><li><strong>Tags.</strong> <code>public</code>, <code>credits</code> and <code>24/7</code> sort the nodes by what matters to an operator, explained in the legend.</li><li><strong>Kinds of relations.</strong> The lines of the freight events are of the kind <code>event</code>: dashed, violet, with an open head.</li><li><strong>Signals and hints.</strong> The dots carry what travels — a booking, a list of charges and refunds and their receipts —, and four relations and the credit union explain themselves under the pointer.</li><li><strong>Links.</strong> Freight orders and Freight ledger have a filled corner: they link to the diagrams below — the booking sequence and the data model.</li><li><strong>Style.</strong> Services and the topic are thick tiles, storages stacks, the exchange, the gate and the bank thin tiles; every face is lit and every node casts a shadow.</li></ul>
+<div class="diagram"><object type="image/svg+xml" data="examples/27-architecture.svg" width="1404" height="1018" style="aspect-ratio: 1404 / 1018; --w: 1404; --h: 1018" aria-label="A starport cargo exchange"><img src="examples/27-architecture.svg" alt="A starport cargo exchange"></object></div>
+<p>Spec: <a href="examples/27-architecture.json"><code>27-architecture.json</code></a>.</p>
+<h3 id="21-data-model-the-freight-ledger">21. Data model: the freight ledger</h3>
+<p>The tables behind Freight ledger: seven entities in three domains — the port, the fleet, the freight — and the manifest a booking is exported to. Every entity is a node of the type <code>table</code>, a row per attribute with its type and key, the primary key in bold. The relations take the standard ER types of the engine: <code>er-1-0n</code>, «one to many», for most of them, and <code>er-1-01</code> for the payment, at most one per booking; the export to the manifest, a <code>file</code>, is a dashed line of a type of the spec. Rest the pointer on &quot;is paid by&quot; in <a href="examples.html"><code>examples.html</code></a> for a hint.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/28-data-model.svg" width="960" height="708" style="aspect-ratio: 960 / 708; --w: 960; --h: 708" aria-label="The freight ledger"><img src="examples/28-data-model.svg" alt="The freight ledger"></object></div>
+<p>Spec: <a href="examples/28-data-model.json"><code>28-data-model.json</code></a>.</p>
+<h3 id="22-sequence-a-crate-leaves-the-starport">22. Sequence: a crate leaves the starport</h3>
+<p>The booking of the architecture diagram step by step. The captain picks a crate; the exchange sends the booking through the customs gate to the freight orders, which reserve hold space in the ledger. An <code>alt</code> holds two branches: when space is free, the dock weighs every crate in a <code>loop</code> and gives a launch window; when the hold is full, the booking is refused. An <code>opt</code> at the end clears the launch.</p>
+<p>It shows the rest of a sequence: &quot;Freight service&quot; frames two neighbours of the row, steps go over several lines and leftwards, two loops are work inside a node, answers are dashed relations of their own, and the activation bars follow from the order of the arrows. The signals run one after another as the exchange goes; two steps and &quot;Launch dock&quot; carry hints, &quot;Cargo exchange&quot; a picture, &quot;Customs gate&quot; and one step a link.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/29-booking-sequence.svg" width="1353.2" height="745" style="aspect-ratio: 1353.2 / 745; --w: 1353.2; --h: 745" aria-label="A crate leaves the starport"><img src="examples/29-booking-sequence.svg" alt="A crate leaves the starport"></object></div>
+<p>Spec: <a href="examples/29-booking-sequence.json"><code>29-booking-sequence.json</code></a>.</p>
+<h3 id="23-gantt-chart-the-refit-of-a-starport">23. Gantt chart: the refit of a starport</h3>
+<p>A year of works on a scale fine near today and coarse further on — months, quarters, a half-year. Today is fixed in the middle of the year: the works behind it are done or failed, those across it on or off track with the part done, those ahead planned. Groups are bands with a picture, a label and a description, and &quot;Starport&quot; holds two of them. A bar beyond the scale ends in a wave, a dotted bar is a work not yet sure, bars back to back interlock, and a milestone of a <code>flow</code> follows its work. The lanes that are off track and the fleet ready for the season explain themselves under the pointer; the overhaul of the drives carries a task card written in HTML — a heading, the status as a chip in the colours of its bar, a key-value list of fields, a rule and a paragraph.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/30-roadmap.svg" width="1280" height="517" style="aspect-ratio: 1280 / 517; --w: 1280; --h: 517" aria-label="The refit of a starport"><img src="examples/30-roadmap.svg" alt="The refit of a starport"></object></div>
+<p>Spec: <a href="examples/30-roadmap.json"><code>30-roadmap.json</code></a>.</p>
+<h3 id="24-process-a-freighter-unloads">24. Process: a freighter unloads</h3>
+<p>A process in a grid of four lanes — the freighter, the dock, the customs and the warehouse — and four numbered phases. The steps are of the scenario types: a step, a subscenario, a condition, an exception. The main story is numbered; the crates go their way as a band, with dots that carry them; a crate without papers goes to the exception, and its line explains why under the pointer. The lanes have rich titles — a picture and a description —, so the grid is drawn as a table, and the customs lane is tinted by its type.</p>
+<div class="diagram"><object type="image/svg+xml" data="examples/31-process.svg" width="1492" height="848" style="aspect-ratio: 1492 / 848; --w: 1492; --h: 848" aria-label="A freighter unloads"><img src="examples/31-process.svg" alt="A freighter unloads"></object></div>
+<p>Spec: <a href="examples/31-process.json"><code>31-process.json</code></a>.</p>
 </main>
 <script>
   var button = document.getElementById('theme');

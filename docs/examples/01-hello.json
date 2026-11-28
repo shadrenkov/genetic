@@ -1,22 +1,9 @@
 {
-  "title": "Hello, Genetic",
   "nodes": [
-    {
-      "id": "web",
-      "name": "Captain's console",
-      "type": "frontend"
-    },
-    {
-      "id": "api",
-      "name": "Dock control",
-      "type": "backend"
-    }
+    { "id": "web", "name": "Captain's console" },
+    { "id": "api", "name": "Dock control" }
   ],
   "relations": [
-    {
-      "from": "web",
-      "to": "api",
-      "label": "requests a berth"
-    }
+    { "from": "web", "to": "api", "label": "requests a berth" }
   ]
 }

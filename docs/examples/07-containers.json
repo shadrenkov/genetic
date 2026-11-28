@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "description": "cargo listings, booking and tracking for captains", "type": "frontend", "brand": "React" },
+    { "id": "api", "name": "Dock control", "description": "validates bookings and hands long work to the loader droids", "type": "backend", "brand": "Go" },
+    { "id": "worker", "name": "Loader droids", "description": "move containers and print manifests", "type": "backend" },
+    { "id": "db", "name": "Freight ledger", "description": "bookings, ships and manifests", "type": "database", "brand": "PostgreSQL" },
+    { "id": "cache", "name": "Fee cache", "description": "current docking fees", "type": "database", "brand": "Redis" }
+  ],
+  "containers": [
+    { "id": "app", "label": "Starport", "contains": ["api", "worker"] },
+    { "id": "data", "label": "Archives", "contains": ["db", "cache"] }
+  ],
+  "relations": [
+    { "from": "web", "to": "api", "label": "books a berth and tracks the cargo", "technology": "HTTPS", "role": "main" },
+    { "from": "api", "to": "worker", "label": "queues loading jobs" },
+    { "from": "cache", "to": "api", "label": "serves the current docking fees" },
+    { "from": "worker", "to": "db", "label": "writes manifests and loading status", "technology": "SQL" }
+  ]
+}

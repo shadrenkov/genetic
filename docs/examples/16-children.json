@@ -1,0 +1,12 @@
+{
+  "nodes": [
+    { "id": "berths", "name": "Berth control", "description": "gives every ship a berth", "type": "backend", "children": [{ "name": "Slot API", "type": "api" }, { "name": "Pilot licence check", "type": "security" }, { "name": "Docking queue", "type": "messagebus" }] },
+    { "id": "cargo", "name": "Cargo handling", "description": "unloads the docked ships", "type": "backend", "children": [{ "name": "Crane scheduler", "description": "plans lifts by mass", "brand": "Go" }, { "name": "Manifest reader", "description": "parses the manifests", "brand": "Python" }, { "name": "Trim keeper", "description": "keeps the hull level" }] },
+    { "id": "ledger", "name": "Port ledger", "description": "the record of every berth", "type": "database", "brand": "PostgreSQL", "children": [{ "name": "Berths" }, { "name": "Ships" }, { "name": "Bookings", "href": "https://example.com/diagrams/bookings", "corner": "auto" }] }
+  ],
+  "relations": [
+    { "from": "berths", "to": "cargo", "label": "hands over the ship" },
+    { "from": "berths", "to": "ledger", "label": "books the berth" },
+    { "from": "cargo", "to": "ledger", "label": "files the manifests" }
+  ]
+}

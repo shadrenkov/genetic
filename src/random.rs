@@ -73,20 +73,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn same_seed_gives_same_sequence() {
-        let mut first = Random::new(7);
-        let mut second = Random::new(7);
-        for _ in 0..10 {
-            assert_eq!(first.next_fraction(), second.next_fraction());
+    fn one_seed_repeats_the_sequence_within_the_unit_interval() {
+        const SEED: u32 = 7;
+        const SAMPLES: usize = 1000;
+        let mut first = Random::new(SEED);
+        let mut second = Random::new(SEED);
+        for _ in 0..SAMPLES {
+            let value = first.next_fraction();
+            assert_eq!(value, second.next_fraction());
+            assert!((0.0..1.0).contains(&value));
         }
     }
 
     #[test]
-    fn fractions_stay_in_unit_interval() {
+    fn weighted_choice_ignores_nonpositive_weights_and_falls_back_to_uniform() {
+        const SAMPLES: usize = 32;
         let mut random = Random::new(1);
-        for _ in 0..1000 {
-            let value = random.next_fraction();
-            assert!((0.0..1.0).contains(&value));
+        for _ in 0..SAMPLES {
+            for weights in [[0.0, 1.0], [-1.0, 1.0]] {
+                assert_eq!(random.weighted_index(&weights), 1);
+            }
+            for weights in [[0.0, 0.0], [-1.0, 0.0], [1.0, 1.0]] {
+                let mut uniform = random.clone();
+                assert_eq!(random.weighted_index(&weights), uniform.below(weights.len()));
+            }
         }
     }
 }

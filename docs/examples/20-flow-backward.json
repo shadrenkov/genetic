@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "refuel", "name": "Refuel the ship", "type": "step" },
+    { "id": "plan", "name": "Flight plan", "type": "file" },
+    { "id": "depot", "name": "Fuel depot", "type": "database" },
+    { "id": "ship", "name": "Returning ship", "type": "external" }
+  ],
+  "relations": [
+    { "from": "plan", "to": "refuel", "label": "launch window" },
+    { "from": "depot", "to": "refuel", "label": "fuel" },
+    { "from": "ship", "to": "refuel", "label": "docks" }
+  ],
+  "flows": [
+    { "id": "control", "kind": "top-to-bottom", "items": ["plan", "refuel"] },
+    { "id": "resources", "kind": "bottom-to-top", "items": ["depot", "refuel"] },
+    { "id": "arrival", "kind": "right-to-left", "items": ["ship", "refuel"] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "editor", "name": "Star chart editor", "description": "lets navigators edit routes, beacons and hazards before they go live", "technology": "TypeScript", "type": "frontend", "brand": "TypeScript" },
+    { "id": "catalog", "name": "Chart service", "description": "stores chart versions and broadcasts a snapshot to every ship each night", "technology": "Python", "type": "backend", "brand": "Python" },
+    { "id": "search", "name": "Route index", "description": "full-text search of routes", "technology": "OpenSearch", "type": "database" }
+  ],
+  "relations": [
+    { "from": "editor", "to": "catalog", "label": "saves a chart draft with beacons and hazards", "technology": "REST" },
+    { "from": "catalog", "to": "search", "label": "reindexes changed routes", "technology": "gRPC" }
+  ]
+}

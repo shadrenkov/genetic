@@ -5,20 +5,40 @@
 //! The activations — the bars on the trunks — are read from the order of the arrows. Nothing here places, routes
 //! or scores: every size is a text size or a key of the `[sequence]` section of the model.
 
+use crate::content::{self, ContentLayout};
 use crate::files::{BarGeometry, EdgeGeometry, EdgeLabelGeometry, FrameGeometry, GeometryFile, NodeGeometry, TextBoxGeometry, TrunkGeometry};
-use crate::geometry::{HintScene, check_types, finish_geometry, node_geometry, round};
-use crate::hints::Rect;
+use crate::geometry::{check_types, finish_geometry, node_geometry, round};
+use crate::geometry::{Area, EPSILON};
 use crate::settings::Settings;
 use crate::sizes::{FrameOffsets, RailSizes};
-use crate::spec::{DiagramSpec, LineStyle, SignalWords, Switch, block_steps, container_places};
+use crate::spec::{DiagramSpec, SignalWords, SpecNode, Switch, block_steps, container_places};
 use crate::text::{self, EdgeLabelShape};
-
-/// The reach of the rounded corner of a hook, as the renderer draws it: the mark of a hint on a loop stands
-/// between the arrow head and the corner.
-const HOOK_CORNER: f64 = 12.8;
 
 /// A label may take this many lines more than it needs on its whole arrow to stand between two trunks.
 const GAP_LINES: f64 = 1.0;
+
+/// A box of a sequence ends where its content ends, to the pixel: the content rule measures it in rails of one
+/// pixel, so the blocks that stand on its bottom stand on the bottom of the box drawn.
+const BOX_RAIL: f64 = 1.0;
+
+/// The spec as a sequence draws it: a box holds its texts, its table and its tags, never children. A spec without
+/// children is borrowed as it is.
+fn without_children(spec: &DiagramSpec) -> std::borrow::Cow<'_, DiagramSpec> {
+    if spec.nodes.iter().all(|node| node.children.is_empty()) {
+        return std::borrow::Cow::Borrowed(spec);
+    }
+    let mut drawn = spec.clone();
+    for node in &mut drawn.nodes {
+        node.children.clear();
+    }
+    std::borrow::Cow::Owned(drawn)
+}
+
+/// The fields of a node a sequence does not draw, one warning per node.
+pub fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
+    let with_children = spec.nodes.iter().filter(|node| !node.children.is_empty());
+    with_children.map(|node| format!("node {}: a sequence does not draw children", node.id)).collect()
+}
 
 /// The label of a step and its left edge. `whole` — the room of the label on its arrow: from one end of the
 /// arrow to the other, an inset from the one and the head from the other. `middle` — the middle of the arrow.
@@ -43,7 +63,7 @@ fn place_label(shapes: &[EdgeLabelShape], whole: [f64; 2], middle: f64, gaps: &[
     for &(gap, centre) in gaps.iter().filter(|_| gaps.len() > 1) {
         let Some(shape) = text::label_for(shapes, gap[1] - gap[0]).filter(|shape| shape.width <= gap[1] - gap[0]) else { continue };
         let (count, apart) = (lines(shape), (centre - middle).abs());
-        if count <= lines(across) + GAP_LINES && best.is_none_or(|(fewest, nearest, ..)| count < fewest || (count == fewest && apart < nearest - 0.01)) {
+        if count <= lines(across) + GAP_LINES && best.is_none_or(|(fewest, nearest, ..)| count < fewest || (count == fewest && apart < nearest - EPSILON)) {
             best = Some((count, apart, shape, gap, centre));
         }
     }
@@ -121,10 +141,17 @@ fn blocks(spec: &DiagramSpec) -> Vec<Block> {
 /// The sides of the blocks and the left edges of their titles, known before the steps get their heights. A frame
 /// is as wide as its steps: from the leftmost to the rightmost trunk they touch, with the hooks of the loops and
 /// with the labels, and a padding. A block around another one keeps its borders an inset away from it, so the
-/// outer one grows. The title starts just right of the leftmost trunk of the block, so that trunk does not run
-/// through it; a frame narrower than its title grows to the right. `reaches` — the leftmost and the rightmost
-/// point of every step, its label counted, and its leftmost trunk.
-fn block_sides(spec: &DiagramSpec, blocks: &[Block], reaches: &[[f64; 3]], model: &crate::settings::SequenceSettings) -> Vec<[f64; 3]> {
+/// outer one grows. The title starts just right of the leftmost trunk of the block and of the bars drawn on it at
+/// the first step, so neither runs through it; a frame narrower than its title grows to the right. `reaches` —
+/// the leftmost and the rightmost point of every step, its label counted, and its leftmost trunk; `bars_right` —
+/// the right edge of a trunk with its bars drawn at a step.
+fn block_sides(
+    spec: &DiagramSpec,
+    blocks: &[Block],
+    reaches: &[[f64; 3]],
+    bars_right: impl Fn(f64, usize) -> f64,
+    model: &crate::settings::SequenceSettings,
+) -> Vec<[f64; 3]> {
     let mut sides: Vec<[f64; 3]> = Vec::with_capacity(blocks.len());
     // From the last block to the first: the blocks inside a block come after it.
     for (index, block) in blocks.iter().enumerate().rev() {
@@ -135,8 +162,9 @@ fn block_sides(spec: &DiagramSpec, blocks: &[Block], reaches: &[[f64; 3]], model
         let inside = inside.map(|(_, [left, right, _])| [left - model.block_inset_pixels, right + model.block_inset_pixels]);
         let [left, right] = own.chain(inside).fold([f64::INFINITY, f64::NEG_INFINITY], |all, one| [all[0].min(one[0]), all[1].max(one[1])]);
         let label = container.label.as_deref().unwrap_or(&container.id);
-        let title = text::frame_title_width(label) + if container.container_type.is_some() { text::FRAME_TITLE_MARK_ADVANCE } else { 0.0 };
-        let title_x = steps.iter().map(|reach| reach[2]).fold(f64::INFINITY, f64::min) + text::FRAME_TITLE_INSET;
+        let title = text::frame_title_width(label, false) + if container.container_type.is_some() { text::FRAME_TITLE_MARK_ADVANCE } else { 0.0 };
+        let trunk = steps.iter().map(|reach| reach[2]).fold(f64::INFINITY, f64::min);
+        let title_x = bars_right(trunk, block.first) + text::FRAME_TITLE_INSET;
         sides.push([round(left), round(right.max(title_x + title + text::FRAME_TITLE_INSET)), round(title_x)]);
     }
     sides.reverse();
@@ -151,32 +179,54 @@ fn block_title(spec: &DiagramSpec, block: &Block, title_x: f64, top: f64) -> Tex
     TextBoxGeometry {
         x: title_x,
         y: top + text::FRAME_TITLE_INSET,
-        width: round(text::frame_title_width(label) + mark),
+        width: round(text::frame_title_width(label, false) + mark),
         height: text::FRAME_TITLE_HEIGHT,
         size: text::FRAME_TITLE_FONT,
     }
 }
 
-/// The frames of the blocks, once the steps have their heights.
-fn block_frames(spec: &DiagramSpec, blocks: &[Block], sides: &[[f64; 3]], edges: &[EdgeGeometry]) -> Vec<FrameGeometry> {
+/// The frames of the blocks, once the steps have their heights. A block whose container names no line takes the
+/// line of the frames of the model.
+fn block_frames(spec: &DiagramSpec, blocks: &[Block], sides: &[[f64; 3]], edges: &[EdgeGeometry], model: &crate::settings::SequenceSettings) -> Vec<FrameGeometry> {
     let frames = blocks.iter().zip(sides).map(|(block, &[left, right, title_x])| {
-        let container = &spec.containers[block.container];
-        FrameGeometry {
-            id: container.id.clone(),
-            depth: block.nesting_height,
-            x: left,
-            y: block.top,
-            width: round(right - left),
-            height: round(block.bottom - block.top),
-            title: block_title(spec, block, title_x, block.top),
-            label: container.label.clone().unwrap_or_else(|| container.id.clone()),
-            href: container.href.clone(),
-            frame_type: container.container_type.clone(),
-            line: container.line.unwrap_or(LineStyle::Dashed),
-            steps: edges[block.first..=block.last].iter().map(|edge| edge.id.clone()).collect(),
-        }
+        let place = [left, block.top, round(right - left), round(block.bottom - block.top)];
+        let steps = edges[block.first..=block.last].iter().map(|edge| edge.id.clone()).collect();
+        let title = block_title(spec, block, title_x, block.top);
+        container_frame(&spec.containers[block.container], block.nesting_height, place, title, steps, model)
     });
     frames.collect()
+}
+
+/// The frame of a container at `[x, y, width, height]` with its title box: a frame of a row of participants, or of a
+/// block of `steps`.
+fn container_frame(
+    container: &crate::spec::SpecContainer,
+    depth: usize,
+    [x, y, width, height]: [f64; 4],
+    title: TextBoxGeometry,
+    steps: Vec<String>,
+    model: &crate::settings::SequenceSettings,
+) -> FrameGeometry {
+    FrameGeometry {
+        id: container.id.clone(),
+        lineage: container.lineage.clone(),
+        label: container.label.clone().unwrap_or_else(|| container.id.clone()),
+        depth,
+        x,
+        y,
+        width,
+        height,
+        title,
+        href: container.href.clone(),
+        hint: container.hint.clone(),
+        frame_type: container.container_type.clone(),
+        line: container.line.unwrap_or(model.frame_line),
+        step_badge: false,
+        cell: false,
+        band: false,
+        divider: None,
+        steps,
+    }
 }
 
 /// The head of the arrow of a step, as the renderer draws it: its length along the line and its height across
@@ -228,21 +278,19 @@ struct Step {
     shape: Option<EdgeLabelShape>,
     label_at: [f64; 2],
     /// What the step draws: the label, the arrow with its head, the hook, the room of the words of its signals.
-    boxes: Vec<(Rect, Part)>,
-    /// The mark of a hint on a hook.
-    sign: Option<[f64; 2]>,
+    boxes: Vec<(Area, Part)>,
     /// From the anchor down to the line the next arrow is counted from: the lower arm of a hook.
     drop: f64,
 }
 
 /// What is already drawn among the steps: a box, the room it keeps under itself when that is not the room of
 /// what comes next, and what it holds.
-type Drawn = (Rect, Option<f64>, Part);
+type Drawn = (Area, Option<f64>, Part);
 
 /// The highest anchor, not above `start`, at which the boxes keep `gap` away from everything drawn that they
 /// overlap from side to side. A box only ever goes down. A line is not measured against a line: the notch
 /// between two arrows is their distance. The room of a word keeps `word_gap` at most. A bar moves labels alone.
-fn lowest(boxes: &[(Rect, Part)], start: f64, gap: f64, word_gap: f64, drawn: &[Drawn]) -> f64 {
+fn lowest(boxes: &[(Area, Part)], start: f64, gap: f64, word_gap: f64, drawn: &[Drawn]) -> f64 {
     let mut y = start;
     loop {
         let mut moved = false;
@@ -266,34 +314,6 @@ fn lowest(boxes: &[(Rect, Part)], start: f64, gap: f64, word_gap: f64, drawn: &[
 /// A line across the whole picture: nothing that comes next rises above it.
 fn barrier(y: f64, room: Option<f64>) -> Drawn {
     ([f64::NEG_INFINITY, f64::NEG_INFINITY, f64::INFINITY, y], room, Part::Label)
-}
-
-fn rect_of(text_box: &TextBoxGeometry) -> Rect {
-    [text_box.x, text_box.y, text_box.x + text_box.width, text_box.y + text_box.height]
-}
-
-/// What the hints of a sequence keep to. The mark of a hint keeps away from the trunks its step crosses and may
-/// stand under the label, which lies above the line. A block keeps clear, where the picture has the room, of
-/// every node, of every label and arrow and of the titles of the frames. `more` joins the obstacles: what else
-/// the picture draws among the steps.
-fn hint_scene(
-    nodes: &[NodeGeometry],
-    frames: &[FrameGeometry],
-    edges: &[EdgeGeometry],
-    trunks: &[TrunkGeometry],
-    signs: Vec<(usize, [f64; 2])>,
-    more: Vec<Rect>,
-) -> HintScene {
-    let mut obstacles: Vec<Rect> = nodes.iter().map(|node| [node.x, node.y, node.x + node.width, node.y + node.height]).collect();
-    obstacles.extend(frames.iter().map(|frame| rect_of(&frame.title)));
-    for edge in edges {
-        obstacles.extend(edge.label.as_ref().map(|label| rect_of(&label.text_box)));
-        obstacles.extend(edge.points.windows(2).map(|pair| {
-            [pair[0][0].min(pair[1][0]), pair[0][1].min(pair[1][1]), pair[0][0].max(pair[1][0]), pair[0][1].max(pair[1][1])]
-        }));
-    }
-    obstacles.extend(more);
-    HintScene { lines: trunks.iter().map(|trunk| vec![trunk.from, trunk.to]).collect(), obstacles, font: None, label_room: 0.0, signs, reach: [0.0, 0.0] }
 }
 
 /// An arrow of a sequence as the activations read it: the places of its two nodes in the row and its marks.
@@ -603,7 +623,7 @@ pub fn label_warnings(geometry: &GeometryFile, model: &crate::settings::Sequence
                 [left, next - inset]
             }
         };
-        (left < room[0] - 0.01 || right > room[1] + 0.01).then(|| {
+        (left < room[0] - EPSILON || right > room[1] + EPSILON).then(|| {
             format!(
                 "relation {}: the label is {} px wide and its arrow has room for {} px: a word is not cut — shorten the longest word",
                 edge.id,
@@ -616,7 +636,7 @@ pub fn label_warnings(geometry: &GeometryFile, model: &crate::settings::Sequence
 }
 
 /// The arrows of a spec for its activations.
-fn arrows_of(spec: &DiagramSpec) -> Vec<Arrow> {
+pub(crate) fn arrows_of(spec: &DiagramSpec) -> Vec<Arrow> {
     let place = |id: &str| spec.nodes.iter().position(|node| node.id == id).expect("the spec is checked");
     let arrow = |relation: &crate::spec::SpecRelation| Arrow {
         from: place(&relation.from),
@@ -648,12 +668,13 @@ pub fn build_sequence(
 ) -> Result<GeometryFile, String> {
     let (render, model) = (&settings.render, &settings.sequence);
     check_types(spec, render)?;
-    // The row: one width, tops on one line. A table makes its node as tall as it needs. A frame takes its
+    let spec = &*without_children(spec);
+    // The row: one width, tops on one line. Its content makes a node as tall as it needs. A frame takes its
     // paddings from the gap beside its first and last node; the row stands lower by the tallest top padding.
     let margin = render.canvas_margin_pixels;
     let rail = sizes.rail_pixels;
     let width = sizes.node_width_pixels;
-    let cell = sizes.node_height as f64 * rail;
+    let slot = sizes.node_height as f64 * rail;
     let row_frames = row_frames(spec, sizes);
     let pad = |place: usize, left: bool| {
         let pads = row_frames.iter().filter_map(|frame| match left {
@@ -663,9 +684,23 @@ pub fn build_sequence(
         pads.fold(0.0, f64::max) * rail
     };
     let top = margin + row_frames.iter().map(|frame| frame.offsets.top * rail).fold(0.0, f64::max);
+    // The tops of the boxes stand on one line, and so do the names of the boxes that hold more than texts: a name
+    // over tags keeps to the top, as a name over a table does.
+    let slot_rails = (slot / BOX_RAIL).round() as i32;
+    let contents: Vec<ContentLayout> = spec
+        .nodes
+        .iter()
+        .map(|node| {
+            let blocks = content::node_blocks(node, &spec.tags, slot, sizes.name_fit, sizes.content);
+            content::layout(&blocks, width, slot, sizes.row_gap as f64 * rail, BOX_RAIL, slot_rails, &settings.sizes).first_at_top()
+        })
+        .collect();
+    // The plates of the row stand on one line too: every box that carries tags is as tall as the tallest of them.
+    let tagged = |node: &SpecNode| !content::node_tags(node, &spec.tags).is_empty();
+    let tagged_height = spec.nodes.iter().zip(&contents).filter(|(node, _)| tagged(node)).map(|(_, content)| content.box_height).max();
     let mut x = margin + pad(0, true);
     let mut nodes: Vec<NodeGeometry> = Vec::with_capacity(spec.nodes.len());
-    for (index, node) in spec.nodes.iter().enumerate() {
+    for (index, (node, content)) in spec.nodes.iter().zip(contents).enumerate() {
         if index > 0 {
             // Frame borders between two neighbours: their paddings and the room that keeps a border off a
             // foreign node or another border.
@@ -673,11 +708,12 @@ pub fn build_sequence(
             let gap = if borders > 0.0 { borders + sizes.frame_clearance * rail } else { 0.0 };
             x += width + gap.max(model.node_gap_pixels);
         }
-        let height = match node.table.is_empty() {
-            true => cell,
-            false => cell.max(crate::sizes::node_table_layout(node, width, cell, sizes.name_fit).height.ceil()),
+        let content = match tagged_height {
+            Some(tallest) if tagged(node) => content.stretched(tallest),
+            _ => content,
         };
-        nodes.push(node_geometry(node, round(x), top, width, height, cell, sizes.name_fit));
+        let height = content.box_height as f64 * BOX_RAIL;
+        nodes.push(node_geometry(node, &spec.tags, [round(x), top, width, height], [slot, slot], sizes.name_fit, &content, &sizes.content));
     }
     // A frame goes around its nodes only, not down their trunks.
     let mut frames: Vec<FrameGeometry> = row_frames
@@ -687,35 +723,24 @@ pub fn build_sequence(
             let members = &nodes[frame.first..=frame.last];
             let bottom = members.iter().map(|node| node.y + node.height).fold(0.0, f64::max);
             let (x, y) = (round(members[0].x - offsets.left * rail), round(top - offsets.top * rail));
-            FrameGeometry {
-                id: container.id.clone(),
-                label: container.label.clone().unwrap_or_else(|| container.id.clone()),
-                depth: frame.nesting_height,
-                x,
-                y,
-                width: round(nodes[frame.last].x + width + offsets.right * rail - x),
-                height: round(bottom + offsets.bottom * rail - y),
-                title: TextBoxGeometry {
-                    x: round(x + offsets.title_dx * rail),
-                    y: round(y + offsets.title_dy * rail),
-                    width: round(offsets.title_width * rail),
-                    height: round(offsets.title_height * rail),
-                    size: text::FRAME_TITLE_FONT,
-                },
-                href: container.href.clone(),
-                frame_type: container.container_type.clone(),
-                line: container.line.unwrap_or(LineStyle::Dashed),
-                steps: Vec::new(),
-            }
+            let place = [x, y, round(nodes[frame.last].x + width + offsets.right * rail - x), round(bottom + offsets.bottom * rail - y)];
+            let title = TextBoxGeometry {
+                x: round(x + offsets.title_dx * rail),
+                y: round(y + offsets.title_dy * rail),
+                width: round(offsets.title_width * rail),
+                height: round(offsets.title_height * rail),
+                size: text::FRAME_TITLE_FONT,
+            };
+            container_frame(container, frame.nesting_height, place, title, Vec::new(), model)
         })
         .collect();
     frames.sort_by_key(|frame| std::cmp::Reverse(frame.depth));
     let trunk_x: Vec<f64> = nodes.iter().map(|node| round(node.x + node.width / 2.0)).collect();
     let place = |id: &str| spec.nodes.iter().position(|node| node.id == id).expect("the spec is checked");
-    let signals = render.signals && spec.style.animation == Switch::On;
+    let signals = spec.style.animation == Switch::On;
 
     // The steps, first from side to side: the arrow, the label and the boxes of each, counted from its anchor.
-    let [head_length, head_height] = arrow_head(model);
+    let [_, head_height] = arrow_head(model);
     let word_room = model.label_gap_pixels + model.reply_word_room_pixels;
     let worded = |words: &Option<SignalWords>| signals && words.as_ref().is_some_and(|words| words.words().iter().any(|word| !word.is_empty()));
     // The activations are known from the order of the arrows alone. An arrow ends at the edge of the bar it
@@ -740,13 +765,11 @@ pub fn build_sequence(
         let [from_bar, to_bar] = active.ends[index];
         // A label takes as many lines as its room asks for.
         let shapes =
-            text::edge_label_shapes(relation.label.as_deref(), relation.technology.as_deref(), sizes.step_badges, model.label_font_pixels, usize::MAX);
+            text::edge_label_shapes(relation.label.as_deref(), relation.technology.as_deref(), true, model.label_font_pixels, usize::MAX);
         steps.push(if from == to {
             // A loop: out of the trunk to the right, down, back into the trunk. Its label stands to the right of
-            // the hook, in the room before the next trunk; the hook and the label share one middle line. A loop
-            // with a hint is wider: the mark stands on its lower arm, between the arrow head and the bend, where
-            // the leader leaves downwards without crossing the hook.
-            let reach = model.loop_width_pixels + if relation.hint.is_some() { model.loop_hint_room_pixels } else { 0.0 };
+            // the hook, in the room before the next trunk; the hook and the label share one middle line.
+            let reach = model.loop_width_pixels;
             // The hook leaves the right edge of the bar of its node and comes back to it, and reaches as far from
             // that edge as from a bare trunk: its label stands farther right with it.
             let x = trunk_x[from];
@@ -760,10 +783,6 @@ pub fn build_sequence(
             let shape = text::label_for(&shapes, room).cloned();
             let (label_width, label_height) = shape.as_ref().map_or((0.0, 0.0), |shape| (shape.width, shape.height));
             let height = model.loop_height_pixels;
-            let sign = relation.hint.as_ref().map(|_| {
-                let corner = HOOK_CORNER.min(reach / 2.0).min(height / 2.0);
-                [round(edge + (head_length.min(reach / 2.0) + reach - corner) / 2.0), height]
-            });
             // The words of the signals of a hook ride above its upper arm and under its lower one.
             let mut boxes = vec![([x, -1.0, out + 1.0, height + head_height / 2.0], Part::Line)];
             if worded(&relation.signal) || worded(&relation.reply) {
@@ -771,7 +790,7 @@ pub fn build_sequence(
             }
             let label_top = (height - label_height) / 2.0;
             boxes.extend(shape.as_ref().map(|_| ([left, label_top, left + label_width, label_top + label_height], Part::Label)));
-            Step { points: vec![[edge, 0.0], [out, 0.0], [out, height], [edge, height]], trunk: x, shape, label_at: [left, label_top], boxes, sign, drop: height }
+            Step { points: vec![[edge, 0.0], [out, 0.0], [out, height], [edge, height]], trunk: x, shape, label_at: [left, label_top], boxes, drop: height }
         } else {
             // A step: the arrow from trunk to trunk, over the trunks between them; the label above it, at the
             // gap of a label, within the two ends of the arrow and between two trunks where it can. The word of a signal
@@ -799,16 +818,14 @@ pub fn build_sequence(
             let left = placed.as_ref().map_or(0.0, |placed| placed.1.max(2.0));
             let shape = placed.map(|placed| placed.0);
             let (label_width, label_height) = shape.as_ref().map_or((0.0, 0.0), |shape| (shape.width, shape.height));
-            let reply_above = worded(&relation.reply) && !model.signal_round;
-            let label_gap = if reply_above { word_room } else { model.label_gap_pixels };
+            // The signals run one after another: the word of a reply rides under the line, as the word of a signal.
+            let label_gap = model.label_gap_pixels;
             let mut boxes = vec![([near, -head_height / 2.0, far, head_height / 2.0], Part::Line)];
             if worded(&relation.reply) || worded(&relation.signal) {
-                let above = if reply_above { word_room } else { 0.0 };
-                let below = if worded(&relation.signal) || !reply_above { word_room } else { 0.0 };
-                boxes.push(([near, -above, far, below], Part::Word));
+                boxes.push(([near, 0.0, far, word_room], Part::Word));
             }
             boxes.extend(shape.as_ref().map(|_| ([left, -label_gap - label_height, left + label_width, -label_gap], Part::Label)));
-            Step { points: vec![[ends[0], 0.0], [ends[1], 0.0]], trunk: near, shape, label_at: [left, -label_gap - label_height], boxes, sign: None, drop: 0.0 }
+            Step { points: vec![[ends[0], 0.0], [ends[1], 0.0]], trunk: near, shape, label_at: [left, -label_gap - label_height], boxes, drop: 0.0 }
         });
     }
     let reaches: Vec<[f64; 3]> = steps
@@ -820,7 +837,8 @@ pub fn build_sequence(
         })
         .collect();
     let mut blocks = blocks(spec);
-    let sides = block_sides(spec, &blocks, &reaches, model);
+    let bars_right = |trunk: f64, at: usize| trunk + trunk_x.iter().position(|&x| x == trunk).map_or(0.0, |node| bar_reach(node, at)[1]);
+    let sides = block_sides(spec, &blocks, &reaches, bars_right, model);
 
     // Then top to bottom. An arrow stands one notch below the arrow before it: the order of the arrows is the
     // order of the steps. It goes lower only when one of its boxes would meet something drawn above it, in its
@@ -836,7 +854,6 @@ pub fn build_sequence(
     let under = |lows: &[[f64; 2]], padding: f64| lows.iter().map(|[drawn, word]| (drawn + padding).max(word + word_gap)).fold(0.0, f64::max);
     let mut lows: Vec<[f64; 2]> = Vec::with_capacity(steps.len());
     let mut edges = Vec::with_capacity(spec.relations.len());
-    let mut signs = Vec::new();
     for (index, (relation, step)) in spec.relations.iter().zip(steps).enumerate() {
         // A block that starts here: its top border and its title, below what precedes it on its trunks and below
         // the arrow before. The block inside it starts under its title.
@@ -845,7 +862,7 @@ pub fn build_sequence(
                 continue;
             }
             let [left, right, title_x] = sides[at];
-            let title = rect_of(&block_title(spec, &blocks[at], title_x, 0.0));
+            let title = block_title(spec, &blocks[at], title_x, 0.0).area();
             let border = [([left, 0.0, right, 0.0], Part::Label), (title, Part::Label)];
             let top = lowest(&border, last + model.block_top_pixels, model.block_top_pixels, word_gap, &drawn);
             blocks[at].top = top;
@@ -858,13 +875,9 @@ pub fn build_sequence(
         // The room of a word asks for its own small gap under it, whatever is drawn there.
         let room = |part: &Part| (*part == Part::Word).then_some(word_gap);
         drawn.extend(step.boxes.iter().map(|(rect, part)| ([rect[0], y + rect[1], rect[2], y + rect[3]], room(part), *part)));
-        if !model.step_rise {
-            drawn.push(barrier(low(false).max(low(true)), None));
-        }
         lows.push([low(false), low(true)]);
-        signs.extend(step.sign.map(|[x, dy]| (index, [x, y + dy])));
         let label = step.shape.as_ref().map(|shape| EdgeLabelGeometry {
-            step_badge: sizes.step_badges && shape.lines.first().is_some_and(|line| text::step_number(line).is_some()),
+            step_badge: shape.lines.first().is_some_and(|line| text::step_number(line).is_some()),
             text: shape.lines.join("\n"),
             technology: shape.technology.clone(),
             text_box: TextBoxGeometry {
@@ -877,10 +890,11 @@ pub fn build_sequence(
         });
         edges.push(EdgeGeometry {
             id: spec.relation_id(index),
+            lineage: relation.lineage.clone(),
             from: relation.from.clone(),
             to: relation.to.clone(),
             variant: "default".to_string(),
-            line: relation.line.unwrap_or_default(),
+            line: crate::looks::relation_line(spec, index, &render.node_types),
             points: step.points.iter().map(|point| [point[0], y + point[1]]).collect(),
             label,
             href: relation.href.clone(),
@@ -888,6 +902,9 @@ pub fn build_sequence(
             signal: relation.signal.clone(),
             reply: relation.reply.clone(),
             hint: None,
+            kind: crate::looks::relation_kind(spec, index, &render.node_types),
+            lane: 0.0,
+            fan: None,
         });
         // The bars that end here: the labels to come keep off them.
         for bar in active.bars.iter().filter(|bar| bar.last == index) {
@@ -912,7 +929,7 @@ pub fn build_sequence(
         }
     }
     // The frames of the blocks join the frames of the nodes, outer frames before nested ones.
-    frames.extend(block_frames(spec, &blocks, &sides, &edges));
+    frames.extend(block_frames(spec, &blocks, &sides, &edges, model));
     frames.sort_by_key(|frame| std::cmp::Reverse(frame.depth));
 
     // Every trunk goes from the bottom of its node to the same line below everything the steps draw.
@@ -938,8 +955,7 @@ pub fn build_sequence(
             }
         })
         .collect();
-    let hints = HintScene { font: Some(model.hint_font_pixels), ..hint_scene(&nodes, &frames, &edges, &trunks, signs, Vec::new()) };
-    let mut geometry = finish_geometry(spec, spec_hash, nodes, frames, edges, trunks, render, Vec::new(), &hints)?;
+    let mut geometry = finish_geometry(spec, spec_hash, nodes, frames, edges, trunks, render, &settings.tags, Vec::new(), [0.0, 0.0])?;
     geometry.activations = bars;
     Ok(geometry)
 }
@@ -951,12 +967,16 @@ pub fn sequence_sizes(spec: &DiagramSpec, settings: &Settings) -> RailSizes {
     let model = &settings.sequence;
     let mut sizes = settings.sizes.clone();
     sizes.node_width_min_pixels = model.node_width_min_pixels;
-    RailSizes::with_names(spec, &sizes, text::NameFit { lines: model.node_name_lines, smallest_font: model.node_name_font_min_pixels })
+    // A box of a sequence is as tall as its content: its slot never grows.
+    sizes.slot_growth_steps_max = 0;
+    RailSizes::with_names(&without_children(spec), &sizes, &settings.tags, &settings.grid, text::NameFit { lines: model.node_name_lines, smallest_font: model.node_name_font_min_pixels })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::geometry::meets;
+    use crate::spec::LineStyle;
     use crate::spec::tests::spec_from_json;
 
     fn sequence(relations: &str) -> GeometryFile {
@@ -995,20 +1015,62 @@ mod tests {
         assert!(geometry.view_box[1] > geometry.trunks[0].to[1]);
     }
 
+    /// Tags stand in the boxes as on a node of any diagram: on the bottom of the box drawn, one bottom room above
+    /// its edge. Each box is as tall as its content, the tops on one line, the names of the boxes with content on
+    /// one line too, and the first step under the tallest box. Children are not drawn, and leave the box as tall
+    /// as it is without them.
+    #[test]
+    fn tags_stand_on_the_bottom_of_their_boxes_and_children_are_left_out() {
+        let settings = Settings::for_tests();
+        let tags = r#""tags":[{"id":"out","label":"off-station"},{"id":"cr","label":"handles credits"},{"id":"w","label":"every watch"}]"#;
+        let drawn = |extra: &str| {
+            let spec = spec_from_json(&format!(
+                r#"{{"kind":"sequence",{tags},"nodes":[{{"id":"a","name":"Prospector","tags":["out"]}},{{"id":"b","name":"Relay","description":"takes claims","tags":["out","cr","w"]}},{{"id":"c","name":"Office"{extra}}},{{"id":"d","name":"Lab"}}],"relations":[{{"from":"a","to":"b","label":"files"}}]}}"#
+            ));
+            (build_sequence(&spec, "hash", &sequence_sizes(&spec, &settings), &settings).unwrap(), field_warnings(&spec))
+        };
+        let (geometry, warnings) = drawn("");
+        assert!(warnings.is_empty());
+        let bottom = settings.sizes.content_bottom_pixels;
+        for node in geometry.nodes.iter().filter(|node| node.tags.is_some()) {
+            let plates = &node.tags.as_ref().unwrap().plates;
+            let low = plates.iter().map(|plate| plate.y + plate.height).fold(0.0, f64::max);
+            assert_eq!(low, node.y + node.height - bottom, "{}: the plates stand on the bottom room", node.id);
+            assert!(plates.iter().all(|plate| plate.x >= node.x && plate.x + plate.width <= node.x + node.width));
+        }
+        let [a, b, _, d] = [0, 1, 2, 3].map(|index| &geometry.nodes[index]);
+        assert!(geometry.nodes.iter().all(|node| node.y == a.y));
+        // Every box with tags is as tall as the tallest of them, so their plates end on one line; a box without
+        // tags keeps its own height.
+        assert!(b.height > d.height && a.height == b.height, "the tagged boxes take the height of three lines of plates");
+        let low = |node: &NodeGeometry| node.tags.as_ref().unwrap().plates.iter().map(|plate| plate.y + plate.height).fold(0.0, f64::max);
+        assert_eq!(low(a), low(b), "the last plates of the row stand on one line");
+        // The name of a box of one slot keeps to the top: its texts stand in their own height, not in the room
+        // over the plates.
+        let (texts, plates) = (a.tags.as_ref().unwrap().top_height, a.tags.as_ref().unwrap().plates[0].y - a.y);
+        assert!(texts < plates - settings.sizes.content_gap_pixels, "{texts} {plates}");
+        let first = geometry.edges[0].points[0][1];
+        assert!(first > b.y + b.height, "the first step stands under the tallest box");
+        let (with_children, warnings) = drawn(r#","children":[{"name":"Fee clerk"},{"name":"Survey checker"}]"#);
+        assert_eq!(warnings, ["node c: a sequence does not draw children"]);
+        assert!(with_children.nodes[2].children.is_none());
+        let json = |nodes: &[NodeGeometry]| serde_json::to_string(nodes).unwrap();
+        assert_eq!(json(&with_children.nodes), json(&geometry.nodes), "children change nothing in a sequence");
+        // The legend of a sequence answers the pointer as an architecture's does.
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        assert!(svg.contains("svg[data-kind-focus]") && svg.contains("svg[data-tag-focus]"));
+    }
+
     /// What a step draws, as the placement counts it: its label and its arrow or its hook, with the head.
     /// The line comes last.
-    fn boxes(edge: &EdgeGeometry, model: &crate::settings::SequenceSettings) -> Vec<Rect> {
+    fn boxes(edge: &EdgeGeometry, model: &crate::settings::SequenceSettings) -> Vec<Area> {
         let half = arrow_head(model)[1] / 2.0;
         let xs = || edge.points.iter().map(|point| point[0]);
         let ys = || edge.points.iter().map(|point| point[1]);
         // The head of a hook is on its lower arm.
         let above = if edge.from == edge.to { 1.0 } else { half };
         let line = [xs().fold(f64::INFINITY, f64::min), ys().fold(f64::INFINITY, f64::min) - above, xs().fold(0.0, f64::max), ys().fold(0.0, f64::max) + half];
-        edge.label.iter().map(|label| rect_of(&label.text_box)).chain([line]).collect()
-    }
-
-    fn meet(a: Rect, b: Rect) -> bool {
-        a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+        edge.label.iter().map(|label| label.text_box.area()).chain([line]).collect()
     }
 
     #[test]
@@ -1053,49 +1115,42 @@ mod tests {
                             continue;
                         }
                         let apart = [other[0], other[1] - model.step_top_pixels + 0.01, other[2], other[3] + model.step_top_pixels - 0.01];
-                        assert!(!meet(own, apart), "{} on {}: {own:?} {other:?}", edge.id, earlier.id);
+                        assert!(!meets(&own, &apart, 0.0), "{} on {}: {own:?} {other:?}", edge.id, earlier.id);
                     }
                 }
             }
         }
-        // With the rise off every step lies wholly below the step before it, and the picture is taller.
-        let mut settings = Settings::for_tests();
-        settings.sequence.step_rise = false;
-        let spec = spec_from_json(&format!(
-            r#"{{"kind":"sequence","nodes":[{{"id":"a","name":"A"}},{{"id":"b","name":"B","type":"database"}},{{"id":"c","name":"C"}}],"relations":[{relations}]}}"#
-        ));
-        let flat = build_sequence(&spec, "hash", &sequence_sizes(&spec, &settings), &settings).unwrap();
-        for pair in flat.edges.windows(2) {
-            let low = boxes(&pair[0], &model).iter().map(|rect| rect[3]).fold(0.0, f64::max);
-            assert!(boxes(&pair[1], &model).iter().all(|rect| rect[1] >= low + model.step_top_pixels - 0.01), "{}", pair[1].id);
-        }
-        assert!(flat.view_box[1] > geometry.view_box[1]);
     }
 
     #[test]
     fn a_sequence_has_narrower_nodes_and_its_own_fonts() {
         let settings = Settings::for_tests();
-        let spec = spec_from_json(r#"{"kind":"sequence","nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"relations":[{"from":"a","to":"b","label":"asks for it","hint":"A hint."}]}"#);
+        let spec = spec_from_json(r#"{"kind":"sequence","nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"relations":[{"from":"a","to":"b","label":"asks for it","hint":"A hint.\n\nTwo <b>words</b>."}]}"#);
         let geometry = build_sequence(&spec, "hash", &sequence_sizes(&spec, &settings), &settings).unwrap();
         // Short texts: the smallest width of a sequence, below that of other diagrams.
         assert_eq!(geometry.nodes[0].width, settings.sequence.node_width_min_pixels);
-        assert!(geometry.nodes[0].width < RailSizes::new(&spec, &settings.sizes).node_width_pixels);
-        // The label is measured and drawn in the font of the model, the hint too.
+        assert!(geometry.nodes[0].width < RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid).node_width_pixels);
+        // The label is measured and drawn in the font of the model.
         let label = &geometry.edges[0].label.as_ref().unwrap().text_box;
         let font = settings.sequence.label_font_pixels;
         assert!(label.size == font && (label.width - text::edge_label_width("asks for it", font)).abs() < 0.01);
         assert!(label.width > text::edge_label_width("asks for it", text::EDGE_LABEL_FONT));
-        let hint = geometry.edges[0].hint.as_ref().unwrap();
-        assert!((hint.width - text::hint_size(&hint.lines, settings.sequence.hint_font_pixels)[0]).abs() < 0.01);
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
-        assert!(svg.contains(&format!(r#"data-hint-rule="top" font-size="{font}""#)) || svg.contains(&format!(r#"data-hint-rule="left" font-size="{font}""#)));
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        // The picture carries the hint on the rail of the step, its paragraphs as HTML, underlines its
+        // label and holds one block for the script to fill.
+        assert!(svg.contains(r#"data-hint="&lt;p&gt;A hint.&lt;/p&gt;&lt;p&gt;Two &lt;b&gt;words&lt;/b&gt;.&lt;/p&gt;""#), "{svg}");
+        assert!(svg.contains(r#"class="genetic-hint-underline""#) && svg.matches("<foreignObject").count() == 1 && !svg.contains("__HINT_DELAY__"));
+        // A picture without a hint carries nothing of the hints.
+        let plain = spec_from_json(r#"{"kind":"sequence","nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"relations":[{"from":"a","to":"b","label":"asks for it"}]}"#);
+        let plain = build_sequence(&plain, "hash", &sequence_sizes(&plain, &settings), &settings).unwrap();
+        assert!(!crate::svg::render_svg(&plain, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence).contains("genetic-hint"));
     }
 
     #[test]
     fn a_shadow_under_the_nodes_comes_only_when_the_style_asks_for_it() {
         let spec = |style: &str| format!(r#"{{"kind":"sequence",{style}"nodes":[{{"id":"a","name":"A"}},{{"id":"b","name":"B"}}],"relations":[{{"from":"a","to":"b"}}]}}"#);
         let settings = Settings::for_tests();
-        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         // Off by default: neither the filter nor the element that casts the shadow.
         let plain = svg(&spec(""));
         assert!(!plain.contains(r#"id="node-shadow""#) && !plain.contains(r#"class="node-shadow""#));
@@ -1113,7 +1168,7 @@ mod tests {
     fn a_lit_face_comes_only_when_the_style_asks_for_it() {
         let spec = |style: &str| format!(r#"{{"kind":"sequence",{style}"nodes":[{{"id":"a","name":"A","type":"backend"}},{{"id":"b","name":"B","type":"backend"}},{{"id":"c","name":"C","type":"database"}}],"relations":[{{"from":"a","to":"b"}}]}}"#);
         let settings = Settings::for_tests();
-        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         // Plain by default: no gradient, no wash, no rule of the lit face.
         let plain = svg(&spec(""));
         assert!(!plain.contains("lit-"), "{plain}");
@@ -1144,7 +1199,7 @@ mod tests {
             )
         };
         let settings = Settings::for_tests();
-        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |spec: &str| crate::svg::render_svg(&drawn(spec), &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         // Flat by default: no tones, no gradient, no class of the volume.
         let flat = svg(&spec(["flat"; 3]));
         assert!(!flat.contains("v-edge") && !flat.contains("v-card") && !flat.contains("-rim") && !flat.contains("-near"), "{flat}");
@@ -1203,7 +1258,7 @@ mod tests {
         let mut settings = Settings::for_tests();
         settings.sequence.signal_interval_seconds = 0.0;
         let model = settings.sequence.clone();
-        let (turns, period) = crate::svg::signal_round(&geometry.edges, &model);
+        let (turns, period) = crate::lines::signal_round(&geometry.edges, &model);
         // Every dot leaves when the dot before arrives; a reply takes the turn after its step. A short step takes
         // the slot of the model, a long one longer: its dot rides no faster than the model lets it.
         let near = |a: f64, b: f64| (a - b).abs() < 1e-6;
@@ -1215,7 +1270,7 @@ mod tests {
         // The picture: a group for each dot and one more for its word — a dot and a dot with a word for the step
         // with a reply, two dots with words for the list of two words —
         // all on the clock of the round: the period, or two periods for the two words that take the rounds in turn.
-        let svg = |settings: &Settings| crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |settings: &Settings| crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let round = svg(&settings);
         let durations: Vec<&str> = round.split("<animateMotion dur=\"").skip(1).map(|rest| &rest[..rest.find('"').unwrap()]).collect();
         let (one, two) = (format!("{period}s"), format!("{}s", 2.0 * period));
@@ -1225,9 +1280,6 @@ mod tests {
         let begin = |start: f64| format!(r#"<animateMotion dur="{one}" begin="-{}s""#, ((period - start) * 100.0).round() / 100.0);
         assert!(round.contains(&begin(0.0)) && round.contains(&begin(turns[0][1])) && round.contains(&begin(turns[1][0])) && round.contains(&begin(turns[3][0])), "{round}");
         assert!(!round.contains("style=\"--signal-period"));
-        // With the round off: the rhythm of other diagrams, streams of dots by the styles.
-        settings.sequence.signal_round = false;
-        assert!(svg(&settings).contains("style=\"--signal-period"));
         // The speed of the model: a dot takes 2.7 seconds for a step between neighbours and rides no faster than
         // 107 pixels a second. The round of this picture: four turns of the slot — the reply has its own —, the long step, the pause.
         assert_eq!((model.signal_slot_seconds, model.signal_fastest_pixels_per_second, model.signal_round_pause_seconds), (2.7, 107.0, 0.9));
@@ -1255,7 +1307,7 @@ mod tests {
         let geometry = picture(
             r#"{"from":"a","to":"b"},{"from":"b","to":"c","reply":"ok"},{"from":"c","to":"d","signal":["one","two"]},{"from":"d","to":"c"},{"from":"c","to":"b"},{"from":"b","to":"a"}"#,
         );
-        let (turns, period) = crate::svg::signal_round(&geometry.edges, model);
+        let (turns, period) = crate::lines::signal_round(&geometry.edges, model);
         assert!(near(period, interval));
         let starts: Vec<f64> = turns.iter().map(|turn| turn[0]).collect();
         assert!(starts.iter().zip([0.0, 2.7, 8.1, 10.8, 13.5, 16.2]).all(|(start, expected)| near(*start, expected)), "{starts:?}");
@@ -1268,7 +1320,7 @@ mod tests {
         assert_eq!([riding(1.0), riding(9.0), riding(17.0), riding(41.0)], [1, 2, 3, 3]);
         // The picture: every group runs on the period and starts at the start of its step, not before; the two
         // words of a list take the waves in turn, on two periods.
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let timings: Vec<&str> = svg.split("<animateMotion ").skip(1).map(|rest| &rest[..rest.find(" repeatCount").unwrap()]).collect();
         let timing = |period: f64, begin: &str| format!(r#"dur="{period}s" begin="{begin}s""#);
         let count = |wanted: String| timings.iter().filter(|timing| **timing == wanted).count();
@@ -1278,16 +1330,16 @@ mod tests {
         // A long arrow: its dot would still ride when the next one leaves. The interval of the picture is the
         // next multiple of the slot above the ride; with a reply on that arrow, above the ride there and back.
         let long = picture(r#"{"from":"a","to":"b"},{"from":"a","to":"h"},{"from":"h","to":"g"},{"from":"g","to":"f"},{"from":"f","to":"e"}"#);
-        let (turns, period) = crate::svg::signal_round(&long.edges, model);
+        let (turns, period) = crate::lines::signal_round(&long.edges, model);
         let ride = turns[1][1];
         assert!(ride > interval && near(period, ((ride / slot).floor() + 1.0) * slot) && period > ride && period - ride <= slot, "{ride} {period}");
         let replied = picture(r#"{"from":"a","to":"b"},{"from":"a","to":"h","reply":"ok"},{"from":"h","to":"g"},{"from":"g","to":"f"},{"from":"f","to":"e"},{"from":"e","to":"d"},{"from":"d","to":"c"},{"from":"c","to":"b"}"#);
-        let (turns, period) = crate::svg::signal_round(&replied.edges, model);
+        let (turns, period) = crate::lines::signal_round(&replied.edges, model);
         assert!(near(period, ((2.0 * turns[1][1] / slot).floor() + 1.0) * slot));
         assert!(stays(&replied, &turns).iter().all(|stay| *stay < period));
         // A short picture: the chain is over before an interval has passed, and starts anew after the pause.
         let short = picture(r#"{"from":"a","to":"b"},{"from":"b","to":"a"}"#);
-        let (_, period) = crate::svg::signal_round(&short.edges, model);
+        let (_, period) = crate::lines::signal_round(&short.edges, model);
         assert!(near(period, 2.0 * slot + model.signal_round_pause_seconds) && period < interval);
     }
 
@@ -1330,7 +1382,7 @@ mod tests {
                 let geometry = made_up_with(seed, 2 + seed as usize % 5, 30, "", &settings);
                 assert!(label_warnings(&geometry, model).is_empty());
                 for edge in &geometry.edges {
-                    let [left, _, right, _] = rect_of(&edge.label.as_ref().unwrap().text_box);
+                    let [left, _, right, _] = edge.label.as_ref().unwrap().text_box.area();
                     let xs = || edge.points.iter().map(|point| point[0]);
                     let (first, last) = (xs().fold(f64::INFINITY, f64::min), xs().fold(0.0, f64::max));
                     if edge.from != edge.to {
@@ -1357,7 +1409,7 @@ mod tests {
             r#"{"from":"a","to":"b","label":"asks for a pad and a loading crew"},{"from":"b","to":"a","label":"the pad and the launch window","line":"dashed"},{"from":"b","to":"c","label":"short"}"#,
         );
         let head = arrow_head(&model)[0] + HEAD_GAP;
-        let label = |index: usize| rect_of(&geometry.edges[index].label.as_ref().unwrap().text_box);
+        let label = |index: usize| geometry.edges[index].label.as_ref().unwrap().text_box.area();
         let tip = |index: usize| geometry.edges[index].points[1][0];
         assert!(label(0)[2] <= tip(0) - head && label(0)[2] > tip(0) - head - 30.0 && tip(1) + head <= label(1)[0]);
         assert_eq!((label(2)[0] + label(2)[2]) / 2.0, (geometry.edges[2].points[0][0] + tip(2)) / 2.0);
@@ -1405,7 +1457,7 @@ mod tests {
         // block around it, the outer one first, as the frames themselves are drawn: the typed one at the share
         // of opacity of a typed frame. Each layer names its frame: it dims and lights with it.
         let settings = Settings::for_tests();
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let group = |id: &str| {
             let start = svg.find(&format!(r#"<g data-edge-from="a" data-edge-to="e" data-edge-id="{id}""#)).or(svg.find(&format!(r#"data-edge-id="{id}" data-edge-label"#))).unwrap();
             &svg[start..start + svg[start..].find("</g>").unwrap()]
@@ -1429,17 +1481,13 @@ mod tests {
     fn the_hover_signals_of_a_sequence_run_as_a_chain() {
         let geometry = sequence(r#"{"from":"a","to":"b","label":"asks"},{"from":"b","to":"c"}"#);
         let mut settings = Settings::for_tests();
-        let svg = |settings: &Settings| crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |settings: &Settings| crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         // The picture of a sequence carries the script of the chain with the slot and the speed of the model.
         let chained = svg(&settings);
         assert_eq!(chained.matches("<script>").count(), 2);
         assert!(chained.contains("var SLOT = 1.35;") && chained.contains("var FASTEST = 320;") && chained.contains("data-step-chain"));
         settings.sequence.hover_slot_seconds = 2.7;
         assert!(svg(&settings).contains("var SLOT = 2.7;"));
-        // Switched off: the hover of other diagrams, a dash along every bright step at once.
-        settings.sequence.hover_round = false;
-        let plain = svg(&settings);
-        assert!(plain.matches("<script>").count() == 1 && !plain.contains("data-step-chain"));
     }
 
     #[test]
@@ -1614,7 +1662,7 @@ mod tests {
             assert_eq!(ys(with), ys(without));
             let middle = |edge: &EdgeGeometry| (edge.points[0][0] + edge.points[edge.points.len() - 1][0]) / 2.0;
             let aside = if with.from == with.to { width / 2.0 } else { middle(with) - middle(without) };
-            let label = |edge: &EdgeGeometry, aside: f64| edge.label.as_ref().map(|label| rect_of(&label.text_box)).map(|[left, top, right, bottom]| [left + aside, top, right + aside, bottom]);
+            let label = |edge: &EdgeGeometry, aside: f64| edge.label.as_ref().map(|label| label.text_box.area()).map(|[left, top, right, bottom]| [left + aside, top, right + aside, bottom]);
             assert_eq!(label(with, 0.0), label(without, aside));
         }
         assert_eq!((geometry.view_box, geometry.trunks[0].to), (off.view_box, off.trunks[0].to));
@@ -1622,7 +1670,7 @@ mod tests {
         // after its trunk and before its box, and catches the pointer for its node. With the bars off the picture has
         // none, and the layout of the geometry does not name them.
         let settings = Settings::for_tests();
-        let svg = |geometry: &GeometryFile| crate::svg::render_svg(geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |geometry: &GeometryFile| crate::svg::render_svg(geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let (on, none) = (svg(&geometry), svg(&off));
         assert_eq!((on.matches("<rect data-bar-of=").count(), none.matches("data-bar-of").count()), (5, 0));
         let group = on.find(r#"<g id="node-b""#).unwrap();
@@ -1647,14 +1695,16 @@ mod tests {
     fn frames_go_around_their_nodes_in_the_row_and_nest() {
         let geometry = drawn(
             r#"{"kind":"sequence","nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C","table":[["id","uuid"],["name","text"],["at","timestamp"]]},{"id":"d","name":"D"}],
-            "containers":[{"id":"inner","label":"Inner","contains":["c"],"type":"database","href":"docs/inner.html","line":"solid"},{"id":"outer","contains":["b","inner"]}],
+            "containers":[{"id":"inner","label":"Inner","contains":["c"],"type":"database","href":"docs/inner.html","line":"dotted"},{"id":"outer","contains":["b","inner"]}],
             "relations":[{"from":"a","to":"d","label":"over"}]}"#,
         );
         // The outer frame first, as the renderer draws them; a frame without a label is titled by its id.
         let (outer, inner) = (&geometry.frames[0], &geometry.frames[1]);
         assert_eq!((outer.id.as_str(), outer.label.as_str(), outer.depth), ("outer", "outer", 2));
         assert_eq!((inner.label.as_str(), inner.depth, inner.frame_type.as_deref()), ("Inner", 1, Some("database")));
-        assert_eq!((inner.href.as_deref(), inner.line, outer.line), (Some("docs/inner.html"), LineStyle::Solid, LineStyle::Dashed));
+        // A frame takes the line of its container, else that of the frames of the model.
+        let model = Settings::for_tests().sequence;
+        assert_eq!((inner.href.as_deref(), inner.line, outer.line), (Some("docs/inner.html"), LineStyle::Dotted, model.frame_line));
         let right = |frame: &FrameGeometry| frame.x + frame.width;
         let bottom = |frame: &FrameGeometry| frame.y + frame.height;
         let [a, b, c, d] = &geometry.nodes[..] else { panic!() };
@@ -1687,7 +1737,7 @@ mod tests {
         // The outer frame first; a block carries the ids of its steps, those of the block inside counted.
         let (outer, inner) = (&geometry.frames[0], &geometry.frames[1]);
         assert_eq!((outer.id.as_str(), outer.label.as_str(), outer.depth, outer.frame_type.as_deref()), ("out", "alt: outer", 2, Some("database")));
-        assert_eq!((inner.label.as_str(), inner.depth, inner.line, outer.line), ("in", 1, LineStyle::Dotted, LineStyle::Dashed));
+        assert_eq!((inner.label.as_str(), inner.depth, inner.line, outer.line), ("in", 1, LineStyle::Dotted, model.frame_line));
         assert_eq!((outer.steps.join(" "), inner.steps.join(" ")), ("one two hook four".to_string(), "two hook".to_string()));
         assert_eq!(outer.href.as_deref(), Some("docs/alt.html"));
         let right = |frame: &FrameGeometry| frame.x + frame.width;
@@ -1695,11 +1745,11 @@ mod tests {
         // A frame holds the arrows and the labels of its steps, with the padding at its sides.
         for frame in [outer, inner] {
             for edge in geometry.edges.iter().filter(|edge| frame.steps.contains(&edge.id)) {
-                let label = edge.label.iter().map(|label| rect_of(&label.text_box));
+                let label = edge.label.iter().map(|label| label.text_box.area());
                 for [left, top, far, low] in label.chain(edge.points.windows(2).map(|pair| [pair[0][0].min(pair[1][0]), pair[0][1], pair[0][0].max(pair[1][0]), pair[1][1]])) {
                     assert!(frame.x + model.block_side_pixels <= left && far + model.block_side_pixels <= right(frame), "{} {}", frame.id, edge.id);
                     assert!(frame.y + model.step_top_pixels <= top && low + model.block_bottom_pixels <= bottom(frame), "{} {}", frame.id, edge.id);
-                    assert!(!meet([left, top, far, low + 0.01], rect_of(&frame.title)), "{} {}", frame.id, edge.id);
+                    assert!(!meets(&[left, top, far, low + 0.01], &frame.title.area(), 0.0), "{} {}", frame.id, edge.id);
                 }
             }
         }
@@ -1710,9 +1760,12 @@ mod tests {
         assert_eq!(right(inner), hook.x + hook.width + model.block_side_pixels);
         assert_eq!((outer.x, right(outer)), (inner.x - model.block_inset_pixels, right(inner) + model.block_inset_pixels));
         assert!(outer.title.y + outer.title.height <= inner.y && bottom(inner) + model.block_bottom_pixels <= bottom(outer));
-        // The titles start just right of the leftmost trunk of their blocks, one under the other.
+        // The titles start just right of the leftmost trunk of their blocks and of the bar on it, one under the other.
         let trunk = geometry.trunks[1].from[0];
-        assert_eq!((outer.title.x, outer.title.y), (trunk + text::FRAME_TITLE_INSET, outer.y + text::FRAME_TITLE_INSET));
+        let bars = geometry.activations.iter().filter(|bar| bar.node == "b" && bar.y <= outer.y && outer.y <= bar.y + bar.height);
+        let edge = bars.map(|bar| bar.x + bar.width).fold(trunk, f64::max);
+        assert!(edge > trunk);
+        assert_eq!((outer.title.x, outer.title.y), (edge + text::FRAME_TITLE_INSET, outer.y + text::FRAME_TITLE_INSET));
         assert!(inner.title.x == outer.title.x && inner.y > outer.title.y + outer.title.height);
         // The steps before the block stay. The top border lies below the arrow before the block; the steps of
         // a block lie between its borders; the step after this block overlaps it from side to side with its
@@ -1733,70 +1786,52 @@ mod tests {
         // The steps of two blocks on the same trunks never mix: whatever the second one draws lies below the first.
         assert!(boxes(&pair.edges[2], &model).iter().all(|rect| rect[1] > bottom(first)));
         assert!(boxes(&pair.edges[1], &model).iter().all(|rect| rect[3] < bottom(first) && rect[1] > first.y));
-        // The titles of the blocks are obstacles of the hints; the picture names its blocks to the hover script,
-        // and a picture without blocks has no second script.
-        let scene = hint_scene(&geometry.nodes, &geometry.frames, &geometry.edges, &geometry.trunks, Vec::new(), Vec::new());
-        assert!(scene.obstacles.contains(&rect_of(&inner.title)) && geometry.edges[2].hint.is_some());
+        // The picture names its blocks to the hover script, and a picture without blocks has no second script.
+        assert!(geometry.edges[2].hint.is_some());
         let settings = Settings::for_tests();
-        let svg = |geometry: &GeometryFile| crate::svg::render_svg(geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = |geometry: &GeometryFile| crate::svg::render_svg(geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let drawn = svg(&geometry);
         assert!(drawn.contains(r#"<path data-frame-id="in" data-frame-steps="[&quot;two&quot;,&quot;hook&quot;]" d="M"#), "{drawn}");
         // A block is drawn as a frame of nodes: the line, the colours of its type and the fill at the share of
-        // the model. The inner block lies inside the outer one, so its fill adds to the fill around it.
-        assert!(drawn.contains(r#"class="c-region line-dotted" stroke-width="1"/>"#));
-        assert!(drawn.contains(&format!(r#"class="c-database line-dashed" fill-opacity="{}" stroke-width="1"/>"#, settings.render.container_fill_opacity)));
+        // the model, the outline of the frames of a sequence. The inner block lies inside the outer one, so its
+        // fill adds to the fill around it.
+        let outline = format!(r#"stroke-width="{}" stroke-opacity="{}""#, model.frame_width_pixels, model.frame_opacity);
+        assert!(drawn.contains(&format!(r#"class="c-region line-dotted" {outline}/>"#)), "{drawn}");
+        assert!(drawn.contains(&format!(r#"class="c-database{}" fill-opacity="{}" {outline}/>"#, model.frame_line.class(), settings.render.container_fill_opacity)));
         assert!(!drawn.contains("stroke-opacity=\"0.55\"") && drawn.find(r#"data-frame-id="out""#) < drawn.find(r#"data-frame-id="in""#));
         assert!(inner.x > outer.x && inner.y > outer.y && right(inner) < right(outer) && bottom(inner) < bottom(outer));
-        // The scripts: the hover, the hover of the blocks, the chain of the hover signals.
-        assert_eq!((drawn.matches("<script>").count(), svg(&plain).matches("<script>").count()), (3, 2));
+        // The scripts: the hover, the hints, the hover of the blocks, the chain of the hover signals.
+        assert_eq!((drawn.matches("<script>").count(), svg(&plain).matches("<script>").count()), (4, 3));
         assert!(!svg(&plain).contains("data-frame-steps"));
     }
 
     #[test]
-    fn a_hint_gets_its_mark_on_the_step_and_the_scene_names_the_obstacles() {
+    fn a_hint_changes_nothing_of_the_steps() {
         let hint = r#""hint":"Two short paragraphs.\n\nThe <b>second</b> one.""#;
-        let geometry = sequence(&format!(
-            r#"{{"from":"a","to":"c","label":"over the middle trunk",{hint}}},{{"from":"b","to":"b","label":"checks",{hint}}},{{"from":"c","to":"b","label":"back"}},{{"from":"b","to":"b","label":"plain"}}"#
-        ));
-        // A step: the mark stands on its line, under its label, clear of the trunk the step crosses and of the
-        // arrow head; the leader starts at the mark and the block lies under the line, off the nodes.
-        let (step, hook) = (&geometry.edges[0], &geometry.edges[1]);
-        let (placed, label) = (step.hint.as_ref().unwrap(), &step.label.as_ref().unwrap().text_box);
-        let [x, y] = placed.leader[0];
-        assert_eq!(y, step.points[0][1]);
-        assert!(x >= label.x && x <= label.x + label.width);
-        assert!(geometry.trunks.iter().all(|trunk| (trunk.from[0] - x).abs() >= 12.0));
-        assert!(placed.leader.len() > 1 && placed.level < crate::hints::LEVEL_OVERLAP);
-        assert!(placed.y > y && placed.y > geometry.nodes[0].y + geometry.nodes[0].height);
-        // A loop with a hint is wider than a plain one; its mark stands on the lower arm, after the arrow head
-        // and before the bend, and its leader leaves downwards.
-        let model = Settings::for_tests().sequence;
-        let (trunk, reach) = (hook.points[0][0], hook.points[1][0] - hook.points[0][0]);
-        assert_eq!(reach, model.loop_width_pixels + model.loop_hint_room_pixels);
-        assert_eq!(geometry.edges[3].points[1][0] - geometry.edges[3].points[0][0], model.loop_width_pixels);
-        let hooked = hook.hint.as_ref().unwrap();
-        let [x, y] = hooked.leader[0];
-        assert_eq!(y, hook.points[3][1]);
-        assert!(x - 4.5 >= trunk + arrow_head(&model)[0] && x + 4.5 <= trunk + reach - model.loop_height_pixels / 2.0);
-        assert!(hooked.leader.len() > 1 && hooked.leader[1][1] > y && hooked.y > y);
-        // The scene: every trunk is a line the mark keeps away from; every node, label and arrow is an obstacle
-        // of the blocks, and what the caller adds joins them.
-        let more = [1.0, 2.0, 3.0, 4.0];
-        let scene = hint_scene(&geometry.nodes, &geometry.frames, &geometry.edges, &geometry.trunks, vec![(1, [x, y])], vec![more]);
-        assert_eq!(scene.lines.len(), 3);
-        assert_eq!(scene.label_room, 0.0);
-        let has = |rect: Rect| scene.obstacles.contains(&rect);
-        let node = &geometry.nodes[2];
-        assert!(has([node.x, node.y, node.x + node.width, node.y + node.height]) && has(more));
-        assert!(has(rect_of(&geometry.edges[2].label.as_ref().unwrap().text_box)));
-        let back = &geometry.edges[2].points;
-        assert!(has([back[1][0], back[0][1], back[0][0], back[0][1]]));
-        assert_eq!(scene.obstacles.len(), 3 + 4 + (1 + 3 + 1 + 3) + 1);
+        let steps = |hint: &str| format!(r#"{{"from":"a","to":"c","label":"over the middle trunk"{hint}}},{{"from":"b","to":"b","label":"checks"{hint}}},{{"from":"c","to":"b","label":"back"}}"#);
+        let (hinted, plain) = (sequence(&steps(&format!(",{hint}"))), sequence(&steps("")));
+        // A loop with a hint is as wide as a plain one; every step keeps its line; the geometry keeps the text.
+        assert!(hinted.edges.iter().zip(&plain.edges).all(|(one, other)| one.points == other.points));
+        assert_eq!(hinted.view_box, plain.view_box);
+        assert_eq!(hinted.edges[1].hint.as_deref(), Some("Two short paragraphs.\n\nThe <b>second</b> one."));
     }
 
-    /// The box of a frame.
-    fn frame_rect(frame: &FrameGeometry) -> Rect {
-        [frame.x, frame.y, frame.x + frame.width, frame.y + frame.height]
+    #[test]
+    fn a_participant_shows_its_hint_over_its_head_and_a_block_over_its_border() {
+        let geometry = drawn(
+            r#"{"kind":"sequence","nodes":[{"id":"a","name":"A","hint":"Head."},{"id":"b","name":"B"}],"containers":[{"id":"block","label":"Block","contains":["one"],"hint":"Border."}],"relations":[{"id":"one","from":"a","to":"b"}]}"#,
+        );
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &Settings::for_tests().render, &Settings::for_tests().sequence);
+        // The group of the participant holds no hint: the trunk and the bars come before the group of its head.
+        let group = svg.find(r#"data-node-id="a""#).unwrap();
+        let tag = &svg[group..group + svg[group..].find('>').unwrap()];
+        assert!(!tag.contains("data-hint"), "{tag}");
+        let (trunk, head) = (svg.find(r#"data-trunk-of="a""#).unwrap(), svg.find(r#"<g data-hint="&lt;p&gt;Head.&lt;/p&gt;">"#).unwrap());
+        assert!(group < trunk && trunk < head, "{svg}");
+        // The face of the block holds no hint; a line along its border does.
+        let face = svg.find(r#"data-frame-id="block""#).unwrap();
+        assert!(!svg[face..face + svg[face..].find('>').unwrap()].contains("data-hint"));
+        assert!(svg.contains(r#"<path data-frame-border="block" data-hint="&lt;p&gt;Border.&lt;/p&gt;" d="M"#), "{svg}");
     }
 
     #[test]
@@ -1805,14 +1840,14 @@ mod tests {
         let picture = |containers: &str, relations: &str| drawn(&format!(r#"{{"kind":"sequence",{nodes},"containers":[{containers}],"relations":[{relations}]}}"#));
         let model = Settings::for_tests().sequence;
         let (room, half) = (model.step_top_pixels, arrow_head(&model)[1] / 2.0);
-        let label = |geometry: &GeometryFile, index: usize| rect_of(&geometry.edges[index].label.as_ref().unwrap().text_box);
+        let label = |geometry: &GeometryFile, index: usize| geometry.edges[index].label.as_ref().unwrap().text_box.area();
         let y = |geometry: &GeometryFile, index: usize| geometry.edges[index].points[0][1];
         // A block on the trunk of `d`, then a reply from `d` to `a`: its arrow ends inside the width of the block
         // and stays below the bottom border by the room of a step; its label stands in a gap far to the left,
         // 3 px above its arrow as ever, and so beside the block, above its bottom border.
         let relations = r#"{"from":"a","to":"d","label":"asks"},{"id":"in","from":"d","to":"d","label":"weighs the crate"},{"from":"d","to":"a","label":"pad and window","line":"dashed"},{"from":"a","to":"b"}"#;
         let geometry = picture(r#"{"id":"loop","label":"loop: every crate","contains":["in"]}"#, relations);
-        let frame = frame_rect(&geometry.frames[0]);
+        let frame = geometry.frames[0].area();
         assert_eq!(y(&geometry, 2), frame[3] + room + half);
         assert_eq!(label(&geometry, 2)[3] + model.label_gap_pixels, y(&geometry, 2));
         assert!(label(&geometry, 2)[2] + room <= frame[0] && label(&geometry, 2)[1] < frame[3]);
@@ -1824,7 +1859,7 @@ mod tests {
             r#"{"id":"loop","contains":["in"]}"#,
             r#"{"id":"in","from":"c","to":"c","label":"weighs"},{"from":"e","to":"a","label":"a label long enough to lie over the trunks from the first one to the last one of the row of this sequence, for no gap holds it"}"#,
         );
-        assert!(label(&wide, 1)[1] >= frame_rect(&wide.frames[0])[3] + room);
+        assert!(label(&wide, 1)[1] >= wide.frames[0].area()[3] + room);
         // A step before a block is not moved by it, and the arrows keep their order across its borders.
         let plain = picture("", relations);
         assert_eq!(y(&geometry, 0), y(&plain, 0));
@@ -1835,9 +1870,9 @@ mod tests {
             r#"{"id":"x","contains":["one"]},{"id":"y","contains":["two"]}"#,
             r#"{"id":"one","from":"a","to":"b","label":"left"},{"id":"two","from":"d","to":"e","label":"right"},{"from":"e","to":"c"}"#,
         );
-        let (first, second) = (frame_rect(&pair.frames[0]), frame_rect(&pair.frames[1]));
+        let (first, second) = (pair.frames[0].area(), pair.frames[1].area());
         assert!(first[2] < second[0] && y(&pair, 1) >= y(&pair, 0) + notch(&model));
-        assert!(boxes(&pair.edges[1], &model).iter().all(|rect| !meet(*rect, first)) && boxes(&pair.edges[0], &model).iter().all(|rect| !meet(*rect, second)));
+        assert!(boxes(&pair.edges[1], &model).iter().all(|rect| !meets(rect, &first, 0.0)) && boxes(&pair.edges[0], &model).iter().all(|rect| !meets(rect, &second, 0.0)));
         assert_eq!(y(&pair, 2), second[3] + room + half);
     }
 
@@ -1855,7 +1890,7 @@ mod tests {
                 assert!(pair[1].points[0][1] >= pair[0].points[pair[0].points.len() - 1][1] + notch(model), "seed {seed} {}", pair[1].id);
             }
             for frame in geometry.frames.iter().filter(|frame| !frame.steps.is_empty()) {
-                let rect = frame_rect(frame);
+                let rect = frame.area();
                 let last = geometry.edges.iter().rposition(|edge| frame.steps.contains(&edge.id)).unwrap();
                 for (index, edge) in geometry.edges.iter().enumerate().filter(|(_, edge)| !frame.steps.contains(&edge.id)) {
                     // Neither the label nor the arrow of a step outside meets the frame: no arrow lies between
@@ -1863,7 +1898,7 @@ mod tests {
                     // the frame, sideways and below.
                     let apart = if index > last { [rect[0] - room, rect[1], rect[2] + room, rect[3] + room] } else { rect };
                     for own in boxes(edge, model) {
-                        assert!(!meet(own, apart), "seed {seed} {} in {}: {own:?} {rect:?}", edge.id, frame.id);
+                        assert!(!meets(&own, &apart, 0.0), "seed {seed} {} in {}: {own:?} {rect:?}", edge.id, frame.id);
                     }
                 }
             }
@@ -1881,11 +1916,10 @@ mod tests {
         let gaps = |spec: &DiagramSpec, settings: &Settings| -> Vec<f64> {
             let geometry = build_sequence(spec, "hash", &sequence_sizes(spec, settings), settings).unwrap();
             let steps = geometry.edges.iter().filter(|edge| edge.from != edge.to);
-            steps.map(|edge| edge.points[0][1] - rect_of(&edge.label.as_ref().unwrap().text_box)[3]).collect()
+            steps.map(|edge| edge.points[0][1] - edge.label.as_ref().unwrap().text_box.area()[3]).collect()
         };
-        let mut settings = Settings::for_tests();
+        let settings = Settings::for_tests();
         let model = settings.sequence.clone();
-        assert!(model.signal_round);
         let gap = model.label_gap_pixels;
         // In a round every label stands at the gap of a label above its arrow: a step with a word of a reply, a
         // step pushed lower by a label, by a hook, by the title of a block or by the room of a word above it.
@@ -1894,23 +1928,16 @@ mod tests {
         assert_eq!(gaps(&spec(""), &settings), [gap; 5]);
         // The word of a reply rides under the line, where the word of a signal does, in the turn after it.
         let geometry = build_sequence(&spec(signals), "hash", &sequence_sizes(&spec(signals), &settings), &settings).unwrap();
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         assert!(svg.contains(r#"<text x="0" y="11.5">ok</text>"#) && svg.contains(r#"<text x="0" y="11.5">what</text>"#), "{svg}");
         assert!(!svg.contains(r#"<text x="0" y="-7">"#));
         // The room of a word keeps the gap of a label, not the room of a step: the label under an arrow with a
         // word stands closer than the room of a step would put it, and the border of a block under a word too.
         let (first, second) = (&geometry.edges[0], &geometry.edges[2]);
         let word_low = first.points[0][1] + gap + model.reply_word_room_pixels;
-        assert_eq!(rect_of(&second.label.as_ref().unwrap().text_box)[1], word_low + gap);
+        assert_eq!(second.label.as_ref().unwrap().text_box.area()[1], word_low + gap);
         let (block, inside) = (geometry.frames.iter().find(|frame| frame.id == "block").unwrap(), &geometry.edges[4]);
         assert_eq!(block.y + block.height, inside.points[0][1] + gap + model.reply_word_room_pixels + gap);
-        // Without the round the words of a step and of its reply are on their way at once: the word of a reply
-        // rides above the line, and the labels of the steps that have one stand higher by its room. Dots alone
-        // need none.
-        settings.sequence.signal_round = false;
-        let high = gap + model.reply_word_room_pixels;
-        assert_eq!(gaps(&spec(signals), &settings), [high, gap, high, gap, gap]);
-        assert_eq!(gaps(&spec(""), &settings), [gap; 5]);
     }
 
     #[test]
@@ -1933,7 +1960,7 @@ mod tests {
         assert!(sizes.too_long.names.is_empty() && sizes.too_long.descriptions.is_empty());
         // The same nodes in a diagram of another kind: every name on one line at the full font, in wider nodes.
         let other = spec_from_json(&format!(r#"{{{nodes},{relations}}}"#));
-        let plain = RailSizes::new(&other, &settings.sizes);
+        let plain = RailSizes::new(&other, &settings.sizes, &settings.tags, &settings.grid);
         assert_eq!(plain.name_fit, text::NAME_ON_ONE_LINE);
         assert!(plain.node_width_pixels > a.width);
         // With the rule of other kinds a sequence widens its nodes as they do, from its own smallest width.
@@ -1959,7 +1986,7 @@ mod tests {
             {"id":"c","name":"C","corner":"#e11d48"},{"id":"d","name":"D"}],"relations":[{"from":"a","to":"b"},{"from":"c","to":"d"}]}"##,
         );
         let settings = Settings::for_tests();
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         let group = |id: &str| {
             let start = svg.find(&format!(r#"<g id="node-{id}""#)).unwrap();
             svg[start..start + svg[start..].find("</g>").unwrap()].to_string()
@@ -1978,6 +2005,39 @@ mod tests {
         assert!(a.contains(&format!(r#"<path d="{line}" class="node-corner"#)), "{a}");
     }
 
+    /// The look of a sequence by its model: a dashed step takes the dash of the model; a frame of a type the model
+    /// names fills at its own share, and so do the plate layers of a label inside it; every frame has the outline of
+    /// the model. With the dash of the style sheet, the plain outline and no type named none of it is written.
+    #[test]
+    fn a_sequence_draws_its_frames_and_dashed_steps_by_its_model() {
+        let long = "a long answer that has to cross all the trunks because no gap between two of them holds it without many more lines";
+        let geometry = drawn(&format!(
+            r#"{{"kind":"sequence","nodes":[{{"id":"a","name":"A"}},{{"id":"b","name":"B"}},{{"id":"c","name":"C"}}],
+            "containers":[{{"id":"alt","label":"alt","type":"condition","contains":["back"]}}],
+            "relations":[{{"from":"a","to":"c","label":"asks"}},{{"id":"back","from":"c","to":"a","label":"{long}","line":"dashed"}}]}}"#
+        ));
+        let mut settings = Settings::for_tests();
+        let draw = |settings: &Settings| crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        let part = |svg: &str, start: &str| {
+            let at = svg.find(start).unwrap();
+            svg[at..at + svg[at..].find("/>").unwrap()].to_string()
+        };
+        let (svg, model) = (draw(&settings), &settings.sequence);
+        let ([dash, gap], fill) = (model.step_dash_pixels, model.frame_fill_opacity["condition"]);
+        assert!(part(&svg, r#"<path data-edge-from="c""#).contains(&format!(r#" style="stroke-dasharray:{dash},{gap}""#)), "{svg}");
+        let outline = format!(r#"stroke-width="{}" stroke-opacity="{}""#, model.frame_width_pixels, model.frame_opacity);
+        let frame = part(&svg, r#"<path data-frame-id="alt""#);
+        assert!(frame.ends_with(&format!(r#"class="c-condition" fill-opacity="{fill}" {outline}"#)), "{frame}");
+        assert!(part(&svg, r#"<rect data-frame-id="alt""#).ends_with(&format!(r#"class="c-condition" fill-opacity="{fill}" stroke-width="0""#)), "{svg}");
+        let model = &mut settings.sequence;
+        (model.step_dash_pixels, model.frame_width_pixels, model.frame_opacity) = ([5.0, 4.0], 1.0, 1.0);
+        model.frame_fill_opacity.clear();
+        let (svg, fill) = (draw(&settings), settings.render.container_fill_opacity);
+        assert!(!part(&svg, r#"<path data-edge-from="c""#).contains("style="));
+        assert!(part(&svg, r#"<path data-frame-id="alt""#).ends_with(&format!(r#"class="c-condition" fill-opacity="{fill}" stroke-width="1""#)));
+        assert!(part(&svg, r#"<rect data-frame-id="alt""#).ends_with(&format!(r#"class="c-condition" fill-opacity="{fill}" stroke-width="0""#)));
+    }
+
     #[test]
     fn a_trunk_lies_in_the_group_of_its_node_under_the_steps() {
         let geometry = drawn(
@@ -1985,7 +2045,7 @@ mod tests {
             "relations":[{"from":"a","to":"b","label":"asks","href":"docs/asks.html"},{"from":"b","to":"b","label":"thinks","signal":"hm"}]}"#,
         );
         let settings = Settings::for_tests();
-        let svg = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence);
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
         // The group of a node opens, and its trunk is its first element: the rules that dim and light a node
         // reach the trunk. The line of the trunk does not catch the pointer; a wide line over it, not seen, does,
         // and so do the bars: the pointer on them is the pointer on the node.
@@ -1996,7 +2056,9 @@ mod tests {
             assert!(group < trunk && trunk < end, "{id}");
             assert!(svg[trunk..].starts_with(&format!(r#"<path data-trunk-of="{id}" d="M"#)));
             let line = &svg[trunk..trunk + svg[trunk..].find("/>").unwrap()];
-            assert!(line.contains(r#"pointer-events="none""#) && line.contains("line-dashed") && line.contains(r#"stroke-opacity="0.6""#), "{line}");
+            // Solid and faint, under the bars too.
+            assert!(line.contains(r#"pointer-events="none""#) && !line.contains("line-"), "{line}");
+            assert!(line.contains(&format!(r#"stroke-opacity="{}""#, settings.sequence.trunk_opacity)), "{line}");
             let hit = &svg[trunk + line.len() + 2..];
             assert!(hit.starts_with(r#"<path d="M"#) && hit[..hit.find("/>").unwrap()].contains(r#"stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke""#));
             let bar = svg.find(&format!(r#"<rect data-bar-of="{id}""#)).unwrap();
@@ -2013,20 +2075,16 @@ mod tests {
         assert!(group < trunk && trunk < bar && bar < link && !svg[link..closes].contains("data-node-id"));
         assert_eq!(svg[group..link].matches(r#" style="cursor:default""#).count(), 2);
         assert!(!svg[svg.find(r#"<g id="node-b""#).unwrap()..].contains("cursor:default"));
-        // The line of a trunk follows the activations: a dashed lifeline under the bars, and with the bars off
-        // the solid line at its own strength. The model may name the line outright.
-        let mut look = Settings::for_tests();
+        // A trunk is solid whether the bars are drawn or not.
         let mut plain = geometry.clone();
         plain.style.activations = crate::spec::Activations::Off;
-        let solid = crate::svg::render_svg(&plain, &crate::icons::IconFolder::new(None), &look.render, &look.sequence);
+        let look = Settings::for_tests();
+        let draw = |geometry: &GeometryFile| crate::svg::render_svg(geometry, &crate::project::IconFolder::new(None), &look.render, &look.sequence);
         let trunk_of = |svg: &str| {
             let start = svg.find(r#"<path data-trunk-of="a""#).unwrap();
             svg[start..start + svg[start..].find("/>").unwrap()].to_string()
         };
-        assert!(!trunk_of(&solid).contains("line-d") && trunk_of(&solid).contains(r#"stroke-opacity="0.5""#), "{}", trunk_of(&solid));
-        look.sequence.trunk_line = crate::settings::TrunkLine::Solid;
-        let named = crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &look.render, &look.sequence);
-        assert_eq!(trunk_of(&named), trunk_of(&solid));
+        assert_eq!(trunk_of(&draw(&plain)), trunk_of(&draw(&geometry)));
         // The word of a loop: above the upper arm, inside the hook on the upright piece, under the lower arm.
         let word = svg.find(">hm<animateTransform").unwrap();
         let values = &svg[word..word + svg[word..].find("keyTimes").unwrap()];

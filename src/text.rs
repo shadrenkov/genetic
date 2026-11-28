@@ -1,9 +1,11 @@
 //! Text sizes: line width, font fitting, node, relation, frame and legend labels.
 //! The diagram font is monospaced (JetBrains Mono, embedded into the SVG), so line width is
-//! character count × font size × WIDTH_PER_UNIT. Numbers follow Archify; sources are in docs/archify-map.md.
+//! character count × font size × WIDTH_PER_UNIT. Numbers follow Archify; see THIRD_PARTY_NOTICES.md.
 
 /// Character width per font size unit.
 pub const WIDTH_PER_UNIT: f64 = 0.6;
+/// Two widths of text closer than this are one width: the noise of float sums.
+const WIDTH_NOISE: f64 = 1e-9;
 /// Text padding from the node edges.
 pub const NODE_TEXT_PADDING: f64 = 8.0;
 /// Room for icons at the node edges: type on the left, brand on the right.
@@ -72,8 +74,8 @@ pub const STEP_BADGE_FONT: f64 = 7.5;
 pub const STEP_BADGE_TEXT_GAP: f64 = 3.0;
 /// Distance from the baseline up to the centre of the digits: half the digit height of JetBrains Mono, 0.37 em.
 pub const STEP_BADGE_RAISE_EM: f64 = 0.37;
-/// The plate is sized by the ink of the digits: their cells without the side bearings of the first and the last
-/// digit, 0.12 em together, plus STEP_PLATE_PADDING on each side. One digit gives a square.
+/// The plate is sized by the ink of the digits: their advance widths without the side bearings of the first and the
+/// last digit, 0.12 em together, plus STEP_PLATE_PADDING on each side. One digit gives a square.
 pub const STEP_NUMBER_BLANK_EM: f64 = 0.12;
 pub const STEP_PLATE_PADDING: f64 = 2.6;
 
@@ -86,34 +88,9 @@ pub fn step_plate_width(digits: &str) -> f64 {
 pub const EDGE_TECHNOLOGY_FONT: f64 = NODE_TECHNOLOGY_FONT.preferred;
 pub const EDGE_TECHNOLOGY_LINE_STEP: f64 = 9.0;
 
-/// Hint block of a relation: font, line step, the room a paragraph break adds, the padding of the plate and the
-/// widths in characters — the wanted one, then a narrower and taller block and a wider and lower one, taken
-/// when the wanted block finds no place.
-pub const HINT_FONT: f64 = 8.5;
-pub const HINT_LINE_STEP: f64 = 12.0;
-pub const HINT_PARAGRAPH_GAP: f64 = 7.0;
-pub const HINT_PADDING: f64 = 11.0;
-pub const HINT_WIDTHS: [usize; 3] = [46, 30, 68];
-/// From the top of the text to the first baseline, and from the last baseline to the bottom of the text.
-pub const HINT_ASCENT: f64 = 7.0;
-pub const HINT_DESCENT: f64 = 2.0;
-/// The bar or the shelf of a hint block lies this far inside its rectangle; the leader arrives at it.
-pub const HINT_INSET: f64 = 3.0;
-/// Mark of a hint on the line of the relation, a bar that lies along the line: its length and its width.
-pub const HINT_MARK_BAR: [f64; 2] = [9.0, 5.0];
-
-/// Width and height of a hint block by its lines, in the font `font` — `HINT_FONT`, but for a diagram that sets
-/// its own; an empty line is a paragraph break.
-pub fn hint_size(lines: &[Vec<crate::files::HintSpan>], font: f64) -> [f64; 2] {
-    let units = |line: &Vec<crate::files::HintSpan>| line.iter().map(|span| text_width_units(&span.text)).sum::<usize>();
-    let widest = lines.iter().map(units).max().unwrap_or(0);
-    let breaks = lines.iter().filter(|line| line.is_empty()).count();
-    let steps = (lines.len() - breaks).saturating_sub(1);
-    [
-        widest as f64 * font * WIDTH_PER_UNIT + 2.0 * HINT_PADDING,
-        2.0 * HINT_PADDING + HINT_ASCENT + steps as f64 * HINT_LINE_STEP + breaks as f64 * HINT_PARAGRAPH_GAP + HINT_DESCENT,
-    ]
-}
+/// The dotted underline of each line of the label of a relation with a hint: its distance below the baseline, in
+/// ems of the label: under the descenders.
+pub const HINT_UNDERLINE_DROP_EM: f64 = 0.3;
 
 /// Frame title: font 9, plate 16 high, text inset 4 from the left.
 pub const FRAME_TITLE_FONT: f64 = 9.0;
@@ -140,9 +117,16 @@ pub const LEGEND_ADVANCE_PER_UNIT: f64 = 0.62;
 pub const LEGEND_SWATCH_WIDTH: f64 = 16.0;
 pub const LEGEND_SWATCH_HEIGHT: f64 = 10.0;
 pub const LEGEND_SWATCH_GAP: f64 = 8.0;
+/// The top of a swatch stands this far above the baseline of its label.
+pub const LEGEND_SWATCH_RISE: f64 = 9.0;
 pub const LEGEND_ITEM_GAP: f64 = 16.0;
 pub const LEGEND_LINE_GAP: f64 = 22.0;
 pub const LEGEND_TITLE_GAP: f64 = 20.0;
+/// The sample of a relation line in the legend: at least this long, and a bare piece this long between its heads.
+pub const LEGEND_LINE_LENGTH: f64 = 28.0;
+pub const LEGEND_LINE_BARE: f64 = 8.0;
+/// The bare piece of the sample of a dashed or a dotted line holds this many periods of its dashes at least.
+pub const LEGEND_LINE_DASHES: f64 = 2.0;
 
 /// Width units of a line: a regular character is 1, a wide one (CJK, emoji) is 2, variation selectors do not count.
 pub fn text_width_units(text: &str) -> usize {
@@ -276,8 +260,15 @@ pub fn wrap_description(
 
 /// Words in lines no wider than `available_width`, each line as full as it goes; a word longer than a line is cut.
 pub(crate) fn wrap_words(text: &str, available_width: f64, size: f64) -> Vec<String> {
-    let fits = |line: &str| text_width(line, size) <= available_width;
+    wrap_words_indented(text, available_width, 0.0, size)
+}
+
+/// Words in lines as `wrap_words` lays them, the first line `indent` narrower: something stands before it.
+pub(crate) fn wrap_words_indented(text: &str, available_width: f64, indent: f64, size: f64) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
+    let fits = |lines: &Vec<String>, line: &str| {
+        text_width(line, size) <= available_width - if lines.is_empty() { indent } else { 0.0 }
+    };
     let mut current = String::new();
     for word in text.split_whitespace() {
         let joined = if current.is_empty() {
@@ -285,7 +276,7 @@ pub(crate) fn wrap_words(text: &str, available_width: f64, size: f64) -> Vec<Str
         } else {
             format!("{current} {word}")
         };
-        if fits(&joined) {
+        if fits(&lines, &joined) {
             current = joined;
             continue;
         }
@@ -295,7 +286,7 @@ pub(crate) fn wrap_words(text: &str, available_width: f64, size: f64) -> Vec<Str
         // A word wider than a line is cut by characters.
         for character in word.chars() {
             let longer = format!("{current}{character}");
-            if !current.is_empty() && !fits(&longer) {
+            if !current.is_empty() && !fits(&lines, &longer) {
                 lines.push(std::mem::take(&mut current));
                 current.push(character);
             } else {
@@ -544,13 +535,13 @@ pub fn node_lines(node: &NodeText, node_width: f64, fit: NameFit) -> NodeLines {
 
 /// Table of a node: one font for every table of a diagram, the step of its rows, its distance from the left and
 /// right edges of the node, the least gap between two columns, the room from the rule down to
-/// the top of the first row and from the last baseline down to the bottom of the node.
+/// the top of the first row; the room under the last row is the model's (`sizes.content_bottom_pixels`).
 pub const NODE_TABLE_FONT: f64 = 8.0;
 pub const NODE_TABLE_LINE_STEP: f64 = 12.0;
 pub const NODE_TABLE_PADDING: f64 = 10.0;
 pub const NODE_TABLE_COLUMN_GAP: f64 = 10.0;
+#[cfg(test)]
 pub const NODE_TABLE_RULE_GAP: f64 = 5.0;
-pub const NODE_TABLE_BOTTOM: f64 = 8.0;
 /// Room under the name and the description of a node: with a technology line, and of a table node without one.
 pub const NODE_TECHNOLOGY_ROOM: f64 = 15.0;
 pub const NODE_TABLE_TOP_ROOM: f64 = 4.0;
@@ -560,8 +551,6 @@ pub const NODE_TABLE_TOP_ROOM: f64 = 4.0;
 pub struct TableLayout {
     /// Height of the top block — the name, the description and the technology; the rule lies under it.
     pub top_height: f64,
-    /// Height the node needs: the top block, the rows and the room around them.
-    pub height: f64,
     /// Left edge of every column, from the left edge of the node.
     pub columns: Vec<f64>,
     /// Rows padded to the longest one, their cells cut to the columns.
@@ -682,7 +671,7 @@ pub fn table_node_width(table: &[Vec<String>]) -> f64 {
 
 /// Height of the top block of a table node: the texts stand in it as in a node this high. Beside a picture it
 /// is a whole node; otherwise as low as the lines let it be, and no lower than the icons at its corners.
-fn table_top_height(lines: &NodeLines, has_picture: bool, node_height: f64) -> f64 {
+pub(crate) fn table_top_height(lines: &NodeLines, has_picture: bool, node_height: f64) -> f64 {
     if has_picture {
         return node_height;
     }
@@ -835,11 +824,6 @@ pub fn table_layout(
     let top_height = table_top_height(lines, has_picture, node_height);
     TableLayout {
         top_height,
-        height: top_height
-            + NODE_TABLE_RULE_GAP
-            + NODE_TABLE_FONT
-            + (table.len() as f64 - 1.0) * NODE_TABLE_LINE_STEP
-            + NODE_TABLE_BOTTOM,
         columns: columns.edges,
         rows,
         cut,
@@ -893,7 +877,33 @@ pub fn step_line_width(digits: &str, rest: &str, font_size: f64) -> f64 {
 
 /// Relation label plate width in pixels, at the font `font`: 4.8 a character at `EDGE_LABEL_FONT`.
 pub fn edge_label_width(text: &str, font: f64) -> f64 {
-    30f64.max(text_width_units(text) as f64 * (4.8 * (font / EDGE_LABEL_FONT)) + 10.0)
+    30f64.max(text_width_units(text) as f64 * (4.8 * (font / EDGE_LABEL_FONT)) + 2.0 * EDGE_LABEL_SIDE_PAD)
+}
+
+/// The room of a relation label's plate on each side of its text, pixels.
+pub const EDGE_LABEL_SIDE_PAD: f64 = 5.0;
+
+/// How far the letters of a line reach above its baseline and below it, in ems: the ascenders and the descenders of the
+/// font.
+pub const INK_ASCENT: f64 = 0.77;
+pub const INK_DESCENT: f64 = 0.23;
+
+/// The box of the letters of a relation label drawn in the box `area`, pixels: inside its side padding, from the
+/// ascenders of its first line to the descenders of its last. What a head keeps clear of: the padding of the box is
+/// room the letters leave.
+pub fn edge_label_letters(area: [f64; 4]) -> [f64; 4] {
+    [
+        area[0] + EDGE_LABEL_SIDE_PAD,
+        area[1] + EDGE_LABEL_BASELINE - INK_ASCENT * EDGE_LABEL_FONT,
+        area[2] - EDGE_LABEL_SIDE_PAD,
+        area[3] - (EDGE_LABEL_HEIGHT - EDGE_LABEL_BASELINE) + INK_DESCENT * EDGE_LABEL_FONT,
+    ]
+}
+
+/// The height of the text of a relation label whose plate is `height` high, pixels: its lines, without the room of
+/// the plate above and below them.
+pub fn edge_label_text_height(height: f64) -> f64 {
+    height - (EDGE_LABEL_HEIGHT - EDGE_LABEL_LINE_STEP)
 }
 
 /// Relation label variant: text lines, technology, plate size in pixels.
@@ -908,6 +918,11 @@ pub struct EdgeLabelShape {
 /// Relation technology line: `[technology]`.
 pub fn edge_technology_line(technology: &str) -> String {
     format!("[{technology}]")
+}
+
+/// The technology a relation technology line names: `edge_technology_line` undone, for a label that keeps its line.
+pub fn edge_technology_name(line: &str) -> &str {
+    line.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')).unwrap_or(line)
 }
 
 /// The widest variant of a label that fits the room, or the narrowest one when none does: words are not cut.
@@ -976,7 +991,7 @@ pub fn edge_label_shapes(
         let candidate = shape(balanced_lines(&words, count));
         if shapes
             .last()
-            .is_none_or(|previous| candidate.width < previous.width - 1e-9)
+            .is_none_or(|previous| candidate.width < previous.width - WIDTH_NOISE)
         {
             shapes.push(candidate);
         }
@@ -1049,17 +1064,23 @@ fn balanced_lines(words: &[&str], count: usize) -> Vec<String> {
         .collect()
 }
 
-/// Frame title plate width in pixels.
-pub fn frame_title_width(text: &str) -> f64 {
-    30f64.max(text_width(text, FRAME_TITLE_FONT) + 10.0)
+/// Frame title plate width in pixels. With `step_badge`, a title starting with a step number measures as its
+/// number plate, a gap and the rest of the title, as the first line of a relation label does.
+pub fn frame_title_width(text: &str, step_badge: bool) -> f64 {
+    let line = match step_badge.then(|| split_step(text)).flatten() {
+        Some((digits, rest)) => step_line_width(digits, rest, FRAME_TITLE_FONT),
+        None => text_width(text, FRAME_TITLE_FONT),
+    };
+    30f64.max(line + 10.0)
 }
 
-/// Legend item width: swatch, gap, label.
-pub fn legend_item_width(text: &str) -> f64 {
-    (LEGEND_SWATCH_WIDTH
-        + LEGEND_SWATCH_GAP
-        + text_width_units(text) as f64 * LEGEND_ITEM_FONT * LEGEND_ADVANCE_PER_UNIT)
-        .ceil()
+/// Width of a legend item of a mark this wide and a label after it: the mark, the gap, the label, rounded up to a
+/// pixel. A label left empty takes no gap.
+pub fn legend_mark_item_width(mark: f64, text: &str) -> f64 {
+    match text.is_empty() {
+        true => mark.ceil(),
+        false => (mark + LEGEND_SWATCH_GAP + text_width_units(text) as f64 * LEGEND_ITEM_FONT * LEGEND_ADVANCE_PER_UNIT).ceil(),
+    }
 }
 
 #[cfg(test)]
@@ -1289,6 +1310,19 @@ mod tests {
         assert_eq!(step_plate_width("2"), STEP_PLATE_HEIGHT);
         assert_eq!(badged.width, step_plate_width("2") + STEP_BADGE_TEXT_GAP + 7.0 * 4.8 + 10.0);
         assert_eq!(edge_label_shapes(Some("request"), None, true, EDGE_LABEL_FONT, EDGE_LABEL_MAX_LINES)[0].height, EDGE_LABEL_HEIGHT);
+    }
+
+    #[test]
+    fn a_band_title_with_a_step_number_measures_as_its_plate() {
+        let plain = frame_title_width("2. Decode", false);
+        assert_eq!(plain, 30f64.max(text_width("2. Decode", FRAME_TITLE_FONT) + 10.0));
+        assert_eq!(
+            frame_title_width("2. Decode", true),
+            step_plate_width("2") + STEP_BADGE_TEXT_GAP + text_width("Decode", FRAME_TITLE_FONT) + 10.0
+        );
+        assert!(frame_title_width("2. Decode", true) < plain);
+        // A title without a number measures as it always did.
+        assert_eq!(frame_title_width("Decode", true), frame_title_width("Decode", false));
     }
 
     #[test]

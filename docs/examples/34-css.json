@@ -1,0 +1,39 @@
+{
+  "title": "Own CSS",
+  "types": {
+    "urgent": {
+      "type": "backend",
+      "legend": "Urgent service",
+      "css": "filter: drop-shadow(0 0 4px #f59e0b)"
+    }
+  },
+  "nodes": [
+    {
+      "id": "desk",
+      "name": "Berth desk",
+      "type": "frontend"
+    },
+    {
+      "id": "book",
+      "name": "Berth booking",
+      "type": "urgent"
+    },
+    {
+      "id": "ledger",
+      "name": "Freight ledger",
+      "type": "database"
+    }
+  ],
+  "relations": [
+    {
+      "from": "desk",
+      "to": "book",
+      "label": "books"
+    },
+    {
+      "from": "book",
+      "to": "ledger",
+      "label": "writes"
+    }
+  ]
+}

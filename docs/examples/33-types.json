@@ -1,0 +1,63 @@
+{
+  "title": "Types as a library",
+  "types": {
+    "postgres": {
+      "type": "database",
+      "brand": "PostgreSQL 16",
+      "technology": "PostgreSQL"
+    },
+    "proposed": {
+      "line": "dashed"
+    }
+  },
+  "nodes": [
+    {
+      "id": "desk",
+      "name": "Berth desk",
+      "type": "frontend"
+    },
+    {
+      "id": "planner",
+      "name": "Berth planner",
+      "type": [
+        "backend",
+        "proposed"
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "Freight ledger",
+      "type": "postgres"
+    },
+    {
+      "id": "old",
+      "name": "Legacy ledger",
+      "type": "postgres",
+      "brand": "unset",
+      "light": {
+        "fill": "#fef3c7"
+      },
+      "dark": {
+        "fill": "#451a03"
+      },
+      "legend": "Legacy storage"
+    }
+  ],
+  "relations": [
+    {
+      "from": "desk",
+      "to": "planner",
+      "label": "books"
+    },
+    {
+      "from": "planner",
+      "to": "ledger",
+      "label": "keeps slots"
+    },
+    {
+      "from": "ledger",
+      "to": "old",
+      "label": "copies history"
+    }
+  ]
+}

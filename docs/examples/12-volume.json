@@ -1,0 +1,14 @@
+{
+  "style": { "face": "lit", "shadow": "on" },
+  "nodes": [
+    { "id": "flat", "name": "Flat", "type": "person", "style": { "volume": "flat" } },
+    { "id": "thin", "name": "Thin", "type": "frontend", "style": { "volume": "thin" } },
+    { "id": "thick", "name": "Thick", "type": "backend", "style": { "volume": "thick" } },
+    { "id": "stack", "name": "Stack", "type": "database", "style": { "volume": "stack" } }
+  ],
+  "relations": [
+    { "from": "flat", "to": "thin" },
+    { "from": "thin", "to": "thick" },
+    { "from": "thick", "to": "stack" }
+  ]
+}

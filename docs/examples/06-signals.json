@@ -1,0 +1,14 @@
+{
+  "style": { "animation": "on" },
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "description": "asks for a berth", "type": "frontend" },
+    { "id": "api", "name": "Dock control", "description": "assigns berths", "type": "backend" },
+    { "id": "db", "name": "Freight ledger", "description": "keeps the bookings", "type": "database" },
+    { "id": "relay", "name": "Signal relay", "description": "tells the moons who has landed", "type": "messagebus" }
+  ],
+  "relations": [
+    { "from": "web", "to": "api", "label": "1. asks for a berth", "signal": "request", "reply": "berth", "role": "main" },
+    { "from": "api", "to": "db", "label": "2. stores the booking", "signal": "booking", "role": "main" },
+    { "from": "api", "to": "relay", "label": "announces the landing" }
+  ]
+}

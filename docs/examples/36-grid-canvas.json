@@ -1,0 +1,26 @@
+{
+  "grid": {
+    "area_map": [
+      "Problem [Our recipe] Value Channels",
+      "Costs   Costs        Costs Costs"
+    ]
+  },
+  "nodes": [
+    { "id": "stale", "name": "Stale bread", "type": "backend", "area": "Problem" },
+    { "id": "queue", "name": "Long queues", "type": "backend", "area": "Problem" },
+    { "id": "sourdough", "name": "Slow sourdough", "type": "backend", "area": "Our recipe" },
+    { "id": "preorder", "name": "Pre-orders", "type": "frontend", "area": "Our recipe" },
+    { "id": "fresh", "name": "Warm at pick-up", "type": "frontend", "area": "Value" },
+    { "id": "stall", "name": "Market stall", "type": "frontend", "area": "Channels" },
+    { "id": "van", "name": "Delivery van", "type": "frontend", "area": "Channels" },
+    { "id": "flour", "name": "Flour and rent", "type": "database", "area": "Costs" }
+  ],
+  "relations": [
+    { "from": "stale", "to": "sourdough", "label": "is solved by", "role": "main" },
+    { "from": "queue", "to": "preorder", "label": "is solved by" },
+    { "from": "sourdough", "to": "fresh", "label": "gives", "role": "main" },
+    { "from": "preorder", "to": "fresh", "label": "gives" },
+    { "from": "fresh", "to": "stall", "label": "reaches clients at", "role": "main" },
+    { "from": "fresh", "to": "van", "label": "reaches clients by" }
+  ]
+}

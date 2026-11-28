@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- A tag picture: drawn in the text colour alone, which a plate sets to its label's. -->
+  <style>
+    .pic-night-watch-moon { fill: var(--text, #0f172a); stroke: none; }
+    .pic-night-watch-star { fill: var(--text, #0f172a); stroke: none; animation: pic-night-watch-twinkle 3.6s ease-in-out infinite; }
+    @keyframes pic-night-watch-twinkle { 0%, 60%, 100% { opacity: 1; } 80% { opacity: 0.3; } }
+    @media (prefers-reduced-motion: reduce) { .pic-night-watch-star { animation: none; } }
+  </style>
+  <path class="pic-night-watch-moon" d="M19.4 9.2A17 17 0 1 0 38.8 28.6A14 14 0 0 1 19.4 9.2Z"/>
+  <path class="pic-night-watch-star" d="M38 3L39.6 7.4L44 9L39.6 10.6L38 15L36.4 10.6L32 9L36.4 7.4Z"/>
+</svg>

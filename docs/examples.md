@@ -1,25 +1,26 @@
 # Examples
 
-Every feature of Genetic, from the simplest diagram to a full system. Each example is a spec in [`examples/`](examples/) and the SVG the engine drew from it; the SVG carries the spec and the layout the search found — all but the [sequence](#18-sequence) and the [Gantt chart](#19-gantt-chart), which have none. Rebuild any of them with:
+Two kinds of examples. The [minimal examples](#minimal-examples) introduce the features one at a time, each on a diagram of a few nodes that holds nothing of the sections after it. The [full examples](#full-examples) put the features together: one for every kind of diagram, each telling one story. Every feature with its fields and its example is listed in [`features.md`](features.md); the rules are in [`reference.md`](reference.md).
+
+Each example is a spec in [`examples/`](examples/) and the SVG the engine drew from it; the SVG carries the spec and, for an architecture diagram, the layout the search found. Rebuild any of them with:
 
 ```sh
-genetic draw docs/examples/06-containers.json
+genetic draw docs/examples/07-containers.json
 ```
 
-The spec format, the commands and the advice on writing a spec are in [`reference.md`](reference.md).
+The pictures on this page are images: signals drift along the lines where an example switches them on, but nothing answers the pointer. For hover highlighting, hints, links and a theme toggle, open [`examples.html`](examples.html) from a copy of the repository in a browser and point at a node or a relation.
 
-The pictures on this page are images: where an example switches the signals on they drift along its relations, but nothing answers the pointer. For hover highlighting, hints and a theme toggle, open [`examples.html`](examples.html) from a copy of the repository in a browser and point at a node or a relation. The page shows the pictures of [`examples/`](examples/) from their files.
+## Minimal examples
 
-## 1. Two nodes and a relation
+### 1. Two nodes and a relation
 
 The smallest diagram. You name the nodes and the relations — Genetic finds where to put them and how to route the lines.
 
 ```json
 {
-  "title": "Hello, Genetic",
   "nodes": [
-    { "id": "web", "name": "Captain's console", "type": "frontend" },
-    { "id": "api", "name": "Dock control", "type": "backend" }
+    { "id": "web", "name": "Captain's console" },
+    { "id": "api", "name": "Dock control" }
   ],
   "relations": [{ "from": "web", "to": "api", "label": "requests a berth" }]
 }
@@ -27,72 +28,91 @@ The smallest diagram. You name the nodes and the relations — Genetic finds whe
 
 ![Two nodes and a relation](examples/01-hello.svg)
 
-## 2. Node types and brand icons
+### 2. Node types
 
-`type` picks the colour and the small icon in the top-left corner. The types and what each is for are listed in [`node.types.toml`](../node.types.toml); here are the types of an architecture diagram. `icon` adds a product logo in the top-right corner from [`assets/brands/`](../assets/brands/). The legend lists the types in use.
+`type` gives a node its role: the colour, the small icon in the top-left corner and an item of the legend. Here every node is named as its type reads in the legend. The types and what each is for are listed in [`node.types.toml`](../node.types.toml).
 
 ```json
-{ "id": "db", "name": "Freight ledger", "type": "database", "icon": "postgresql" }
+{ "id": "database", "name": "Storage", "type": "database" }
 ```
 
-![Node types and brand icons](examples/02-node-types.svg)
+![Node types](examples/02-node-types.svg)
 
 Spec: [`02-node-types.json`](examples/02-node-types.json).
 
-Four more types are for scenario diagrams — a process drawn step by step: `step`, `subscenario` and `condition` are dark slate, `exception` is red. Here the steps stand in a flow, the condition branches, and the failure path ends in an exception. Scenario types mix freely with the regular ones.
+#### Types as a library
 
-![Scenario](examples/03-scenario.svg)
-
-Spec: [`03-scenario.json`](examples/03-scenario.json).
-
-## 3. Descriptions, labels and technologies
-
-A node shows its `name`, a `description` and a `technology` in brackets. A long description wraps by words onto up to three lines; a long relation label wraps onto two or three lines. A relation `technology` goes under its label.
+A type is a set of values any element may name, like a class of CSS: here `postgres` is made of `database` and adds a brand and a technology, and the mixin `proposed` adds a dashed line to `backend`. A node's own values win: `Legacy ledger` drops the logo with `"unset"` and takes its own fill and legend label. A project keeps such types in its `genetic.toml`; the rules — [`reference.md`](reference.md#25-types).
 
 ```json
-{ "from": "editor", "to": "catalog",
-  "label": "saves a chart draft with beacons and hazards", "technology": "REST" }
+"types": {
+  "postgres": { "type": "database", "brand": "PostgreSQL 16", "technology": "PostgreSQL" },
+  "proposed": { "line": "dashed" }
+},
+"nodes": [
+  { "id": "planner", "name": "Berth planner", "type": ["backend", "proposed"] },
+  { "id": "ledger", "name": "Freight ledger", "type": "postgres" },
+  { "id": "old", "name": "Legacy ledger", "type": "postgres", "brand": "unset", "light": { "fill": "#fef3c7" }, "legend": "Legacy storage" }
+]
 ```
 
-![Descriptions, labels and technologies](examples/04-text.svg)
+![Types as a library](examples/33-types.svg)
 
-Spec: [`04-text.json`](examples/04-text.json).
+Spec: [`33-types.json`](examples/33-types.json).
 
-## 4. Main relations set the reading direction
+Four more types draw a scenario — a process step by step: `step`, `subscenario` and `condition` are dark slate, `exception` is red. They mix freely with the types above.
 
-`"role": "main"` marks the relations of the main story. The search lays them out left to right; the other relations fit around them. A label that starts with a step number — `"1. books a berth"` — gets the number on a small plate, so the story is read by its numbers.
+![Scenario types](examples/03-scenario-types.svg)
 
-![Main relations](examples/05-main-flow.svg)
+Spec: [`03-scenario-types.json`](examples/03-scenario-types.json).
 
-Spec: [`05-main-flow.json`](examples/05-main-flow.json).
+### 3. Texts and brand icons
 
-## 5. Signals
-
-A picture holds still unless its spec asks for motion. `animation` in the `style` block switches the signals on: dots drift along every relation from its source to its target, in the colour of the source, so the direction of a line is seen without looking for its arrowhead.
+A node shows its `name`, a `description` under it and a `technology` in brackets; `brand` adds a product logo in the top-right corner from [`assets/brands/`](../assets/brands/). A relation shows its `label` and its `technology` under it. Long texts wrap by words.
 
 ```json
-"style": { "animation": "on" }
+{ "id": "catalog", "name": "Chart service", "type": "backend", "brand": "Python", "technology": "Python",
+  "description": "stores chart versions and broadcasts a snapshot to every ship each night" }
 ```
 
-A relation may say what its dots carry. `signal` is the word that travels with the dots, from the source to the target. `reply` adds dots that drift back, in the colour of the target, with the word of the answer. The three relations of the example show the three cases: the relay is only told, so its line has plain dots; the ledger receives a booking; the console sends a request and gets a berth back.
+![Texts and brand icons](examples/04-texts.svg)
+
+Spec: [`04-texts.json`](examples/04-texts.json).
+
+### 4. The main story
+
+`"role": "main"` marks the relations of the main story: the search lays them out left to right, and the other relations fit around them. A label that starts with a number — `"1. requests landing"` — gets the number on a small plate, so the story is read by its numbers.
 
 ```json
-{ "from": "api", "to": "relay", "label": "announces the landing" },
-{ "from": "api", "to": "db", "label": "2. stores the booking", "signal": "booking" },
-{ "from": "web", "to": "api", "label": "1. asks for a berth", "signal": "request", "reply": "berth" }
+{ "from": "web", "to": "api", "label": "2. books a berth", "role": "main" }
 ```
 
-![Signals](examples/20-signals.svg)
+![The main story](examples/05-main-story.svg)
 
-Spec: [`20-signals.json`](examples/20-signals.json).
+Spec: [`05-main-story.json`](examples/05-main-story.json).
 
-A list of words — `"signal": ["charge", "refund", "hold"]` — gives variants: the node sends now one thing, now another; [the last example](#20-everything-together) has two such relations. The signals need no script: they move in `<img>` too. Without the `style` line the picture holds still and the words are not shown.
+### 5. Signals
 
-The examples below are drawn with the signals on, except the ones about structure — containers, flows, a data model — the one about hints and the ones about the look of a node, its corner and its volume: there nothing should draw the eye from the frames, the order of the blocks, the marks of the hints and the boxes.
+A picture holds still unless its spec asks for motion. `"style": { "animation": "on" }` switches the signals on: dots drift along every relation in the colour of its source. `signal` is the word the dots carry; `reply` adds dots that drift back with the word of the answer.
 
-## 6. Containers
+```json
+"style": { "animation": "on" },
+"relations": [
+  { "from": "web", "to": "api", "label": "1. asks for a berth", "signal": "request", "reply": "berth", "role": "main" },
+  { "from": "api", "to": "db", "label": "2. stores the booking", "signal": "booking", "role": "main" },
+  { "from": "api", "to": "relay", "label": "announces the landing" }
+]
+```
 
-A container draws a frame around the nodes in `contains`. Its label sits in the top-left corner.
+![Signals](examples/06-signals.svg)
+
+Spec: [`06-signals.json`](examples/06-signals.json).
+
+The signals need no script: they move in `<img>` too. A list of words — `"signal": ["charge", "refund"]` — sends now one thing, now another. The other minimal examples hold still; the full examples switch the signals on.
+
+### 6. Containers
+
+A container draws a frame around the nodes of its `contains`, with its `label` in the top-left corner.
 
 ```json
 "containers": [
@@ -101,55 +121,228 @@ A container draws a frame around the nodes in `contains`. Its label sits in the 
 ]
 ```
 
-![Containers](examples/06-containers.svg)
+![Containers](examples/07-containers.svg)
 
-Spec: [`06-containers.json`](examples/06-containers.json).
+Spec: [`07-containers.json`](examples/07-containers.json).
 
-## 7. Nested containers
+### 7. Nested and typed containers
 
-A container may contain other containers: list their ids in `contains`. Nesting goes as deep as you need; nested frames never share a border.
+A container may hold containers, as deep as you need; nested frames never share a border. `type` on a container names a node type: the frame takes its colour, its icon and a pale tint, and the tints of nested frames add up.
 
 ```json
-{ "id": "cloud", "label": "Orbital ring", "contains": ["cluster", "vm"] },
-{ "id": "cluster", "label": "Hangar deck", "contains": ["pod"] },
-{ "id": "pod", "label": "Control pod", "contains": ["api", "sidecar"] }
+{ "id": "plain", "label": "Plain frame", "contains": ["gate", "backend"] },
+{ "id": "backend", "label": "Backend frame", "type": "backend", "contains": ["dock", "droids", "database"] },
+{ "id": "database", "label": "Database frame", "type": "database", "contains": ["ledger", "cache"] }
 ```
 
-![Nested containers](examples/07-nested.svg)
+![Nested and typed containers](examples/08-nested-containers.svg)
 
-Spec: [`07-nested.json`](examples/07-nested.json).
+Spec: [`08-nested-containers.json`](examples/08-nested-containers.json).
 
-## 8. Typed containers
+### 8. Style
 
-`type` on a container names a node type: the frame and its title take the type's colour, the title starts with the type's icon, and the frame is filled with a pale tint of it. A container that stands for a service looks like a service.
+How the nodes and the lines look. None of it moves a node but a band, which needs room between the nodes: after a new band `genetic draw` searches; any other change here is drawn at once.
 
-```json
-{ "id": "svc", "label": "Dock services", "type": "backend",
-  "contains": ["dock", "droids", "data"] },
-{ "id": "data", "label": "Archives", "type": "database", "contains": ["ledger", "cache"] }
-```
+#### Lines
 
-"Dock services" is a frame of the type `backend` and holds "Archives", a frame of the type `database`: the tints add up, so the inner frame stands out from the outer one. The nodes keep their own colours inside any frame. The title of "Dock services" is also a link — see [Links](#links).
-
-![Typed containers](examples/08-typed-containers.svg)
-
-Spec: [`08-typed-containers.json`](examples/08-typed-containers.json).
-
-## 9. Line styles
-
-`line` sets the border of a node or a frame and the line of a relation: `solid`, `dashed` or `dotted`. Frames are dashed by default, nodes and relations are solid. Use it for planned, legacy or optional parts — the meaning is yours.
+`line` sets the border of a node or a frame and the line of a relation: `solid`, `dashed` or `dotted`. Frames are dashed by default — solid in a sequence —, nodes and relations solid. The meaning is yours: planned, legacy, optional.
 
 ```json
-{ "from": "api", "to": "new", "label": "dashed", "line": "dashed" }
+{ "id": "dotted", "name": "Dotted", "type": "backend", "line": "dotted" },
+{ "from": "solid", "to": "dashed", "label": "dashed", "line": "dashed" }
 ```
 
 ![Line styles](examples/09-lines.svg)
 
 Spec: [`09-lines.json`](examples/09-lines.json).
 
-## 10. Fans
+#### Kinds of relations
 
-Relations with a shared end and the same `fan` are drawn as one trunk that branches to every target. The fan's own `label` is written once, on the trunk.
+The section `types` of a spec gives a kind of relation a look of its own — a colour, a width, a line, a head at each end from the catalogue — and an item of the legend with a sample of its line. A relation names its kind in `type`; one without a type takes the look of its source's type: here every line out of a storage.
+
+```json
+"types": {
+  "call":     { "legend": "Call", "color": "#2563eb" },
+  "reply":    { "legend": "Reply", "color": "#16a34a", "line": "dashed", "end": "open" },
+  "holds":    { "legend": "Holds", "start": "er-one", "end": "er-zero-many" },
+  "database": { "color": "#b45309", "end": "diamond-empty" }
+},
+"relations": [{ "from": "orders", "to": "web", "type": "reply", "label": "booking number" }]
+```
+
+![Kinds of relations](examples/10-relation-types.svg)
+
+Spec: [`10-relation-types.json`](examples/10-relation-types.json). The heads and the rules — [`reference.md`](reference.md#25-types).
+
+#### Legend groups
+
+Marks of one caption make one item of the legend, whatever they mark: they stand side by side and the caption follows once. Here a kiosk and a tracker of two node types read as one sort, `Self-service`, and a solid and a dashed `Call` as two kinds of one thing — a call that waits for its answer and one that does not.
+
+```json
+"types": {
+  "self-service": { "legend": "Self-service" },
+  "call":         { "legend": "Call", "color": "#2563eb", "color_dark": "#60a5fa" },
+  "async":        { "type": "call", "line": "dashed" }
+},
+"nodes": [
+  { "id": "kiosk", "name": "Berth kiosk", "type": ["frontend", "self-service"] },
+  { "id": "tracker", "name": "Crate tracker", "type": ["backend", "self-service"] }
+]
+```
+
+![Legend groups](examples/37-legend-groups.svg)
+
+Spec: [`37-legend-groups.json`](examples/37-legend-groups.json). The rules of the legend — [`reference.md`](reference.md#252-legend).
+
+#### Corners and links
+
+`corner` cuts the lower right corner of a node or a child: `auto` fills it with the colour of the border, `empty` with the colour of the canvas, `#rgb` or `#rrggbb` with that colour. `href` makes a node, a child, the title of a frame or a relation a link. The engine ties no meaning to a corner; a good convention is to mark where a link leads: a filled corner — to another diagram, an empty one — to a text page.
+
+```json
+{ "id": "auto", "name": "Auto corner", "type": "backend", "href": "https://example.com/diagrams/dock-control", "corner": "auto" }
+```
+
+![Corners](examples/11-corners.svg)
+
+Spec: [`11-corners.json`](examples/11-corners.json). Links work where the picture runs its script — in [`examples.html`](examples.html), not in an image.
+
+#### Volume, face and shadow
+
+`style` on a node gives it a `volume`: `thin` and `thick` make it a tile, `stack` puts two cards behind it, `flat` is the default. Two keys of the diagram's `style` finish the look: `"face": "lit"` lights every face from above, `"shadow": "on"` casts a soft shadow under every node, in the light theme.
+
+```json
+"style": { "face": "lit", "shadow": "on" },
+"nodes": [
+  { "id": "thick", "name": "Thick", "type": "backend", "style": { "volume": "thick" } },
+  { "id": "stack", "name": "Stack", "type": "database", "style": { "volume": "stack" } }
+]
+```
+
+![Volume, a lit face and a shadow](examples/12-volume.svg)
+
+Spec: [`12-volume.json`](examples/12-volume.json).
+
+#### Own CSS
+
+A type, or an element, may carry CSS declarations for a look the attributes do not give — here a glow. They are written into the picture once and apply to the elements of the type and to its legend item, in both themes; they never move or resize anything.
+
+```json
+"types": { "urgent": { "type": "backend", "legend": "Urgent service", "css": "filter: drop-shadow(0 0 4px #f59e0b)" } }
+```
+
+![Own CSS](examples/34-css.svg)
+
+Spec: [`34-css.json`](examples/34-css.json).
+
+#### Bands
+
+A type with a `band` — its width in pixels — draws its relations as wide arrows with an outline and a block head: the main flow, louder than any line. The band takes the fill and the border of its type, `light` and `dark`; with `"shadow": "on"` it casts the shadow of a node. Two kinds of bands here: the main flow of the crates and the way to an inspection.
+
+```json
+"style": { "shadow": "on" },
+"types": {
+  "main-flow":  { "legend": "Main flow", "band": 14,
+                  "light": { "fill": "#dbeafe", "stroke": "#2563eb" }, "dark": { "fill": "#1e3a5f", "stroke": "#60a5fa" } },
+  "inspection": { "legend": "Inspection", "band": 12,
+                  "light": { "fill": "#ccfbf1", "stroke": "#0d9488" }, "dark": { "fill": "#134e4a", "stroke": "#2dd4bf" } }
+},
+"relations": [{ "from": "scale", "to": "customs", "type": "main-flow", "label": "weighed", "role": "main" }]
+```
+
+![Bands](examples/13-bands.svg)
+
+Spec: [`13-bands.json`](examples/13-bands.json).
+
+### 9. draw.io
+
+`--drawio` makes the picture a draw.io diagram as well. Here it is shown as an image, the same picture as ever; opened in draw.io, every node is a shape and every relation a connector attached at the ports Genetic chose, through its bends, with its label. Move a node: its connectors follow and keep their bends. *Arrange › Waypoints › Clear* hands a connector to draw.io's router. The spec stays inside the file, and a save in draw.io keeps it.
+
+```sh
+genetic draw docs/examples/32-drawio.json --drawio            # the picture, also a draw.io diagram
+open -a draw.io docs/examples/32-drawio.svg                   # macOS; elsewhere File › Open in draw.io
+genetic spec docs/examples/32-drawio.svg --out 32-drawio.json # the spec back, after a save in draw.io too
+```
+
+![A picture that is also a draw.io diagram](examples/32-drawio.svg)
+
+Spec: [`32-drawio.json`](examples/32-drawio.json). What draw.io keeps, what it leaves out and the guard against overwriting an edited file — [`reference.md`](reference.md#45-drawio).
+
+### 10. Pictures
+
+`picture` puts a large drawing into the left part of a node, from the folder `pictures/` beside the spec — here [`examples/pictures/`](examples/pictures/). A picture takes its colours from the theme and may move a little: the captain's glasses glint, the engines of the freighter flare. Give pictures to the few nodes the story turns on. How to draw one — [`reference.md`](reference.md#54-pictures).
+
+```json
+{ "id": "ship", "name": "Star freighter", "type": "external", "picture": "freighter" }
+```
+
+![Pictures](examples/14-pictures.svg)
+
+Spec: [`14-pictures.json`](examples/14-pictures.json).
+
+### 11. Tables
+
+`table` puts rows of short texts under the name of a node: a list of rows, each a list of cells. `<b>…</b>` makes a cell bold. A node of the type `table` with a table is an entity of a data model; the columns line up across the boxes, and a long table makes its node taller.
+
+```json
+{ "id": "ship", "name": "Ship", "type": "table", "description": "a freighter and its hold",
+  "table": [["<b>id</b>", "uuid", "PK"], ["captain_id", "uuid", "FK"], ["call_sign", "text", "UQ"], ["hold_tonnes", "integer"]] }
+```
+
+![Tables](examples/15-tables.svg)
+
+Spec: [`15-tables.json`](examples/15-tables.json). A whole data model — [21](#21-data-model-the-freight-ledger).
+
+### 12. Children
+
+`children` lists what a node consists of as small framed rows under its texts. A child has a `name` and may have a `description`, a `type`, an `icon`, an `href` and a `corner`. Berth control shows its parts by type, Cargo handling gives them descriptions and icons, and the tables of Port ledger take the hue of their node; Bookings links to a diagram of its own and marks it with a corner.
+
+```json
+{ "id": "cargo", "name": "Cargo handling", "type": "backend",
+  "children": [{ "name": "Crane scheduler", "description": "plans lifts by mass", "brand": "Go" }] }
+```
+
+![Children](examples/16-children.svg)
+
+Spec: [`16-children.json`](examples/16-children.json).
+
+### 13. Tags
+
+`tags` sorts the nodes by a criterion of yours: a layer, a reliability class, a role. The top-level `tags` defines each tag once — `label`, `description`, `color`, `picture` — and a node lists the ids of its tags; each is a coloured plate at the bottom of the node, explained in the legend. In [`examples.html`](examples.html), point at a plate and the nodes that carry it stay bright.
+
+```json
+"tags": [
+  { "id": "critical", "label": "critical", "color": "#dc2626", "description": "the port stops without it" },
+  { "id": "night", "picture": "night-watch", "description": "runs through the night watch" }
+],
+"nodes": [
+  { "id": "events", "name": "Dock events", "type": "messagebus", "tags": ["critical", "night"] }
+]
+```
+
+![Tags](examples/17-tags.svg)
+
+Spec: [`17-tags.json`](examples/17-tags.json).
+
+### 14. Hints
+
+`hint` gives any element a few explaining paragraphs: a relation, a node, a child, a container, a tag. In [`examples.html`](examples.html), rest the pointer on the gate, on Dock control, or on a relation whose label has a dotted underline, and the hint opens by the pointer and follows it. A hint is plain text — an empty line separates paragraphs, `<b>…</b>` marks words — or HTML with any tags, classes and styles but scripts and the like: Dock control holds a heading, a key-value list, a rule and a list. Hints need the scripts of the picture: in an image only the underlines show.
+
+```json
+{ "id": "gate", "name": "Shield gate", "description": "checks the pilot licence", "type": "security",
+  "hint": "The gate stands at the edge of the port: every ship that asks for a berth passes it, and it holds the list of <b>revoked licences</b>." },
+{ "id": "api", "name": "Dock control", "description": "assigns berths and orders unloading", "type": "backend",
+  "hint": "<h4>Dock control</h4><dl><dt>Owner</dt><dd>Harbour office</dd><dt>Berths</dt><dd>48 on four piers</dd><dt>Call</dt><dd><code>POST /berths</code></dd></dl><hr><ul><li>assigns a berth for the arrival window;</li><li>orders the unloading.</li></ul>" },
+{ "from": "web", "to": "gate", "label": "1. sends a landing request", "role": "main",
+  "hint": "The console sends the class of the ship and its arrival window.\n\nA request without a valid <b>pilot licence</b> stops at the gate and never reaches the dock." }
+```
+
+![Hints](examples/18-hints.svg)
+
+Spec: [`18-hints.json`](examples/18-hints.json).
+
+### 15. Fans
+
+Relations with a shared end and the same `fan` are drawn as one trunk that branches to every end. The fan's `label` is written once, on the trunk.
 
 ```json
 "relations": [
@@ -160,242 +353,227 @@ Relations with a shared end and the same `fan` are drawn as one trunk that branc
 "fans": [{ "id": "consumers", "label": "relays the signal" }]
 ```
 
-![Fans](examples/10-fans.svg)
+![Fans](examples/19-fans.svg)
 
-Spec: [`10-fans.json`](examples/10-fans.json).
+Spec: [`19-fans.json`](examples/19-fans.json).
 
-## 11. Flows: fixed order of blocks
+### 16. Flows
 
-A flow fixes the order of its `items` — nodes or containers. A layout that breaks the order is never accepted. `kind` sets what "next" means. Items also try to stand edge to edge on one line.
+A flow fixes the order of its `items` — nodes or containers. A layout that breaks the order is never taken.
+
+#### Soft flows
+
+`kind` says what "next" means: `left-to-right`, `top-to-bottom`, their backward twins `right-to-left` and `bottom-to-top`, `left-to-right-top-to-bottom` — to the right or below, so a long chain may turn — or `auto`, the default, where the search picks. The order holds; the exact places stay free. Here the steps go down:
 
 ```json
-"flows": [{ "id": "steps", "kind": "left-to-right", "items": ["s1", "s2", "s3", "s4"] }]
+"flows": [{ "id": "steps", "kind": "top-to-bottom", "items": ["s1", "s2", "s3", "s4"] }]
 ```
 
-### `left-to-right`
+![A soft flow](examples/20-flow.svg)
 
-Each next item is strictly to the right of the previous one.
+Spec: [`20-flow.json`](examples/20-flow.json).
 
-![Flow left-to-right](examples/11-flow-left-to-right.svg)
+#### Up and to the left
 
-### `top-to-bottom`
+`bottom-to-top` and `right-to-left` read the other way: the next item stands above, or to the left. A flow per side puts each neighbour of a step where it belongs — the control above, the resource below, the arrival on the right — and each flow names its items in the direction of the relation:
 
-Each next item is strictly below the previous one.
+```json
+"flows": [
+  { "id": "control", "kind": "top-to-bottom", "items": ["plan", "refuel"] },
+  { "id": "resources", "kind": "bottom-to-top", "items": ["depot", "refuel"] },
+  { "id": "arrival", "kind": "right-to-left", "items": ["ship", "refuel"] }
+]
+```
 
-![Flow top-to-bottom](examples/12-flow-top-to-bottom.svg)
+![Flows up and to the left](examples/20-flow-backward.svg)
 
-### `left-to-right-top-to-bottom`
+Spec: [`20-flow-backward.json`](examples/20-flow-backward.json).
 
-Each next item is to the right or below — never to the left or above. The chain may turn, which keeps long flows compact.
+#### Strict rows and columns
 
-![Flow left-to-right-top-to-bottom](examples/13-flow-sector.svg)
-
-### `auto`
-
-The search picks the kind that gives the best layout.
-
-Specs: [`11`](examples/11-flow-left-to-right.json), [`12`](examples/12-flow-top-to-bottom.json), [`13`](examples/13-flow-sector.json).
-
-### `row` and `column`: strict lines
-
-The kinds above leave a choice: in `top-to-bottom` the next item is below, yet it may stand to the left or to the right. `row` and `column` leave none: the items stand in neighbouring cells of one row or one column, in order, with no gap. Use them when a diagram has one obvious arrangement.
-
-A node may stand in several strict flows. Here the folders are a `row`, and every folder starts a `column` with its files. Genetic lays the row of folders first and hangs each column under its folder. The whole group keeps its shape; the search only finds places for the free nodes around it.
+`row` and `column` leave no choice: the items stand in neighbouring slots of one row or one column. Strict flows that share nodes make a tree: here the folders are a row, and every folder starts a column of its files.
 
 ```json
 "flows": [
   { "id": "folders", "kind": "row", "items": ["charts", "logbook", "crew"] },
-  { "id": "charts_files", "kind": "column", "items": ["charts", "coast", "depths", "tides"] },
-  { "id": "logbook_files", "kind": "column", "items": ["logbook", "spring", "autumn"] },
-  { "id": "crew_files", "kind": "column", "items": ["crew", "watch", "pay", "oaths", "leave"] }
+  { "id": "charts_files", "kind": "column", "items": ["charts", "coast", "depths"] }
 ]
 ```
 
-![Strict rows and columns](examples/16-flow-strict.svg)
+![Strict rows and columns](examples/21-flow-strict.svg)
 
-Spec: [`16-flow-strict.json`](examples/16-flow-strict.json).
+Spec: [`21-flow-strict.json`](examples/21-flow-strict.json).
 
-Strict flows may also be nested into a tree: a row under a node, a column or one more row under each node of that row. That is how a hierarchy is drawn — an organisation chart, a tree of folders, a breakdown of a product into parts. The rules are in the [reference](reference.md#flows).
+### 17. Grid
 
-## 12. A flow of containers with one size
+`grid` divides the diagram into rows and columns you name and order, and every node names its cell. The search never changes the order of the bands.
 
-Flow items can be containers — stages of a pipeline. `"same_size": true` makes their frames equal: in a left-to-right flow they share the same height.
+#### Lanes
+
+A grid of `rows` draws lanes — who does what: frames across the diagram, one under another. Every node names its `row`.
 
 ```json
-"flows": [{ "id": "stages", "kind": "left-to-right",
-            "items": ["ingest", "process", "serve"], "same_size": true }]
+"grid": { "rows": [{ "id": "crew", "label": "Crew" }, { "id": "port", "label": "Port authority" }, { "id": "ledger", "label": "Ledger" }] },
+"nodes": [{ "id": "pilot", "name": "Pilot console", "type": "frontend", "row": "crew" }]
 ```
 
-![Flow of containers](examples/17-flow-same-size.svg)
+![Lanes](examples/22-grid-lanes.svg)
 
-Spec: [`17-flow-same-size.json`](examples/17-flow-same-size.json).
+Spec: [`22-grid-lanes.json`](examples/22-grid-lanes.json).
 
-## 13. Pictures
+#### A table
 
-`picture` puts a large drawing into the left part of a node, from the folder `pictures/` beside the spec — here [`examples/pictures/`](examples/pictures/). The text of such a node is aligned left and the small type icon is not drawn; the brand icon stays. A picture takes its colours from the theme and may carry a quiet animation of its own. How to draw one — [`reference.md`](reference.md#pictures).
+A grid of `columns` draws phases — what happens when; a grid of both draws a table, and every node names a `row` and a `column`. A title that starts with a number gets it on a plate. `border` sets the line between the bands: dashed by default.
 
 ```json
-{ "id": "ship", "name": "Star freighter", "type": "external", "picture": "freighter" }
+"grid": {
+  "rows": [{ "id": "crew", "label": "Crew" }, { "id": "port", "label": "Port" }],
+  "columns": [{ "id": "approach", "label": "1. Approach" }, { "id": "dock", "label": "2. Dock" }, { "id": "unload", "label": "3. Unload" }]
+}
 ```
 
-Every node carries a picture, and each picture moves a little: the captain's glasses glint, the engines of the freighter flare, the relay sends a wave, the radar of the control tower turns, two lamps of the berth board take turns, the load of the crane sways, the droid lifts a crate, the ledger ticks off its lines.
+![A table](examples/23-grid-table.svg)
 
-![A freighter docks at the starport](examples/19-pictures.svg)
+Spec: [`23-grid-table.json`](examples/23-grid-table.json).
 
-Spec: [`19-pictures.json`](examples/19-pictures.json).
+#### The look of rows and columns
 
-A picture is easy to get from Claude Code: give it the [requirements](reference.md#pictures) as the brief, say what to draw and in what style, and look at the result in both themes. A ready request to start from is in the reference.
-
-## 14. Hints
-
-`hint` gives a relation a few explaining paragraphs. Such a relation carries a small mark on its line. Point at the relation in [`examples.html`](examples.html): a callout grows out of the mark, tied to the line by a thin leader — text under a rule or beside a bar, never a box, so it is not taken for a node. `<b>…</b>` marks words in the colour of the source; an empty line separates paragraphs.
+A row or a column takes a node's look: a `type` tints its cells and colours its title, a `line` draws the lines beside it. A `description` and a `picture` make a rich title, and the grid is drawn as a table with a column of titles. Each row here is named after its look.
 
 ```json
-{ "from": "web", "to": "gate", "label": "1. sends a landing request",
-  "hint": "The console sends the class of the ship and its arrival window.\n\nA request without a valid <b>pilot licence</b> stops at the gate and never reaches the dock." }
-```
-
-![Hints on relations](examples/21-hints.svg)
-
-Spec: [`21-hints.json`](examples/21-hints.json).
-
-Hints need the script of the picture: they show when the SVG is embedded inline or opened directly, not inside `<img>` — there only the marks show.
-
-## 15. Corners
-
-`corner` cuts the lower right corner of a node: a small triangle inside the border, its hypotenuse in the colour of the border. `auto` fills it with the colour of the border, `empty` with the colour of the canvas, a colour `#rgb` or `#rrggbb` with that colour. The corner moves nothing: the layout is the same with it and without it.
-
-```json
-{ "id": "dock", "name": "Dock control", "type": "backend",
-  "href": "https://example.com/diagrams/dock-control", "corner": "auto" }
-```
-
-The engine gives the corner no meaning; the author of the diagrams gives it one. Here it says where the link of a node leads: a filled corner — to another diagram, the reader can step down into Dock control or Freight ledger; an empty one — to a text page, as the Customs gate; the Berth board picks a colour of its own. The Captain's console has no link and no corner.
-
-![Corners mark where a link leads](examples/25-corners.svg)
-
-Spec: [`25-corners.json`](examples/25-corners.json).
-
-## 16. Volume, face and shadow
-
-A node may stand out of the page. `style` on a node gives it a `volume`: `thin` and `thick` make it a tile, its box 4 or 7 px thick, the sides shaded in the colours of the type as if lit from the top left; `stack` puts two more cards of the box behind it, down and to the right; `flat`, the default, leaves the box alone. Two keys of the diagram's `style` finish the look: `"face": "lit"` lays a light wash over the upper half of every face, a shade at its foot and a thin light line along its top; `"shadow": "on"` casts a soft shadow of two layers under every node, its volume included — in the light theme only, a dark canvas gets none.
-
-```json
-"style": { "face": "lit", "shadow": "on" },
-"nodes": [
-  { "id": "dock", "name": "Dock control", "type": "backend", "icon": "go", "style": { "volume": "thick" } },
-  { "id": "ledger", "name": "Freight ledger", "type": "database", "icon": "postgresql", "style": { "volume": "stack" } }
+"rows": [
+  { "id": "customs", "label": "Security", "type": "security" },
+  { "id": "harbour", "label": "Rich title", "description": "a description and a picture make the grid a table", "picture": "tide-beacon" },
+  { "id": "archive", "label": "Dotted", "line": "dotted" }
 ]
 ```
 
-Here the volume tells the kind of a part: the services are thick tiles, the storages are stacks, the console, the gate and the bank are thin, and the captain, a person, stays flat. The volume changes the picture only: the layout is the same with it and without it, and a line that ends on the bottom of a tile or on the right of a stack ends on the edge of the volume.
+![The look of rows](examples/24-grid-look.svg)
 
-![Volume, a lit face and a shadow](examples/26-volume.svg)
+Spec: [`24-grid-look.json`](examples/24-grid-look.json).
 
-Spec: [`26-volume.json`](examples/26-volume.json).
+#### Areas
 
-## 17. Tables
-
-`table` puts rows of short texts under the name and the description of a node: a list of rows, each a list of cells. A node with a table takes as many cells of the grid as its rows need — one, two or three — and its box ends under its last row; the nodes beside it keep their own height: Port, Captain and Ship stand in one column, and Booking, three cells high, beside the last two. No line runs under a tall node; every relation ends at the node as a whole, in the one port of its side.
+`area_map` merges cells: a word is the id of the area a cell belongs to, `.` is a plain cell. The area is drawn as one block with its title, and a node names it in `area`. Without an item in `areas` an area takes its id as its title.
 
 ```json
-{ "id": "ship", "name": "Ship", "description": "a freighter and the room of its hold", "type": "table",
-  "table": [
-    ["<b>id</b>", "uuid", "PK"],
-    ["captain_id", "uuid", "FK"],
-    ["call_sign", "text", "UQ"],
-    ["hold_tonnes", "integer"]
-  ] }
+"area_map": [
+  ".        .        .",
+  "billing  billing  .",
+  "Services Services Services"
+],
+"areas": [{ "id": "billing", "label": "Billing system", "type": "backend" }]
 ```
 
-Here the diagram is a data model: a node per entity, of the type `table`, a row per attribute with its type and a key mark, a relation per reference. The primary key of every entity is bold: `<b>` and `</b>` around the text of a cell, or of a part of it. Manifest is not an entity but a document exported from a booking — a node of the type `file`. The same field draws a deployment — a node per server, a row per service with its port. Rows may differ in length, and the first column takes the colour of the name. Every table spans its box, and the columns stand on the same verticals in every box. The table of Booking has 14 rows: it is drawn whole, and the command advises to shorten a table of more than 12. The rules — [`reference.md`](reference.md#tables).
+![Areas](examples/35-grid-areas.svg)
 
-![Freight ledger entities](examples/22-entities.svg)
+Spec: [`35-grid-areas.json`](examples/35-grid-areas.json).
 
-Spec: [`22-entities.json`](examples/22-entities.json).
+#### A canvas
 
-## 18. Sequence
-
-`"kind": "sequence"` draws one exchange in time. The nodes stand in a row in the order of `nodes`, a dashed trunk goes down from each, and the relations are arrows between the trunks, top to bottom in the order of `relations`, each in the colour of the node it leaves. Nothing is searched for: the picture is drawn at once and has no layout file.
-
-Fourteen steps of a booking: steps over several trunks and leftwards, two loops where a node works on its own, and answers as dashed relations of their own. The nodes are narrower than in the other examples, and the arrows stand close: each a notch below the one before, lower only where its label needs the room. A label lies within its arrow, on one line or on four; the label of a step over several trunks stands in a gap between two of them. "Freight service" is a container of two neighbours in the row. The frames among the steps are blocks of steps: containers that list relations by their `id` and other blocks.
-
-The narrow bars on the trunks are activations: a node is busy from the top of its bar to the bottom. The spec marks none of them — the engine reads them from the order of the arrows. The captain's bar runs from the first step to the answer he gets; "booking confirmed" and "booking refused", the two branches of the `alt`, end on the one bar of the exchange; "clears the launch", a call nobody answers, has a short bar at each end.
+A grid of `area_map` alone is a canvas: no titles of rows and columns, only areas. A name of several words stands in brackets.
 
 ```json
+"grid": {
+  "area_map": [
+    "Problem [Our recipe] Value Channels",
+    "Costs   Costs        Costs Costs"
+  ]
+}
+```
+
+![A canvas](examples/36-grid-canvas.svg)
+
+Spec: [`36-grid-canvas.json`](examples/36-grid-canvas.json).
+
+### 18. Sequence
+
+`"kind": "sequence"` draws one exchange in time, at once, without a search. The nodes stand in a row in the order of `nodes`; the relations are arrows between their lines, top to bottom in the order of `relations`. A relation of a node to itself is work inside it. A container that lists relations by their `id` frames them as a block of steps — here an `alt` with two branches; its `type` gives the colour. The bars on the lines are activations, read from the order of the arrows. With the signals on, a dot rides each arrow in turn.
+
+```json
+"kind": "sequence",
 "containers": [
-  { "id": "freight", "label": "Freight service", "contains": ["orders", "ledger"] },
-  { "id": "space", "label": "alt: hold space", "type": "condition", "contains": ["free", "full"] },
-  { "id": "free", "label": "space is free", "type": "condition", "contains": ["number", "pad", "crates", "window", "confirmed"] },
-  { "id": "crates", "label": "loop: every crate", "type": "loop", "contains": ["weigh"] },
-  { "id": "full", "label": "the hold is full", "type": "exception", "contains": ["no-space", "refused"] },
-  { "id": "launch", "label": "opt: the pad is clear", "contains": ["go"] }
-],
-"relations": [
-  { "id": "number", "from": "ledger", "to": "orders", "label": "booking number", "line": "dashed", "signal": "number" },
-  { "id": "pad", "from": "orders", "to": "dock", "label": "asks for a pad and a loading crew", "href": "https://example.com/docs/launch-pads" },
-  { "id": "weigh", "from": "dock", "to": "dock", "label": "weighs the crate and seals the hold" }
+  { "id": "berth", "label": "alt: a berth is free", "type": "condition", "contains": ["free", "busy"] },
+  { "id": "free", "label": "free", "type": "condition", "contains": ["hold", "booked"] },
+  { "id": "busy", "label": "all berths taken", "type": "exception", "contains": ["refused"] }
 ]
 ```
 
-The `alt` holds a block for each of its two branches, and the first branch a `loop` of one step: three levels, each frame inside the one around it and as wide as its own arrows. The words `alt`, `loop` and `opt` are text of the titles — the engine reads none of them. The colour and the icon of a block come from its `type`: `condition` for the `alt` and its first branch, `exception` for the branch that refuses, `loop` for the repeat; the `opt` has no type and is the standard frame.
+![Sequence](examples/25-sequence.svg)
 
-The signals run one after another, as the exchange goes: a dot rides the first arrow, the next one leaves when it arrives, and a new dot starts from the first step every few seconds, so several are on their way at once, each on an arrow of its own. The `reply` on "passes the booking" sends its dot back before the next step goes.
+Spec: [`25-sequence.json`](examples/25-sequence.json).
 
-The rest works as in the other examples: the words of the signals, two hints — one on a loop — a picture in "Cargo exchange", links on "Customs gate" and on "asks for a pad and a loading crew". In [`examples.html`](examples.html), point at a node, at its trunk or at one of its bars: its steps stay bright with the blocks around them, and a dot runs along them one after another, top to bottom; point at a step: the blocks around it stay bright with it. The rules — [`reference.md`](reference.md#kind).
+### 19. Gantt chart
 
-![Sequence: a crate leaves the star port](examples/23-sequence.svg)
-
-Spec: [`23-sequence.json`](examples/23-sequence.json). A short sequence of eight steps, the one of the README: [`24-sequence-berth.json`](examples/24-sequence-berth.json), [picture](examples/24-sequence-berth.svg).
-
-## 19. Gantt chart
-
-`"kind": "gantt"` draws a roadmap at once, without a search. A node with `start` and `end` is a bar at its days, one with `start` alone a milestone; its `type` is its status. The `scale` here has three segments: months, quarters, a half-year. Today is fixed in the middle of 2034: the works behind it are done (green) or failed (red), those across it are on track (blue) or off track (red) with the part done, those ahead are planned (grey). The pictures are quiet versions of the others, so that they do not outshine the grey labels. Bars beyond it are cut with a wave; the dotted bar is a work not yet sure; the labels of short bars stand one under another; bars back to back interlock; `progress` deepens the part done; a milestone of a `flow` follows its work. Groups are bands with a picture, a label and a `description`; "Starport" holds two of them. The rules — [`reference.md`](reference.md#gantt-chart).
+`"kind": "gantt"` draws works in time, at once. A node with `start` and `end` is a bar, one with `start` alone a milestone; its `type` is its status — `done`, `planned`, `on-track` or `off-track` — and `progress` deepens the part done. The `scale` here has two segments: months, then quarters. `today` fixes the red line; without it the line follows the reader's day. Containers are groups, and a `flow` keeps a milestone right after its work. A relation is a dependency: an arrow from the end of one work to the start of the next — the full [roadmap](#23-gantt-chart-the-refit-of-a-starport) has one.
 
 ```json
+"kind": "gantt",
 "scale": [
-  { "start": "2026-01-01", "end": "2026-12-31", "unit": "months" },
-  { "start": "2027-01-01", "end": "2027-06-30", "unit": "quarters" },
-  { "start": "2027-07-01", "end": "2027-12-31", "unit": "halves" }
+  { "start": "2034-01-01", "end": "2034-12-31", "unit": "months" },
+  { "start": "2035-01-01", "end": "2035-06-30", "unit": "quarters" }
 ],
+"today": "2034-07-15",
 "nodes": [
-  { "id": "drive", "name": "Overhaul of the jump drives and their cooling loops", "start": "2026-03-23", "end": "2026-07-31", "type": "on-track", "picture": "loader-droid" },
-  { "id": "ready", "name": "Fleet ready for the trade season", "start": "2026-12-01" }
+  { "id": "drive", "name": "Overhaul of the jump drives", "start": "2034-03-20", "end": "2034-09-29", "type": "on-track", "progress": 70 },
+  { "id": "ready", "name": "Fleet ready for the season", "start": "2035-03-01" }
 ]
 ```
 
-![Gantt chart: the refit of a starport](examples/27-gantt.svg)
+![Gantt chart](examples/26-gantt.svg)
 
-Spec: [`27-gantt.json`](examples/27-gantt.json).
+Spec: [`26-gantt.json`](examples/26-gantt.json).
 
-## 20. Everything together
+## Full examples
 
-A whole system on one diagram, with most of what the examples above show one by one:
+One story of a starport for every kind of diagram, with as many features as the story uses.
 
-- **Structure.** Nested containers, typed nodes with brand icons, multi-line descriptions and labels, a technology on every node and relation.
-- **The main story.** Five main relations, numbered: the numbers stand on plates and lead the eye from the captain to the freight events.
-- **Signals.** The dots on the relations carry a word — `signal`, what travels along the line — and some relations have a `reply`: dots that drift back with what is returned. Two relations carry a list of words and send now one thing, now another. See [Signals](#5-signals).
-- **Hints.** Four relations have a `hint`: a small mark on the line, and a callout with the explanation while the pointer is on the relation. See [Hints](#14-hints).
-- **Pictures.** Four nodes carry a `picture`: "Captain", "Freight orders", "Freight ledger" and "Freight events". Their texts are short, so the pictures cost no width: the nodes are as wide as without them. See [Pictures](#13-pictures).
-- **Volume.** The services and the topic are thick tiles, the storages are stacks of cards, the exchange, the gate and the bank are thin tiles, and the captain stays flat; every face is lit and every node casts a shadow. See [Volume, face and shadow](#16-volume-face-and-shadow).
-- **Hover.** Point at a node or a relation: its neighbours stay bright and the rest is dimmed, the frames with nothing bright inside among it.
+### 20. Architecture: a starport cargo exchange
 
-```json
-{ "from": "orders", "to": "pay", "label": "charges credits and handles refunds",
-  "signal": ["charge", "refund", "hold"], "reply": ["receipt", "declined"],
-  "hint": "Credits are <b>held</b> when the booking is made and <b>charged</b> when the freight launches. …" }
-```
+A captain books freight. The five numbered relations of the main story lead from the captain through the exchange and the customs gate to the freight orders, the ledger and the freight events; the rest — prices from the catalogue, credits from the bank, the confirmation by mail, the trade stats — fits around them.
 
-The style of the diagram, `"style": { "animation": "on", "face": "lit", "shadow": "on" }`, switches the signals on, lights the faces and casts the shadows; without `animation` the picture would hold still — see [Signals](#5-signals).
+- **Structure.** Nested containers — the orbital ring, its outer dock, port services and archives —, typed nodes with brand icons, descriptions and technologies.
+- **Content.** Every node carries a picture; Freight orders shows its three parts as children, Freight ledger its four tables.
+- **Tags.** `public`, `credits` and `24/7` sort the nodes by what matters to an operator, explained in the legend.
+- **Kinds of relations.** The lines of the freight events are of the kind `event`: dashed, violet, with an open head.
+- **Signals and hints.** The dots carry what travels — a booking, a list of charges and refunds and their receipts —, and four relations and the credit union explain themselves under the pointer.
+- **Links.** Freight orders and Freight ledger have a filled corner: they link to the diagrams below — the booking sequence and the data model.
+- **Style.** Services and the topic are thick tiles, storages stacks, the exchange, the gate and the bank thin tiles; every face is lit and every node casts a shadow.
 
-![Starport cargo exchange](examples/18-shop.svg)
+![A starport cargo exchange](examples/27-architecture.svg)
 
-Spec: [`18-shop.json`](examples/18-shop.json).
+Spec: [`27-architecture.json`](examples/27-architecture.json).
 
-## Links
+### 21. Data model: the freight ledger
 
-`href` on a node, a container or a relation turns it into a link: the node, the title of the frame — its type icon and label, not the frame line or its fill — or the line with its label. The cursor turns into a pointer over a link, and a relation with a link glows on hover, while one without a link only gets slightly thicker. A node glows on hover with or without a link. Links work when the SVG is embedded inline or opened directly, not inside `<img>`.
+The tables behind Freight ledger: seven entities in three domains — the port, the fleet, the freight — and the manifest a booking is exported to. Every entity is a node of the type `table`, a row per attribute with its type and key, the primary key in bold. The relations take the standard ER types of the engine: `er-1-0n`, «one to many», for most of them, and `er-1-01` for the payment, at most one per booking; the export to the manifest, a `file`, is a dashed line of a type of the spec. Rest the pointer on "is paid by" in [`examples.html`](examples.html) for a hint.
 
-```json
-{ "id": "api", "name": "Dock control", "href": "https://example.com/docs/dock-control" }
-```
+![The freight ledger](examples/28-data-model.svg)
+
+Spec: [`28-data-model.json`](examples/28-data-model.json).
+
+### 22. Sequence: a crate leaves the starport
+
+The booking of the architecture diagram step by step. The captain picks a crate; the exchange sends the booking through the customs gate to the freight orders, which reserve hold space in the ledger. An `alt` holds two branches: when space is free, the dock weighs every crate in a `loop` and gives a launch window; when the hold is full, the booking is refused. An `opt` at the end clears the launch.
+
+It shows the rest of a sequence: "Freight service" frames two neighbours of the row, steps go over several lines and leftwards, two loops are work inside a node, answers are dashed relations of their own, and the activation bars follow from the order of the arrows. The signals run one after another as the exchange goes; two steps and "Launch dock" carry hints, "Cargo exchange" a picture, "Customs gate" and one step a link.
+
+![A crate leaves the starport](examples/29-booking-sequence.svg)
+
+Spec: [`29-booking-sequence.json`](examples/29-booking-sequence.json).
+
+### 23. Gantt chart: the refit of a starport
+
+A year of works on a scale fine near today and coarse further on — months, quarters, a half-year. Today is fixed in the middle of the year: the works behind it are done or failed, those across it on or off track with the part done, those ahead planned. Groups are bands with a picture, a label and a description, and "Starport" holds two of them. A bar beyond the scale ends in a wave, a dotted bar is a work not yet sure, bars back to back interlock, and a milestone of a `flow` follows its work. The lanes that are off track and the fleet ready for the season explain themselves under the pointer; the overhaul of the drives carries a task card written in HTML — a heading, the status as a chip in the colours of its bar, a key-value list of fields, a rule and a paragraph.
+
+![The refit of a starport](examples/30-roadmap.svg)
+
+Spec: [`30-roadmap.json`](examples/30-roadmap.json).
+
+### 24. Process: a freighter unloads
+
+A process in a grid of four lanes — the freighter, the dock, the customs and the warehouse — and four numbered phases. The steps are of the scenario types: a step, a subscenario, a condition, an exception. The main story is numbered; the crates go their way as a band, with dots that carry them; a crate without papers goes to the exception, and its line explains why under the pointer. The lanes have rich titles — a picture and a description —, so the grid is drawn as a table, and the customs lane is tinted by its type.
+
+![A freighter unloads](examples/31-process.svg)
+
+Spec: [`31-process.json`](examples/31-process.json).

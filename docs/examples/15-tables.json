@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "port", "name": "Port", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text", "UQ"]] },
+    { "id": "captain", "name": "Captain", "type": "table", "description": "a pilot who books freight", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text"], ["licence", "text", "UQ"], ["home_port_id", "uuid", "FK"]] },
+    { "id": "ship", "name": "Ship", "type": "table", "description": "a freighter and its hold", "table": [["<b>id</b>", "uuid", "PK"], ["captain_id", "uuid", "FK"], ["call_sign", "text", "UQ"], ["hold_tonnes", "integer"]] }
+  ],
+  "relations": [
+    { "from": "port", "to": "captain", "label": "is home of" },
+    { "from": "captain", "to": "ship", "label": "commands" }
+  ]
+}

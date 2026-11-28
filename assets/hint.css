@@ -1,0 +1,72 @@
+/*
+Styles of the hints, written only into a picture with a hint; the script is hint.js.
+A page restyles the block by the variables --genetic-hint-background, -color, -border, -radius, -shadow, -font-family,
+-font-size, -max-width and -padding, and its tags by -accent, -muted, -rule, -tint, -mark and -code-font-family, set on any
+element around an inline picture. The picture never sets them: each
+rule reads one with a default that follows the theme of the picture. Lengths are pixels of the screen: the script
+keeps the block at one size whatever the scale of the picture.
+*/
+
+/* The sign of a hint: a dotted line under each line of the label of its relation. */
+.genetic-hint-underline { fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linecap: round; stroke-dasharray: 0.01 1.8; pointer-events: none; }
+
+/* The holder of the block: hidden until the script opens it by the pointer; it never catches the pointer. It opens
+      with a short fade and closes at once. */
+.genetic-hint-holder { overflow: visible; pointer-events: none; visibility: hidden; opacity: 0; }
+.genetic-hint-holder[data-hint-open] { visibility: visible; opacity: 1; transition: opacity 0.12s; }
+/* The defaults of the theme: the inner variables keep the default of a variable the page does not set. The margin
+      is the room of the shadow inside the holder, ROOM of hint.js. */
+.genetic-hint {
+  --hint-face: var(--genetic-hint-background, var(--mask));
+  --hint-ink: var(--genetic-hint-color, var(--text));
+  --hint-edge: var(--genetic-hint-border, 1px solid var(--panel-border));
+  --hint-shadow: var(--genetic-hint-shadow, 0 3px 12px #0f172a2e);
+  box-sizing: border-box; width: max-content; max-width: var(--genetic-hint-max-width, 300px); margin: 12px;
+  padding: var(--genetic-hint-padding, 6px 9px); border-radius: var(--genetic-hint-radius, 6px);
+  background: var(--hint-face); color: var(--hint-ink); border: var(--hint-edge); box-shadow: var(--hint-shadow);
+  font-family: var(--genetic-hint-font-family, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace);
+  font-size: var(--genetic-hint-font-size, 11px); font-weight: 400; line-height: 1.4; text-align: left; overflow-wrap: break-word;
+}
+/* The tags of a hint: a quiet look in both themes. Blocks stand apart by half a line; a heading is the size of the
+      text or a little larger, bold, and close to what follows it; a key-value list is two columns with the keys
+      muted; a table is compact with thin rules; code is monospace on a faint tint. A page restyles any of it by its
+      own rules on .genetic-hint and its tags, or by -muted, -rule, -tint and -code-font-family. */
+.genetic-hint {
+  --hint-muted: var(--genetic-hint-muted, var(--text-muted));
+  --hint-rule: var(--genetic-hint-rule, var(--panel-border));
+  --hint-tint: var(--genetic-hint-tint, color-mix(in srgb, var(--hint-ink) 8%, transparent));
+}
+.genetic-hint :is(p, div, h1, h2, h3, h4, h5, h6, ul, ol, dl, table, blockquote, pre, hr, figure, details) { margin: 0; }
+.genetic-hint :is(p, div, h1, h2, h3, h4, h5, h6, ul, ol, dl, table, blockquote, pre, hr, figure, details) + :is(p, div, h1, h2, h3, h4, h5, h6, ul, ol, dl, table, blockquote, pre, hr, figure, details) { margin-top: 0.5em; }
+.genetic-hint :is(h1, h2, h3, h4, h5, h6) { font-size: 1em; font-weight: 650; line-height: 1.3; }
+.genetic-hint h1 { font-size: 1.2em; }
+.genetic-hint h2 { font-size: 1.1em; }
+.genetic-hint :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 0.2em; }
+.genetic-hint th { font-weight: 650; }
+/* Bold words take the colour of the lines of the hint's node, set by the script; a page sets its own by -accent. */
+.genetic-hint :is(b, strong) { font-weight: 600; color: var(--genetic-hint-accent, var(--hint-accent, currentcolor)); }
+.genetic-hint ul { padding-left: 1.3em; }
+.genetic-hint ol { padding-left: 2.2em; }
+.genetic-hint dl { display: grid; grid-template-columns: max-content auto; gap: 0.15em 0.75em; }
+.genetic-hint dt { grid-column: 1; color: var(--hint-muted); }
+.genetic-hint dd { grid-column: 2; margin: 0; }
+.genetic-hint table { border-collapse: collapse; font-size: inherit; }
+.genetic-hint :is(th, td) { padding: 1px 0.6em 1px 0; border-bottom: 1px solid var(--hint-rule); text-align: left; vertical-align: top; }
+.genetic-hint :is(th, td):last-child { padding-right: 0; }
+.genetic-hint hr { border: 0; border-top: 1px solid var(--hint-rule); }
+.genetic-hint blockquote { padding-left: 0.6em; border-left: 2px solid var(--hint-rule); color: var(--hint-muted); }
+.genetic-hint :is(code, pre) { font-family: var(--genetic-hint-code-font-family, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace); font-size: 0.92em; }
+.genetic-hint code { padding: 0 0.25em; border-radius: 3px; background: var(--hint-tint); }
+.genetic-hint pre { padding: 0.3em 0.5em; border-radius: 4px; background: var(--hint-tint); white-space: pre-wrap; }
+.genetic-hint pre code { padding: 0; background: none; }
+.genetic-hint small { font-size: 0.85em; color: var(--hint-muted); }
+.genetic-hint mark { color: inherit; background: var(--genetic-hint-mark, #facc1559); }
+.genetic-hint :is(sub, sup) { line-height: 0; }
+.genetic-hint img { max-width: 100%; height: auto; vertical-align: middle; }
+
+@media (prefers-reduced-motion: reduce) {
+  .genetic-hint-holder[data-hint-open] { transition: none; }
+}
+@media print {
+  .genetic-hint-holder, .genetic-hint-underline { display: none; }
+}

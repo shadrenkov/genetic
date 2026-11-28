@@ -1,0 +1,44 @@
+{
+  "kind": "gantt",
+  "scale": [
+    { "start": "2034-01-01", "end": "2034-12-31", "unit": "months" },
+    { "start": "2035-01-01", "end": "2035-06-30", "unit": "quarters" },
+    { "start": "2035-07-01", "end": "2035-12-31", "unit": "halves" }
+  ],
+  "today": "2034-07-15",
+  "style": { "face": "lit", "shadow": "on" },
+  "nodes": [
+    { "id": "survey", "name": "Hull survey of the freighters of the outer docks", "start": "2034-01-09", "end": "2034-03-19", "type": "done" },
+    { "id": "drive", "name": "Overhaul of the jump drives and their cooling loops", "start": "2034-03-20", "end": "2034-09-29", "type": "on-track", "progress": 70, "picture": "loader-droid", "hint": "<h4>Overhaul of the jump drives</h4><p><span style=\"padding:0 5px;border-radius:4px;background:var(--on-track-fill);border:1px solid var(--on-track-stroke)\">on track</span> 70 %</p><dl><dt>Task</dt><dd><code>REFIT-214</code></dd><dt>Crew</dt><dd>Drive yard, shift B</dd><dt>Due</dt><dd>29 September</dd><dt>Blocks</dt><dd><code>REFIT-231</code> space trials</dd></dl><hr><p>Four of six freighters are done; the cooling loops of the last two wait for new pumps.</p>" },
+    { "id": "trials", "name": "Space trials with a full cargo hold", "start": "2034-09-30", "end": "2035-02-23" },
+    { "id": "ready", "name": "Fleet ready for the trade season", "start": "2035-03-01", "hint": "Every freighter has passed its trials with a <b>full hold</b> and may sign a guild contract." },
+    { "id": "shields", "name": "Shield emitters for the hot season", "start": "2034-02-06", "end": "2034-06-30", "type": "done" },
+    { "id": "coat", "name": "Heat coat of the hulls", "start": "2034-07-03", "end": "2034-08-11", "type": "on-track", "progress": 40 },
+    { "id": "cargo", "name": "Cargo cranes of the docks", "start": "2033-10-02", "end": "2034-04-30", "type": "done" },
+    { "id": "lanes", "name": "Automated lanes for the container drones", "start": "2034-05-01", "end": "2035-03-30", "type": "off-track", "progress": 8, "picture": "relay-dish", "hint": "The drones of the first lane failed their <b>night trials</b>: the beacons blinded their cameras.\n\nThe lanes wait for new cameras; the fleet keeps loading by crane." },
+    { "id": "beacon", "name": "Navigation beacons of the approach corridor", "start": "2034-10-02", "end": "2036-03-31" },
+    { "id": "simulator", "name": "Crew training on the drive simulator", "start": "2034-02-06", "end": "2034-06-30", "type": "done", "description": "two hundred simulator hours per pilot" },
+    { "id": "licences", "name": "Pilot licences renewed", "start": "2034-07-03", "type": "done" },
+    { "id": "academy", "name": "Academy of the deep-space navigators", "start": "2034-09-18", "end": "2035-05-31", "line": "dotted" },
+    { "id": "exam", "name": "Navigators sworn in", "start": "2035-06-01" },
+    { "id": "hearing", "name": "Fee hearing", "start": "2034-03-13", "type": "off-track" },
+    { "id": "tariffs", "name": "New docking tariffs", "start": "2033-11-07", "end": "2034-05-31", "type": "done" },
+    { "id": "guild", "name": "Contracts with the merchant guild for the next two seasons", "start": "2034-06-01", "end": "2034-12-15", "type": "off-track", "progress": 10, "picture": "credit-union" },
+    { "id": "signed", "name": "Guild contracts signed", "start": "2035-01-11", "picture": "ledger" },
+    { "id": "safety", "name": "Annual safety check of the port", "start": "2034-06-05", "end": "2034-08-31", "type": "on-track", "progress": 50 },
+    { "id": "pass", "name": "Safety pass", "start": "2034-09-04" }
+  ],
+  "containers": [
+    { "id": "port", "label": "Starport", "contains": ["ships", "docks"] },
+    { "id": "ships", "label": "Freighters", "picture": "freighter-quiet", "description": "The cargo fleet of the port: hulls, drives and shields made ready for the season", "contains": ["survey", "drive", "trials", "ready", "shields", "coat"] },
+    { "id": "docks", "label": "Docks and corridor", "picture": "dock-crane-quiet", "description": "Cranes, drone lanes and the beacons of the approach corridor", "contains": ["cargo", "lanes", "beacon"] },
+    { "id": "people", "label": "Crews", "picture": "captain-quiet", "description": "Pilots and navigators trained and licensed for the new ships", "contains": ["simulator", "licences", "academy", "exam"] },
+    { "id": "trade", "label": "Trade", "picture": "cargo-exchange-quiet", "description": "Tariffs and contracts that bring the cargo to the port", "contains": ["hearing", "tariffs", "guild", "signed"] },
+    { "id": "checks", "label": "Inspections", "picture": "control-tower-quiet", "description": "The yearly check of the port before the trade season", "contains": ["safety", "pass"] }
+  ],
+  "flows": [
+    { "id": "season", "items": ["trials", "ready"] },
+    { "id": "navigators", "items": ["academy", "exam"] },
+    { "id": "contracts", "items": ["guild", "signed"] }
+  ]
+}

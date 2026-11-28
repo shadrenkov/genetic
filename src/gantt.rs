@@ -12,17 +12,17 @@ use crate::files::{
     BandGeometry, EdgeGeometry, GanttGeometry, GanttItem, GanttShape, GeometryFile, LabelPlace, NodeGeometry, PeriodGeometry,
     PictureGeometry, TextBoxGeometry, TodayGeometry,
 };
-use crate::geometry::{HintScene, check_types, finish_geometry, round};
-use crate::hints::{Rect, overlap};
+use crate::geometry::{check_types, finish_geometry, round};
+use crate::geometry::{Area, area, overlap, union};
 use crate::settings::{GanttSettings, Settings};
 use crate::spec::{Activations, DiagramSpec, SpecContainer, Switch, Volume};
 use crate::text::{self, EdgeLabelShape, TextLine};
-use std::collections::HashMap;
+use crate::hashing::HashMap;
 
 /// The status of a Gantt node that names none.
 pub const DEFAULT_STATUS: &str = "planned";
 /// The node types a Gantt node takes: its status.
-const STATUSES: [&str; 4] = ["done", "planned", "on-track", "off-track"];
+pub(crate) const STATUSES: [&str; 4] = ["done", "planned", "on-track", "off-track"];
 
 /// A whole, in percent.
 const PERCENT: f64 = 100.0;
@@ -311,12 +311,13 @@ fn scale_of(spec: &DiagramSpec) -> Result<(i64, i64, Vec<Period>), String> {
 }
 
 /// The rules of a Gantt spec beyond those of every spec: the scale, the days of the nodes and their statuses, two
-/// levels of groups, dependencies between two nodes, flows of works of the kind auto; no fans; of the style, the
-/// face and the shadow alone.
+/// levels of groups, dependencies between two nodes, flows of works of the kind auto; no fans and no grid; of the
+/// style, the face and the shadow alone.
 pub(crate) fn validate(spec: &DiagramSpec) -> Result<(), String> {
     if !spec.fans.is_empty() {
         return Err("fans: a Gantt chart has no fans".into());
     }
+    crate::grid::refuse(spec, "a Gantt chart has no grid")?;
     for flow in &spec.flows {
         if flow.kind != "auto" {
             return Err(format!("flow {}: kind {}: a Gantt chart takes flows of the kind auto alone", flow.id, flow.kind));
@@ -338,7 +339,7 @@ pub(crate) fn validate(spec: &DiagramSpec) -> Result<(), String> {
         if let Some(progress) = node.progress.filter(|progress| !(0.0..=PERCENT).contains(progress)) {
             return Err(format!("{owner}: progress {progress} is not a percent from 0 to 100"));
         }
-        if !STATUSES.contains(&node.node_type.as_str()) {
+        if !STATUSES.contains(&node.status()) {
             return Err(format!(
                 "{owner}: type \"{}\": a Gantt node is done, planned, on-track or off-track",
                 node.node_type
@@ -382,9 +383,12 @@ pub(crate) fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
     for node in &spec.nodes {
         let fields = [
             ("technology", node.technology.is_some()),
-            ("icon", node.icon.is_some()),
+            ("icon", node.logo.is_some()),
+            ("brand", node.brand.is_some()),
             ("corner", node.corner.is_some()),
             ("table", !node.table.is_empty()),
+            ("children", !node.children.is_empty()),
+            ("tags", !node.tags.is_empty()),
             ("style", node.style.volume != Volume::Flat),
             ("the progress of a milestone", node.end.is_none() && node.progress.is_some()),
         ];
@@ -396,6 +400,7 @@ pub(crate) fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
         let fields = [
             ("type", container.container_type.is_some()),
             ("line", container.line.is_some()),
+            ("tags", container.tags.is_some()),
             ("description of an outer group", outer && container.description.is_some()),
             ("picture of an outer group", outer && container.picture.is_some()),
         ];
@@ -409,9 +414,11 @@ pub(crate) fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
             ("href", relation.href.is_some()),
             ("signal", relation.signal.is_some()),
             ("reply", relation.reply.is_some()),
-            ("hint", relation.hint.is_some()),
         ];
         warnings.extend(named(format!("relation {}", spec.relation_id(index)), fields.iter().filter(|(_, set)| *set).map(|(field, _)| *field).collect()));
+    }
+    if !spec.tags.is_empty() {
+        warnings.push("a Gantt chart does not draw tags".to_string());
     }
     warnings
 }
@@ -1038,11 +1045,11 @@ fn lay_out(sheet: &Sheet, lines: usize) -> Layout {
         .collect();
     loop {
         let (bands, boxes, lanes, bottom) = place(sheet, &heights);
-        let drawn: Vec<(Rect, Option<Rect>)> = items
+        let drawn: Vec<(Area, Option<Area>)> = items
             .iter()
             .map(|item| {
                 let (shape, label, picture) = drawn_at(item, &boxes[item.band], bar_height, model);
-                let label = picture.map_or(text_rect(&label), |picture| union(text_rect(&label), picture_rect(&picture)));
+                let label = picture.map_or(label.area(), |picture| union(label.area(), picture_rect(&picture)));
                 (shape, (item.place != LabelPlace::Inside).then_some(label))
             })
             .collect();
@@ -1158,6 +1165,7 @@ fn place(sheet: &Sheet, heights: &[Vec<f64>]) -> (Vec<BandGeometry>, Vec<Vec<[f6
                 size: sheet.group_picture,
             }),
             href: container.and_then(|container| container.href.clone()),
+            hint: container.and_then(|container| container.hint.clone()),
         });
         let band = &bands[leaf];
         let mut top = band.y + (band.height - below - rows_height) / 2.0;
@@ -1200,6 +1208,7 @@ fn place(sheet: &Sheet, heights: &[Vec<f64>]) -> (Vec<BandGeometry>, Vec<Vec<[f6
             description_lines: Vec::new(),
             picture: None,
             href: container.href.clone(),
+            hint: container.hint.clone(),
         });
     }
     lanes.sort_by(f64::total_cmp);
@@ -1217,7 +1226,7 @@ fn block_height(item: &Item, model: &GanttSettings) -> f64 {
 /// The box of the shape of an item in the middle of its row — a bar `bar_height` high, a diamond one line high —, the
 /// box of its label, and its picture before the label. A label under the shape stands at the top of its row, one
 /// over the shape at the foot of its row. `rows` — the top and the bottom of every row of the band of the item.
-fn drawn_at(item: &Item, rows: &[[f64; 2]], bar_height: f64, model: &GanttSettings) -> (Rect, TextBoxGeometry, Option<PictureGeometry>) {
+fn drawn_at(item: &Item, rows: &[[f64; 2]], bar_height: f64, model: &GanttSettings) -> (Area, TextBoxGeometry, Option<PictureGeometry>) {
     let [line_top, line_bottom] = rows[item.row];
     let middle = (line_top + line_bottom) / 2.0;
     let lane = item.hung.map_or([line_top, line_bottom], |(lane, _)| rows[lane]);
@@ -1242,12 +1251,8 @@ fn drawn_at(item: &Item, rows: &[[f64; 2]], bar_height: f64, model: &GanttSettin
     (shape, label, picture)
 }
 
-fn picture_rect(picture: &PictureGeometry) -> Rect {
-    [picture.x, picture.y, picture.x + picture.size, picture.y + picture.size]
-}
-
-fn union(a: Rect, b: Rect) -> Rect {
-    [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])]
+fn picture_rect(picture: &PictureGeometry) -> Area {
+    area(picture.x, picture.y, picture.size, picture.size)
 }
 
 /// A chart fits its page: no taller than the page of its width.
@@ -1260,7 +1265,7 @@ pub(crate) fn stale_hints(spec: &DiagramSpec, drawn_on: i64) -> Vec<String> {
     let now = spec.today.as_deref().and_then(point_of).unwrap_or(drawn_on);
     spec.nodes
         .iter()
-        .filter(|node| node.node_type == DEFAULT_STATUS)
+        .filter(|node| node.status() == DEFAULT_STATUS)
         .filter_map(|node| {
             let over = match node.end.as_deref() {
                 Some(end) => end_of(end)? <= now,
@@ -1375,6 +1380,7 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
         nodes.push(NodeGeometry {
             id: node.id.clone(),
             node_type: node.node_type.clone(),
+            lineage: node.lineage.clone(),
             x: left,
             y,
             width: round(right - left),
@@ -1385,9 +1391,13 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
             icon: None,
             picture: None,
             href: node.href.clone(),
+            hint: node.hint.clone(),
             line: node.line.unwrap_or_default(),
             corner: None,
             table: None,
+            children: None,
+            tags: None,
+            text_room: None,
             volume: Volume::Flat,
         });
         let progress = node.progress.filter(|_| matches!(item.shape, GanttShape::Bar { .. })).map(|percent| percent / PERCENT);
@@ -1395,13 +1405,13 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
     }
 
     // The arrows, through the free space between the shapes and the labels.
-    let obstacles: Vec<(usize, Rect)> = nodes
+    let obstacles: Vec<(usize, Area)> = nodes
         .iter()
         .zip(&placed)
         .enumerate()
         .flat_map(|(at, (node, item))| {
-            let shape = (at, [node.x, node.y, node.x + node.width, node.y + node.height]);
-            let label = (item.place != LabelPlace::Inside).then(|| (usize::MAX - at, text_rect(&item.label)));
+            let shape = (at, node.area());
+            let label = (item.place != LabelPlace::Inside).then(|| (usize::MAX - at, item.label.area()));
             std::iter::once(shape).chain(label)
         })
         .collect();
@@ -1427,11 +1437,10 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
         if !clean {
             warnings.push(format!("relation {id}: the arrow from {} to {} crosses a bar or a label", relation.from, relation.to));
         }
-        let mut drawn = relation.clone();
-        drawn.hint = None;
-        shown.relations.push(drawn);
+        shown.relations.push(relation.clone());
         edges.push(EdgeGeometry {
             id,
+            lineage: relation.lineage.clone(),
             from: relation.from.clone(),
             to: relation.to.clone(),
             variant: "default".to_string(),
@@ -1443,6 +1452,9 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
             signal: None,
             reply: None,
             hint: None,
+            kind: None,
+            lane: 0.0,
+            fan: None,
         });
     }
 
@@ -1455,8 +1467,7 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
         bottom: round(bottom),
         moment: now,
     });
-    let hints = HintScene { reach: [chart_right, bottom], ..HintScene::default() };
-    let mut geometry = finish_geometry(&shown, spec_hash, nodes, Vec::new(), edges, Vec::new(), render, Vec::new(), &hints)?;
+    let mut geometry = finish_geometry(&shown, spec_hash, nodes, Vec::new(), edges, Vec::new(), render, &settings.tags, Vec::new(), [chart_right, bottom])?;
     let (outer_column, label_column) = (sheet.outer_column, sheet.label_column);
     geometry.gantt = Some(GanttGeometry {
         periods: scale
@@ -1494,26 +1505,16 @@ fn draw(sheet: &Sheet, layout: Layout, spec_hash: &str, settings: &Settings, dra
 }
 
 /// Two rectangles share more than a sliver: edges that meet after rounding do not count.
-fn overlaps(a: Rect, b: Rect) -> bool {
+fn overlaps(a: Area, b: Area) -> bool {
     overlap(a, b) > SLIVER
 }
 
-fn text_rect(text_box: &TextBoxGeometry) -> Rect {
-    [text_box.x, text_box.y, text_box.x + text_box.width, text_box.y + text_box.height]
-}
-
-/// The rectangle a straight piece of an arrow takes: the width of its line.
-fn piece_rect(start: [f64; 2], end: [f64; 2]) -> Rect {
-    let half = 0.75;
-    [start[0].min(end[0]) - half, start[1].min(end[1]) - half, start[0].max(end[0]) + half, start[1].max(end[1]) + half]
-}
-
 /// How many shapes and labels an arrow crosses, its own ends left out.
-fn hits(points: &[[f64; 2]], own: [usize; 2], obstacles: &[(usize, Rect)]) -> usize {
+fn hits(points: &[[f64; 2]], own: [usize; 2], obstacles: &[(usize, Area)]) -> usize {
     points
         .windows(2)
         .map(|piece| {
-            let line = piece_rect(piece[0], piece[1]);
+            let line = crate::svg::line_rect(piece[0], piece[1]);
             obstacles.iter().filter(|(owner, rect)| !own.contains(owner) && overlaps(line, *rect)).count()
         })
         .sum()
@@ -1529,7 +1530,7 @@ fn route(
     target: usize,
     nodes: &[NodeGeometry],
     items: &[GanttItem],
-    obstacles: &[(usize, Rect)],
+    obstacles: &[(usize, Area)],
     lanes: &[f64],
     [left, right]: [f64; 2],
     model: &GanttSettings,
@@ -1608,15 +1609,15 @@ fn route(
 pub(crate) fn check(spec: &DiagramSpec, geometry: &GeometryFile, model: &GanttSettings) -> Vec<String> {
     let Some(gantt) = &geometry.gantt else { return vec!["the geometry has no Gantt chart".to_string()] };
     let mut problems = Vec::new();
-    let mut boxes: Vec<(String, Rect)> = Vec::new();
+    let mut boxes: Vec<(String, Area)> = Vec::new();
     for (node, item) in geometry.nodes.iter().zip(&gantt.items) {
-        boxes.push((format!("node {}", node.id), [node.x, node.y, node.x + node.width, node.y + node.height]));
+        boxes.push((format!("node {}", node.id), node.area()));
         if let Some(picture) = item.picture.as_ref().filter(|_| item.place != LabelPlace::Inside) {
             boxes.push((format!("the picture of {}", node.id), picture_rect(picture)));
         }
         if item.place != LabelPlace::Inside {
-            boxes.push((format!("the label of {}", node.id), text_rect(&item.label)));
-        } else if text_rect(&item.label)[2] > node.x + node.width + SLIVER {
+            boxes.push((format!("the label of {}", node.id), item.label.area()));
+        } else if item.label.area()[2] > node.x + node.width + SLIVER {
             problems.push(format!("the label of {} leaves its bar", node.id));
         }
         if item.cut {
@@ -1626,13 +1627,13 @@ pub(crate) fn check(spec: &DiagramSpec, geometry: &GeometryFile, model: &GanttSe
     for band in &gantt.bands {
         let group = band.container.as_deref().unwrap_or("");
         if let Some(label) = &band.label {
-            boxes.push((format!("the label of group {group}"), text_rect(label)));
+            boxes.push((format!("the label of group {group}"), label.area()));
         }
         if let Some(picture) = &band.picture {
             boxes.push((format!("the picture of group {group}"), picture_rect(picture)));
         }
         if let Some(description) = &band.description {
-            boxes.push((format!("the description of group {group}"), text_rect(description)));
+            boxes.push((format!("the description of group {group}"), description.area()));
             if description.y < band.y - SLIVER || description.y + description.height > band.y + band.height + SLIVER {
                 problems.push(format!("the description of group {group} leaves its band"));
             }
@@ -1660,7 +1661,7 @@ pub(crate) fn check(spec: &DiagramSpec, geometry: &GeometryFile, model: &GanttSe
     for edge in &geometry.edges {
         let own = [format!("node {}", edge.from), format!("node {}", edge.to)];
         for piece in edge.points.windows(2) {
-            let line = piece_rect(piece[0], piece[1]);
+            let line = crate::svg::line_rect(piece[0], piece[1]);
             for (name, rect) in &boxes {
                 if !own.contains(name) && overlaps(line, *rect) {
                     problems.push(format!("the arrow of {} crosses {name}", edge.id));
@@ -1675,7 +1676,7 @@ pub(crate) fn check(spec: &DiagramSpec, geometry: &GeometryFile, model: &GanttSe
         width: gantt.periods[0].width,
     };
     for (node, item) in geometry.nodes.iter().zip(&gantt.items) {
-        let label = text_rect(&item.label);
+        let label = item.label.area();
         if label[0] < chart[0] - SLIVER || label[2] > chart[1] + SLIVER {
             problems.push(format!("the label of {} leaves the chart", node.id));
         }
@@ -2084,6 +2085,31 @@ mod tests {
         assert!(gantt.bands.iter().find(|band| band.turned).unwrap().description.is_none());
         assert!(warnings.iter().any(|warning| warning.contains("container port") && warning.contains("description of an outer group")), "{warnings:?}");
         assert!(check(&chart(&spec), &geometry, &Settings::for_tests().gantt).is_empty(), "{:?}", check(&chart(&spec), &geometry, &Settings::for_tests().gantt));
+    }
+
+    /// A Gantt chart draws no children and no tags: each is named in a warning, the tags are not checked beyond
+    /// their shape, and nothing of them reaches the bars or the legend.
+    #[test]
+    fn children_and_tags_are_left_out_of_a_chart_with_warnings() {
+        let mut spec = spec_with(&[("a", "Survey", "2026-01-05", "2026-02-27"), ("b", "Dredge", "2026-03-02", "2026-04-30")], "");
+        spec = spec.replacen(
+            r#""name":"Survey""#,
+            r#""name":"Survey","tags":["night","nowhere"],"children":[{"name":"Sonar"}]"#,
+            1,
+        );
+        spec = spec.replacen(r#""kind":"gantt""#, r#""kind":"gantt","tags":[{"id":"night","description":"no label, no picture","color":"blue"}]"#, 1);
+        spec.insert_str(spec.len() - 1, r#","containers":[{"id":"x","label":"Docks","contains":["a","b"],"tags":["night"]}]"#);
+        let (geometry, warnings) = drawn(&spec);
+        for expected in ["node a: a Gantt chart does not draw children, tags", "container x: a Gantt chart does not draw tags", "a Gantt chart does not draw tags"] {
+            assert!(warnings.iter().any(|warning| warning == expected), "{expected}: {warnings:?}");
+        }
+        assert!(geometry.nodes.iter().all(|node| node.tags.is_none() && node.children.is_none()));
+        assert!(geometry.tags.is_empty());
+        assert!(geometry.legend.as_ref().is_none_or(|legend| legend.tags.is_empty()));
+        // Its legend does not answer the pointer: no hand, no mark, no fade.
+        let settings = Settings::for_tests();
+        let svg = crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        assert!(!svg.contains("svg[data-kind-focus]") && !svg.contains("svg[data-tag-focus]") && !svg.contains("data-node-tags="));
     }
 
     #[test]

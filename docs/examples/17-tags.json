@@ -1,0 +1,19 @@
+{
+  "tags": [
+    { "id": "public", "label": "public", "description": "reachable from ships on approach" },
+    { "id": "customs", "label": "customs", "picture": "customs-seal", "description": "inspected by the port customs" },
+    { "id": "critical", "label": "critical", "color": "#dc2626", "description": "the port stops without it" },
+    { "id": "night", "picture": "night-watch", "description": "runs through the night watch" }
+  ],
+  "nodes": [
+    { "id": "console", "name": "Approach console", "description": "berth requests from the bridge", "type": "frontend", "brand": "React", "tags": ["public"] },
+    { "id": "berths", "name": "Berth control", "description": "gives every ship a berth", "type": "backend", "tags": ["public", "critical", "night"] },
+    { "id": "ledger", "name": "Port ledger", "description": "the record of every berth", "type": "database", "brand": "PostgreSQL", "tags": ["critical", "customs"] },
+    { "id": "events", "name": "Dock events", "description": "docked and cleared ships", "type": "messagebus", "brand": "Kafka", "tags": ["critical", "night"] }
+  ],
+  "relations": [
+    { "from": "console", "to": "berths", "label": "requests a berth" },
+    { "from": "berths", "to": "ledger", "label": "books the berth" },
+    { "from": "berths", "to": "events", "label": "announces the docking" }
+  ]
+}

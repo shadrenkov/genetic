@@ -12,11 +12,25 @@ publish = false
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 cpu-time = "1"
+read-fonts = "0.47"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "0.10"
-toml = "0.9"
+skera = "0.10"
+toml = { version = "0.9", features = ["preserve_order"] }
+ttf2woff2 = { version = "0.14", default-features = false, features = ["portable-float"] }
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# Iteration builds: the release optimisations without link-time optimisation and
+# with parallel, incremental code generation. Same results, a fraction of the
+# build time. The shipped binary is always built with the release profile.
+# Many small code generation units: code generation dominates the build, and a
+# small edit then reoptimises only the few units it touches.
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 256
+incremental = true

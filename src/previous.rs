@@ -2,27 +2,27 @@
 //! are matched by name, removed ones disappear, new ones land next to their neighbours. The goal is a familiar
 //! arrangement between redraws; the carried layout competes with random ones on equal terms.
 
-use crate::fans::{block_cells_valid, is_block};
+use crate::bundles::{block_slots_valid, is_block};
 use crate::files::{LayoutFile, LayoutIds};
-use crate::genes::{AvoidedSides, Genes};
+use crate::genes::{AvoidedPorts, AvoidedSides, Genes};
 use crate::graph::DiagramGraph;
 use crate::mutations::remap_extra_rails;
 use crate::placement::{placement_is_valid, placement_is_valid_among, squeeze_empty_lines};
-use std::collections::{BTreeMap, HashMap};
+use crate::hashing::HashMap;
 
 /// Graph relation names: `from>to#n`, n is the index among relations of the same pair. Independent of spec relation ids.
 pub fn edge_keys(graph: &DiagramGraph) -> Vec<String> {
-    let mut seen: HashMap<(usize, usize), usize> = HashMap::new();
-    graph
-        .edges
-        .iter()
-        .map(|edge| {
-            let count = seen.entry((edge.source, edge.target)).or_default();
+    pair_keys(graph.edges.iter().map(|edge| (graph.nodes[edge.source].id.as_str(), graph.nodes[edge.target].id.as_str())))
+}
+
+/// The names of relations by their ends, in their order: `from>to#n`, n counts the relations of one pair from 1.
+pub fn pair_keys<'a>(pairs: impl Iterator<Item = (&'a str, &'a str)>) -> Vec<String> {
+    let mut seen: HashMap<(&str, &str), usize> = HashMap::default();
+    pairs
+        .map(|(from, to)| {
+            let count = seen.entry((from, to)).or_default();
             *count += 1;
-            format!(
-                "{}>{}#{}",
-                graph.nodes[edge.source].id, graph.nodes[edge.target].id, *count
-            )
+            format!("{from}>{to}#{}", *count)
         })
         .collect()
 }
@@ -47,6 +47,12 @@ pub fn layout_ids(graph: &DiagramGraph, genes: &Genes) -> LayoutIds {
             .iter()
             .map(|&fan| fan_key(&edges, graph, fan))
             .collect(),
+        loose_fans: genes.loose_fans.iter().map(|&fan| fan_key(&edges, graph, fan)).collect(),
+        hub_fans: genes
+            .fan_hub_sides
+            .keys()
+            .map(|&fan| (fan, fan_key(&edges, graph, fan)))
+            .collect(),
         edges,
     }
 }
@@ -70,7 +76,7 @@ impl Adapted {
 }
 
 /// Carries a previous layout onto the graph. None — carrying failed: names do not match the genes
-/// or new nodes found no valid cells.
+/// or new nodes found no valid slots.
 pub fn adapt_layout(
     graph: &DiagramGraph,
     previous: &LayoutFile,
@@ -86,7 +92,7 @@ pub fn adapt_layout(
         .enumerate()
         .map(|(index, id)| (id.as_str(), index))
         .collect();
-    // The previous layout holds the nodes of its spec. A cell a kept node covers now stands under the old cell of
+    // The previous layout holds the nodes of its spec. A slot a kept node covers now stands under the old slot of
     // the node, so the rows a tall node covers are not squeezed away as empty.
     let count = graph.nodes.len();
     let real = graph.real_nodes;
@@ -97,12 +103,12 @@ pub fn adapt_layout(
     let kept_real = kept_nodes.iter().filter(|&&node| node < real).count();
     let removed = ids.nodes.len() - kept_real;
 
-    // Cells of kept nodes without rows and columns of removed ones; extra rails move with their lines.
+    // Slots of kept nodes without rows and columns of removed ones; extra rails move with their lines.
     let old_rows: Vec<i32> = kept_nodes
         .iter()
         .map(|&node| {
             let owner = graph.owner_of(node);
-            let below = graph.covered_cells(owner).position(|cell| cell == node).map_or(0, |place| place as i32 + 1);
+            let below = graph.covered_slots(owner).position(|slot| slot == node).map_or(0, |place| place as i32 + 1);
             old.row[matched[node].unwrap()] + below
         })
         .collect();
@@ -115,23 +121,13 @@ pub fn adapt_layout(
         squeeze_empty_lines(&old_columns),
     );
     let mut genes = Genes {
-        row: vec![0; count],
-        column: vec![0; count],
         extra_column_rails: remap_extra_rails(&old.extra_column_rails, &old_columns, &new_columns),
         extra_row_rails: remap_extra_rails(&old.extra_row_rails, &old_rows, &new_rows),
-        routing_order: old.routing_order,
-        routing_seed: old.routing_seed,
-        avoided_sides: BTreeMap::new(),
-        split_fans: Vec::new(),
         flow_kinds: previous_flow_kinds(graph, old),
-        split_at_source: Vec::new(),
-        changed_edges: Vec::new(),
         operation: "previous".to_string(),
-        cause: String::new(),
-        picked: String::new(),
-        path: String::new(),
-        shift: (0, 0),
+        ..Genes::new(vec![0; count], vec![0; count], old.routing_order, old.routing_seed)
     };
+
     let keys = edge_keys(graph);
     let old_edge: HashMap<&str, usize> = ids
         .edges
@@ -146,17 +142,39 @@ pub fn adapt_layout(
         {
             genes.avoided_sides.insert(edge, AvoidedSides::clone(sides));
         }
+        if let Some(ports) = old_edge
+            .get(key.as_str())
+            .and_then(|index| old.avoided_ports.get(index))
+        {
+            genes.avoided_ports.insert(edge, AvoidedPorts::clone(ports));
+        }
         if old_edge.get(key.as_str()).is_some_and(|index| old.split_at_source.contains(index)) {
             genes.split_at_source.push(edge);
         }
     }
+    // The pairs routed one before the other follow their relations by name.
+    let new_edge = |old: usize| ids.edges.get(old).and_then(|key| keys.iter().position(|new| new == key));
+    genes.routed_before =
+        old.routed_before.iter().filter_map(|&(first, then)| Some((new_edge(first)?, new_edge(then)?))).collect();
     for fan in 0..graph.fans.len() {
-        if ids.split_fans.contains(&fan_key(&keys, graph, fan)) {
+        let key = fan_key(&keys, graph, fan);
+        if ids.split_fans.contains(&key) {
             genes.split_fans.push(fan);
+        }
+        if ids.loose_fans.contains(&key) {
+            genes.loose_fans.push(fan);
+        }
+        if let Some(&side) = ids
+            .hub_fans
+            .iter()
+            .find(|(_, old_key)| **old_key == key)
+            .and_then(|(old_fan, _)| old.fan_hub_sides.get(old_fan))
+        {
+            genes.fan_hub_sides.insert(fan, side);
         }
     }
 
-    // Kept nodes take their old cells one by one, a tall one with the cells it covers; one that does not fit is
+    // Kept nodes take their old slots one by one, a tall one with the slots it covers; one that does not fit is
     // placed anew, as a new node.
     let mut placed = vec![false; count];
     let mut pending: Vec<usize> = (0..real).filter(|&node| matched[node].is_none()).collect();
@@ -167,10 +185,10 @@ pub fn adapt_layout(
         genes.column[node] = new_columns[index];
     }
     for &node in kept_nodes.iter().filter(|&&node| node < real) {
-        let cells = || std::iter::once(node).chain(graph.covered_cells(node));
-        cells().for_each(|cell| placed[cell] = true);
+        let slots = || std::iter::once(node).chain(graph.covered_slots(node));
+        slots().for_each(|slot| placed[slot] = true);
         if !placement_is_valid_among(graph, &genes, &placed) {
-            cells().for_each(|cell| placed[cell] = false);
+            slots().for_each(|slot| placed[slot] = false);
             pending.push(node);
             moved += 1;
         }
@@ -195,7 +213,7 @@ pub fn adapt_layout(
 
     // A fan block whose targets did not end up side by side is routed relation by relation: the search can rebuild it.
     for fan in 0..graph.fans.len() {
-        if is_block(graph, &genes, fan) && !block_cells_valid(graph, &genes.row, &genes.column, fan)
+        if is_block(graph, &genes, fan) && !block_slots_valid(graph, &genes.row, &genes.column, fan)
         {
             genes.split_fans.push(fan);
         }
@@ -246,9 +264,9 @@ fn neighbours(graph: &DiagramGraph, node: usize) -> Vec<usize> {
         .collect()
 }
 
-/// Cell a node is drawn to: the middle of placed neighbours, else the middle of placed nodes of the
+/// Slot a node is drawn to: the middle of placed neighbours, else the middle of placed nodes of the
 /// nearest container, else right of everything.
-fn target_cell(graph: &DiagramGraph, genes: &Genes, placed: &[bool], node: usize) -> (i32, i32) {
+fn target_slot(graph: &DiagramGraph, genes: &Genes, placed: &[bool], node: usize) -> (i32, i32) {
     let mean = |nodes: &[usize]| -> Option<(i32, i32)> {
         let nodes: Vec<usize> = nodes
             .iter()
@@ -271,12 +289,12 @@ fn target_cell(graph: &DiagramGraph, genes: &Genes, placed: &[bool], node: usize
             / count;
         Some((row.round() as i32, column.round() as i32))
     };
-    if let Some(cell) = mean(&neighbours(graph, node)) {
-        return cell;
+    if let Some(slot) = mean(&neighbours(graph, node)) {
+        return slot;
     }
     for &container in &graph.nodes[node].container_chain {
-        if let Some(cell) = mean(&graph.containers[container].all_nodes) {
-            return cell;
+        if let Some(slot) = mean(&graph.containers[container].all_nodes) {
+            return slot;
         }
     }
     let last_column = (0..graph.nodes.len())
@@ -288,18 +306,18 @@ fn target_cell(graph: &DiagramGraph, genes: &Genes, placed: &[bool], node: usize
 }
 
 enum Spot {
-    Cell(i32, i32),
+    Slot(i32, i32),
     /// Insert an empty column with this index and stand in it at the row.
     NewColumn(i32, i32),
     /// Insert an empty row with this index and stand in it at the column.
     NewRow(i32, i32),
 }
 
-/// Puts a node into the nearest valid cell: a free neighbour, then inserting a row or column
-/// at the target (relative order of the rest is kept), then free cells further away. A tall node goes with the
-/// cells it covers: a place where they do not fit, or a line inserted through another tall node, is not valid.
+/// Puts a node into the nearest valid slot: a free neighbour, then inserting a row or column
+/// at the target (relative order of the rest is kept), then free slots further away. A tall node goes with the
+/// slots it covers: a place where they do not fit, or a line inserted through another tall node, is not valid.
 fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node: usize) -> bool {
-    let (target_row, target_column) = target_cell(graph, genes, placed, node);
+    let (target_row, target_column) = target_slot(graph, genes, placed, node);
     let placed_nodes: Vec<usize> = (0..graph.nodes.len())
         .filter(|&other| placed[other])
         .collect();
@@ -321,7 +339,7 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
             for column_delta in [column_delta_abs, -column_delta_abs] {
                 let (row, column) = (target_row + row_delta, target_column + column_delta);
                 if row >= 0 && column >= 0 && !occupied(row, column) {
-                    spots.push((distance as f64, Spot::Cell(row, column)));
+                    spots.push((distance as f64, Spot::Slot(row, column)));
                 }
                 if column_delta_abs == 0 {
                     break;
@@ -339,11 +357,11 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
     spots.push((f64::MAX, Spot::NewRow(extent + 1, column)));
     spots.sort_by(|first, second| first.0.total_cmp(&second.0));
     placed[node] = true;
-    graph.covered_cells(node).for_each(|cell| placed[cell] = true);
+    graph.covered_slots(node).for_each(|slot| placed[slot] = true);
     for (_, spot) in spots {
         let mut trial = genes.clone();
         let (row, column) = match spot {
-            Spot::Cell(row, column) => (row, column),
+            Spot::Slot(row, column) => (row, column),
             Spot::NewColumn(at, row) => {
                 insert_line(
                     &mut trial.column,
@@ -361,9 +379,9 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
         };
         trial.row[node] = row;
         trial.column[node] = column;
-        for (below, cell) in graph.covered_cells(node).enumerate() {
-            trial.row[cell] = row + below as i32 + 1;
-            trial.column[cell] = column;
+        for (below, slot) in graph.covered_slots(node).enumerate() {
+            trial.row[slot] = row + below as i32 + 1;
+            trial.column[slot] = column;
         }
         if placement_is_valid_among(graph, &trial, placed) {
             *genes = trial;
@@ -371,7 +389,7 @@ fn place_node(graph: &DiagramGraph, genes: &mut Genes, placed: &mut [bool], node
         }
     }
     placed[node] = false;
-    graph.covered_cells(node).for_each(|cell| placed[cell] = false);
+    graph.covered_slots(node).for_each(|slot| placed[slot] = false);
     false
 }
 
@@ -400,6 +418,7 @@ mod tests {
     use crate::placement::initial_placement;
     use crate::settings::Settings;
     use crate::spec::tests::spec_from_json;
+    use std::collections::BTreeMap;
 
     fn graph(json: &str) -> DiagramGraph {
         DiagramGraph::from_spec(&spec_from_json(json)).unwrap()
@@ -410,7 +429,7 @@ mod tests {
             format_version: LAYOUT_FORMAT_VERSION,
             engine_version: String::new(),
             spec_hash: String::new(),
-            source_version: None,
+            structure_hash: None,
             random_seed: 1,
             score: ScoreRecord {
                 total: 0.0,
@@ -429,7 +448,7 @@ mod tests {
                      {"from":"c","to":"d","fan":"f"},{"from":"c","to":"e","fan":"f"}]}"#;
 
     #[test]
-    fn same_spec_keeps_every_cell() {
+    fn same_spec_keeps_every_slot() {
         let old = graph(OLD);
         let settings = Settings::for_tests();
         for seed in 0..30 {
@@ -445,6 +464,31 @@ mod tests {
             );
             assert_eq!((adapted.added, adapted.moved, adapted.removed), (0, 0, 0));
         }
+    }
+
+    /// Hub sides of fans follow their fan and forbidden ports their relation by name, whatever the new indexes.
+    #[test]
+    fn hub_sides_and_avoided_ports_follow_their_names() {
+        let old = graph(OLD);
+        let mut genes = initial_placement(&old, 1, &Settings::for_tests().placement);
+        let old_keys = edge_keys(&old);
+        let old_edge = old_keys.iter().position(|key| key == "c>d#1").unwrap();
+        let ports = AvoidedPorts { source: vec![3], ..AvoidedPorts::default() };
+        genes.avoided_ports.insert(old_edge, ports.clone());
+        genes.fan_hub_sides.insert(0, 1);
+        // A new fan with its relations before the old ones moves every index.
+        let new = graph(
+            r#"{"nodes":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"c","name":"C"},{"id":"d","name":"D"},{"id":"e","name":"E"}],
+            "containers":[{"id":"box","contains":["b","c"]}],"fans":[{"id":"g"},{"id":"f"}],
+            "relations":[{"from":"a","to":"d","fan":"g"},{"from":"a","to":"e","fan":"g"},{"from":"a","to":"b","role":"main"},
+                         {"from":"b","to":"c","role":"main"},{"from":"c","to":"d","fan":"f"},{"from":"c","to":"e","fan":"f"}]}"#,
+        );
+        let adapted = adapt_layout(&new, &layout_of(&old, &genes), &layout_ids(&old, &genes)).unwrap();
+        let new_edge = edge_keys(&new).iter().position(|key| key == "c>d#1").unwrap();
+        let new_fan = new.fans.iter().position(|fan| fan.edges.contains(&new_edge)).unwrap();
+        assert_ne!((new_edge, new_fan), (old_edge, 0));
+        assert_eq!(adapted.genes.avoided_ports, BTreeMap::from([(new_edge, ports)]));
+        assert_eq!(adapted.genes.fan_hub_sides, BTreeMap::from([(new_fan, 1)]));
     }
 
     #[test]
@@ -486,7 +530,7 @@ mod tests {
         }
     }
 
-    /// A layout with tall nodes is carried over with the cells they cover: onto its own spec — as it stands, onto
+    /// A layout with tall nodes is carried over with the slots they cover: onto its own spec — as it stands, onto
     /// a spec where a node grew taller — as a valid placement.
     #[test]
     fn carries_tall_nodes_over() {

@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    { "id": "ship", "name": "Star freighter", "type": "external" },
+    { "id": "gate", "name": "Shield gate", "type": "security" },
+    { "id": "dock", "name": "Dock control", "type": "backend" },
+    { "id": "droids", "name": "Loader droids", "type": "backend" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database" },
+    { "id": "cache", "name": "Fee cache", "type": "database" }
+  ],
+  "containers": [
+    { "id": "plain", "label": "Plain frame", "contains": ["gate", "backend"] },
+    { "id": "backend", "label": "Backend frame", "type": "backend", "contains": ["dock", "droids", "database"] },
+    { "id": "database", "label": "Database frame", "type": "database", "contains": ["ledger", "cache"] }
+  ],
+  "relations": [
+    { "from": "ship", "to": "gate", "label": "asks to land" },
+    { "from": "gate", "to": "dock", "label": "lets the ship in" },
+    { "from": "dock", "to": "droids", "label": "orders unloading" },
+    { "from": "droids", "to": "ledger", "label": "writes the manifest" },
+    { "from": "cache", "to": "dock", "label": "serves the fees" }
+  ]
+}

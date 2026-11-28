@@ -1,97 +1,23 @@
 {
-  "title": "Node types and brand icons",
   "nodes": [
-    {
-      "id": "captain",
-      "name": "Freighter captain",
-      "type": "person"
-    },
-    {
-      "id": "ui",
-      "name": "Cargo exchange",
-      "type": "frontend",
-      "icon": "react"
-    },
-    {
-      "id": "auth",
-      "name": "Customs gate",
-      "type": "security"
-    },
-    {
-      "id": "api",
-      "name": "Freight API",
-      "type": "api"
-    },
-    {
-      "id": "svc",
-      "name": "Freight orders",
-      "type": "backend",
-      "icon": "go"
-    },
-    {
-      "id": "bus",
-      "name": "Freight events",
-      "type": "messagebus",
-      "icon": "apache-kafka"
-    },
-    {
-      "id": "db",
-      "name": "Freight ledger",
-      "type": "database",
-      "icon": "postgresql"
-    },
-    {
-      "id": "cloud",
-      "name": "Manifest vault",
-      "type": "cloud",
-      "icon": "minio"
-    },
-    {
-      "id": "ext",
-      "name": "Galactic Credit Union",
-      "type": "external"
-    }
+    { "id": "person", "name": "Person", "type": "person" },
+    { "id": "frontend", "name": "Frontend", "type": "frontend" },
+    { "id": "security", "name": "Security", "type": "security" },
+    { "id": "api", "name": "API", "type": "api" },
+    { "id": "backend", "name": "Service", "type": "backend" },
+    { "id": "messagebus", "name": "Topic", "type": "messagebus" },
+    { "id": "database", "name": "Storage", "type": "database" },
+    { "id": "cloud", "name": "Layer", "type": "cloud" },
+    { "id": "external", "name": "External", "type": "external" }
   ],
   "relations": [
-    {
-      "from": "captain",
-      "to": "ui",
-      "label": "picks a cargo"
-    },
-    {
-      "from": "ui",
-      "to": "auth",
-      "label": "shows the licence"
-    },
-    {
-      "from": "ui",
-      "to": "api",
-      "label": "books freight"
-    },
-    {
-      "from": "api",
-      "to": "svc",
-      "label": "places the order"
-    },
-    {
-      "from": "svc",
-      "to": "db",
-      "label": "records"
-    },
-    {
-      "from": "svc",
-      "to": "bus",
-      "label": "announces"
-    },
-    {
-      "from": "svc",
-      "to": "cloud",
-      "label": "files the manifest"
-    },
-    {
-      "from": "svc",
-      "to": "ext",
-      "label": "charges credits"
-    }
+    { "from": "person", "to": "frontend" },
+    { "from": "frontend", "to": "security" },
+    { "from": "security", "to": "api" },
+    { "from": "api", "to": "backend" },
+    { "from": "backend", "to": "database" },
+    { "from": "backend", "to": "messagebus" },
+    { "from": "backend", "to": "cloud" },
+    { "from": "backend", "to": "external" }
   ]
 }

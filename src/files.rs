@@ -1,12 +1,13 @@
 //! Engine formats: the layout and in-memory geometry.
-//! The layout keeps the best candidate's genes and routes: geometry and SVG can be rebuilt from them without search.
+//! The layout keeps the placement of the picture: its routes are the placement laid afresh, so geometry and SVG are
+//! rebuilt from it without a search.
 //! The picture carries its layout as one line of JSON; a layout is also read from a JSON file, pretty or not.
 //! Geometry holds the picture in pixels: the renderer computes nothing. Field reference — docs/reference.md.
 
 use crate::evolution::SearchStats;
 use crate::genes::Genes;
-use crate::graph::DiagramGraph;
 use crate::settings::NodeTypeStyle;
+use crate::slots::Side;
 use crate::spec::{LineStyle, SignalWords, Style, Volume};
 use crate::text::TextLine;
 use serde::{Deserialize, Serialize};
@@ -22,43 +23,22 @@ pub struct LayoutFile {
     pub engine_version: String,
     /// Hash of the spec the layout was built from, its styles left out.
     pub spec_hash: String,
-    /// Source version label from the caller (flag --source-version); its meaning is irrelevant to the engine.
+    /// Hash of the structure the search worked on (`DiagramGraph::structure_hash`): while it is the spec's, `draw`
+    /// draws from the layout without a search. None — a layout not written by a search.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source_version: Option<String>,
+    pub structure_hash: Option<String>,
     pub random_seed: u32,
     pub score: ScoreRecord,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stats: Option<SearchStats>,
     pub genes: Genes,
-    /// Grid and routes of the best candidate. The search reuses parent routes, so the same genes can
-    /// route differently; redraw uses these.
+    /// Slot layout and routes, written by older engines: read and not used. A picture's routes are its placement laid
+    /// afresh, and a layout written now carries none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub routing: Option<RoutingRecord>,
     /// Nodes, relations and split fans of the genes by name: they carry a previous layout onto a new spec.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ids: Option<LayoutIds>,
-}
-
-impl LayoutFile {
-    /// Relations the routing record names as split at their source, as indexes of the graph, sorted.
-    pub fn recorded_split(&self, graph: &DiagramGraph) -> Vec<usize> {
-        let Some(record) = &self.routing else { return Vec::new() };
-        let mut split: Vec<usize> = record
-            .split_at_source
-            .iter()
-            .filter_map(|id| graph.edges.iter().position(|edge| &edge.id == id))
-            .collect();
-        split.sort_unstable();
-        split.dedup();
-        split
-    }
-
-    /// A layout written before the set became a gene: its genes take the set of its routing record.
-    pub fn adopt_recorded_split(&mut self, graph: &DiagramGraph) {
-        if self.genes.split_at_source.is_empty() {
-            self.genes.split_at_source = self.recorded_split(graph);
-        }
-    }
 }
 
 /// Names of what the genes reference by index. Relation — `from>to#n`, n is its index among relations of the same pair;
@@ -69,32 +49,33 @@ pub struct LayoutIds {
     pub edges: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub split_fans: Vec<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub loose_fans: Vec<Vec<String>>,
+    /// The fans of `genes.fan_hub_sides` by their index in the genes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub hub_fans: BTreeMap<usize, Vec<String>>,
 }
 
-/// Grid lines and routes: a route is valid only while the grid is the same.
+/// Lines of the slot layout and routes: a route is valid only while the slot layout is the same.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RoutingRecord {
-    pub grid_width: usize,
-    pub grid_height: usize,
+    pub width_rails: usize,
+    pub height_rails: usize,
     pub column_starts: Vec<i32>,
     pub row_starts: Vec<i32>,
     pub routes: Vec<RouteRecord>,
     /// Hub paths when routing over hubs: redraw lays them onto rails again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hub_paths: Vec<HubPathRecord>,
-    /// Relations that split at their source, by id: layouts written before the set became a gene keep it here.
-    /// Read only; see `LayoutFile::adopt_recorded_split`.
-    #[serde(default, skip_serializing)]
-    pub split_at_source: Vec<String>,
 }
 
 /// Hub path: port sides and offsets, hubs with the direction of the step that entered each.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HubPathRecord {
     pub edge: String,
-    pub source_side: usize,
+    pub source_side: Side,
     pub source_offset: i32,
-    pub target_side: usize,
+    pub target_side: Side,
     pub target_offset: i32,
     pub steps: Vec<[usize; 2]>,
 }
@@ -103,9 +84,9 @@ pub struct HubPathRecord {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RouteRecord {
     pub edge: String,
-    pub source_side: usize,
+    pub source_side: Side,
     pub source_offset: i32,
-    pub target_side: usize,
+    pub target_side: Side,
     pub target_offset: i32,
     pub points: Vec<[i32; 2]>,
 }
@@ -121,8 +102,6 @@ pub struct GeometryFile {
     pub format_version: u32,
     pub engine_version: String,
     pub spec_hash: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source_version: Option<String>,
     /// The text of the spec file as it was read: the picture carries it, so the spec can be taken back out of it.
     #[serde(skip)]
     pub spec_text: Option<String>,
@@ -155,6 +134,116 @@ pub struct GeometryFile {
     /// A Gantt chart: what it draws besides its nodes, arrows and legend. Other diagrams have none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gantt: Option<GanttGeometry>,
+    /// The colours of the tags the nodes carry, in the order of the tags of the spec. A diagram without tags has
+    /// none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<TagStyle>,
+    /// The table of a grid drawn as a table. Other diagrams have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grid: Option<GridGeometry>,
+}
+
+/// The table of a grid: its outer rectangle around the strips of the titles and the cells, the lines between its
+/// rows and its columns, the borders of its strips, and a title cell per row and per column. Its cells are frames
+/// with `cell` set: not seen, they keep the hover of their nodes.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GridGeometry {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// The left and the top of the cells: the strip of the row titles ends at the one, of the column titles at the
+    /// other. They are the left and the top of the table without a strip.
+    pub cells: [f64; 2],
+    /// The width of the separators, the borders of the strips and the outer border.
+    pub stroke: f64,
+    /// The lines between neighbouring rows and between neighbouring columns, across the whole table, the title
+    /// strips included, in pieces: none runs across an area.
+    pub separators: Vec<GridLine>,
+    /// The borders of the strips of the titles towards the cells, across the whole table.
+    pub rules: Vec<GridLine>,
+    /// The title cells: of the rows top to bottom, then of the columns left to right.
+    pub titles: Vec<BandTitleGeometry>,
+    /// The pale fills of the typed rows and columns, under the lines: a row and a column both typed add up.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tints: Vec<GridTint>,
+    /// The titles of the areas of the map, each in the top-left corner of its block, as a lane has its title.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub areas: Vec<BandTitleGeometry>,
+}
+
+/// A line of a table between two rows or two columns, or the border of a title strip: from, to, and its line — the
+/// line of the band on either side that sets one, of two the earlier; else the border of the grid, solid for the
+/// border of a strip.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct GridLine {
+    pub points: [[f64; 2]; 2],
+    #[serde(default)]
+    pub line: LineStyle,
+}
+
+/// The pale fill of a typed row or column: its band across the whole table, its title cell with it, in the fill of
+/// its type. Its corners on the corners of the table are rounded as the table is; it dims with its title cell.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GridTint {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    #[serde(rename = "type")]
+    pub band_type: String,
+    /// The corners — top-left, top-right, bottom-right, bottom-left — that stand on a corner of the table.
+    pub rounded: [bool; 4],
+    /// The places of the frames of its cells in `frames`.
+    pub cells: Vec<usize>,
+    /// The tint of a typed area over its block, not of a band.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub area: bool,
+}
+
+/// The title cell of a row or a column of a table: its rectangle; the picture on its left; the block of its title,
+/// with the number plate and the type mark before the first line, and the description under it; the frames of its
+/// cells, whose brightness it follows.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BandTitleGeometry {
+    /// The types its band is made of, the nearest first: its classes `type-<id>`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lineage: Vec<String>,
+    pub id: String,
+    /// A row's title, in the strip on the left; else a column's, in the strip on top.
+    pub row: bool,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// The block of the lines, the mark and the plate: its top-left corner, size and font.
+    pub text: TextBoxGeometry,
+    /// The digits of a leading step number, on a plate before the first line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<String>,
+    pub lines: Vec<String>,
+    /// From the baseline of one line to the next.
+    pub line_step: f64,
+    /// The block of the description under the title: its top-left corner, size and font.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<TextBoxGeometry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub description_lines: Vec<String>,
+    /// From the baseline of one line of the description to the next.
+    #[serde(default)]
+    pub description_step: f64,
+    /// The picture of the band, left of its title as in the head of a node.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<PictureGeometry>,
+    #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
+    pub band_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+    /// The hint of the element, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    /// The places of the frames of its cells in `frames`.
+    pub cells: Vec<usize>,
 }
 
 /// A Gantt chart beyond its nodes — the bars and diamonds — and its arrows: the periods of the scale with the
@@ -238,6 +327,9 @@ pub struct BandGeometry {
     pub picture: Option<PictureGeometry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub href: Option<String>,
+    /// The hint of the group, over its label, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
 }
 
 /// The shape of a node of a Gantt chart, in the box of its node, and its label: the box, the lines, where it
@@ -321,6 +413,9 @@ pub struct NodeGeometry {
     pub id: String,
     #[serde(rename = "type")]
     pub node_type: String,
+    /// The types the node is made of, the nearest first: its classes `type-<id>`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lineage: Vec<String>,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -333,6 +428,9 @@ pub struct NodeGeometry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<PictureGeometry>,
     pub href: Option<String>,
+    /// The hint of the element, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
     #[serde(default)]
     pub line: LineStyle,
     /// Cut lower right corner: `auto`, `empty` or a hex colour. A node without it lacks it.
@@ -341,6 +439,16 @@ pub struct NodeGeometry {
     /// Table of the node under its texts. A node without a table lacks it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub table: Option<TableGeometry>,
+    /// The children of the node, framed under its texts. A node without children lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub children: Option<ChildrenGeometry>,
+    /// The plates of the tags of the node, at its bottom. A node without tags lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tags: Option<TagsGeometry>,
+    /// The top and the height of the room the texts of a plain node stand in when it is not the whole node: the
+    /// slot of the model centred in a slot that has grown. A node whose texts stand in the whole of it lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text_room: Option<[f64; 2]>,
     /// The volume under the face: a tile or a stack of cards. A flat node lacks it.
     #[serde(default, skip_serializing_if = "is_flat")]
     pub volume: Volume,
@@ -363,6 +471,114 @@ pub struct TableGeometry {
     pub rows: Vec<Vec<String>>,
 }
 
+/// The children of a node: the frames, one under another, share their left edge and width; the type marks and the
+/// brand icons share their columns and their side.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChildrenGeometry {
+    /// Height of the top block of the node: its texts stand in it, as over a table.
+    pub top_height: f64,
+    pub x: f64,
+    pub width: f64,
+    /// The left edge of the type marks and of the brand icons, and their side.
+    pub mark_x: f64,
+    pub icon_x: f64,
+    pub mark: f64,
+    /// The legs of the cut corner of a child.
+    pub corner: f64,
+    pub items: Vec<ChildGeometry>,
+}
+
+/// One child of a node: its frame, its texts with their baselines, its colours, its marks and its link.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChildGeometry {
+    /// The types it is made of, the nearest first: its classes `type-<id>`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lineage: Vec<String>,
+    /// The top of the frame and its height.
+    pub y: f64,
+    pub height: f64,
+    /// The left edge of the texts.
+    pub text_x: f64,
+    pub name: ChildText,
+    /// The second line, muted. A child without a description lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<ChildText>,
+    /// The top of the type mark and of the brand icon: they stand on the line of the name.
+    pub mark_y: f64,
+    /// The type of the child: its border and its type mark. A child without one takes its parent's border, no mark.
+    #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
+    pub node_type: Option<String>,
+    /// The class suffix of the fill, of the child's type, or `none`, on the parent's type: `{child}-{parent}`.
+    pub tone: String,
+    /// The class suffix of the border: the child's type, or the parent's.
+    pub stroke: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+    /// The hint of the element, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    /// The cut corner the author gave the child: `auto`, `empty` or a hex colour.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corner: Option<String>,
+    /// The border line of the frame; none — solid.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<crate::spec::LineStyle>,
+}
+
+/// The tags of a node: its plates, line by line, left to right.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TagsGeometry {
+    /// Height of the top block of the node: its texts stand in it, as over a table.
+    pub top_height: f64,
+    pub plates: Vec<PlateGeometry>,
+}
+
+/// The plate of a tag: its box, what it shows, and the colours it takes by its place among the tags of the diagram.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlateGeometry {
+    /// The id of the tag.
+    pub tag: String,
+    /// The place of the tag among the tags of the diagram: the class of its colours.
+    pub index: usize,
+    /// The left and top edges of the plate, its width and height.
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// The label and its baseline; a plate of a picture alone lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<ChildText>,
+    /// The left edge of the label.
+    pub label_x: f64,
+    /// The tag's picture in its square. A plate without a picture lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<PictureGeometry>,
+    /// The radius of the corners.
+    pub corner: f64,
+    /// The hint of the tag, on each of its plates, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+}
+
+/// The colours of a tag of the diagram, by its place among the tags: the fill of its plates and the colour of their
+/// label and picture, `[light, dark]`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TagStyle {
+    pub index: usize,
+    pub fill: [String; 2],
+    pub text: [String; 2],
+}
+
+/// A line of the text of a child: the text, its font and its baseline.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChildText {
+    pub text: String,
+    pub size: f64,
+    pub y: f64,
+}
+
 /// Node picture: the file name without extension and the square the drawing is fitted into.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PictureGeometry {
@@ -375,6 +591,9 @@ pub struct PictureGeometry {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FrameGeometry {
     pub id: String,
+    /// The types it is made of, the nearest first: its classes `type-<id>`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lineage: Vec<String>,
     pub label: String,
     /// Nesting height: 1 — no frames inside.
     pub depth: usize,
@@ -384,11 +603,29 @@ pub struct FrameGeometry {
     pub height: f64,
     pub title: TextBoxGeometry,
     pub href: Option<String>,
+    /// The hint of the container or the band, over its title and its own empty area — of a block of steps, over its title and its border —, its text as the spec gives it: the picture carries it, the hint script shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
     /// Container type: frame colours of a node type. Without it the frame is neutral.
     #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
     pub frame_type: Option<String>,
     #[serde(default)]
     pub line: LineStyle,
+    /// The title starts with a step number drawn on a plate: a band of the grid only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub step_badge: bool,
+    /// A cell of a table: the table draws its borders and its titles; the frame is not seen and has no title.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cell: bool,
+    /// A band of the grid drawn as a frame — a lane, a phase or an empty band: untyped, it takes the colours of
+    /// the type grid, as the table of a grid does.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub band: bool,
+    /// A band of the grid drawn as a frame that sets no line of its own: the line of the borders it shares with the
+    /// bands beside it, the `border` of the grid. None for a band with a line of its own, whose line it shares, and
+    /// for every other frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub divider: Option<LineStyle>,
     /// A block of steps of a sequence: the ids of its relations, those of nested blocks counted. A frame around
     /// nodes has none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -408,6 +645,9 @@ pub struct TextBoxGeometry {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EdgeGeometry {
     pub id: String,
+    /// The types it is made of, the nearest first: its classes `type-<id>`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lineage: Vec<String>,
     pub from: String,
     pub to: String,
     /// Relation style variant: `default`.
@@ -429,48 +669,25 @@ pub struct EdgeGeometry {
     /// Dots that travel back, from `to` to `from`, and their word or its variants; an empty word — dots alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reply: Option<SignalWords>,
-    /// Hint of the relation: a block of text shown while the pointer is on the relation.
+    /// Hint of the relation, its text as the spec gives it: the picture carries it on the relation, the hint script
+    /// shows it under the pointer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub hint: Option<HintGeometry>,
+    pub hint: Option<String>,
+    /// The type whose relation look the line takes — its own, else its source node's; none — the line of every
+    /// relation. The look itself is in the node types of the geometry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// The multiport: the line's offset across the pieces it shares at a port with lines of other looks, in pixels,
+    /// to the right of the line walked from its source; 0 — on its routed place.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub lane: f64,
+    /// The fan the relation belongs to; none — a relation of no fan. The picture does not draw it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fan: Option<String>,
 }
 
-/// Hint block: its rectangle, its lines and how its place was found.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct HintGeometry {
-    pub x: f64,
-    pub y: f64,
-    pub width: f64,
-    pub height: f64,
-    /// 0 — beside the label or the middle of the relation; 1 — anywhere free; 2 — a block of another shape;
-    /// 3 — no free place, the block covers what it should not.
-    pub level: u8,
-    /// Lines of pieces; an empty line stands between paragraphs.
-    pub lines: Vec<Vec<HintSpan>>,
-    /// Leader: from the mark of the hint on the relation's line to the rule of the block, with at most one break;
-    /// the mark alone when no way is free.
-    #[serde(default)]
-    pub leader: Vec<[f64; 2]>,
-    /// The rule of the block the leader comes to.
-    #[serde(default)]
-    pub rule: HintRule,
-}
-
-/// The rule of a hint block: a bar along the left edge of its text, the leader comes from the left; a shelf along
-/// the top edge, the leader comes from above. Never at the right or at the bottom.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum HintRule {
-    #[default]
-    Left,
-    Top,
-}
-
-/// A piece of a hint line; `mark` — a marked word, drawn in the colour of the source node.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct HintSpan {
-    pub text: String,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub mark: bool,
+fn is_zero(value: &f64) -> bool {
+    *value == 0.0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -493,6 +710,30 @@ pub struct LegendGeometry {
     pub x: f64,
     pub title_y: f64,
     pub items: Vec<LegendItemGeometry>,
+    /// The tags the nodes carry, in the order of the tags of the spec, in the flow of the items: only when some tag has
+    /// a meaning.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<LegendTagGeometry>,
+    /// The right end of the last row of items, pixels: what stands on that row right of it meets no item.
+    #[serde(default)]
+    pub end: f64,
+}
+
+/// A tag in the legend: its plate as a node shows it, then its meaning on the baseline of the row.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LegendTagGeometry {
+    pub plate: PlateGeometry,
+    /// The meaning of the tag; empty for a tag without one.
+    pub description: String,
+    /// The left edge of the meaning and the baseline of its row.
+    pub x: f64,
+    pub baseline: f64,
+    /// The caption of a group of marks names every member, for the hover: the types of its looks and the tags of its
+    /// plates. Empty on a mark without a caption and on a group of one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -502,6 +743,24 @@ pub struct LegendItemGeometry {
     pub label: String,
     pub x: f64,
     pub baseline: f64,
+    /// The length of the sample of the type's relation line, after the swatch: a type relations carry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<f64>,
+    /// The swatch of the type's nodes: false for a type only relations carry.
+    #[serde(default = "yes", skip_serializing_if = "is_yes")]
+    pub swatch: bool,
+    /// The label of a group of looks names every look of it, for the hover. Empty on a look without a label and on a
+    /// group of one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<String>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn is_yes(value: &bool) -> bool {
+    *value
 }
 
 pub fn write_json<T: Serialize>(file: &Path, value: &T) -> Result<(), String> {
@@ -526,7 +785,7 @@ pub fn read_layout_carried(file: &Path) -> Result<(LayoutFile, Option<String>), 
 /// The layout of the text of a file: of a picture, the layout it carries and that text; else the text as JSON.
 fn layout_of_text(text: &str) -> Result<(LayoutFile, Option<String>), String> {
     let carried = match is_picture(text) {
-        true => Some(crate::svg::layout_in(text).ok_or("the picture carries no layout")?),
+        true => Some(layout_in(text).ok_or("the picture carries no layout")?),
         false => None,
     };
     let layout = serde_json::from_str(carried.as_deref().unwrap_or(text)).map_err(|error| error.to_string())?;
@@ -538,15 +797,39 @@ fn is_picture(text: &str) -> bool {
     text.trim_start().starts_with('<')
 }
 
+/// The element that carries the text of the spec file, word for word, at the end of the picture.
+pub(crate) const SPEC_OPEN: &str = r#"<metadata id="genetic-spec"><![CDATA["#;
+pub(crate) const SPEC_CLOSE: &str = "]]></metadata>";
+/// The element that carries the layout of a picture of the search, one line of JSON, right after the spec.
+pub(crate) const LAYOUT_OPEN: &str = r#"<metadata id="genetic-layout"><![CDATA["#;
+pub(crate) const LAYOUT_CLOSE: &str = SPEC_CLOSE;
+/// A CDATA section cannot hold its own end: the text is cut there and goes on in the next section.
+pub(crate) const CDATA_END: &str = "]]>";
+pub(crate) const CDATA_SPLIT: &str = "]]]]><![CDATA[>";
+
+/// The text of the spec a picture carries, word for word as its file was: its metadata, else the root cell of the
+/// draw.io diagram it carries — written with it, or saved by draw.io. None in a picture drawn without one, and in
+/// one whose diagram draw.io saved compressed.
+pub fn spec_in(svg: &str) -> Option<String> {
+    carried(svg, SPEC_OPEN, SPEC_CLOSE).or_else(|| crate::drawio::carried(svg, crate::drawio::SPEC_MARK))
+}
+
+/// The layout a picture of the search carries, one line of JSON, read as the spec is; none in a sequence, a Gantt
+/// chart and a picture drawn without one.
+pub fn layout_in(svg: &str) -> Option<String> {
+    carried(svg, LAYOUT_OPEN, LAYOUT_CLOSE).or_else(|| crate::drawio::carried(svg, crate::drawio::LAYOUT_MARK))
+}
+
+/// The text of a metadata element of the picture, its CDATA sections joined back.
+fn carried(svg: &str, open: &str, close: &str) -> Option<String> {
+    let start = svg.find(open)? + open.len();
+    let length = svg[start..].find(close)?;
+    Some(svg[start..start + length].replace(CDATA_SPLIT, CDATA_END))
+}
+
 /// The layout as the picture carries it: one line of JSON.
 pub fn layout_line(layout: &LayoutFile) -> Result<String, String> {
     serde_json::to_string(layout).map_err(|error| format!("layout: {error}"))
-}
-
-pub fn read_json<T: for<'de> Deserialize<'de>>(file: &Path) -> Result<T, String> {
-    let text =
-        std::fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))?;
-    serde_json::from_str(&text).map_err(|error| format!("{}: {error}", file.display()))
 }
 
 #[cfg(test)]
@@ -572,7 +855,7 @@ mod tests {
         let mut geometry = crate::sequence::build_sequence(&spec, "hash", &sizes, &settings).unwrap();
         geometry.spec_text = Some(text.to_string());
         geometry.layout_text = layout_text;
-        crate::svg::render_svg(&geometry, &crate::icons::IconFolder::new(None), &settings.render, &settings.sequence)
+        crate::svg::render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence)
     }
 
     /// The picture gives back the line it carries word for word, the end of a CDATA section in it too, and the
@@ -584,8 +867,8 @@ mod tests {
         assert!(!line.contains('\n') && line.contains("a]]>b"));
         let svg = picture(Some(line.clone()));
         assert!(svg.find(r#"<metadata id="genetic-spec">"#).unwrap() < svg.find(r#"<metadata id="genetic-layout">"#).unwrap());
-        assert_eq!(crate::svg::layout_in(&svg).as_deref(), Some(line.as_str()));
-        assert!(crate::svg::spec_in(&svg).unwrap().starts_with(r#"{"kind":"sequence""#));
+        assert_eq!(layout_in(&svg).as_deref(), Some(line.as_str()));
+        assert!(spec_in(&svg).unwrap().starts_with(r#"{"kind":"sequence""#));
         let (read, carried) = layout_of_text(&svg).unwrap();
         assert_eq!(carried.as_deref(), Some(line.as_str()));
         assert_eq!(layout_line(&read).unwrap(), line);
@@ -602,5 +885,15 @@ mod tests {
         let bare = picture(None);
         assert!(!bare.contains("genetic-layout"));
         assert_eq!(layout_of_text(&bare).err().as_deref(), Some("the picture carries no layout"));
+    }
+
+    /// The picture carries the spec word for word, the end of a CDATA section in it too, and gives it back.
+    #[test]
+    fn a_picture_gives_back_its_spec_word_for_word() {
+        let text = "{\"title\": \"a]]>b\"}\n";
+        let carried = format!("<svg>\n  {SPEC_OPEN}{}{SPEC_CLOSE}\n</svg>\n", text.replace(CDATA_END, CDATA_SPLIT));
+        assert_eq!(spec_in(&carried).as_deref(), Some(text));
+        assert_eq!(carried.matches(CDATA_END).count(), 2);
+        assert_eq!(spec_in("<svg></svg>"), None);
     }
 }

@@ -1,0 +1,349 @@
+# The heads of relation lines: the catalogue a type names its heads from. A spec never draws a head of its own.
+#
+# Every head is drawn in a box of its own, in units of the width of the line it ends: `length` along the line,
+# `width` across it. The point of the head — the end that touches the border of the node — stands at x = `length`
+# on the middle of the box, y = `width` / 2; the line comes from the left. `path` is the outline in that box.
+#
+# `paint`: `fill` — a solid shape in the colour of the line; `stroke` — strokes as thick as the line itself.
+# `cut`: how far from the point the line stops, in the same units. A solid shape keeps the line under it up to about
+# its middle, so no seam shows; strokes keep the line to the point, or to the back of a circle the head draws itself.
+# `empty`: a head with an inside has an empty variant `<name>-empty`: its outline in strokes, nothing inside, and the
+# line stops at its back, this far from the point.
+# `drawio`: the name of the same head among draw.io's arrows, for the diagram a picture carries for draw.io; an empty
+# variant is that head unfilled.
+# `drawio_size`, `drawio_empty_size`: the size draw.io gives the head and its empty variant, in units of the width of
+# the line, so that its head is as long along the line as this one. Measured against draw.io 29 on its PNG export of
+# a line 1.5 pixels wide: draw.io's arrows keep proportions of their own, so a head as long is mostly narrower or
+# wider than this one; the length is matched, the line reads the same. `dash`, `cross` and `base-dash`, strokes
+# across the line, read by their height and are matched across it.
+#
+# The heads follow the usual shapes and names of IT and ER notation; Genetic draws them itself.
+
+# No head: the line ends at the border.
+[[head]]
+name = "none"
+drawio = "none"
+drawio_size = 0
+family = "none"
+length = 0
+width = 0
+path = ""
+paint = "stroke"
+cut = 0
+
+# Arrows.
+
+# The arrow of every relation of today: a narrow solid triangle.
+[[head]]
+name = "classic"
+drawio = "classic"
+drawio_size = 1.83
+family = "arrows"
+length = 5
+width = 7
+path = "M0 0 L5 3.5 L0 7 Z"
+paint = "fill"
+cut = 4
+empty = 5
+drawio_empty_size = 2.92
+
+[[head]]
+name = "classic-thin"
+drawio = "classicThin"
+drawio_size = 1.17
+family = "arrows"
+length = 5
+width = 4.5
+path = "M0 0 L5 2.25 L0 4.5 Z"
+paint = "fill"
+cut = 4
+empty = 5
+drawio_empty_size = 2.25
+
+# Two strokes meeting at the point.
+[[head]]
+name = "open"
+drawio = "open"
+drawio_size = 3.5
+family = "arrows"
+length = 5
+width = 7
+path = "M0 0 L5 3.5 L0 7"
+paint = "stroke"
+cut = 0.5
+
+[[head]]
+name = "open-thin"
+drawio = "openThin"
+drawio_size = 3.08
+family = "arrows"
+length = 5
+width = 4.5
+path = "M0 0 L5 2.25 L0 4.5"
+paint = "stroke"
+cut = 0.5
+
+# A blunt wedge, a right angle at its point.
+[[head]]
+name = "block"
+drawio = "block"
+drawio_size = 1.5
+family = "arrows"
+length = 4
+width = 8
+path = "M0 0 L4 4 L0 8 Z"
+paint = "fill"
+cut = 3
+empty = 4
+drawio_empty_size = 2.5
+
+[[head]]
+name = "block-thin"
+drawio = "blockThin"
+drawio_size = 1
+family = "arrows"
+length = 4
+width = 5
+path = "M0 0 L4 2.5 L0 5 Z"
+paint = "fill"
+cut = 3
+empty = 4
+drawio_empty_size = 2.08
+
+# One half of the classic arrow: an asynchronous message.
+[[head]]
+name = "half"
+drawio = "async"
+drawio_size = 1.42
+family = "arrows"
+length = 5
+width = 7
+path = "M0 0 L5 3.5 L0 3.5 Z"
+paint = "fill"
+cut = 4
+empty = 5
+drawio_empty_size = 2.5
+
+[[head]]
+name = "open-half"
+drawio = "openAsync"
+drawio_size = 4.17
+family = "arrows"
+length = 5
+width = 7
+path = "M0 0 L5 3.5"
+paint = "stroke"
+cut = 0.5
+
+# Two classic arrows one after the other.
+[[head]]
+name = "double-block"
+drawio = "doubleBlock"
+drawio_size = 2.21
+family = "arrows"
+length = 8
+width = 7
+path = "M0 0 L4 3.5 L0 7 Z M4 0 L8 3.5 L4 7 Z"
+paint = "fill"
+cut = 7
+empty = 8
+drawio_empty_size = 2.75
+
+# Shapes.
+
+[[head]]
+name = "oval"
+drawio = "oval"
+drawio_size = 5.92
+family = "shapes"
+length = 7
+width = 5
+path = "M0 2.5 A3.5 2.5 0 1 0 7 2.5 A3.5 2.5 0 1 0 0 2.5 Z"
+paint = "fill"
+cut = 3.5
+empty = 7
+drawio_empty_size = 7
+
+[[head]]
+name = "circle"
+drawio = "circle"
+drawio_size = 2.02
+family = "shapes"
+length = 7
+width = 7
+path = "M0 3.5 A3.5 3.5 0 1 0 7 3.5 A3.5 3.5 0 1 0 0 3.5 Z"
+paint = "fill"
+cut = 3.5
+empty = 7
+drawio_empty_size = 2.51
+
+[[head]]
+name = "diamond"
+drawio = "diamond"
+drawio_size = 5.33
+family = "shapes"
+length = 8
+width = 6
+path = "M0 3 L4 0 L8 3 L4 6 Z"
+paint = "fill"
+cut = 4
+empty = 8
+drawio_empty_size = 6.75
+
+[[head]]
+name = "diamond-thin"
+drawio = "diamondThin"
+drawio_size = 4.83
+family = "shapes"
+length = 8
+width = 4
+path = "M0 2 L4 0 L8 2 L4 4 Z"
+paint = "fill"
+cut = 4
+empty = 8
+drawio_empty_size = 6.5
+
+[[head]]
+name = "box"
+drawio = "box"
+drawio_size = 3.33
+family = "shapes"
+length = 6
+width = 6
+path = "M0 0 H6 V6 H0 Z"
+paint = "fill"
+cut = 3
+empty = 6
+drawio_empty_size = 4.33
+
+# A socket open towards the node.
+[[head]]
+name = "half-circle"
+drawio = "halfCircle"
+drawio_size = 1.75
+family = "shapes"
+length = 3.5
+width = 7
+path = "M3.5 0 A3.5 3.5 0 0 0 3.5 7"
+paint = "stroke"
+cut = 3.5
+
+[[head]]
+name = "circle-plus"
+drawio = "circlePlus"
+drawio_size = 2.52
+family = "shapes"
+length = 7
+width = 7
+path = "M0 3.5 A3.5 3.5 0 1 0 7 3.5 A3.5 3.5 0 1 0 0 3.5 Z M0 3.5 H7 M3.5 0 V7"
+paint = "stroke"
+cut = 7
+
+# Strokes across the line.
+
+# A slanted stroke near the point.
+[[head]]
+name = "dash"
+drawio = "dash"
+drawio_size = 5.83
+family = "strokes"
+length = 4
+width = 8
+path = "M1 8 L3 0"
+paint = "stroke"
+cut = 0
+
+[[head]]
+name = "cross"
+drawio = "cross"
+drawio_size = 4.22
+family = "strokes"
+length = 6
+width = 8
+path = "M1 1 L5 7 M1 7 L5 1"
+paint = "stroke"
+cut = 0
+
+# A stroke square across the line at its very end. draw.io's `baseDash` stands on the border of the node, which
+# draw.io draws over it: its `ERone`, the same stroke a little back from the end, stands in for it.
+[[head]]
+name = "base-dash"
+drawio = "ERone"
+drawio_size = 6.33
+family = "strokes"
+length = 1
+width = 8
+path = "M0.5 0 V8"
+paint = "stroke"
+cut = 0
+
+# ER: the crow's foot notation. The mark nearest the node is the most rows; a circle is zero, a bar is one. The ER
+# heads are narrower than the arrows, 5 widths of the line across: they stay quiet beside the tables they join. The
+# two bars of er-mandatory-one stay 2.4 widths apart, so they read as two at a line of 1.5 px.
+
+[[head]]
+name = "er-one"
+drawio = "ERone"
+drawio_size = 2.17
+family = "er"
+length = 3.8
+width = 5
+path = "M1.9 0 V5"
+paint = "stroke"
+cut = 0
+
+[[head]]
+name = "er-mandatory-one"
+drawio = "ERmandOne"
+drawio_size = 2.17
+family = "er"
+length = 4.9
+width = 5
+path = "M1.1 0 V5 M3.5 0 V5"
+paint = "stroke"
+cut = 0
+
+[[head]]
+name = "er-many"
+drawio = "ERmany"
+drawio_size = 2.92
+family = "er"
+length = 4.4
+width = 5
+path = "M0 2.5 L4.4 0 M0 2.5 L4.4 5"
+paint = "stroke"
+cut = 0
+
+[[head]]
+name = "er-one-many"
+drawio = "ERoneToMany"
+drawio_size = 3.08
+family = "er"
+length = 5.6
+width = 5
+path = "M0.9 0 V5 M1.6 2.5 L5.6 0 M1.6 2.5 L5.6 5"
+paint = "stroke"
+cut = 0
+
+# The circle keeps the line out of it: the head draws the piece of the line between the circle and the point.
+[[head]]
+name = "er-zero-one"
+drawio = "ERzeroToOne"
+drawio_size = 2.21
+family = "er"
+length = 6.9
+width = 5
+path = "M0 2.5 A1.9 1.9 0 1 0 3.8 2.5 A1.9 1.9 0 1 0 0 2.5 Z M3.8 2.5 H6.9 M5.3 0 V5"
+paint = "stroke"
+cut = 6.9
+
+[[head]]
+name = "er-zero-many"
+drawio = "ERzeroToMany"
+drawio_size = 2.88
+family = "er"
+length = 8.2
+width = 5
+path = "M0 2.5 A1.9 1.9 0 1 0 3.8 2.5 A1.9 1.9 0 1 0 0 2.5 Z M3.8 2.5 H8.2 M3.8 2.5 L8.2 0 M3.8 2.5 L8.2 5"
+paint = "stroke"
+cut = 8.2

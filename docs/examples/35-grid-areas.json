@@ -1,0 +1,39 @@
+{
+  "grid": {
+    "rows": [
+      { "id": "quay", "label": "Quay" },
+      { "id": "office", "label": "Harbour office" },
+      { "id": "base", "label": "Platform" }
+    ],
+    "columns": [
+      { "id": "arrive", "label": "1. Arrive" },
+      { "id": "load", "label": "2. Load" },
+      { "id": "depart", "label": "3. Depart" }
+    ],
+    "area_map": [
+      ".       .       .",
+      "billing billing .",
+      "Services Services Services"
+    ],
+    "areas": [
+      { "id": "billing", "label": "Billing system", "type": "backend" }
+    ]
+  },
+  "nodes": [
+    { "id": "gate", "name": "Quay gate", "type": "frontend", "row": "quay", "column": "arrive" },
+    { "id": "scale", "name": "Cargo scale", "type": "backend", "row": "quay", "column": "load" },
+    { "id": "invoice", "name": "Invoice desk", "type": "backend", "area": "billing" },
+    { "id": "tariff", "name": "Tariff table", "type": "database", "area": "billing" },
+    { "id": "pass", "name": "Exit pass", "type": "frontend", "row": "office", "column": "depart" },
+    { "id": "bus", "name": "Harbour bus", "type": "backend", "area": "Services" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database", "area": "Services" }
+  ],
+  "relations": [
+    { "from": "gate", "to": "scale", "label": "sends the ship", "role": "main" },
+    { "from": "scale", "to": "invoice", "label": "reports the weight", "role": "main" },
+    { "from": "invoice", "to": "pass", "label": "clears the ship", "role": "main" },
+    { "from": "tariff", "to": "invoice", "label": "gives the rates" },
+    { "from": "invoice", "to": "bus", "label": "posts the charge" },
+    { "from": "bus", "to": "ledger", "label": "stores it" }
+  ]
+}

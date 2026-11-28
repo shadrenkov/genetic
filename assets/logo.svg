@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Genetic: the double helix of the credit, two strands that cross twice and three rungs where they stand apart,
+       in cornflower — the darker tone on a light page, the paler on a dark one. -->
+  <style>path { stroke: #5f72a7; } @media (prefers-color-scheme: dark) { path { stroke: #9ab0e8; } }</style>
+  <path d="M9 3c0 6.5 14 6.5 14 13s-14 6.5-14 13h14c0-6.5-14-6.5-14-13s14-6.5 14-13h-14m0 13h14" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

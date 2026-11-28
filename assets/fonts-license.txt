@@ -1,4 +1,4 @@
-JetBrains Mono, the font embedded into the pictures (the subsets in fonts.css).
+JetBrains Mono, the font embedded into the pictures (the subsets in fonts.css, or jetbrains-mono.ttf cut to the glyphs of a picture).
 Upstream: https://github.com/JetBrains/JetBrainsMono
 
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)

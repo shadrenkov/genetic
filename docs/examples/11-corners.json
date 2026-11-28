@@ -1,0 +1,13 @@
+{
+  "nodes": [
+    { "id": "none", "name": "No corner", "type": "frontend" },
+    { "id": "auto", "name": "Auto corner", "type": "backend", "description": "links to a diagram", "href": "https://example.com/diagrams/dock-control", "corner": "auto" },
+    { "id": "empty", "name": "Empty corner", "type": "security", "description": "links to a page", "href": "https://example.com/docs/customs-gate", "corner": "empty" },
+    { "id": "colour", "name": "Colour corner", "type": "database", "description": "a colour of its own", "corner": "#d97706" }
+  ],
+  "relations": [
+    { "from": "none", "to": "auto" },
+    { "from": "auto", "to": "empty" },
+    { "from": "auto", "to": "colour" }
+  ]
+}

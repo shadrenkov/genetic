@@ -1,35 +1,45 @@
-//! Renderer: geometry → SVG with light and dark theme styles, an embedded font, icons and a hover
-//! highlighting script. Computes no geometry: rounds polyline corners, escapes text, writes markup.
-//! Markup, classes and attributes follow Archify; the source of each function is in docs/archify-map.md.
+//! Renderer: geometry → SVG. Writes the document — its root, definitions, layers, hover scripts and what it carries —
+//! and draws the nodes with their icons, pictures, tables, children and tags, the frames, the grid, the legend, a
+//! Gantt chart and the trunks of a sequence. The relations are drawn by `lines`; the style sheet and the font come
+//! from `styles`. Computes no geometry: rounds the corners of boxes, escapes text, writes markup. Markup, classes and
+//! attributes follow Archify; see THIRD_PARTY_NOTICES.md.
 
 use crate::files::{
-    BarGeometry, EdgeGeometry, FrameGeometry, GanttGeometry, GanttItem, GanttShape, GeometryFile, LabelPlace, LegendGeometry,
-    NodeGeometry, PictureGeometry, TableGeometry, TextBoxGeometry, TrunkGeometry,
+    BandTitleGeometry, GridLine, BarGeometry, GridGeometry, ChildGeometry, ChildrenGeometry, EdgeGeometry, FrameGeometry, GanttGeometry, GanttItem, GanttShape, GeometryFile,
+    LabelPlace, LegendGeometry, NodeGeometry, PictureGeometry, PlateGeometry, TableGeometry, TagsGeometry, TextBoxGeometry,
+    TrunkGeometry,
 };
-use crate::icons::IconFolder;
-use crate::settings::{LabelBackground, NodeTypeStyle, RenderSettings, SequenceSettings, StepColor, TrunkLine};
-use crate::random::Random;
-use crate::files::HintRule;
-use crate::spec::{Activations, Face, LineStyle, SignalWords, Switch, Volume};
-use crate::hints::{Rect, overlaps};
+use crate::project::IconFolder;
+use crate::looks::{BandShape, LineLook, NodeTypes};
+use crate::settings::{RenderSettings, SequenceSettings, StepColor};
+use crate::files::{CDATA_END, CDATA_SPLIT, LAYOUT_CLOSE, LAYOUT_OPEN, SPEC_CLOSE, SPEC_OPEN};
+use crate::spec::{Face, LineStyle, Switch, Volume};
+use crate::geometry::{Area, overlaps, piece_area};
+use crate::styles::{
+    BAND_CSS, GANTT_CSS, GRID_CSS, HINT_CSS, INK_CSS, LEGEND_FOCUS_CSS, STYLE_CSS, Tones, children_css, compact_script, compact_styles, focus_css,
+    font_styles, lit_css, node_type_css, side_tones, tags_css, volume_css, with_light_fallbacks, without_block_comments,
+};
+use crate::lines::{
+    INK_CLASS, Merged, arrow_markers, band_classes, hint_attribute, band_groups, crossing_gaps, cut_under_heads, head_markers, label_inside_band, label_lies_over,
+    landed, legend_band, legend_band_edge, line_look, merged_stretches, render_band_group, render_band_parts, render_edge, render_edge_label,
+    render_hover_rail, render_round_signal, render_signal, shared_dashed_ends, signal_rhythms, signal_round, step_dash,
+    step_markers, step_paint, typed_markers,
+};
 use crate::text;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 
-const STYLE_CSS: &str = include_str!("../assets/style.css");
+/// The node type whose colours a grid takes: its rows, its columns and its table, when they name no type of their own.
+pub(crate) const GRID_TYPE: &str = "grid";
+/// The hover script of every picture.
 const HOVER_JS: &str = include_str!("../assets/hover.js");
-/// The styles and the today script of a Gantt chart, written only into its picture.
-const GANTT_CSS: &str = include_str!("../assets/gantt.css");
+/// The hint script, written only into a picture with a hint. It counts its delay in milliseconds.
+const HINT_JS: &str = include_str!("../assets/hint.js");
+const MILLISECONDS: f64 = 1000.0;
+/// The today script of a Gantt chart, written only into its picture.
 const TODAY_JS: &str = include_str!("../assets/today.js");
-/// The element that carries the text of the spec file, word for word, at the end of the picture.
-const SPEC_OPEN: &str = r#"<metadata id="genetic-spec"><![CDATA["#;
-const SPEC_CLOSE: &str = "]]></metadata>";
-/// The element that carries the layout of a picture of the search, one line of JSON, right after the spec.
-const LAYOUT_OPEN: &str = r#"<metadata id="genetic-layout"><![CDATA["#;
-const LAYOUT_CLOSE: &str = SPEC_CLOSE;
-/// A CDATA section cannot hold its own end: the text is cut there and goes on in the next section.
-const CDATA_END: &str = "]]>";
-const CDATA_SPLIT: &str = "]]]]><![CDATA[>";
+/// The hover of the table of a grid, written only into a picture that has one.
+const GRID_JS: &str = include_str!("../assets/grid.js");
 
 /// Hover of the blocks of steps of a sequence, written only into a picture that has a block. A block holds no
 /// node, so the hover script would leave its frame dimmed for ever: this one runs after it and lights the frame
@@ -52,6 +62,27 @@ const BLOCK_HOVER_JS: &str = r#"
       frame.setAttribute('data-frame-bright', '');
       if (titles[index]) titles[index].setAttribute('data-frame-bright', '');
       all('rect[data-frame-id]').forEach(function (layer) { if (layer.getAttribute('data-frame-id') === id) layer.setAttribute('data-frame-bright', ''); });
+    });
+  }
+  svg.addEventListener('pointerover', light);
+  svg.addEventListener('focusin', light);
+})();
+"#;
+
+/// Hover of the types of the legend over the relations, written only into a picture with a typed relation. The hover
+/// script lights the nodes of a pointed type and the relations between them; this one runs after it and lights every
+/// relation of that type too — its line, its label —, wherever its ends are; of every type a label of a group names.
+const KIND_HOVER_JS: &str = r#"
+(function () {
+  var script = document.currentScript;
+  var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+  if (!svg) return;
+  function light(e) {
+    var item = e.target && e.target.closest && (e.target.closest('[data-legend-kinds]') || e.target.closest('[data-legend-semantic-kind]'));
+    if (!item) return;
+    var kinds = (item.getAttribute('data-legend-kinds') || item.getAttribute('data-legend-semantic-kind')).split(' ');
+    svg.querySelectorAll('[data-edge-kind]').forEach(function (el) {
+      if (kinds.some(function (kind) { return el.getAttribute('data-edge-kind') === kind; })) el.setAttribute('data-focus-match', '');
     });
   }
   svg.addEventListener('pointerover', light);
@@ -104,21 +135,63 @@ const STEP_CHAIN_JS: &str = r#"
 })();
 "#;
 
-/// Line corner radius.
-const CORNER_RADIUS: f64 = 8.0;
+/// Frame corner radius: of a frame of nodes and of the outer border of a table.
+pub(crate) const FRAME_CORNER_RADIUS: f64 = 12.0;
+/// The width of the border of a frame, pixels.
+pub(crate) const FRAME_BORDER_WIDTH: f64 = 1.0;
+
+/// The outline of a frame: its width in pixels and its share of opacity. A sequence takes both from its model;
+/// another picture draws `FrameOutline::PLAIN`.
+#[derive(Debug, Clone, Copy)]
+struct FrameOutline {
+    width: f64,
+    opacity: f64,
+}
+
+impl FrameOutline {
+    const PLAIN: FrameOutline = FrameOutline { width: FRAME_BORDER_WIDTH, opacity: 1.0 };
+
+    fn of(look: Option<&SequenceSettings>) -> FrameOutline {
+        look.map_or(Self::PLAIN, |look| FrameOutline { width: look.frame_width_pixels, opacity: look.frame_opacity })
+    }
+
+    /// The attributes of the outline: its width, and its opacity where it is not whole.
+    fn attributes(self) -> String {
+        let opacity = match self.opacity == Self::PLAIN.opacity {
+            true => String::new(),
+            false => format!(r#" stroke-opacity="{}""#, number(self.opacity)),
+        };
+        format!(r#"stroke-width="{}"{opacity}"#, number(self.width))
+    }
+}
+
 /// Brand icon: size and inset of the icon inside its plate.
-const ICON_SIZE: f64 = 16.0;
+pub(crate) const ICON_SIZE: f64 = 16.0;
 const ICON_INSET: f64 = 3.0;
 /// Node type icon: size.
-const TYPE_MARK_SIZE: f64 = 11.0;
+pub(crate) const TYPE_MARK_SIZE: f64 = 11.0;
+/// The side of the square a type icon is drawn in, which `TYPE_MARK_SIZE` scales.
+pub(crate) const TYPE_MARK_SQUARE: f64 = 16.0;
+/// How far the type icon and the brand icon of a node stand in from its top corners.
+pub(crate) const NODE_MARK_INSET: f64 = 6.0;
 /// Node box: the radius of its smooth corners and the width of its border.
-const NODE_CORNER_RADIUS: f64 = 6.0;
-const NODE_BORDER_WIDTH: f64 = 1.5;
+pub(crate) const NODE_CORNER_RADIUS: f64 = 6.0;
+pub(crate) const NODE_BORDER_WIDTH: f64 = 1.5;
+/// The frame of a child of a node: the share of a node's corner radius its corners take, the width of its border.
+pub(crate) const CHILD_CORNER_SHARE: f64 = 0.5;
+pub(crate) const CHILD_BORDER_WIDTH: f64 = 1.0;
+pub(crate) const CHILD_BORDER_OPACITY: f64 = 0.6;
+/// The weights of the text of a picture: the plain text — descriptions, labels, cells — takes the font's own; a name
+/// or a title — of a node, a frame, a band, a group, a tag, a milestone, the legend — `NAME_WEIGHT`; the name of a
+/// child `CHILD_NAME_WEIGHT`, between the plain text and the name of its node; a number on a plate and a bold run of a
+/// cell `BOLD_WEIGHT`.
+const NAME_WEIGHT: u32 = 600;
+pub(crate) const CHILD_NAME_WEIGHT: u32 = 500;
+const BOLD_WEIGHT: u32 = 700;
 
-type NodeTypes = BTreeMap<String, NodeTypeStyle>;
 
 /// Icon of a node with an undefined type.
-const NEUTRAL_MARK_SHAPE: &str = r#"<rect x="3" y="3" width="10" height="10" rx="2"/><circle cx="8" cy="8" r="1.2" class="sigil-fill"/>"#;
+pub(crate) const NEUTRAL_MARK_SHAPE: &str = r#"<rect x="3" y="3" width="10" height="10" rx="2"/><circle cx="8" cy="8" r="1.2" class="sigil-fill"/>"#;
 
 /// Node type classes: fill and stroke `c-`, text `t-`, icon `s-`. An undefined type is muted.
 fn fill_class(node_type: &str, types: &NodeTypes) -> String {
@@ -134,131 +207,6 @@ fn accent_class(node_type: &str, types: &NodeTypes) -> String {
         format!("t-{node_type}")
     } else {
         "t-muted".to_string()
-    }
-}
-
-/// Node type styles from settings: colour variables of three themes and `c-`, `t-`, `s-` classes of each type.
-fn node_type_css(types: &NodeTypes) -> String {
-    let variables = |dark: bool| -> String {
-        types
-            .iter()
-            .map(|(kind, style)| {
-                let colors = if dark { &style.dark } else { &style.light };
-                format!(
-                    "--{kind}-fill: {}; --{kind}-stroke: {};",
-                    colors.fill, colors.stroke
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(" ")
-    };
-    let mut css = format!(
-        "svg, svg[data-theme=\"light\"] {{ {} }}\nsvg[data-theme=\"dark\"] {{ {} }}\n@media (prefers-color-scheme: dark) {{\n  svg:not([data-theme]) {{ {} }}\n}}\n",
-        variables(false),
-        variables(true),
-        variables(true)
-    );
-    for kind in types.keys() {
-        let _ = writeln!(
-            css,
-            ".c-{kind} {{ fill: var(--{kind}-fill); stroke: var(--{kind}-stroke); }}\n.t-{kind} {{ fill: var(--{kind}-stroke); }}\nsvg .s-{kind} {{ color: var(--{kind}-stroke); }}"
-        );
-    }
-    css
-}
-
-/// Light theme variables: declarations of the rules whose selector is `svg, svg[data-theme="light"]`.
-fn light_variables(css: &str) -> HashMap<String, String> {
-    theme_variables(css, "svg, svg[data-theme=\"light\"] {")
-}
-
-/// Theme variables: declarations of the rules that open with `selector`.
-fn theme_variables(css: &str, selector: &str) -> HashMap<String, String> {
-    let mut map = HashMap::new();
-    let mut rest = css;
-    while let Some(start) = rest.find(selector) {
-        let body = &rest[start + selector.len()..];
-        let end = body.find('}').unwrap_or(body.len());
-        for declaration in body[..end].split(';') {
-            if let Some((name, value)) = declaration.split_once(':') {
-                let name = name.trim();
-                if name.starts_with("--") {
-                    map.insert(name.to_string(), value.trim().to_string());
-                }
-            }
-        }
-        rest = &body[end..];
-    }
-    map
-}
-
-/// Splits the inside of `var(...)` into the variable name and the optional fallback.
-fn split_var(inner: &str) -> (&str, Option<&str>) {
-    match inner.split_once(',') {
-        Some((name, fallback)) => (name.trim(), Some(fallback.trim())),
-        None => (inner.trim(), None),
-    }
-}
-
-/// Light value of a variable; values that reference other variables are resolved recursively.
-fn resolve_light(name: &str, light: &HashMap<String, String>, depth: usize) -> Option<String> {
-    let value = light.get(name)?;
-    if depth > 8 {
-        return None;
-    }
-    match value.strip_prefix("var(").and_then(|v| v.strip_suffix(')')) {
-        Some(inner) => {
-            let (inner_name, fallback) = split_var(inner);
-            resolve_light(inner_name, light, depth + 1).or_else(|| fallback.map(str::to_string))
-        }
-        None => Some(value.clone()),
-    }
-}
-
-/// Static renderers such as librsvg ignore declarations with `var()`. Puts a literal light value before every
-/// `prop: var(--name)` declaration; browsers keep the last valid declaration, so the themes still work.
-pub fn with_light_fallbacks(css: &str) -> String {
-    let light = light_variables(css);
-    let mut out = String::with_capacity(css.len() + 2048);
-    let mut rest = css;
-    while let Some(at) = rest.find("var(") {
-        out.push_str(&rest[..at]);
-        let after = &rest[at + 4..];
-        let literal = after.find(')').and_then(|close| {
-            let (name, fallback) = split_var(&after[..close]);
-            resolve_light(name, &light, 0).or_else(|| fallback.map(str::to_string))
-        });
-        if let Some(literal) = literal {
-            let head = out.trim_end();
-            if let Some(head) = head.strip_suffix(':') {
-                let head = head.trim_end();
-                let name_len = head
-                    .chars()
-                    .rev()
-                    .take_while(|c| c.is_ascii_alphanumeric() || *c == '-')
-                    .count();
-                let start = head.len() - name_len;
-                let starts_declaration = head[..start].trim_end().ends_with(['{', ';', '}'])
-                    || head[..start].trim().is_empty();
-                if name_len > 0 && !head[start..].starts_with("--") && starts_declaration {
-                    let declaration = format!("{}: {literal}; ", &head[start..]);
-                    out.insert_str(start, &declaration);
-                }
-            }
-        }
-        out.push_str("var(");
-        rest = after;
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Line class and arrowhead marker by relation variant.
-fn arrow_classes(variant: &str) -> (&'static str, &'static str, &'static str) {
-    match variant {
-        "emphasis" => ("a-emphasis", "arrowhead-emphasis", "t-emphasis"),
-        "security" => ("a-security", "arrowhead-security", "t-security-line"),
-        _ => ("a-default", "arrowhead", "t-muted"),
     }
 }
 
@@ -278,7 +226,7 @@ pub fn escape(text: &str) -> String {
 }
 
 /// Number for markup: rounded to hundredths, without trailing zeros.
-fn number(value: f64) -> String {
+pub(crate) fn number(value: f64) -> String {
     let rounded = (value * 100.0).round() / 100.0;
     if rounded == rounded.trunc() {
         format!("{}", rounded as i64)
@@ -287,73 +235,214 @@ fn number(value: f64) -> String {
     }
 }
 
+/// A scale rounded to four decimal places, as `number4` writes it: a length computed from it lands where the markup
+/// puts it.
+pub(crate) fn scale4(value: f64) -> f64 {
+    (value * 10000.0).round() / 10000.0
+}
+
 /// Number for a scale: four decimal places.
-fn number4(value: f64) -> String {
-    format!("{}", (value * 10000.0).round() / 10000.0)
+pub(crate) fn number4(value: f64) -> String {
+    format!("{}", scale4(value))
+}
+
+/// A share of a period for `keyTimes`: four decimals, so that a long path keeps its timing.
+pub(crate) fn share(value: f64) -> String {
+    format!("{}", (value.clamp(0.0, 1.0) * 10000.0).round() / 10000.0)
 }
 
 /// Smooth corner: the curve starts SMOOTH_EXTENT radii from the vertex and its handles reach SMOOTH_HANDLE of that
 /// distance from the vertex — the straight side flows into the turn without a jump in curvature.
-const SMOOTH_EXTENT: f64 = 1.6;
-const SMOOTH_HANDLE: f64 = 0.2;
+pub(crate) const SMOOTH_EXTENT: f64 = 1.6;
+pub(crate) const SMOOTH_HANDLE: f64 = 0.2;
 
-/// Polyline with smooth rounded corners up to CORNER_RADIUS.
-pub fn rounded_path(points: &[[f64; 2]]) -> String {
-    let mut path = format!("M {} {}", number(points[0][0]), number(points[0][1]));
-    for index in 1..points.len().saturating_sub(1) {
-        let ([px, py], [cx, cy], [nx, ny]) = (points[index - 1], points[index], points[index + 1]);
-        let incoming = (cx - px).hypot(cy - py);
-        let outgoing = (nx - cx).hypot(ny - cy);
-        let extent = (CORNER_RADIUS * SMOOTH_EXTENT).min(incoming / 2.0).min(outgoing / 2.0);
-        if extent < 1.0 {
-            let _ = write!(path, " L {} {}", number(cx), number(cy));
-            continue;
-        }
-        let along_in = |distance: f64| (cx - (cx - px) / incoming * distance, cy - (cy - py) / incoming * distance);
-        let along_out = |distance: f64| (cx + (nx - cx) / outgoing * distance, cy + (ny - cy) / outgoing * distance);
-        let (before, first) = (along_in(extent), along_in(extent * SMOOTH_HANDLE));
-        let (second, after) = (along_out(extent * SMOOTH_HANDLE), along_out(extent));
-        let _ = write!(
-            path,
-            " L {} {} C {} {} {} {} {} {}",
-            number(before.0),
-            number(before.1),
-            number(first.0),
-            number(first.1),
-            number(second.0),
-            number(second.1),
-            number(after.0),
-            number(after.1)
-        );
-    }
-    let last = points[points.len() - 1];
-    let _ = write!(path, " L {} {}", number(last[0]), number(last[1]));
-    path
+/// How far from each end of a side of a box `width` by `height` its smooth corner of `radius` reaches along the side,
+/// pixels: the straight part of the side lies between. Of a corner of a line, the two pieces it joins.
+pub(crate) fn corner_extent(radius: f64, width: f64, height: f64) -> f64 {
+    (radius * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0)
 }
 
 /// Rectangle with smooth corners of the given radius, as a path.
 fn smooth_rect(x: f64, y: f64, width: f64, height: f64, radius: f64) -> String {
-    let extent = (radius * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0);
-    let handle = extent * SMOOTH_HANDLE;
+    smooth_rect_corners(x, y, width, height, radius, [false; 4])
+}
+
+/// Rectangle with smooth corners of the given radius, as a path; a corner marked `square` — top-left, top-right,
+/// bottom-right, bottom-left — stays square.
+fn smooth_rect_corners(x: f64, y: f64, width: f64, height: f64, radius: f64, square: [bool; 4]) -> String {
+    let round = corner_extent(radius, width, height);
+    let [top_left, top_right, bottom_right, bottom_left] = square.map(|square| if square { 0.0 } else { round });
+    let handle = |extent: f64| extent * SMOOTH_HANDLE;
     let (right, bottom) = (x + width, y + height);
     let n = number;
     format!(
         "M {} {} L {} {} C {} {} {} {} {} {} L {} {} C {} {} {} {} {} {} L {} {} C {} {} {} {} {} {} L {} {} C {} {} {} {} {} {} Z",
-        n(x + extent), n(y), n(right - extent), n(y),
-        n(right - handle), n(y), n(right), n(y + handle), n(right), n(y + extent),
-        n(right), n(bottom - extent),
-        n(right), n(bottom - handle), n(right - handle), n(bottom), n(right - extent), n(bottom),
-        n(x + extent), n(bottom),
-        n(x + handle), n(bottom), n(x), n(bottom - handle), n(x), n(bottom - extent),
-        n(x), n(y + extent),
-        n(x), n(y + handle), n(x + handle), n(y), n(x + extent), n(y),
+        n(x + top_left), n(y), n(right - top_right), n(y),
+        n(right - handle(top_right)), n(y), n(right), n(y + handle(top_right)), n(right), n(y + top_right),
+        n(right), n(bottom - bottom_right),
+        n(right), n(bottom - handle(bottom_right)), n(right - handle(bottom_right)), n(bottom), n(right - bottom_right), n(bottom),
+        n(x + bottom_left), n(bottom),
+        n(x + handle(bottom_left)), n(bottom), n(x), n(bottom - handle(bottom_left)), n(x), n(bottom - bottom_left),
+        n(x), n(y + top_left),
+        n(x), n(y + handle(top_left)), n(x + handle(top_left)), n(y), n(x + top_left), n(y),
     )
+}
+
+/// The corners of a frame that lie on the border of another frame of nodes — the cells of a grid share their
+/// borders —: square, so a shared border runs whole between its outer corners. Top-left, top-right, bottom-right,
+/// bottom-left. Other frames keep apart, and a block of steps is never square.
+pub(crate) fn square_corners(frame: &FrameGeometry, frames: &[FrameGeometry]) -> [bool; 4] {
+    if !frame.steps.is_empty() {
+        return [false; 4];
+    }
+    let (right, bottom) = (frame.x + frame.width, frame.y + frame.height);
+    let on_border = |(px, py): (f64, f64), other: &FrameGeometry| {
+        let (other_right, other_bottom) = (other.x + other.width, other.y + other.height);
+        let near = |a: f64, b: f64| (a - b).abs() < CORNER_TOLERANCE_PIXELS;
+        let within = |value: f64, low: f64, high: f64| value > low - CORNER_TOLERANCE_PIXELS && value < high + CORNER_TOLERANCE_PIXELS;
+        ((near(py, other.y) || near(py, other_bottom)) && within(px, other.x, other_right))
+            || ((near(px, other.x) || near(px, other_right)) && within(py, other.y, other_bottom))
+    };
+    [(frame.x, frame.y), (right, frame.y), (right, bottom), (frame.x, bottom)].map(|corner| {
+        frames.iter().any(|other| !std::ptr::eq(other, frame) && other.steps.is_empty() && !other.cell && on_border(corner, other))
+    })
+}
+
+/// A corner lies on another frame's border when it is this close to it, pixels: the rounding of the geometry.
+const CORNER_TOLERANCE_PIXELS: f64 = 0.011;
+
+/// The band of the grid beside each side of a band drawn as a frame — top, right, bottom, left —: another band whose
+/// side lies on the same line with the same ends. A shared border is drawn once, apart from the outlines of the two
+/// bands (`band_dividers`); a frame that is no band, and a cell of a table, shares no side.
+pub(crate) fn shared_sides(frame: &FrameGeometry, frames: &[FrameGeometry]) -> [Option<usize>; 4] {
+    if !frame.band || frame.cell {
+        return [None; 4];
+    }
+    let near = |a: f64, b: f64| (a - b).abs() < CORNER_TOLERANCE_PIXELS;
+    let (right, bottom) = (frame.x + frame.width, frame.y + frame.height);
+    let beside = |side: usize, other: &FrameGeometry| {
+        let (other_right, other_bottom) = (other.x + other.width, other.y + other.height);
+        let across = |low: f64, high: f64, other_low: f64, other_high: f64| near(low, other_low) && near(high, other_high);
+        match side {
+            0 => near(frame.y, other_bottom) && across(frame.x, right, other.x, other_right),
+            1 => near(right, other.x) && across(frame.y, bottom, other.y, other_bottom),
+            2 => near(bottom, other.y) && across(frame.x, right, other.x, other_right),
+            _ => near(frame.x, other_right) && across(frame.y, bottom, other.y, other_bottom),
+        }
+    };
+    [0, 1, 2, 3].map(|side| {
+        frames.iter().position(|other| !std::ptr::eq(other, frame) && other.band && !other.cell && beside(side, other))
+    })
+}
+
+/// The borders two bands of the grid drawn as frames share, each once, after the frames. Its line is the line of the
+/// band on either side that sets one — of two the earlier, the upper or the left one —, else the `border` of the grid,
+/// as a line between two bands of a table; its colour is that of the typed band — of two the earlier —, else the
+/// colour of a band. It is a side of both bands: lit when either of them is.
+fn band_dividers(frames: &[FrameGeometry], types: &NodeTypes) -> Vec<String> {
+    let mut dividers = Vec::new();
+    for frame in frames {
+        let sides = shared_sides(frame, frames);
+        // The right and the bottom side: the band beside is the later one.
+        for side in [1, 2] {
+            let Some(later) = sides[side] else { continue };
+            let other = &frames[later];
+            let (line, owner) = divider(frame, other, types);
+            let class = match owner.frame_type.as_deref().filter(|kind| types.contains_key(*kind)) {
+                Some(kind) => format!(r#"s-{kind}{}" stroke="currentColor" fill="none"#, line.class()),
+                None => format!("grid-line{}", line.class()),
+            };
+            let (right, bottom) = (frame.x + frame.width, frame.y + frame.height);
+            let path = match side {
+                1 => format!("M {} {} V {}", number(right), number(frame.y), number(bottom)),
+                _ => format!("M {} {} H {}", number(frame.x), number(bottom), number(right)),
+            };
+            // Both bands are named: the border is a side of each, lit when either is — the band whose colour it
+            // takes first.
+            let beside = if std::ptr::eq(owner, frame) { other } else { frame };
+            dividers.push(format!(
+                r#"<path data-frame-outline="{} {}" d="{path}" class="{class}" stroke-width="{}"/>"#,
+                escape(&owner.id),
+                escape(&beside.id),
+                number(FRAME_BORDER_WIDTH)
+            ));
+        }
+    }
+    dividers
+}
+
+/// The border two bands of the grid share — `frame` the upper or the left one, `other` the band after it —: its line,
+/// that of the band on either side that sets one, of two the earlier, else the `border` of the grid; and the band whose
+/// colour it takes, the typed one, of two the earlier.
+pub(crate) fn divider<'a>(frame: &'a FrameGeometry, other: &'a FrameGeometry, types: &NodeTypes) -> (LineStyle, &'a FrameGeometry) {
+    let line = match (frame.divider, other.divider) {
+        (None, _) => frame.line,
+        (Some(_), None) => other.line,
+        (Some(border), Some(_)) => border,
+    };
+    let typed = |band: &FrameGeometry| band.frame_type.as_deref().filter(|kind| types.contains_key(*kind)).is_some();
+    (line, if typed(frame) || !typed(other) { frame } else { other })
+}
+
+/// The outline of a frame with smooth corners — `square` as in `smooth_rect_corners` — without the sides marked
+/// `lost` (top, right, bottom, left), as open pieces of one path. Both corners of a lost side are square.
+fn outline_without(frame: &FrameGeometry, square: [bool; 4], lost: [bool; 4]) -> String {
+    let (x, y, width, height) = (frame.x, frame.y, frame.width, frame.height);
+    let round = corner_extent(FRAME_CORNER_RADIUS, width, height);
+    // The extents of the corners after each side: top-right, bottom-right, bottom-left, top-left.
+    let extent = |corner: usize| if square[corner] { 0.0 } else { round };
+    let (right, bottom) = (x + width, y + height);
+    let vertex = [[right, y], [right, bottom], [x, bottom], [x, y]];
+    let direction = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0]];
+    // The corner after side `side` is the vertex `side`, its extent that of `square[side + 1]`.
+    let after = |side: usize| extent((side + 1) % 4);
+    let start = |side: usize| {
+        let (point, reach) = (vertex[(side + 3) % 4], after((side + 3) % 4));
+        [point[0] + direction[side][0] * reach, point[1] + direction[side][1] * reach]
+    };
+    let end = |side: usize| {
+        let (point, reach) = (vertex[side], after(side));
+        [point[0] - direction[side][0] * reach, point[1] - direction[side][1] * reach]
+    };
+    let first = (0..4).find(|&side| lost[side]).map_or(0, |side| side + 1);
+    let mut path = String::new();
+    let mut open = false;
+    for step in 0..4 {
+        let side = (first + step) % 4;
+        if lost[side] {
+            open = false;
+            continue;
+        }
+        if !open {
+            let [px, py] = start(side);
+            let _ = write!(path, "M {} {} ", number(px), number(py));
+            open = true;
+        }
+        let [px, py] = end(side);
+        let _ = write!(path, "L {} {} ", number(px), number(py));
+        let next = (side + 1) % 4;
+        if !lost[next] {
+            let (point, handle) = (vertex[side], after(side) * SMOOTH_HANDLE);
+            let [nx, ny] = start(next);
+            let _ = write!(
+                path,
+                "C {} {} {} {} {} {} ",
+                number(point[0] - direction[side][0] * handle),
+                number(point[1] - direction[side][1] * handle),
+                number(point[0] + direction[next][0] * handle),
+                number(point[1] + direction[next][1] * handle),
+                number(nx),
+                number(ny)
+            );
+        }
+    }
+    path.trim_end().to_string()
 }
 
 /// The outline of `smooth_rect` written short: relative steps, no space before a minus sign. A lit face draws its
 /// outline once more, so every byte of it counts per node.
 fn smooth_rect_short(x: f64, y: f64, width: f64, height: f64, radius: f64) -> String {
-    let extent = (radius * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0);
+    let extent = corner_extent(radius, width, height);
     let handle = extent * SMOOTH_HANDLE;
     let (side, sweep) = (extent - handle, height - 2.0 * extent);
     short_path(&[
@@ -386,7 +475,7 @@ fn short_path(steps: &[(char, &[f64])]) -> String {
     path
 }
 
-fn wrap_in_link(href: Option<&str>, body: String) -> String {
+pub(crate) fn wrap_in_link(href: Option<&str>, body: String) -> String {
     match href {
         Some(href) => format!(
             r#"<a href="{}" target="_top" class="diagram-link">{body}</a>"#,
@@ -396,99 +485,8 @@ fn wrap_in_link(href: Option<&str>, body: String) -> String {
     }
 }
 
-fn edge_attributes(edge: &EdgeGeometry) -> String {
-    let label = edge
-        .label
-        .as_ref()
-        .map(|label| {
-            let title: Vec<&str> = label
-                .text
-                .lines()
-                .chain(label.technology.as_deref())
-                .collect();
-            format!(r#" data-edge-label="{}""#, escape(&title.join(" ")))
-        })
-        .unwrap_or_default();
-    format!(
-        r#"data-edge-from="{}" data-edge-to="{}" data-edge-id="{}"{label}{}"#,
-        escape(&edge.from),
-        escape(&edge.to),
-        escape(&edge.id),
-        has_link(edge.href.as_deref())
-    )
-}
-
-/// Styles and script without `/* … */` comments: notes and provenance stay in the sources, the picture is lighter.
-/// The font goes in as is: its comment carries the OFL license.
-fn without_block_comments(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(start) = rest.find("/*") {
-        out.push_str(&rest[..start]);
-        match rest[start + 2..].find("*/") {
-            Some(end) => rest = &rest[start + 2 + end + 2..],
-            None => {
-                rest = "";
-                break;
-            }
-        }
-    }
-    out.push_str(rest);
-    out.lines()
-        .filter(|line| !line.trim().is_empty())
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-/// Styles for embedding: no indentation, no line ends, no space where a style sheet never needs one — after
-/// `{ ; : ,` and around braces. A space inside a selector is a combinator and stays: none of those characters
-/// is followed by a meaningful space there. Quoted strings are copied as they are.
-fn compact_styles(css: &str) -> String {
-    let mut out = String::with_capacity(css.len());
-    let mut quote = None;
-    let mut characters = css.chars().peekable();
-    while let Some(character) = characters.next() {
-        if let Some(open) = quote {
-            out.push(character);
-            if character == open {
-                quote = None;
-            }
-            continue;
-        }
-        match character {
-            '\'' | '"' => {
-                quote = Some(character);
-                out.push(character);
-            }
-            character if character.is_whitespace() => {
-                while characters.peek().is_some_and(|next| next.is_whitespace()) {
-                    characters.next();
-                }
-                let after_mark = out.ends_with(['{', '}', ';', ':', ',']) || out.is_empty();
-                let before_brace = matches!(characters.peek(), Some('{' | '}') | None);
-                if !after_mark && !before_brace {
-                    out.push(' ');
-                }
-            }
-            character => out.push(character),
-        }
-    }
-    out
-}
-
-/// The script for embedding: no block comments, no lines that are only a `//` comment, no indentation, no empty
-/// lines. Nothing inside a line is touched, so strings and addresses stay whole; the line ends stay too.
-fn compact_script(script: &str) -> String {
-    without_block_comments(script)
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with("//"))
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
 /// Marks an element with a link: styles use it to choose the cursor and highlight strength.
-fn has_link(href: Option<&str>) -> &'static str {
+pub(crate) fn has_link(href: Option<&str>) -> &'static str {
     if href.is_some() {
         r#" data-has-link="""#
     } else {
@@ -509,11 +507,21 @@ fn render_type_mark_sized(node_type: &str, types: &NodeTypes, x: f64, y: f64, si
         r#"<g aria-hidden="true" class="semantic-sigil s-{tone}" transform="translate({} {}) scale({})">{shape}</g>"#,
         number(x),
         number(y),
-        number(size / 16.0)
+        number(size / TYPE_MARK_SQUARE)
     )
 }
 
 fn render_icon(icon: &str, icons: &IconFolder, x: f64, y: f64) -> String {
+    render_icon_placed(icon, icons, &format!("translate({} {})", number(x), number(y)))
+}
+
+/// A brand icon of `size` pixels, its top left corner at `x`, `y`: the icon of a node scaled down.
+fn render_icon_sized(icon: &str, icons: &IconFolder, x: f64, y: f64, size: f64) -> String {
+    render_icon_placed(icon, icons, &format!("translate({} {}) scale({})", number(x), number(y), number4(size / ICON_SIZE)))
+}
+
+/// A brand icon on its plate, placed by `transform`; a placeholder sign when it has no file.
+pub(crate) fn render_icon_placed(icon: &str, icons: &IconFolder, transform: &str) -> String {
     let content = match icons.data_uri(icon) {
         Some(data_uri) => format!(
             r#"<image href="{data_uri}" x="{inset}" y="{inset}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet"/>"#,
@@ -527,10 +535,8 @@ fn render_icon(icon: &str, icons: &IconFolder, x: f64, y: f64) -> String {
         ),
     };
     format!(
-        r#"<g aria-hidden="true" data-brand-mark="{}" class="brand-mark" transform="translate({} {})"><rect width="{size}" height="{size}" rx="4" class="brand-mark-badge"/>{content}<rect width="{size}" height="{size}" rx="4" class="brand-mark-frame"/></g>"#,
+        r#"<g aria-hidden="true" data-brand-mark="{}" class="brand-mark" transform="{transform}"><rect width="{size}" height="{size}" rx="4" class="brand-mark-badge"/>{content}<rect width="{size}" height="{size}" rx="4" class="brand-mark-frame"/></g>"#,
         escape(icon),
-        number(x),
-        number(y),
         size = number(ICON_SIZE)
     )
 }
@@ -580,14 +586,14 @@ fn render_cell(cell: &str) -> String {
     };
     runs.iter()
         .map(|run| match run.bold {
-            true => format!(r#"<tspan font-weight="{TABLE_BOLD_WEIGHT}">{}</tspan>"#, escape(&run.text)),
+            true => format!(r#"<tspan font-weight="{BOLD_WEIGHT}">{}</tspan>"#, escape(&run.text)),
             false => escape(&run.text),
         })
         .collect()
 }
 
-/// Weight of a bold run of a table cell.
-const TABLE_BOLD_WEIGHT: u32 = 700;
+/// The opacity of the rule under the top block of a node with a table, over the colour of the node border.
+pub(crate) const TABLE_RULE_OPACITY: f64 = 0.45;
 
 /// Table of a node: a rule under the top block in the colour of the node border, paler, then the columns, each
 /// one text element with a piece per cell — the first column in the colour of the name, the others muted. An
@@ -595,12 +601,13 @@ const TABLE_BOLD_WEIGHT: u32 = 700;
 fn render_table(node: &NodeGeometry, table: &TableGeometry, types: &NodeTypes) -> String {
     let rule = node.y + table.top_height;
     let mut markup = format!(
-        r#"<g class="s-{}" font-size="{}"><path d="M{} {}H{}" stroke="currentcolor" stroke-opacity="0.45" fill="none"/>"#,
+        r#"<g class="s-{}" font-size="{}"><path d="M{} {}H{}" stroke="currentcolor" stroke-opacity="{}" fill="none"/>"#,
         if types.contains_key(&node.node_type) { escape(&node.node_type) } else { "muted".to_string() },
         number(table.size),
         number(node.x),
         number(rule),
         number(node.x + node.width),
+        number(TABLE_RULE_OPACITY),
     );
     for (column, x) in table.columns.iter().enumerate() {
         let cells: String = table
@@ -635,10 +642,21 @@ fn render_table(node: &NodeGeometry, table: &TableGeometry, types: &NodeTypes) -
 /// follows the smooth corner a quarter of the border width inside, under the inner half of the border, so no seam
 /// shows between them. `cut` is the length of the legs from the vertex of the box.
 fn render_corner(node: &NodeGeometry, corner: &str, cut: f64, types: &NodeTypes) -> String {
-    let (right, bottom) = (node.x + node.width, node.y + node.height);
-    let inset = NODE_BORDER_WIDTH / 4.0;
+    let paint = match corner {
+        "auto" => format!(r#"class="{}""#, accent_class(&node.node_type, types)),
+        "empty" => r#"class="c-canvas""#.to_string(),
+        color => format!(r#"fill="{}""#, escape(color)),
+    };
+    let tone = if types.contains_key(&node.node_type) { node.node_type.as_str() } else { "muted" };
+    corner_paths([node.x + node.width, node.y + node.height], [NODE_CORNER_RADIUS, NODE_BORDER_WIDTH], cut, &paint, tone)
+}
+
+/// The cut corner of a box whose lower right vertex is `[right, bottom]` and whose `[radius, border]` are those of
+/// its outline: the fill in `paint`, the hypotenuse in the stroke of `tone`. `cut` — the length of the legs.
+fn corner_paths([right, bottom]: [f64; 2], [radius, border]: [f64; 2], cut: f64, paint: &str, tone: &str) -> String {
+    let inset = border / 4.0;
     let (inner_right, inner_bottom) = (right - inset, bottom - inset);
-    let extent = NODE_CORNER_RADIUS * SMOOTH_EXTENT - inset;
+    let extent = radius * SMOOTH_EXTENT - inset;
     let handle = extent * SMOOTH_HANDLE;
     let leg = cut - inset;
     let n = number;
@@ -649,18 +667,142 @@ fn render_corner(node: &NodeGeometry, corner: &str, cut: f64, types: &NodeTypes)
         n(inner_right), n(inner_bottom - handle), n(inner_right - handle), n(inner_bottom), n(inner_right - extent), n(inner_bottom),
         n(inner_right - leg), n(inner_bottom),
     );
-    let paint = match corner {
-        "auto" => format!(r#"class="{}""#, accent_class(&node.node_type, types)),
-        "empty" => r#"class="c-canvas""#.to_string(),
-        color => format!(r#"fill="{}""#, escape(color)),
-    };
-    let tone = if types.contains_key(&node.node_type) { node.node_type.as_str() } else { "muted" };
     format!(
         r#"<path d="{fill}" {paint}/><path d="M {} {} L {} {}" class="node-corner s-{tone}" stroke-width="{}"/>"#,
         n(right), n(bottom - cut),
         n(right - cut), n(bottom),
-        n(NODE_BORDER_WIDTH),
+        n(border),
     )
+}
+
+/// The plate of a tag: a group the hover finds by the tag's id, a rounded box in the fill of the tag, its picture and
+/// its label in the text colour of the tag. The group sets the text colour as `fill`, `color` and `--text`, so a
+/// picture drawn in `var(--text)` or `currentColor` takes the colour of the label and reads on the fill in either
+/// theme.
+pub(crate) fn render_tag_plate(plate: &PlateGeometry, icons: &IconFolder) -> String {
+    plate_group(plate, icons, &format!(r#" data-tag-id="{}"{}"#, escape(&plate.tag), hint_attribute(plate.hint.as_deref())))
+}
+
+/// The group of a plate with these attributes before its class: the id the hover finds, or none where the group
+/// around the plate carries it.
+fn plate_group(plate: &PlateGeometry, icons: &IconFolder, attributes: &str) -> String {
+    let picture = plate.picture.as_ref().map(|picture| render_picture(picture, icons, 0.0)).unwrap_or_default();
+    let label = plate
+        .label
+        .as_ref()
+        .map(|label| {
+            format!(
+                r#"<text x="{}" y="{}" font-size="{}" font-weight="{NAME_WEIGHT}">{}</text>"#,
+                number(plate.label_x),
+                number(label.y),
+                number(label.size),
+                escape(&label.text)
+            )
+        })
+        .unwrap_or_default();
+    format!(
+        r#"<g{attributes} class="tag-{index}-text"><rect x="{}" y="{}" width="{}" height="{}" rx="{}" class="tag-{index}"/>{picture}{label}</g>"#,
+        number(plate.x),
+        number(plate.y),
+        number(plate.width),
+        number(plate.height),
+        number(plate.corner),
+        index = plate.index
+    )
+}
+
+/// The plates of the tags of a node, in their order.
+fn render_plates(tags: &TagsGeometry, icons: &IconFolder) -> String {
+    tags.plates.iter().map(|plate| render_tag_plate(plate, icons)).collect::<Vec<_>>().join("")
+}
+
+/// The class of the author's CSS of a type, with a leading space; none for a type without CSS.
+fn css_class(kind: &str, types: &NodeTypes) -> String {
+    types.get(kind).filter(|style| !style.css.is_empty()).map(|_| format!(" css-{kind}")).unwrap_or_default()
+}
+
+/// The body of a node in a group of its type's CSS: the author's filter and opacity lie under the glow and the
+/// dimming of the hover, which the group of the node takes, instead of replacing them on one element.
+fn in_css_group(body: String, kind: &str, types: &NodeTypes) -> String {
+    match css_class(kind, types) {
+        class if class.is_empty() => body,
+        class => format!(r#"<g class="{}">{body}</g>"#, class.trim_start()),
+    }
+}
+
+/// The class of the outline of an element whose type has CSS — the border of a box, a line —: it takes the stroke
+/// declarations, which a group passes to no shape that sets its own stroke.
+fn outline_class(kind: &str, types: &NodeTypes) -> String {
+    types.get(kind).filter(|style| !style.css.is_empty()).map(|_| format!(" outline-{kind}")).unwrap_or_default()
+}
+
+/// The attribute `class` of the types an element is made of, `type-<id>` each, what a page styles it by: empty for
+/// an element of no type.
+fn type_classes(lineage: &[String]) -> String {
+    match lineage.is_empty() {
+        true => String::new(),
+        false => format!(r#" class="{}""#, type_list(lineage).trim_start()),
+    }
+}
+
+/// The classes `type-<id>` of the types an element is made of, each after a space, to join the classes of a shape.
+pub(crate) fn type_list(lineage: &[String]) -> String {
+    lineage.iter().map(|id| format!(" type-{}", escape(id))).collect()
+}
+
+/// One child of a node: its frame in its fill and the border of its type or of its parent's, the type mark at the
+/// left and the brand icon at the right on the line of the name, the name and the muted description; the cut
+/// corner the author gave it. No hover attribute: the pointer on a child is the pointer on its node. A child with a
+/// hint is a group that carries it: inside the group of its node, it wins over its node's hint.
+fn render_child(child: &ChildGeometry, children: &ChildrenGeometry, icons: &IconFolder, types: &NodeTypes) -> String {
+    let stroke = node_tone(&child.stroke, types);
+    let radius = NODE_CORNER_RADIUS * CHILD_CORNER_SHARE;
+    let mut parts = vec![format!(
+        r#"<path d="{}" class="ch-{} s-{stroke}{}{}{}" stroke="currentcolor" stroke-width="{}" stroke-opacity="{}"/>"#,
+        smooth_rect_short(children.x, child.y, children.width, child.height, radius),
+        escape(&child.tone),
+        child.line.unwrap_or_default().class(),
+        child.node_type.as_deref().map(|kind| css_class(kind, types)).unwrap_or_default(),
+        type_list(&child.lineage),
+        number(CHILD_BORDER_WIDTH),
+        number(CHILD_BORDER_OPACITY)
+    )];
+    if let Some(corner) = &child.corner {
+        // As the corner of a node: `auto` in the colour of the border, `empty` in the colour of the canvas.
+        let paint = match corner.as_str() {
+            "auto" => format!(r#"class="t-{stroke}""#),
+            "empty" => r#"class="c-canvas""#.to_string(),
+            color => format!(r#"fill="{}""#, escape(color)),
+        };
+        let vertex = [children.x + children.width, child.y + child.height];
+        parts.push(corner_paths(vertex, [radius, CHILD_BORDER_WIDTH], children.corner, &paint, stroke));
+    }
+    if let Some(child_type) = &child.node_type {
+        parts.push(render_type_mark_sized(child_type, types, children.mark_x, child.mark_y, children.mark));
+    }
+    if let Some(icon) = &child.icon {
+        parts.push(render_icon_sized(icon, icons, children.icon_x, child.mark_y, children.mark));
+    }
+    parts.push(format!(
+        r#"<text x="{}" y="{}" class="t-primary" font-size="{}" font-weight="{CHILD_NAME_WEIGHT}">{}</text>"#,
+        number(child.text_x),
+        number(child.name.y),
+        number(child.name.size),
+        escape(&child.name.text)
+    ));
+    if let Some(description) = &child.description {
+        parts.push(format!(
+            r#"<text x="{}" y="{}" class="t-muted" font-size="{}">{}</text>"#,
+            number(child.text_x),
+            number(description.y),
+            number(description.size),
+            escape(&description.text)
+        ));
+    }
+    match &child.hint {
+        Some(hint) => format!("<g{}>{}</g>", hint_attribute(Some(hint)), parts.join("")),
+        None => parts.join(""),
+    }
 }
 
 /// Colour class suffix of a node type: the type, or `muted` for a type the picture does not define.
@@ -676,7 +818,7 @@ fn render_lit(node: &NodeGeometry, inset: f64, types: &NodeTypes) -> String {
         smooth_rect_short(node.x, node.y, node.width, node.height, NODE_CORNER_RADIUS),
         node_tone(&node.node_type, types)
     );
-    let extent = (NODE_CORNER_RADIUS * SMOOTH_EXTENT).min(node.width / 2.0).min(node.height / 2.0);
+    let extent = corner_extent(NODE_CORNER_RADIUS, node.width, node.height);
     let (left, right) = (node.x + extent, node.x + node.width - extent);
     match right > left {
         true => format!(r#"{wash}<path d="M{} {}H{}" class="lit-line"/>"#, number(left), number(node.y + inset), number(right)),
@@ -698,19 +840,6 @@ fn lit_gradients<'a>(tones: impl Iterator<Item = &'a str>) -> String {
         })
         .collect::<Vec<_>>()
         .join("\n    ")
-}
-
-/// The styles of a lit face, only in a picture that has one: the opacities of the wash, the shade and the line of
-/// each theme, the colour of the shade — the type in the light theme, black in the dark one — and the `width` of
-/// the line.
-fn lit_css(width: f64) -> String {
-    let dark = "--lit-wash: 0.1; --lit-shade: 0.2; --lit-tone: #000; --lit-line: 0.3;";
-    format!(
-        "svg, svg[data-theme=\"light\"] {{ --lit-wash: 0.6; --lit-shade: 0.1; --lit-tone: currentcolor; --lit-line: 0.95; }}\nsvg[data-theme=\"dark\"] {{ {dark} }}\n@media (prefers-color-scheme: dark) {{\n  svg:not([data-theme]) {{ {dark} }}\n}}\n\
-         .lit-wash {{ stop-color: #fff; stop-opacity: var(--lit-wash); }}\n.lit-clear {{ stop-color: #fff; stop-opacity: 0; }}\n.lit-shade {{ stop-color: var(--lit-tone); stop-opacity: var(--lit-shade); }}\n\
-         .lit {{ pointer-events: none; }}\n.lit-line {{ fill: none; stroke: #fff; stroke-opacity: var(--lit-line); stroke-width: {}; stroke-linecap: round; pointer-events: none; }}\n",
-        number(width)
-    )
 }
 
 /// The volume of a node as it is drawn: none, a tile that reaches `depth` pixels below the face, or a stack — two
@@ -743,6 +872,11 @@ impl Body {
     }
 }
 
+/// How far the volume of a node reaches past its face as it is drawn, `[right, down]`, pixels.
+pub(crate) fn volume_reach(volume: Volume, settings: &RenderSettings) -> [f64; 2] {
+    Body::of(volume, settings).reach()
+}
+
 /// The volume of a node, under its face. A tile: of the outline of the face swept down, the part that shows below
 /// the face — the two short sides, the rounded corners and the bottom — as one open path, filled with the gradient
 /// of its colour and width and outlined in the stroke of the type; the open top is not stroked and the face covers
@@ -753,7 +887,7 @@ fn render_volume(node: &NodeGeometry, tone: &str, body: Body) -> Option<String> 
     match body {
         Body::Flat => None,
         Body::Tile(depth) => {
-            let extent = (NODE_CORNER_RADIUS * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0);
+            let extent = corner_extent(NODE_CORNER_RADIUS, width, height);
             let handle = extent * SMOOTH_HANDLE;
             let side = extent - handle;
             let path = short_path(&[
@@ -804,99 +938,6 @@ fn tile_gradients<'a>(tiles: impl Iterator<Item = (&'a str, f64)>) -> String {
         .join("\n    ")
 }
 
-/// The tones of the sides of colour `tone` in the light and the dark theme, from the colours of its type and the
-/// mask of the theme. A type the picture does not define is muted: the muted text colour for its stroke, no fill.
-/// A colour that cannot be read gives its stroke to every tone.
-fn side_tones(tone: &str, types: &NodeTypes, settings: &RenderSettings) -> [crate::tones::Tones; 2] {
-    let themes = [
-        light_variables(STYLE_CSS),
-        theme_variables(STYLE_CSS, "svg[data-theme=\"dark\"] {"),
-    ];
-    let variable = |theme: usize, name: &str| themes[theme].get(name).cloned().unwrap_or_default();
-    [0, 1].map(|theme| {
-        let (fill, stroke) = match types.get(tone) {
-            Some(style) => {
-                let colors = if theme == 0 { &style.light } else { &style.dark };
-                (colors.fill.clone(), colors.stroke.clone())
-            }
-            None => ("rgba(0, 0, 0, 0)".to_string(), variable(theme, "--text-muted")),
-        };
-        let mask = variable(theme, "--mask");
-        let tones = match theme {
-            0 => crate::tones::light(&fill, &stroke, &mask, settings.node_side_light, settings.node_stack_light_shade),
-            _ => crate::tones::dark(&fill, &stroke, &mask, settings.node_side_dark, settings.node_side_dark_chroma),
-        };
-        tones.unwrap_or_else(|| std::array::from_fn(|_| stroke.clone()))
-    })
-}
-
-/// The styles of the volume, only in a picture that has one: for every colour of the nodes with a volume, its tones
-/// in each theme — the rim, the right side and the bottom of a tile, the near and the far card of a stack — and the
-/// classes that fill the cards; the outline of a tile — the stroke of the type, quieter and thinner in the dark
-/// theme — and of a card.
-fn volume_css(colors: &BTreeMap<&str, ([bool; 2], [crate::tones::Tones; 2])>) -> String {
-    let (tiles, stacks) = (colors.values().any(|(has, _)| has[0]), colors.values().any(|(has, _)| has[1]));
-    let variables = |theme: usize, outlines: [&str; 2]| -> String {
-        let mut declarations: Vec<String> = Vec::new();
-        for (wanted, outline) in [tiles, stacks].iter().zip(outlines) {
-            if *wanted {
-                declarations.push(outline.to_string());
-            }
-        }
-        for (tone, (has, tones)) in colors {
-            let [rim, right, bottom, near, far] = &tones[theme];
-            if has[0] {
-                declarations.push(format!("--{tone}-rim: {rim}; --{tone}-right: {right}; --{tone}-bottom: {bottom};"));
-            }
-            if has[1] {
-                declarations.push(format!("--{tone}-near: {near}; --{tone}-far: {far};"));
-            }
-        }
-        declarations.join(" ")
-    };
-    let light = variables(0, ["--v-edge: 1; --v-edge-width: 1.5;", "--v-card: 1;"]);
-    let dark = variables(1, ["--v-edge: 0.45; --v-edge-width: 1;", "--v-card: 0.85;"]);
-    let mut css = format!(
-        "svg, svg[data-theme=\"light\"] {{ {light} }}\nsvg[data-theme=\"dark\"] {{ {dark} }}\n@media (prefers-color-scheme: dark) {{\n  svg:not([data-theme]) {{ {dark} }}\n}}\n"
-    );
-    if tiles {
-        css.push_str(".v-edge { stroke: currentcolor; stroke-opacity: var(--v-edge); stroke-width: var(--v-edge-width); }\n");
-    }
-    if stacks {
-        css.push_str(".v-card { stroke: currentcolor; stroke-opacity: var(--v-card); stroke-width: 1.5; }\n");
-    }
-    for (tone, (has, _)) in colors {
-        if has[1] {
-            let _ = writeln!(css, ".vn-{tone} {{ fill: var(--{tone}-near); }}\n.vf-{tone} {{ fill: var(--{tone}-far); }}");
-        }
-    }
-    css
-}
-
-/// The lines as they are drawn over the volumes: an end of a line on the bottom of a node with a volume moves down
-/// onto the bottom of the volume, an end on the right side of a stack moves right onto its right side — the end
-/// with the head and the start alike. `volumes` — the box of every node with a volume and how far the volume
-/// reaches, `[right, down]`. An end moves only along its piece of the line and not past the other end of it.
-fn landed(points: &[[f64; 2]], volumes: &[(Rect, [f64; 2])]) -> Vec<[f64; 2]> {
-    let mut points = points.to_vec();
-    let last = points.len() - 1;
-    let near = |a: f64, b: f64| (a - b).abs() < 0.5;
-    for (end, next) in [(0, 1), (last, last.saturating_sub(1))] {
-        let ([x, y], [next_x, next_y]) = (points[end], points[next]);
-        for &([left, top, right, bottom], [aside, down]) in volumes {
-            if down > 0.0 && near(y, bottom) && left - 0.5 <= x && x <= right + 0.5 && near(next_x, x) && next_y > y + down {
-                points[end][1] += down;
-                break;
-            }
-            if aside > 0.0 && near(x, right) && top - 0.5 <= y && y <= bottom + 0.5 && near(next_y, y) && next_x > x + aside {
-                points[end][0] += aside;
-                break;
-            }
-        }
-    }
-    points
-}
-
 /// `shadow` — the element that casts the shadow of the node goes first in its group: under the trunk and the box.
 /// `lit` — the inset of the light line of a lit face: the face is lit over its fill, border and corner, under its
 /// picture and texts; `None` — a plain face. `volume` — the volume under the face, over the trunk.
@@ -910,8 +951,8 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
         Some(picture) => (number(picture.x + picture.size + text::NODE_PICTURE_PAD), ""),
         None => (number(node.x + node.width / 2.0), r#" text-anchor="middle""#),
     };
-    // Name and description lines form one block centred in the space above the technology; without a description
-    // the name sits slightly below the middle, as before.
+    // Name and description lines form one block centred in the space above the technology, in the whole height when
+    // there is none; without a description the name sits slightly below the middle.
     let description_lines: Vec<&str> = node
         .description
         .as_ref()
@@ -919,22 +960,7 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
         .unwrap_or_default();
     let step = text::NODE_DESCRIPTION_LINE_STEP;
     let name_lines: Vec<&str> = node.name.text.lines().collect();
-    let name_step = node.name.size + text::NODE_NAME_LINE_GAP;
-    let name_height = node.name.size + (name_lines.len() as f64 - 1.0) * name_step;
-    // The texts of a node with a table stand in its top block, as in a node that high.
-    let top_height = node.table.as_ref().map_or(node.height, |table| table.top_height);
-    let below = match (&node.table, &node.technology) {
-        (Some(_), None) => text::NODE_TABLE_TOP_ROOM,
-        _ => text::NODE_TECHNOLOGY_ROOM,
-    };
-    let (area_top, area_bottom) = (node.y + 4.0, node.y + top_height - below);
-    let block_height = name_height + 4.0 + description_lines.len() as f64 * step;
-    let block_top = area_top + (area_bottom - area_top - block_height) / 2.0;
-    let name_y = if description_lines.is_empty() {
-        node.y + top_height / 2.0 + 4.0 - (name_height - node.name.size) / 2.0
-    } else {
-        block_top + node.name.size * 0.8
-    };
+    let TextPlaces { texts_y, top_height, name_step, name_height, block_top, name_y } = text_places(node);
     // The node reads as its texts to a screen reader. An attribute, not a <title> element: a browser shows a
     // <title> as a tooltip of its own over the hover highlighting.
     let title: Vec<String> = [
@@ -952,9 +978,10 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     parts.extend([
         format!(r#"<path d="{face}" class="c-mask"/>"#),
         format!(
-            r#"<path d="{face}" class="{}{}" stroke-width="{}"/>"#,
+            r#"<path d="{face}" class="{}{}{}" stroke-width="{}"/>"#,
             fill_class(&node.node_type, types),
             node.line.class(),
+            outline_class(&node.node_type, types),
             number(NODE_BORDER_WIDTH)
         ),
     ]);
@@ -967,19 +994,19 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     // The picture stands in for the small type icon.
     parts.push(match &node.picture {
         Some(picture) => render_picture(picture, icons, text::NODE_PICTURE_INSET),
-        None => render_type_mark(&node.node_type, types, node.x + 6.0, node.y + 6.0),
+        None => render_type_mark(&node.node_type, types, node.x + NODE_MARK_INSET, node.y + NODE_MARK_INSET),
     });
     if let Some(icon) = &node.icon {
         parts.push(render_icon(
             icon,
             icons,
-            node.x + node.width - 22.0,
-            node.y + 6.0,
+            node.x + node.width - ICON_SIZE - NODE_MARK_INSET,
+            node.y + NODE_MARK_INSET,
         ));
     }
     for (index, line) in name_lines.iter().enumerate() {
         parts.push(format!(
-            r#"<text x="{text_x}" y="{}" class="t-primary" font-size="{}" font-weight="600"{anchor}>{}</text>"#,
+            r#"<text x="{text_x}" y="{}" class="t-primary" font-size="{}" font-weight="{NAME_WEIGHT}"{anchor}>{}</text>"#,
             number(name_y + index as f64 * name_step),
             number(node.name.size),
             escape(line)
@@ -998,7 +1025,7 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     if let Some(technology) = &node.technology {
         parts.push(format!(
             r#"<text x="{text_x}" y="{}" class="{}" font-size="{}"{anchor}>{}</text>"#,
-            number(node.y + top_height - 8.0),
+            number(texts_y + top_height - 8.0),
             accent_class(&node.node_type, types),
             number(technology.size),
             escape(&technology.text)
@@ -1007,28 +1034,112 @@ fn render_node(node: &NodeGeometry, frames: &[FrameGeometry], icons: &IconFolder
     if let Some(table) = &node.table {
         parts.push(render_table(node, table, types));
     }
+    // A child with a link is a link of its own beside the body of its node, never inside the node's link.
+    let mut linked: Vec<String> = Vec::new();
+    if let Some(children) = &node.children {
+        for child in &children.items {
+            let markup = render_child(child, children, icons, types);
+            match &child.href {
+                Some(href) => linked.push(wrap_in_link(Some(href), markup)),
+                None => parts.push(markup),
+            }
+        }
+    }
+    if let Some(tags) = &node.tags {
+        parts.push(render_plates(tags, icons));
+    }
     let body = parts.join("\n    ");
-    let (body, link) = match trunk {
-        Some(trunk) => (format!("{trunk}\n    {}", wrap_in_link(node.href.as_deref(), body)), None),
-        None => (body, node.href.as_deref()),
+    // A participant of a sequence shows its hint over its head only: its trunk runs through the whole picture.
+    let hint = node.hint.as_deref().filter(|_| trunk.is_none());
+    let (body, link) = match (trunk, linked.is_empty()) {
+        (Some(trunk), _) => {
+            let head = match node.hint.as_deref() {
+                Some(text) => format!("<g{}>{body}</g>", hint_attribute(Some(text))),
+                None => body,
+            };
+            (format!("{trunk}\n    {}", wrap_in_link(node.href.as_deref(), head)), None)
+        }
+        (None, false) => (wrap_in_link(node.href.as_deref(), body), None),
+        (None, true) => (body, node.href.as_deref()),
     };
+    let body = in_css_group(std::iter::once(body).chain(linked).collect::<Vec<_>>().join("\n    "), &node.node_type, types);
     let body = match shadow {
         true => format!("{}\n    {body}", render_shadow(node, volume)),
         false => body,
     };
-    node_group(node, &frames_around(node, frames), &title, &body, link)
+    node_group(node, &frames_around(node, frames), &title, &body, link, hint)
+}
+
+/// Where the texts of a node stand: the top and the height of the room they stand in; the step and the height of
+/// the lines of its name; the top of the block of its name and description, and the baseline of its first name line.
+pub(crate) struct TextPlaces {
+    pub(crate) texts_y: f64,
+    pub(crate) top_height: f64,
+    pub(crate) name_step: f64,
+    pub(crate) name_height: f64,
+    pub(crate) block_top: f64,
+    pub(crate) name_y: f64,
+}
+
+/// The places of the texts of a node. Name and description lines form one block centred in the space above the
+/// technology, in the whole height when there is none; without a description the name sits slightly below the middle.
+pub(crate) fn text_places(node: &NodeGeometry) -> TextPlaces {
+    let description_lines = node.description.as_ref().map_or(0, |description| description.text.lines().count());
+    let step = text::NODE_DESCRIPTION_LINE_STEP;
+    let name_lines = node.name.text.lines().count();
+    let name_step = node.name.size + text::NODE_NAME_LINE_GAP;
+    let name_height = node.name.size + (name_lines as f64 - 1.0) * name_step;
+    // The texts of a node with a table or children stand in its top block, as in a node that high; those of a plain
+    // node in a grown slot, in the room of the model's slot centred in it.
+    let top_height = node
+        .table
+        .as_ref()
+        .map(|table| table.top_height)
+        .or(node.children.as_ref().map(|children| children.top_height))
+        .or(node.tags.as_ref().map(|tags| tags.top_height))
+        .unwrap_or(node.height);
+    let (texts_y, top_height) = node.text_room.map_or((node.y, top_height), |[top, height]| (top, height));
+    let below = match &node.technology {
+        None => text::NODE_TABLE_TOP_ROOM,
+        Some(_) => text::NODE_TECHNOLOGY_ROOM,
+    };
+    let (area_top, area_bottom) = (texts_y + 4.0, texts_y + top_height - below);
+    let block_height = name_height + 4.0 + description_lines as f64 * step;
+    let block_top = area_top + (area_bottom - area_top - block_height) / 2.0;
+    let name_y = if description_lines == 0 {
+        texts_y + top_height / 2.0 + 4.0 - (name_height - node.name.size) / 2.0
+    } else {
+        block_top + node.name.size * 0.8
+    };
+    TextPlaces { texts_y, top_height, name_step, name_height, block_top, name_y }
 }
 
 /// The group of a node: what the hover script finds it by, the numbers of the frames it lies in, its texts for a
-/// screen reader, its body; in a link when `link` is given.
-fn node_group(node: &NodeGeometry, frames: &str, title: &[String], body: &str, link: Option<&str>) -> String {
+/// screen reader, its body; in a link when `link` is given; the hint over all of it when `hint` is given.
+fn node_group(node: &NodeGeometry, frames: &str, title: &[String], body: &str, link: Option<&str>, hint: Option<&str>) -> String {
+    // The tags a node carries, for the hover of a tag: none on a node without them.
+    let tags = node
+        .tags
+        .as_ref()
+        .map(|tags| format!(r#" data-node-tags="{}""#, escape(&tags.plates.iter().map(|plate| plate.tag.as_str()).collect::<Vec<_>>().join(" "))))
+        .unwrap_or_default();
+    // The types of its children, for the hover of a type in the legend: none on a node without typed children.
+    let mut kinds: Vec<&str> = node.children.iter().flat_map(|children| &children.items).filter_map(|child| child.node_type.as_deref()).collect();
+    kinds.sort_unstable();
+    kinds.dedup();
+    let kinds = match kinds.is_empty() {
+        true => String::new(),
+        false => format!(r#" data-node-child-kinds="{}""#, escape(&kinds.join(" "))),
+    };
     let group = format!(
-        "<g id=\"node-{id}\" data-node-id=\"{id}\" data-node-label=\"{}\" data-node-kind=\"{}\" data-node-frames=\"{}\" aria-label=\"{}\"{} tabindex=\"0\">\n    {}\n  </g>",
+        "<g id=\"node-{id}\"{} data-node-id=\"{id}\" data-node-label=\"{}\" data-node-kind=\"{}\"{tags}{kinds} data-node-frames=\"{}\" aria-label=\"{}\"{}{} tabindex=\"0\">\n    {}\n  </g>",
+        type_classes(&node.lineage),
         escape(&node.name.text.replace('\n', " ")),
         escape(&node.node_type),
         frames,
         escape(&title.join(" · ")),
         has_link(node.href.as_deref()),
+        hint_attribute(hint),
         body,
         id = escape(&node.id)
     );
@@ -1105,7 +1216,7 @@ fn render_gantt_node(node: &NodeGeometry, item: &GanttItem, gantt: &GanttGeometr
     let lit = lit.filter(|_| node.line == LineStyle::Solid);
     // A milestone is a stage of the project: its label is bold, its diamond drawn with a heavier line.
     let (weight, line) = match item.shape {
-        GanttShape::Diamond => (format!(r#" font-weight="{MILESTONE_WEIGHT}""#), MILESTONE_LINE),
+        GanttShape::Diamond => (format!(r#" font-weight="{NAME_WEIGHT}""#), MILESTONE_LINE),
         GanttShape::Bar { .. } => (String::new(), BAR_LINE),
     };
     let class = match item.place {
@@ -1114,7 +1225,13 @@ fn render_gantt_node(node: &NodeGeometry, item: &GanttItem, gantt: &GanttGeometr
     };
     let mut parts = vec![
         format!(r#"<path d="{shape}" class="c-mask"/>"#),
-        format!(r#"<path d="{shape}" class="{}{}" stroke-width="{}"/>"#, fill_class(&node.node_type, types), node.line.class(), number(line)),
+        format!(
+            r#"<path d="{shape}" class="{}{}{}" stroke-width="{}"/>"#,
+            fill_class(&node.node_type, types),
+            node.line.class(),
+            outline_class(&node.node_type, types),
+            number(line)
+        ),
     ];
     // The part done: the outline again in the line colour of the status, light enough for the label, clipped to
     // the left part of the bar.
@@ -1139,6 +1256,10 @@ fn render_gantt_node(node: &NodeGeometry, item: &GanttItem, gantt: &GanttGeometr
     // The small picture of a bar is drawn to its edges.
     parts.extend(item.picture.as_ref().map(|picture| render_picture(picture, icons, 0.0)));
     parts.extend(gantt_text(&item.label, &item.lines, gantt.line_step, &class));
+    // A hint takes the whole box of a label beside the shape, not its letters alone.
+    if node.hint.is_some() && item.place != LabelPlace::Inside {
+        parts.push(catching_rect(&item.label));
+    }
     let title: Vec<String> = std::iter::once(&node.name).chain(node.description.as_ref()).map(|line| line.text.clone()).collect();
     // The bands the node lies in are its frames: hover dims the others.
     let bands = gantt
@@ -1149,18 +1270,30 @@ fn render_gantt_node(node: &NodeGeometry, item: &GanttItem, gantt: &GanttGeometr
         .map(|(index, _)| index.to_string())
         .collect::<Vec<_>>()
         .join(" ");
-    node_group(node, &bands, &title, &parts.join("\n    "), node.href.as_deref())
+    node_group(node, &bands, &title, &in_css_group(parts.join("\n    "), &node.node_type, types), node.href.as_deref(), node.hint.as_deref())
+}
+
+/// A box that is not seen and catches the pointer: the room of a label whose hint is shown over all of it.
+fn catching_rect(text_box: &TextBoxGeometry) -> String {
+    format!(
+        r#"<rect x="{}" y="{}" width="{}" height="{}" fill="none" pointer-events="all"/>"#,
+        number(text_box.x),
+        number(text_box.y),
+        number(text_box.width),
+        number(text_box.height)
+    )
 }
 
 /// The label of a group of a Gantt chart: as the name of a node, its description as the description of a node.
-const GROUP_LOOK: &str = r#"class="t-primary" font-weight="600""#;
-/// The weight of the label of a milestone, and the stroke of its diamond: a stage of the project stands out.
-const MILESTONE_WEIGHT: &str = "600";
-const MILESTONE_LINE: f64 = 2.0;
+fn group_look() -> String {
+    format!(r#"class="t-primary" font-weight="{NAME_WEIGHT}""#)
+}
+/// The stroke of the diamond of a milestone; its label takes `NAME_WEIGHT`: a stage of the project stands out.
+pub(crate) const MILESTONE_LINE: f64 = 2.0;
 /// The stroke of a bar of a Gantt chart: thinner than that of a node, as the bar is.
-const BAR_LINE: f64 = 1.0;
+pub(crate) const BAR_LINE: f64 = 1.0;
 /// The baseline of a line of text below its middle, in its font size.
-const BASELINE_DROP: f64 = 0.35;
+pub(crate) const BASELINE_DROP: f64 = 0.35;
 /// A half-wave of the cut of a bar end is this many times its depth long; a cut has two half-waves at least.
 const WAVE_HALF_LENGTH: f64 = 3.0;
 const WAVE_HALVES_MIN: f64 = 2.0;
@@ -1209,7 +1342,8 @@ fn render_gantt_backdrop(gantt: &GanttGeometry, bottom: f64, icons: &IconFolder)
         ));
     }
     for band in &gantt.bands {
-        let title = |text: String| format!(r#"<g data-frame-title="{}">{text}</g>"#, escape(band.container.as_deref().unwrap_or("")));
+        let hint = hint_attribute(band.hint.as_deref());
+        let title = |text: String| format!(r#"<g data-frame-title="{}"{hint}>{text}</g>"#, escape(band.container.as_deref().unwrap_or("")));
         let Some(label) = &band.label else {
             parts.push(title(String::new()));
             continue;
@@ -1218,18 +1352,30 @@ fn render_gantt_backdrop(gantt: &GanttGeometry, bottom: f64, icons: &IconFolder)
             true => {
                 let (x, y) = (label.x + label.width / 2.0 + label.size * BASELINE_DROP, label.y + label.height / 2.0);
                 format!(
-                    r#"<text x="{x}" y="{y}" {GROUP_LOOK} font-size="{}" text-anchor="middle" transform="rotate(-90 {x} {y})">{}</text>"#,
+                    r#"<text x="{x}" y="{y}" {} font-size="{}" text-anchor="middle" transform="rotate(-90 {x} {y})">{}</text>"#,
+                    group_look(),
                     number(label.size),
                     escape(&band.lines.join(" ")),
                     x = number(x),
                     y = number(y)
                 )
             }
-            false => gantt_text(label, &band.lines, gantt.group_line_step, GROUP_LOOK).join(""),
+            false => gantt_text(label, &band.lines, gantt.group_line_step, &group_look()).join(""),
         };
         let description = band.description.as_ref().map_or(Vec::new(), |about| gantt_text(about, &band.description_lines, gantt.line_step, r#"class="t-muted""#));
         let picture = band.picture.as_ref().map(|picture| render_picture(picture, icons, text::NODE_PICTURE_INSET)).unwrap_or_default();
-        parts.push(wrap_in_link(band.href.as_deref(), title(picture + &text + &description.join(""))));
+        // A hint takes the whole label with its description, not its letters alone.
+        let room = match band.hint {
+            Some(_) => {
+                let boxes = std::iter::once(label).chain(&band.description);
+                let [left, top, right, bottom] = boxes.fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |[left, top, right, bottom], part| {
+                    [left.min(part.x), top.min(part.y), right.max(part.x + part.width), bottom.max(part.y + part.height)]
+                });
+                catching_rect(&TextBoxGeometry { x: left, y: top, width: right - left, height: bottom - top, size: label.size })
+            }
+            None => String::new(),
+        };
+        parts.push(wrap_in_link(band.href.as_deref(), title(picture + &text + &description.join("") + &room)));
     }
     let periods = gantt
         .periods
@@ -1266,27 +1412,227 @@ fn render_gantt_backdrop(gantt: &GanttGeometry, bottom: f64, icons: &IconFolder)
 /// A frame without a type is neutral. A typed frame takes the stroke of its type and the type's node fill made
 /// paler by `fill_opacity`: nested frames add up, so the nesting stays visible. Nodes are not affected: each has
 /// an opaque plate under its own fill. A block of steps of a sequence is the same frame; it names its steps: the
-/// hover of blocks lights it by them.
-fn render_frame(frame: &FrameGeometry, types: &NodeTypes, fill_opacity: f64) -> String {
-    let colors = match frame.frame_type.as_deref().filter(|kind| types.contains_key(*kind)) {
-        Some(kind) => format!(r#"c-{kind}{}" fill-opacity="{}"#, frame.line.class(), number(fill_opacity)),
-        None => format!("c-region{}", frame.line.class()),
+/// hover of blocks lights it by them. `outline` — the width and the opacity of its border.
+fn render_frame(frame: &FrameGeometry, types: &NodeTypes, fill_opacity: f64, square: [bool; 4], lost: [bool; 4], outline: FrameOutline) -> String {
+    // A cell of a table is not seen: the table draws its borders. Its path keeps the hover of its nodes, and carries
+    // the hint of an area over its empty space.
+    if frame.cell {
+        let hint = frame.hint.as_deref().map_or(String::new(), |hint| format!(r#" pointer-events="all"{}"#, hint_attribute(Some(hint))));
+        return format!(
+            r#"<path data-frame-id="{}" d="{}" class="grid-cell{}"{hint}/>"#,
+            escape(&frame.id),
+            short_path(&[('M', &[frame.x, frame.y]), ('h', &[frame.width]), ('v', &[frame.height]), ('h', &[-frame.width]), ('z', &[])]),
+            type_list(&frame.lineage)
+        );
+    }
+    let kind = frame.frame_type.as_deref().filter(|kind| types.contains_key(*kind));
+    let colors = match kind {
+        Some(kind) => format!(r#"c-{kind}{}{}{}" fill-opacity="{}"#, frame.line.class(), css_class(kind, types), type_list(&frame.lineage), number(fill_opacity)),
+        None if frame.band => format!("grid-band{}{}", frame.line.class(), type_list(&frame.lineage)),
+        None => format!("c-region{}{}", frame.line.class(), type_list(&frame.lineage)),
     };
     let steps = match frame.steps.is_empty() {
         true => String::new(),
         false => format!(r#" data-frame-steps="{}""#, escape(&serde_json::to_string(&frame.steps).unwrap_or_default())),
     };
+    let shape = smooth_rect_corners(frame.x, frame.y, frame.width, frame.height, FRAME_CORNER_RADIUS, square);
+    // The hint of a frame lies on its face: under the nodes, the face is its own empty area. A block of steps holds
+    // its steps in its area: its hint lies on a line along its border that is not seen and catches the pointer.
+    let (steps, border) = match (frame.steps.is_empty(), frame.hint.as_deref()) {
+        (true, hint) => (steps + &hint_attribute(hint), String::new()),
+        (false, None) => (steps, String::new()),
+        (false, Some(hint)) => (
+            steps,
+            format!(
+                r#"<path data-frame-border="{}"{} d="{shape}" fill="none" stroke="transparent" stroke-width="{BORDER_HIT_WIDTH}" pointer-events="stroke"/>"#,
+                escape(&frame.id),
+                hint_attribute(Some(hint))
+            ),
+        ),
+    };
+    if lost == [false; 4] {
+        return format!(r#"<path data-frame-id="{}"{steps} d="{shape}" class="{colors}" {}/>{border}"#, escape(&frame.id), outline.attributes());
+    }
+    // A band that shares a side with its neighbour: its fill, then its outline without that side, lit with the frame;
+    // the shared side is drawn apart (`band_dividers`).
+    let line = match kind {
+        Some(kind) => format!(r#"s-{kind}{}" stroke="currentColor" fill="none"#, frame.line.class()),
+        None => format!("grid-line{}", frame.line.class()),
+    };
     format!(
-        r#"<path data-frame-id="{}"{steps} d="{}" class="{colors}" stroke-width="1"/>"#,
-        escape(&frame.id),
-        smooth_rect(frame.x, frame.y, frame.width, frame.height, 12.0),
+        r#"<path data-frame-id="{id}"{steps} d="{shape}" class="{colors}" stroke-width="0"/><path data-frame-outline="{id}" d="{}" class="{line}" {}/>{border}"#,
+        outline_without(frame, square, lost),
+        outline.attributes(),
+        id = escape(&frame.id),
     )
+}
+
+/// The table of a grid, under the frames inside its cells: the outer border with the rounded corners and the pale
+/// fill of a frame; the pale fills of the typed rows and columns, at the opacity of a typed frame and with no stroke
+/// — attributes, not styles, so a table without them carries the same styles —; the lines between
+/// the rows and the columns in the line of the grid; the borders of the title strips, solid; a title cell per row and
+/// column, laid out as the head of a node, and the title of every area, drawn as they are. A title cell and a tint name the frames of their cells: the hover of the
+/// grid lights them when one of those is bright.
+fn render_grid(grid: &GridGeometry, types: &NodeTypes, icons: &IconFolder, fill_opacity: f64) -> Vec<String> {
+    // One path per line style, in the order the styles first come.
+    let lines = |segments: &[GridLine], class: &str| -> Vec<String> {
+        let mut styles: Vec<LineStyle> = Vec::new();
+        for segment in segments {
+            if !styles.contains(&segment.line) {
+                styles.push(segment.line);
+            }
+        }
+        styles
+            .into_iter()
+            .map(|style| {
+                let steps: String = segments
+                    .iter()
+                    .filter(|segment| segment.line == style)
+                    .map(|segment| {
+                        let [from, to] = segment.points;
+                        match from[1] == to[1] {
+                            true => format!("M {} {} H {}", number(from[0]), number(from[1]), number(to[0])),
+                            false => format!("M {} {} V {}", number(from[0]), number(from[1]), number(to[1])),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                format!(r#"<path d="{steps}" class="{class}{}" stroke-width="{}"/>"#, style.class(), number(grid.stroke))
+            })
+            .collect()
+    };
+    let mut parts = vec![format!(
+        r#"<path d="{}" class="grid-band" stroke-width="{}"/>"#,
+        smooth_rect(grid.x, grid.y, grid.width, grid.height, FRAME_CORNER_RADIUS),
+        number(grid.stroke)
+    )];
+    parts.extend(grid.tints.iter().filter(|tint| types.contains_key(&tint.band_type)).map(|tint| {
+        format!(
+            r#"<path data-grid-cells="{}" d="{}" class="c-{}" fill-opacity="{}" stroke-width="0"/>"#,
+            frame_places(&tint.cells),
+            smooth_rect_corners(tint.x, tint.y, tint.width, tint.height, FRAME_CORNER_RADIUS, tint.rounded.map(|rounded| !rounded)),
+            tint.band_type,
+            number(fill_opacity)
+        )
+    }));
+    parts.extend(lines(&grid.separators, "grid-separator"));
+    parts.extend(lines(&grid.rules, "grid-rule"));
+    parts.extend(grid.titles.iter().chain(&grid.areas).map(|title| render_band_title(title, types, icons)));
+    parts
+}
+
+/// The places of the frames of the cells of a band, as a title cell and a tint name them.
+fn frame_places(cells: &[usize]) -> String {
+    cells.iter().map(|cell| cell.to_string()).collect::<Vec<_>>().join(" ")
+}
+
+/// The title cell of a row or a column, as the head of a node: the picture on the left; beside it, on the first line,
+/// the type mark of a typed band and the number plate before the text, as a frame title draws them, the lines of the
+/// title one under another from the top of the text block, and the description under them, muted.
+fn render_band_title(title: &BandTitleGeometry, types: &NodeTypes, icons: &IconFolder) -> String {
+    let block = &title.text;
+    let baseline = |line: usize| block.y + block.size * (crate::sizes::TITLE_LINE_BOX / 2.0 + BASELINE_DROP) + line as f64 * title.line_step;
+    let kind = title.band_type.as_deref().filter(|kind| types.contains_key(*kind));
+    // A title over its description has its lines centred on the middle of its text; else they start at its left, as
+    // they do beside a picture, the head of a node.
+    let centre = title.description.as_ref().filter(|_| title.picture.is_none()).map(|_| block.x + block.width / 2.0);
+    // The picture stands for the icon of the type: a title with a picture has no icon, and keeps the type's colours.
+    let marked = kind.filter(|_| title.picture.is_none());
+    let indent = marked.map_or(0.0, |_| text::FRAME_TITLE_MARK_ADVANCE)
+        + title.step.as_deref().map_or(0.0, |step| text::step_plate_width(step) + text::STEP_BADGE_TEXT_GAP);
+    let start = |line: usize, text: &str| match centre {
+        Some(centre) => centre - (text::text_width(text, block.size) + if line == 0 { indent } else { 0.0 }) / 2.0,
+        None => block.x,
+    };
+    let first = start(0, title.lines.first().map_or("", String::as_str));
+    let text_class = match kind {
+        Some(kind) => format!("t-{kind}"),
+        None => format!("t-{GRID_TYPE}"),
+    };
+    let (mark, shift) = match marked {
+        Some(kind) => (
+            render_type_mark_sized(
+                kind,
+                types,
+                first,
+                baseline(0) - text::FRAME_TITLE_CENTRE_EM * block.size - text::FRAME_TITLE_MARK_SIZE / 2.0,
+                text::FRAME_TITLE_MARK_SIZE,
+            ),
+            text::FRAME_TITLE_MARK_ADVANCE,
+        ),
+        None => (String::new(), 0.0),
+    };
+    let mut left = first + shift;
+    let plate = match &title.step {
+        Some(step) => {
+            let plate = band_plate(step, left, baseline(0), block.size, &text_class);
+            left += text::step_plate_width(step) + text::STEP_BADGE_TEXT_GAP;
+            plate
+        }
+        None => String::new(),
+    };
+    let texts: String = title
+        .lines
+        .iter()
+        .enumerate()
+        .map(|(index, line)| {
+            format!(
+                r#"<text x="{}" y="{}" class="{text_class}" font-size="{}" font-weight="{NAME_WEIGHT}">{}</text>"#,
+                number(if index == 0 { left } else { start(index, line) }),
+                number(baseline(index)),
+                number(block.size),
+                escape(line)
+            )
+        })
+        .collect();
+    let description: String = title.description.as_ref().map_or(String::new(), |about| {
+        let first = about.y + about.size * (crate::sizes::TITLE_LINE_BOX / 2.0 + BASELINE_DROP);
+        let (x, anchor) = match centre {
+            Some(centre) => (centre, r#" text-anchor="middle""#),
+            None => (about.x, ""),
+        };
+        title
+            .description_lines
+            .iter()
+            .enumerate()
+            .map(|(index, line)| {
+                format!(
+                    r#"<text x="{}" y="{}" class="t-muted" font-size="{}"{anchor}>{}</text>"#,
+                    number(x),
+                    number(first + index as f64 * title.description_step),
+                    number(about.size),
+                    escape(line)
+                )
+            })
+            .collect()
+    });
+    let picture = title.picture.as_ref().map_or(String::new(), |picture| render_picture(picture, icons, text::NODE_PICTURE_INSET));
+    let group = format!(
+        r#"<g{} data-grid-cells="{}" data-grid-title="{}"{}{}>{picture}{mark}{plate}{texts}{description}{}</g>"#,
+        type_classes(&title.lineage),
+        frame_places(&title.cells),
+        escape(&title.id),
+        has_link(title.href.as_deref()),
+        hint_attribute(title.hint.as_deref()),
+        // A link or a hint takes the whole cell of the title, not its letters alone.
+        match title.href.is_some() || title.hint.is_some() {
+            true => format!(
+                r#"<rect x="{}" y="{}" width="{}" height="{}" fill="none" pointer-events="all"/>"#,
+                number(title.x),
+                number(title.y),
+                number(title.width),
+                number(title.height)
+            ),
+            false => String::new(),
+        }
+    );
+    wrap_in_link(title.href.as_deref(), group)
 }
 
 /// Label plate. With a background it masks what lies under the text; without one it is invisible and only
 /// catches the cursor, so hover and links work over the same area either way. `page` — the plate takes the colour
 /// of the page, not of the mask of a node: the plate of a sequence, which lies on the page or on blocks of steps.
-fn render_plate(text_box: &TextBoxGeometry, background: bool, page: bool) -> String {
+pub(crate) fn render_plate(text_box: &TextBoxGeometry, background: bool, page: bool) -> String {
     format!(
         r#"<rect x="{}" y="{}" width="{}" height="{}" rx="3" {}/>"#,
         number(text_box.x),
@@ -1301,15 +1647,17 @@ fn render_plate(text_box: &TextBoxGeometry, background: bool, page: bool) -> Str
     )
 }
 
-/// The colour of a plate that lies inside blocks of steps of a sequence: over the plate in the colour of the
-/// page, the fill of every frame in `around` — outer frames first, as they are drawn — so the plate has the
-/// colour of what surrounds it. A layer names its frame: the styles dim it with the frame, and the hover of
-/// blocks lights it with the frame, so the plate keeps the colour of its surroundings under a hover too.
+/// The colour of a plate that lies inside frames — blocks of steps of a sequence, frames of nodes: over the plate in
+/// the colour of the page, the fill of every frame in `around` — outer frames first, as they are drawn — so the
+/// plate has the colour of what surrounds it. A layer names its frame: the styles dim it with the frame, and the hover of
+/// blocks lights it with the frame, so the plate keeps the colour of its surroundings under a hover too. An untyped
+/// band of the grid and a cell of a table, whose table lies under it, give the fill of the grid.
 fn plate_layers<'a>(text_box: &TextBoxGeometry, around: impl Iterator<Item = &'a FrameGeometry>, types: &NodeTypes, fill_opacity: f64) -> String {
     let layer = |frame: &FrameGeometry| {
         let colors = match frame.frame_type.as_deref().filter(|kind| types.contains_key(*kind)) {
-            Some(kind) => format!(r#"c-{kind}" fill-opacity="{}"#, number(fill_opacity)),
-            None => "c-region".to_string(),
+            Some(kind) if !frame.cell => format!(r#"c-{kind}" fill-opacity="{}"#, number(fill_opacity)),
+            _ if frame.band || frame.cell => "grid-fill".to_string(),
+            _ => "c-region".to_string(),
         };
         format!(
             r#"<rect data-frame-id="{}" x="{}" y="{}" width="{}" height="{}" rx="3" class="{colors}" stroke-width="0"/>"#,
@@ -1323,68 +1671,32 @@ fn plate_layers<'a>(text_box: &TextBoxGeometry, around: impl Iterator<Item = &'a
     around.map(layer).collect()
 }
 
-fn rect_of(text_box: &TextBoxGeometry, margin: f64) -> Rect {
-    [
-        text_box.x - margin,
-        text_box.y - margin,
-        text_box.x + text_box.width + margin,
-        text_box.y + text_box.height + margin,
-    ]
+/// The frames under a plate, outer first, as they are drawn: every frame that holds the whole plate inside the
+/// inner edge of its border. A plate that touches or crosses the border of a frame takes the colour of what lies
+/// around that frame — the lowest area it touches —, so a plate partly on the canvas has the colour of the canvas.
+/// A cell of a table is not seen: it stands for the table under it, drawn before every frame, so it comes first.
+fn plate_frames<'a>(frames: &'a [FrameGeometry], text_box: &TextBoxGeometry) -> Vec<&'a FrameGeometry> {
+    let [x0, y0, x1, y1] = text_box.area();
+    let inset = FRAME_BORDER_WIDTH / 2.0;
+    let (cells, others): (Vec<&FrameGeometry>, Vec<&FrameGeometry>) = frames
+        .iter()
+        .filter(|frame| {
+            frame.x + inset < x0
+                && frame.y + inset < y0
+                && frame.x + frame.width - inset > x1
+                && frame.y + frame.height - inset > y1
+        })
+        .partition(|frame| frame.cell);
+    cells.into_iter().chain(others).collect()
 }
 
 /// A straight line piece as a rectangle half a stroke wide on each side.
-fn line_rect(start: [f64; 2], end: [f64; 2]) -> Rect {
-    const HALF_STROKE: f64 = 0.75;
-    [
-        start[0].min(end[0]) - HALF_STROKE,
-        start[1].min(end[1]) - HALF_STROKE,
-        start[0].max(end[0]) + HALF_STROKE,
-        start[1].max(end[1]) + HALF_STROKE,
-    ]
+pub(crate) fn line_rect(start: [f64; 2], end: [f64; 2]) -> Area {
+    piece_area(start, end, HALF_STROKE)
 }
 
-/// The label of relation `own` lies over something drawn: a relation line (its own included — a line under the
-/// text makes it unreadable), a trunk, a frame border, a node, another relation label or a frame title.
-fn label_lies_over(geometry: &GeometryFile, own: usize, margin: f64) -> bool {
-    let Some(label) = &geometry.edges[own].label else {
-        return false;
-    };
-    let area = rect_of(&label.text_box, margin);
-    let lines = geometry
-        .edges
-        .iter()
-        .flat_map(|edge| edge.points.windows(2).map(|pair| line_rect(pair[0], pair[1])));
-    let borders = geometry.frames.iter().flat_map(|frame| {
-        let (left, top, right, bottom) = (frame.x, frame.y, frame.x + frame.width, frame.y + frame.height);
-        [
-            line_rect([left, top], [right, top]),
-            line_rect([left, bottom], [right, bottom]),
-            line_rect([left, top], [left, bottom]),
-            line_rect([right, top], [right, bottom]),
-        ]
-    });
-    let nodes = geometry
-        .nodes
-        .iter()
-        .map(|node| [node.x, node.y, node.x + node.width, node.y + node.height]);
-    let labels = geometry
-        .edges
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| *index != own)
-        .filter_map(|(_, edge)| edge.label.as_ref())
-        .map(|other| rect_of(&other.text_box, 0.0));
-    let titles = geometry.frames.iter().map(|frame| rect_of(&frame.title, 0.0));
-    let trunks = geometry.trunks.iter().map(|trunk| line_rect(trunk.from, trunk.to));
-    lines
-        .chain(trunks)
-        .chain(geometry.activations.iter().map(bar_rect))
-        .chain(borders)
-        .chain(nodes)
-        .chain(labels)
-        .chain(titles)
-        .any(|other| overlaps(area, other))
-}
+/// Half the stroke of a plain line, pixels.
+pub(crate) const HALF_STROKE: f64 = 0.75;
 
 /// `layers` — the layers of the plate of a title of a block of steps; none in a picture of another kind.
 fn render_frame_title(frame: &FrameGeometry, types: &NodeTypes, background: bool, layers: Option<&str>) -> String {
@@ -1404,18 +1716,27 @@ fn render_frame_title(frame: &FrameGeometry, types: &NodeTypes, background: bool
             ),
             text::FRAME_TITLE_MARK_ADVANCE,
         ),
+        None if frame.band => (format!("t-{GRID_TYPE}"), String::new(), 0.0),
         None => ("t-frame".to_string(), String::new(), 0.0),
     };
+    let left = title.x + text::FRAME_TITLE_INSET + shift;
+    let baseline = title.y + text::FRAME_TITLE_BASELINE;
+    // A band of the grid whose title starts with a step number draws the number on a plate, as a relation label
+    // does, and the rest of the title after it. The dot of the number is not drawn.
+    let (plate, left, label) = match frame.step_badge.then(|| text::split_step(&frame.label)).flatten() {
+        Some((step, rest)) => (band_plate(step, left, baseline, title.size, &text_class), left + text::step_plate_width(step) + text::STEP_BADGE_TEXT_GAP, rest),
+        None => (String::new(), left, frame.label.as_str()),
+    };
     let group = format!(
-        r#"<g data-frame-title="{}"{}>{}{}{mark}<text x="{}" y="{}" class="{text_class}" font-size="{}" font-weight="600">{}</text></g>"#,
+        r#"<g data-frame-title="{}"{}>{}{}{mark}{plate}<text x="{}" y="{}" class="{text_class}" font-size="{}" font-weight="{NAME_WEIGHT}">{}</text></g>"#,
         escape(&frame.id),
         has_link(frame.href.as_deref()),
         render_plate(title, background, layers.is_some()),
         layers.unwrap_or_default(),
-        number(title.x + text::FRAME_TITLE_INSET + shift),
-        number(title.y + text::FRAME_TITLE_BASELINE),
+        number(left),
+        number(baseline),
         number(title.size),
-        escape(&frame.label)
+        escape(label)
     );
     wrap_in_link(frame.href.as_deref(), group)
 }
@@ -1423,18 +1744,14 @@ fn render_frame_title(frame: &FrameGeometry, types: &NodeTypes, background: bool
 /// The pointer finds a trunk within this width.
 const TRUNK_HIT_WIDTH: f64 = 10.0;
 
+/// The pointer finds the border of a block of steps of a sequence within this width, for its hint.
+const BORDER_HIT_WIDTH: f64 = 8.0;
+
 /// Trunk of a node of a sequence: a line in the colour of the node's type, as strong as the model says, and over
 /// it a wide line that is not seen and catches the pointer for the node. The steps that cross a trunk are drawn
-/// above it and catch the pointer first. `plain` — the cursor of a node with a link stays plain on its trunk.
-/// `dashed` — the picture draws activations: by the rule `auto` of the model its trunks are dashed lifelines.
-fn render_trunk(trunk: &TrunkGeometry, tone: &str, look: &SequenceSettings, dashed: bool, plain: &str) -> String {
-    let style = match look.trunk_line {
-        TrunkLine::Auto if dashed => LineStyle::Dashed,
-        TrunkLine::Auto | TrunkLine::Solid => LineStyle::Solid,
-        TrunkLine::Dashed => LineStyle::Dashed,
-        TrunkLine::Dotted => LineStyle::Dotted,
-    };
-    let opacity = if style == LineStyle::Solid { look.trunk_opacity } else { look.trunk_dashed_opacity };
+/// above it and catch the pointer first. `plain` — the cursor of a node with a link stays plain on its trunk. The
+/// line is solid and faint: it does not shimmer under the steps.
+fn render_trunk(trunk: &TrunkGeometry, tone: &str, look: &SequenceSettings, plain: &str) -> String {
     let width = match look.trunk_width_pixels == 1.0 {
         true => String::new(),
         false => format!(r#" stroke-width="{}""#, number(look.trunk_width_pixels)),
@@ -1443,8 +1760,8 @@ fn render_trunk(trunk: &TrunkGeometry, tone: &str, look: &SequenceSettings, dash
     format!(
         r#"<path data-trunk-of="{}" d="{line}" class="s-{tone}{}" stroke="currentcolor"{width} stroke-opacity="{}" fill="none" pointer-events="none"/><path d="{line}" stroke="transparent" stroke-width="{TRUNK_HIT_WIDTH}" fill="none" pointer-events="stroke"{plain}/>"#,
         escape(&trunk.node),
-        style.class(),
-        number(opacity)
+        LineStyle::Solid.class(),
+        number(look.trunk_opacity)
     )
 }
 
@@ -1453,765 +1770,155 @@ fn render_trunk(trunk: &TrunkGeometry, tone: &str, look: &SequenceSettings, dash
 /// for the node.
 fn render_bar(bar: &BarGeometry, fill: &str, plain: &str) -> String {
     let shape = format!(
-        r#"x="{}" y="{}" width="{}" height="{}" rx="1.5""#,
+        r#"x="{}" y="{}" width="{}" height="{}" rx="{}""#,
         number(bar.x),
         number(bar.y),
         number(bar.width),
-        number(bar.height)
+        number(bar.height),
+        number(BAR_CORNER_RADIUS)
     );
     format!(
-        r#"<rect {shape} class="c-mask" pointer-events="none"/><rect data-bar-of="{}" {shape} class="{fill}" stroke-width="1"{plain}/>"#,
-        escape(&bar.node)
+        r#"<rect {shape} class="c-mask" pointer-events="none"/><rect data-bar-of="{}" {shape} class="{fill}" stroke-width="{}"{plain}/>"#,
+        escape(&bar.node),
+        number(BAR_BORDER_WIDTH)
     )
 }
 
-fn bar_rect(bar: &BarGeometry) -> Rect {
-    [bar.x, bar.y, bar.x + bar.width, bar.y + bar.height]
+/// The corner radius and the border of an activation bar of a sequence, pixels.
+pub(crate) const BAR_CORNER_RADIUS: f64 = 1.5;
+pub(crate) const BAR_BORDER_WIDTH: f64 = 1.0;
+
+/// The number plate of a band title: in the colour of the title, `class` its text class, and centred on the centre
+/// line of a title of this font size, as the type mark is, so the plate does not sit low beside a larger text.
+fn band_plate(step: &str, left: f64, baseline: f64, size: f64, class: &str) -> String {
+    plate_at(step, left, baseline - text::FRAME_TITLE_CENTRE_EM * size, class)
 }
 
-/// The colour class of the steps of a sequence that leave a node of the type `tone`; none — the colour of the
-/// relations of every diagram, by the classes of the styles. The class sets `color`: lines and heads take it.
-fn step_paint(look: &SequenceSettings, tone: &str) -> Option<String> {
-    match look.step_color {
-        StepColor::Neutral => None,
-        StepColor::Source => Some(format!("s-{tone}")),
-        StepColor::Text => Some(INK_CLASS.to_string()),
-    }
-}
-
-/// The class of the colour of the primary text for a line; its rule is written into the pictures that use it.
-const INK_CLASS: &str = "q-ink";
-const INK_CSS: &str = "svg .q-ink { color: var(--text); }\n";
-
-fn step_head_id(paint: Option<&str>) -> String {
-    paint.map_or_else(|| "step-head".to_string(), |class| format!("step-head-{class}"))
-}
-
-/// The arrow heads of the steps of a sequence, one for each colour: sized in pixels, not by the width of the
-/// line, with the point on the end of the line. The line itself stops under the head.
-fn step_markers(paints: &[Option<String>], look: &SequenceSettings) -> String {
-    let [length, height] = crate::sequence::arrow_head(look);
-    let mut markers = String::new();
-    for (index, paint) in paints.iter().enumerate() {
-        if paints[..index].contains(paint) {
-            continue;
-        }
-        let colors = match paint {
-            Some(class) => format!(r#"class="{class}" fill="currentcolor""#),
-            None => r#"class="m-default""#.to_string(),
-        };
-        let _ = write!(
-            markers,
-            "\n    <marker id=\"{}\" markerUnits=\"userSpaceOnUse\" markerWidth=\"{l}\" markerHeight=\"{h}\" refX=\"{STEP_HEAD_UNDER}\" refY=\"{}\" orient=\"auto\"><polygon points=\"0 0, {l} {}, 0 {h}\" {colors}/></marker>",
-            step_head_id(paint.as_deref()),
-            number(height / 2.0),
-            number(height / 2.0),
-            l = number(length),
-            h = number(height),
-        );
-    }
-    markers
-}
-
-/// The line of a step runs this far under the base of its head, so no seam shows between them.
-const STEP_HEAD_UNDER: f64 = 1.0;
-
-fn render_edge(edge: &EdgeGeometry, gaps: &[[f64; 2]], step: Option<(&SequenceSettings, Option<&str>)>) -> String {
-    if let Some((look, paint)) = step {
-        // A step of a sequence: its line stops at the base of its head, and the point of the head is the end.
-        let mut points = edge.points.clone();
-        let last = points.len() - 1;
-        let (end, before) = (points[last], points[last - 1]);
-        let piece = (end[0] - before[0]).hypot(end[1] - before[1]);
-        let back = (crate::sequence::arrow_head(look)[0] - STEP_HEAD_UNDER).min(piece / 2.0);
-        points[last] = [end[0] - (end[0] - before[0]) / piece * back, end[1] - (end[1] - before[1]) / piece * back];
-        let colors = match paint {
-            Some(class) => format!(r#"class="{class}{}" stroke="currentcolor" fill="none""#, edge.line.class()),
-            None => format!(r#"class="a-default{}""#, edge.line.class()),
-        };
-        return format!(
-            r#"<path {} d="{}" {colors} stroke-width="{}" marker-end="url(#{})"/>"#,
-            edge_attributes(edge),
-            rounded_path(&points),
-            number(look.step_width_pixels),
-            step_head_id(paint)
-        );
-    }
-    let (line_class, marker, _) = arrow_classes(&edge.variant);
-    // A line cut by crossing gaps keeps its whole path in data-flow-d: the hover animation runs along it as one line.
-    let flow = if gaps.is_empty() {
-        String::new()
-    } else {
-        format!(r#" data-flow-d="{}""#, rounded_path(&edge.points))
-    };
-    // The line stops under the base of its head, and the point of the head touches the border of the target.
-    let mut points = edge.points.clone();
-    let last = points.len() - 1;
-    let (end, before) = (points[last], points[last - 1]);
-    let piece = (end[0] - before[0]).hypot(end[1] - before[1]);
-    if piece > 0.0 {
-        let back = (ARROW_TIP_GAP + ARROW_HEAD_UNDER).min(piece / 2.0);
-        points[last] = [end[0] - (end[0] - before[0]) / piece * back, end[1] - (end[1] - before[1]) / piece * back];
-    }
+/// A number plate whose middle lies on `middle`, its digits centred in it.
+pub(crate) fn plate_at(step: &str, left: f64, middle: f64, class: &str) -> String {
+    let plate = text::step_plate_width(step);
     format!(
-        r#"<path {}{flow} d="{}" class="{line_class}{}" stroke-width="1.5" marker-end="url(#{marker})"/>"#,
-        edge_attributes(edge),
-        path_with_gaps(&points, gaps),
-        edge.line.class()
-    )
-}
-
-/// The point of the head of a relation stands this far from the edge of its target: on the outer side of a border
-/// of 1.5, touching it. The line runs under the head as far as `ARROW_HEAD_UNDER` from its point: the head is 5
-/// units of the marker long at a line of 1.5, and the line keeps one unit under its base, so no seam shows.
-const ARROW_TIP_GAP: f64 = 0.75;
-const ARROW_HEAD_UNDER: f64 = 6.0;
-
-/// The round of the signals of a sequence. The steps take their turns in their order: the dot of a step leaves
-/// at the moment the dot of the step before arrives, and a step with a reply gets a second turn right after its
-/// own, for the dot that rides back. A turn lasts the slot of the model, longer on a long step: a dot rides no
-/// faster than the model lets it.
-///
-/// A new dot leaves the first step every interval of the model, so several dots are on their way at once, each
-/// on a step of its own: the dots of a step leave one interval apart, the first of them when the first dot of
-/// the picture reaches the step. An interval is longer than the longest stay of a dot on an arrow — its ride, and
-/// the ride back of a reply —, so two dots never share an arrow: an interval that is not is raised to the next
-/// multiple of the slot above that stay. A chain shorter than the interval starts anew after its last turn and
-/// a pause, and so does every chain when the interval of the model is 0: one dot at a time.
-/// For every step: when its dot leaves and how long it rides, seconds; and the period all the dots share.
-pub(crate) fn signal_round(edges: &[EdgeGeometry], look: &SequenceSettings) -> (Vec<[f64; 2]>, f64) {
-    let hundredths = |seconds: f64| (seconds * 100.0).round() / 100.0;
-    let mut clock = 0.0;
-    let mut turns = Vec::with_capacity(edges.len());
-    for edge in edges {
-        let slot = hundredths(look.signal_slot_seconds.max(signal_length(&edge.points) / look.signal_fastest_pixels_per_second));
-        turns.push([clock, slot]);
-        clock = hundredths(clock + slot * if edge.reply.is_some() { 2.0 } else { 1.0 });
-    }
-    let chain = hundredths(clock + look.signal_round_pause_seconds);
-    let (interval, slot) = (look.signal_interval_seconds, look.signal_slot_seconds);
-    if interval <= 0.0 {
-        return (turns, chain);
-    }
-    let stay = |(turn, edge): (&[f64; 2], &EdgeGeometry)| turn[1] * if edge.reply.is_some() { 2.0 } else { 1.0 };
-    let longest = turns.iter().zip(edges).map(stay).fold(0.0, f64::max);
-    let interval = if longest < interval { interval } else { ((longest / slot).floor() + 1.0) * slot };
-    (turns, hundredths(interval.min(chain)))
-}
-
-/// The signals of one step of a round: one dot from the source in its turn and, for a step with a reply, one
-/// dot back in the turn after. Every dot is a group on the clock of the round; a step with a list of words has
-/// a group for each word, and they take the rounds one after another. `waves` — a new dot leaves the first step
-/// every period: a dot of a step far down the chain first leaves when the first dot of the picture reaches it.
-fn render_round_signal(edge: &EdgeGeometry, tones: [&str; 2], turn: [f64; 2], period: f64, waves: bool) -> [String; 2] {
-    let [start, slot] = turn;
-    let length = signal_length(&edge.points);
-    let path = rounded_path(&edge.points);
-    let points = SignalLine { points: &edge.points, hook: edge.from == edge.to };
-    // One unit of the path is what a dot would ride in a period: the ride takes the slot.
-    let spacing = length * period / slot;
-    let phase = |start: f64| if waves { -start / period } else { 1.0 - start / period };
-    let forward = edge.signal.as_ref().map_or(&[][..], SignalWords::words);
-    let [mut dots, mut words] = signal_dots(&path, points, length, tones[0], forward, false, phase(start), spacing, period, true);
-    if let Some(reply) = &edge.reply {
-        let [back_dots, back_words] = signal_dots(&path, points, length, tones[1], reply.words(), true, phase(start + slot), spacing, period, true);
-        dots += &back_dots;
-        words += &back_words;
-    }
-    [dots, words]
-}
-
-/// Signals of one relation: dots from the source and, for a relation with a reply, dots back from the target.
-/// `tones` — the colour classes of the source and of the target; `rhythm` — the distance between two dots of the
-/// relation and its phase, a share of the period, that keeps the relations from starting together.
-/// The dots of the relation, and apart from them the words of the dots: the words are drawn in a layer above the
-/// relation labels, so the plate of a label does not hide a word that passes it.
-fn render_signal(edge: &EdgeGeometry, tones: [&str; 2], rhythm: SignalRhythm, settings: &RenderSettings) -> [String; 2] {
-    let SignalRhythm { spacing, phase } = rhythm;
-    let length = signal_length(&edge.points);
-    let period = spacing / settings.signal_speed_pixels_per_second;
-    let path = rounded_path(&edge.points);
-    let forward = edge.signal.as_ref().map_or(&[][..], SignalWords::words);
-    // A relation of a node to itself is the hook of a sequence.
-    let points = SignalLine { points: &edge.points, hook: edge.from == edge.to };
-    let [mut dots, mut words] = signal_dots(&path, points, length, tones[0], forward, false, phase, spacing, period, false);
-    if let Some(reply) = &edge.reply {
-        // Half a period apart from the forward dots: the two streams do not leave the ends together.
-        let phase = (phase + 0.5).fract();
-        let [back_dots, back_words] = signal_dots(&path, points, length, tones[1], reply.words(), true, phase, spacing, period, false);
-        dots += &back_dots;
-        words += &back_words;
-    }
-    [dots, words]
-}
-
-/// Length of a line along its pieces, in pixels.
-fn signal_length(points: &[[f64; 2]]) -> f64 {
-    points
-        .windows(2)
-        .map(|pair| (pair[1][0] - pair[0][0]).abs() + (pair[1][1] - pair[0][1]).abs())
-        .sum()
-}
-
-/// Rhythm of the dots of one relation: the distance between two of them, in pixels, and the phase, a share of
-/// the period.
-#[derive(Clone, Copy)]
-struct SignalRhythm {
-    spacing: f64,
-    phase: f64,
-}
-
-/// Rhythm of the dots of every relation. The speed is one for the picture; the spacing is the relation's own.
-///   * A line shorter than the spacing would stand empty most of the time: its dots leave closer, so that the
-///     line is empty for no longer than a dot needs to cross the pause.
-///   * Relations that leave one point, or enter one, share a trunk, and the trunk carries the dots of them all:
-///     the dots of such a bundle leave more rarely, the more of them the more rarely, with one spacing for the
-///     bundle. They take the phase of the first of them and split the period evenly — measured from the shared
-///     point — so their dots and words do not ride the trunk on top of each other.
-///   * Golden-ratio steps spread the phases of the bundles evenly whatever the number of relations.
-fn signal_rhythms(edges: &[EdgeGeometry], settings: &RenderSettings) -> Vec<SignalRhythm> {
-    let sharing = |index: usize, end: fn(&EdgeGeometry) -> Option<&[f64; 2]>| -> Vec<usize> {
-        (0..edges.len()).filter(|&other| end(&edges[other]) == end(&edges[index])).collect()
-    };
-    (0..edges.len())
-        .map(|index| {
-            let leaving = sharing(index, |edge| edge.points.first());
-            let entering = sharing(index, |edge| edge.points.last());
-            let converges = entering.len() > leaving.len();
-            let bundle = if converges { entering } else { leaving };
-            let longest = bundle.iter().map(|&other| signal_length(&edges[other].points)).fold(0.0, f64::max);
-            let thinning = 1.0 + (bundle.len() - 1) as f64 * settings.signal_fan_thinning;
-            let spacing = settings.signal_spacing_pixels.min(longest + settings.signal_pause_pixels) * thinning;
-            let place = bundle.iter().position(|&other| other == index).unwrap_or(0);
-            // A bundle that converges meets at the end of its lines: the phase counts from there.
-            let reach = if converges { signal_length(&edges[index].points) / spacing } else { 0.0 };
-            let phase = (bundle[0] as f64 * 0.618_034 + place as f64 / bundle.len() as f64 + reach).fract();
-            SignalRhythm { spacing, phase }
-        })
-        .collect()
-}
-
-/// The line as a dot rides it: the length of the rounded path and, for every bend, the distance from the start to
-/// its middle. A rounded corner is shorter than the corner of the polyline.
-fn signal_track(points: &[[f64; 2]]) -> (f64, Vec<f64>) {
-    let piece = |index: usize| (points[index][0] - points[index - 1][0]).hypot(points[index][1] - points[index - 1][1]);
-    let (mut length, mut cut, mut bends) = (0.0, 0.0, Vec::new());
-    for index in 1..points.len() {
-        let last = index + 1 == points.len();
-        let extent = if last { 0.0 } else { (CORNER_RADIUS * SMOOTH_EXTENT).min(piece(index) / 2.0).min(piece(index + 1) / 2.0) };
-        let extent = if extent < 1.0 { 0.0 } else { extent };
-        length += piece(index) - cut - extent;
-        if !last {
-            let turns = (points[index - 1][1] == points[index][1]) != (points[index][1] == points[index + 1][1]);
-            let curve = extent * if turns { SMOOTH_CORNER_LENGTH } else { 2.0 };
-            bends.push(length + curve / 2.0);
-            length += curve;
-        }
-        cut = extent;
-    }
-    (length, bends)
-}
-
-/// Place of a word relative to its dot.
-enum WordPlace {
-    /// A line without a bend: one place.
-    Still([f64; 2]),
-    /// A line with bends: the `values` and `keyTimes` of a shift of the word within the period of its group.
-    Moving(String, String),
-}
-
-/// The line of a relation for its signals. `hook` — the line leaves a trunk and comes back to it, with its label
-/// to the right of it.
-#[derive(Clone, Copy)]
-struct SignalLine<'a> {
-    points: &'a [[f64; 2]],
-    hook: bool,
-}
-
-/// Where the word of a dot stands on each piece of the line and when it moves from one place to the next.
-/// `ride` — the share of the period the dot is on the line; a dot of a reply rides the line backwards.
-/// On a hook the word keeps off the label beside it, whichever way the dot rides: above the upper arm, inside
-/// the hook on its upright piece, under the lower arm.
-/// `round` — the round of a sequence: one dot is on its way at a time, so the word of a reply rides under the
-/// line as the word of a signal does, and the label above the line stays at its arrow.
-fn signal_word_places(line: SignalLine, word: &str, back: bool, ride: f64, round: bool) -> WordPlace {
-    let points = line.points;
-    let aside = SIGNAL_WORD_ASIDE + text::text_width(word, SIGNAL_WORD_FONT) / 2.0;
-    let place = |index: usize| match (points[index][1] == points[index + 1][1], back) {
-        (true, _) if line.hook => [0.0, if index == 0 { SIGNAL_WORD_ABOVE } else { SIGNAL_WORD_BELOW }],
-        (false, _) if line.hook => [-aside, SIGNAL_WORD_LEVEL],
-        (true, false) => [0.0, SIGNAL_WORD_BELOW],
-        (true, true) if round => [0.0, SIGNAL_WORD_BELOW],
-        (true, true) => [0.0, SIGNAL_WORD_ABOVE],
-        (false, false) => [aside, SIGNAL_WORD_LEVEL],
-        (false, true) => [-aside, SIGNAL_WORD_LEVEL],
-    };
-    let (length, bends) = signal_track(points);
-    if bends.is_empty() {
-        return WordPlace::Still(place(0));
-    }
-    // Each bend: the place before it until the window opens, the place after it from the moment the window closes.
-    // A window reaches no further than half the way to the neighbouring bend or to the end of the line.
-    let mut keys: Vec<(f64, [f64; 2])> = Vec::new();
-    for (index, &middle) in bends.iter().enumerate() {
-        let before = if index == 0 { 0.0 } else { bends[index - 1] };
-        let after = bends.get(index + 1).copied().unwrap_or(length);
-        keys.push((middle - SIGNAL_WORD_TURN.min((middle - before) / 2.0), place(index)));
-        keys.push((middle + SIGNAL_WORD_TURN.min((after - middle) / 2.0), place(index + 1)));
-    }
-    if back {
-        keys.reverse();
-    }
-    let moment = |distance: f64| ride * if back { 1.0 - distance / length } else { distance / length };
-    let first = keys[0].1;
-    let last = keys[keys.len() - 1].1;
-    let pair = |place: [f64; 2]| format!("{},{}", number(place[0]), number(place[1]));
-    let values = std::iter::once(first).chain(keys.iter().map(|key| key.1)).chain([last]).map(pair);
-    let times = std::iter::once(0.0).chain(keys.iter().map(|key| moment(key.0))).chain([1.0]).map(share);
-    WordPlace::Moving(values.collect::<Vec<_>>().join(";"), times.collect::<Vec<_>>().join(";"))
-}
-
-/// Dots of one direction. One unit of the path is the distance between two dots — `spacing` — and `period` is the
-/// time a dot needs to cross it, so the dots of every relation have one speed.
-///   * Without a word: the whole path twice, a dash of no length with a round cap and the glow under it, moved by
-///     the style animation with the period of the relation.
-///   * With a word: the dot and its word are two groups that ride the path on one clock, so the word cannot drift
-///     from its dot; the word is returned apart, for the layer above the labels.
-///     As many groups as dots fit on the path, and no fewer than there are variants of the word; each rides once
-///     and waits unseen for the rest of its period, so a dot leaves every spacing and each carries its own word.
-///   * `round` — the dots of a round of a sequence: always groups, with or without a word, one for each variant
-///     of the word and one at least. A negative `phase` — the groups do not run yet when the picture opens: the
-///     first one starts that share of the period later, the next ones a period apart.
-#[allow(clippy::too_many_arguments)]
-fn signal_dots(
-    path: &str,
-    points: SignalLine,
-    length: f64,
-    tone: &str,
-    words: &[String],
-    back: bool,
-    phase: f64,
-    spacing: f64,
-    period: f64,
-    round: bool,
-) -> [String; 2] {
-    let units = length / spacing;
-    let worded = words.iter().any(|word| !word.is_empty());
-    let silent = [String::new()];
-    let words = if round && !worded { &silent[..] } else { words };
-    if !worded && !round {
-        let attributes = format!(
-            r#"d="{path}" pathLength="{}" style="animation-delay: -{}s""#,
-            number(units),
-            number(phase * period)
-        );
-        let class = if back { "signal signal-back" } else { "signal" };
-        return [
-            format!(
-                r#"<g class="{tone}" style="--signal-period: {}s"><path class="{class} signal-glow" {attributes}/><path class="{class}" {attributes}/></g>"#,
-                number(period)
-            ),
-            String::new(),
-        ];
-    }
-    let count = if round { words.len() as f64 } else { units.ceil().max(words.len() as f64) };
-    // Shares of the group's period: the ride, and the fade of the word at each end of it.
-    let ride = units / count;
-    let fade = ride * (SIGNAL_WORD_FADE / length).min(0.5);
-    let key_points = if back { "1;0;0" } else { "0;1;1" };
-    deal_words(words, count as usize, path, back)
-        .into_iter()
-        .enumerate()
-        .map(|(index, word)| {
-            // The place beside the dot depends on the width of the word.
-            let places = signal_word_places(points, word, back, ride, round);
-            let begin = match phase < 0.0 {
-                true => number((index as f64 - phase) * period),
-                false => format!("-{}", number((phase + index as f64) * period)),
-            };
-            let timing = format!(r#"dur="{}s" begin="{begin}s" repeatCount="indefinite""#, number(count * period));
-            let silent = round && word.is_empty();
-            let word = match &places {
-                WordPlace::Still([x, y]) => format!(r#"<text x="{}" y="{}">{}</text>"#, number(*x), number(*y), escape(word)),
-                WordPlace::Moving(values, times) => format!(
-                    r#"<text>{}<animateTransform attributeName="transform" type="translate" {timing} values="{values}" keyTimes="{times}"/></text>"#,
-                    escape(word)
-                ),
-            };
-            // The same ride for the dot and for its word: one clock, two layers.
-            let riding = format!(
-                r#"<animateMotion {timing} calcMode="linear" keyPoints="{key_points}" keyTimes="0;{ride};1" path="{path}"/><animate attributeName="opacity" {timing} values="0;1;1;0;0" keyTimes="0;{};{};{ride};1"/>"#,
-                share(fade),
-                share(ride - fade),
-                ride = share(ride)
-            );
-            [
-                // The one dot of a round is larger than a dot of a stream: the eye follows it alone.
-                match round {
-                    true => format!(r#"<g class="signal-word {tone}" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/>{riding}</g>"#),
-                    false => format!(r#"<g class="signal-word {tone}" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/>{riding}</g>"#),
-                },
-                if silent { String::new() } else { format!(r#"<g class="signal-word {tone}" opacity="0">{word}{riding}</g>"#) },
-            ]
-        })
-        .fold([String::new(), String::new()], |[dots, words], [dot, word]| [dots + &dot, words + &word])
-}
-
-/// The words of the groups of one direction, in the order of the groups: shuffled rounds of the variants, so the
-/// boxes seem to send them at random, and the same layout always gives the same picture — the seed is the line
-/// itself. A round does not start with the word the round before ended with.
-fn deal_words<'a>(words: &'a [String], count: usize, path: &str, back: bool) -> Vec<&'a str> {
-    let variants: Vec<&str> = words.iter().map(String::as_str).collect();
-    let seed = path
-        .bytes()
-        .fold(2_166_136_261 ^ back as u32, |hash, byte| (hash ^ byte as u32).wrapping_mul(16_777_619));
-    let mut random = Random::new(seed);
-    let mut dealt: Vec<&str> = Vec::with_capacity(count + variants.len());
-    while dealt.len() < count {
-        let mut round = random.shuffled(&variants);
-        if round.len() > 1 && dealt.last() == round.first() {
-            round.swap(0, 1);
-        }
-        dealt.extend(round);
-    }
-    dealt.truncate(count);
-    // The groups go round: the last one is followed by the first.
-    if count > 2 && dealt[count - 1] == dealt[0] {
-        let fits = |word: &&str| *word != dealt[0] && *word != dealt[count - 2];
-        if let Some(other) = variants.iter().copied().find(fits) {
-            dealt[count - 1] = other;
-        }
-    }
-    dealt
-}
-
-/// The word of a dot stands right beside it, never on a diagonal: under the dot, centred, where the line runs across,
-/// and to the right of the dot, level with it, where the line runs down. The word of a reply mirrors that — above
-/// the dot and to the left of it — so two words that pass each other on one line do not meet. Pixels from the dot
-/// centre: to the near end of the word, to its baseline above and below the dot, and to the baseline that puts the
-/// middle of the letters level with the dot.
-/// Font of the word as the styles set it: the width of the word comes from it.
-const SIGNAL_WORD_FONT: f64 = 7.0;
-const SIGNAL_WORD_ASIDE: f64 = 7.0;
-const SIGNAL_WORD_ABOVE: f64 = -7.0;
-const SIGNAL_WORD_BELOW: f64 = 11.5;
-const SIGNAL_WORD_LEVEL: f64 = 2.2;
-/// At a bend the word moves from one place to the other while the dot goes this far to the middle of the bend and
-/// as far after it.
-const SIGNAL_WORD_TURN: f64 = 10.0;
-/// Length of the curve of a rounded right corner, in its extents along one side.
-const SMOOTH_CORNER_LENGTH: f64 = 1.69;
-/// Stretch of the path over which a dot with a word appears and disappears, in pixels.
-const SIGNAL_WORD_FADE: f64 = 16.0;
-
-/// A share of a period for `keyTimes`: four decimals, so that a long path keeps its timing.
-fn share(value: f64) -> String {
-    format!("{}", (value.clamp(0.0, 1.0) * 10000.0).round() / 10000.0)
-}
-
-/// Half a gap where a line passes under another one, in pixels.
-const CROSSING_GAP: f64 = 4.0;
-
-/// Crossing points where each relation is cut: two lines cross at right angles inside straight pieces of both,
-/// away from their bends. The secondary line of a main/secondary pair gets the gap; of two equal lines — the
-/// horizontal one.
-fn crossing_gaps(edges: &[EdgeGeometry]) -> Vec<Vec<[f64; 2]>> {
-    let margin = CROSSING_GAP + 1.0;
-    let pieces = |edge: &EdgeGeometry| -> Vec<([f64; 2], [f64; 2])> {
-        edge.points.windows(2).map(|pair| (pair[0], pair[1])).collect()
-    };
-    let inside = |value: f64, a: f64, b: f64| value > a.min(b) + margin && value < a.max(b) - margin;
-    let mut gaps = vec![Vec::new(); edges.len()];
-    for first in 0..edges.len() {
-        for second in first + 1..edges.len() {
-            for (a0, a1) in pieces(&edges[first]) {
-                for (b0, b1) in pieces(&edges[second]) {
-                    let a_horizontal = a0[1] == a1[1];
-                    let b_horizontal = b0[1] == b1[1];
-                    if a_horizontal == b_horizontal {
-                        continue;
-                    }
-                    let (horizontal, vertical) = if a_horizontal { ((a0, a1), (b0, b1)) } else { ((b0, b1), (a0, a1)) };
-                    let point = [vertical.0[0], horizontal.0[1]];
-                    if !inside(point[0], horizontal.0[0], horizontal.1[0])
-                        || !inside(point[1], vertical.0[1], vertical.1[1])
-                    {
-                        continue;
-                    }
-                    let cut = match (edges[first].primary, edges[second].primary) {
-                        (true, false) => second,
-                        (false, true) => first,
-                        _ if a_horizontal => first,
-                        _ => second,
-                    };
-                    gaps[cut].push(point);
-                }
-            }
-        }
-    }
-    gaps
-}
-
-/// Rounded path cut at the gap points: each gap leaves CROSSING_GAP pixels free on both sides of the point.
-fn path_with_gaps(points: &[[f64; 2]], gaps: &[[f64; 2]]) -> String {
-    if gaps.is_empty() {
-        return rounded_path(points);
-    }
-    let mut parts: Vec<Vec<[f64; 2]>> = vec![vec![points[0]]];
-    for pair in points.windows(2) {
-        let (start, end) = (pair[0], pair[1]);
-        let length = (end[0] - start[0]).hypot(end[1] - start[1]);
-        let mut cuts: Vec<f64> = gaps
-            .iter()
-            .filter(|gap| {
-                let on_line = if start[1] == end[1] { gap[1] == start[1] } else { gap[0] == start[0] };
-                let along = (gap[0] - start[0]).hypot(gap[1] - start[1]);
-                on_line && along > 0.0 && along < length
-                    && (gap[0] - start[0]) * (end[0] - start[0]) + (gap[1] - start[1]) * (end[1] - start[1]) > 0.0
-            })
-            .map(|gap| (gap[0] - start[0]).hypot(gap[1] - start[1]))
-            .collect();
-        cuts.sort_by(f64::total_cmp);
-        // Several lines crossing at one point (a shared trunk) or close crossings give one merged gap.
-        cuts.dedup_by(|next, previous| *next - *previous < 2.0 * CROSSING_GAP);
-        let at = |distance: f64| {
-            [
-                start[0] + (end[0] - start[0]) / length * distance,
-                start[1] + (end[1] - start[1]) / length * distance,
-            ]
-        };
-        for cut in cuts {
-            parts.last_mut().expect("a part is open").push(at(cut - CROSSING_GAP));
-            parts.push(vec![at(cut + CROSSING_GAP)]);
-        }
-        parts.last_mut().expect("a part is open").push(end);
-    }
-    parts
-        .iter()
-        .filter(|part| part.len() >= 2)
-        .map(|part| rounded_path(part))
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-/// `layers` — the layers of the plate of a label of a sequence, inside blocks of steps; none in a picture of
-/// another kind.
-fn render_edge_label(edge: &EdgeGeometry, background: bool, layers: Option<String>, tone: &str, paint: Option<&str>) -> Option<String> {
-    let label = edge.label.as_ref()?;
-    let (_, _, text_class) = arrow_classes(&edge.variant);
-    let text_box = &label.text_box;
-    let center_x = number(text_box.x + text_box.width / 2.0);
-    let lines: Vec<&str> = label.text.lines().collect();
-    // The first line of a label with a step badge is drawn in two parts: the digits on their plate and the rest
-    // after it, centred together. The dot of the number is not drawn.
-    let badge = label
-        .step_badge
-        .then(|| lines.first().and_then(|line| text::split_step(line)))
-        .flatten();
-    let top = text_box.y;
-    let baseline = |index: usize| top + text::EDGE_LABEL_BASELINE + index as f64 * text::EDGE_LABEL_LINE_STEP;
-    let mut parts = vec![render_plate(text_box, background, layers.is_some()), layers.unwrap_or_default()];
-    for (index, line) in lines.iter().enumerate() {
-        if let (0, Some((step, rest))) = (index, badge) {
-            let plate = text::step_plate_width(step);
-            let left = text_box.x + (text_box.width - text::step_line_width(step, rest, text_box.size)) / 2.0;
-            // The number in reverse: a plate of the label text colour, digits of the canvas colour. The digits have no descender, so the plate is
-            // centred on the middle of their height, not on the text line.
-            let middle = baseline(0) - text::STEP_BADGE_RAISE_EM * text::STEP_BADGE_FONT;
-            parts.push(format!(
-                r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" class="step-plate"/><text x="{}" y="{}" class="step-number" font-size="{}" font-weight="700" text-anchor="middle">{}</text>"#,
-                number(left),
-                number(middle - text::STEP_PLATE_HEIGHT / 2.0),
-                number(plate),
-                number(text::STEP_PLATE_HEIGHT),
-                number(text::STEP_PLATE_CORNER),
-                number(left + plate / 2.0),
-                number(baseline(0)),
-                number(text::STEP_BADGE_FONT),
-                escape(step)
-            ));
-            if !rest.is_empty() {
-                parts.push(format!(
-                    r#"<text x="{}" y="{}" class="{text_class}" font-size="{}">{}</text>"#,
-                    number(left + plate + text::STEP_BADGE_TEXT_GAP),
-                    number(baseline(0)),
-                    number(text_box.size),
-                    escape(rest)
-                ));
-            }
-            continue;
-        }
-        parts.push(format!(
-            r#"<text x="{center_x}" y="{}" class="{text_class}" font-size="{}" text-anchor="middle">{}</text>"#,
-            number(baseline(index)),
-            number(text_box.size),
-            escape(line)
-        ));
-    }
-    // Technology goes on the bottom line, as in a node, in its own colour.
-    if let Some(technology) = &label.technology {
-        parts.push(format!(
-            r#"<text x="{center_x}" y="{}" class="t-edge-technology" font-size="{}" text-anchor="middle">{}</text>"#,
-            number(
-                top + lines.len() as f64 * text::EDGE_LABEL_LINE_STEP + text::EDGE_TECHNOLOGY_LINE_STEP
-            ),
-            number(text::EDGE_TECHNOLOGY_FONT),
-            escape(technology)
-        ));
-    }
-    parts.extend(hint_sign(edge, tone, paint));
-    let group = format!("<g {}>{}</g>", edge_attributes(edge), parts.join(""));
-    Some(wrap_in_link(edge.href.as_deref(), group))
-}
-
-/// Mark of a hint: a short bar on the line of the relation, lying along it, in the colour of the line, where
-/// the leader of the hint starts. It holds still. While the hint is open the bar keeps its outline alone: its
-/// inside takes the canvas colour and shows a core in the colour of the hint, from which the leader goes.
-/// It belongs to the label group, so it is dimmed and highlighted with its relation.
-/// `paint` — the colour class of the line of a step of a sequence that is not drawn in the colour of relations.
-fn hint_sign(edge: &EdgeGeometry, tone: &str, paint: Option<&str>) -> Option<String> {
-    let hint = edge.hint.as_ref()?;
-    let ([x, y], [width, height]) = hint_mark(edge, hint);
-    let (line_class, _, _) = arrow_classes(&edge.variant);
-    let fill_class = line_class.replacen("a-", "m-", 1);
-    let sign_paint = match paint {
-        Some(class) => format!(r#"{class}" stroke="currentcolor" fill="currentcolor"#),
-        None => format!("{line_class} {fill_class}"),
-    };
-    let rect = |width: f64, height: f64, corner: f64| {
-        format!(
-            r#"x="{}" y="{}" width="{}" height="{}" rx="{}""#,
-            number(x - width / 2.0),
-            number(y - height / 2.0),
-            number(width),
-            number(height),
-            number(corner)
-        )
-    };
-    // The outline is a part of the shape: the rectangle is drawn smaller by its stroke.
-    let shape = rect(width - 1.0, height - 1.0, HINT_MARK_CORNER);
-    let [long, short] = HINT_MARK_CORE;
-    let core = if height > width { rect(short, long, short / 2.0) } else { rect(long, short, short / 2.0) };
-    Some(format!(r#"<rect {shape} class="hint-sign {sign_paint}"/><rect {core} class="hint-core s-{tone}"/>"#))
-}
-
-/// Centre and size of the mark of a hint: a bar that lies along the piece of the line it stands on.
-fn hint_mark(edge: &EdgeGeometry, hint: &crate::files::HintGeometry) -> ([f64; 2], [f64; 2]) {
-    let [x, y] = hint.leader.first().copied().unwrap_or_else(|| crate::hints::middle(&edge.points));
-    let upright = edge.points.windows(2).any(|pair| {
-        (pair[0][0] - pair[1][0]).abs() < 0.5 && (x - pair[0][0]).abs() < 0.5 && y >= pair[0][1].min(pair[1][1]) && y <= pair[0][1].max(pair[1][1])
-    });
-    let [long, short] = text::HINT_MARK_BAR;
-    ([x, y], if upright { [short, long] } else { [long, short] })
-}
-
-/// Corner of the mark: a bar with its corners rounded a little, not a pill. The core of an open mark: its
-/// length and its width.
-const HINT_MARK_CORNER: f64 = 1.2;
-const HINT_MARK_CORE: [f64; 2] = [4.0, 2.0];
-
-/// A relation with a hint and without a label carries the mark alone.
-fn render_lone_hint_sign(edge: &EdgeGeometry, tone: &str, paint: Option<&str>) -> Option<String> {
-    Some(format!("<g {}>{}</g>", edge_attributes(edge), hint_sign(edge, tone, paint)?))
-}
-
-/// Hint of a relation, a callout and not one more box of the diagram: left-aligned lines on a soft backing
-/// without an outline, a thin rule — a shelf along the top of the text or a bar along its left, whichever the
-/// leader comes to — and the leader from the mark on the line of the relation. Marked words, the rule and the
-/// leader take the colour of the source node's type. Hidden until the script shows it for the relation under
-/// the pointer; the styles grow it out of its mark.
-fn render_hint(edge: &EdgeGeometry, tone: &str, font: f64) -> Option<String> {
-    let hint = edge.hint.as_ref()?;
-    let (x0, y0) = (hint.x, hint.y);
-    let inset = text::HINT_INSET;
-    let (left, top, right, bottom) = (x0 + inset, y0 + inset, x0 + hint.width - inset, y0 + hint.height - inset);
-    let mut parts = Vec::new();
-    if hint.leader.len() > 1 {
-        // The leader starts at the core in the middle of its mark and is drawn over the outline of the mark.
-        let way: Vec<String> = hint.leader.iter().map(|point| format!("{} {}", number(point[0]), number(point[1]))).collect();
-        parts.push(format!(r#"<path d="M {}" class="hint-leader"/>"#, way.join(" L ")));
-    }
-    parts.push(format!(
-        r#"<rect x="{}" y="{}" width="{}" height="{}" class="hint-back"/>"#,
-        number(x0),
-        number(y0),
-        number(hint.width),
-        number(hint.height)
-    ));
-    let (rule, end) = match hint.rule {
-        HintRule::Top => ("top", [right, top]),
-        HintRule::Left => ("left", [left, bottom]),
-    };
-    parts.push(format!(
-        r#"<path d="M {} {} L {} {}" class="hint-rule"/>"#,
+        r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" class="{class}"/><text x="{}" y="{}" class="step-number" font-size="{}" font-weight="{BOLD_WEIGHT}" text-anchor="middle">{}</text>"#,
         number(left),
-        number(top),
-        number(end[0]),
-        number(end[1])
-    ));
-    let left = number(x0 + text::HINT_PADDING);
-    let mut baseline = y0 + text::HINT_PADDING + text::HINT_ASCENT - text::HINT_LINE_STEP;
-    for line in &hint.lines {
-        if line.is_empty() {
-            baseline += text::HINT_PARAGRAPH_GAP;
-            continue;
-        }
-        baseline += text::HINT_LINE_STEP;
-        let pieces: String = line
-            .iter()
-            .map(|span| match span.mark {
-                true => format!(r#"<tspan class="hint-mark">{}</tspan>"#, escape(&span.text)),
-                false => escape(&span.text),
-            })
-            .collect();
-        parts.push(format!(r#"<text x="{left}" y="{}">{pieces}</text>"#, number(baseline)));
+        number(middle - text::STEP_PLATE_HEIGHT / 2.0),
+        number(plate),
+        number(text::STEP_PLATE_HEIGHT),
+        number(text::STEP_PLATE_CORNER),
+        number(left + plate / 2.0),
+        number(middle + text::STEP_BADGE_RAISE_EM * text::STEP_BADGE_FONT),
+        number(text::STEP_BADGE_FONT),
+        escape(step)
+    )
+}
+
+/// The swatch of a type in the legend: the radius of its corners and the width of its border.
+pub(crate) const LEGEND_SWATCH_CORNER: f64 = 2.5;
+pub(crate) const LEGEND_SWATCH_BORDER: f64 = 1.0;
+
+/// The attribute of the caption of a group of legend marks that names every member of one kind; none for a group of one.
+fn legend_names(attribute: &str, names: &[String]) -> String {
+    match names.is_empty() {
+        true => String::new(),
+        false => format!(r#" {attribute}="{}""#, escape(&names.join(" "))),
     }
-    // The whole block grows from its mark.
-    let origin = hint.leader.first().copied().unwrap_or([x0 + inset, y0 + inset]);
-    Some(format!(
-        r#"<g class="hint s-{tone}" data-hint-edge="{}" data-hint-level="{}" data-hint-rule="{rule}" font-size="{}" style="transform-origin:{}px {}px">{}</g>"#,
-        escape(&edge.id),
-        hint.level,
-        number(font),
-        number(origin[0]),
-        number(origin[1]),
-        parts.join("")
-    ))
 }
 
-/// Relation hover rail: a wide invisible line over the relation; for a relation with a link, a link.
-fn render_hover_rail(edge: &EdgeGeometry) -> String {
-    let rail = format!(
-        r#"<path class="relationship-hit-rail" data-hit-edge="{}"{} d="{}"/>"#,
-        escape(&edge.id),
-        has_link(edge.href.as_deref()),
-        rounded_path(&edge.points)
-    );
-    wrap_in_link(edge.href.as_deref(), rail)
-}
-
-fn render_legend(legend: &LegendGeometry, types: &NodeTypes) -> String {
-    let items: Vec<String> = legend
+/// The legend: its title, a swatch and a label per type, then a plate and a meaning per tag. A tag item is found
+/// by the hover by the tag's id, as a plate on a node is; the plate is drawn as on a node.
+/// `sequence` — the look of a sequence, for its picture: it draws a band as a line, and so does its sample, and a
+/// dashed sample takes the dash of its steps. None — the picture draws a band as a band.
+fn render_legend(legend: &LegendGeometry, types: &NodeTypes, icons: &IconFolder, sequence: Option<&SequenceSettings>) -> String {
+    let bands = sequence.is_none();
+    let mut items: Vec<String> = legend
         .items
         .iter()
         .map(|item| {
-            format!(
-                r#"<g data-legend-semantic-kind="{}"><rect x="{}" y="{}" width="{}" height="{}" rx="2.5" class="{}" stroke-width="1"/><text x="{}" y="{}" class="t-muted" font-size="{}" font-weight="500">{}</text></g>"#,
-                escape(&item.node_type),
-                number(item.x),
-                number(item.baseline - 9.0),
-                number(text::LEGEND_SWATCH_WIDTH),
-                number(text::LEGEND_SWATCH_HEIGHT),
-                fill_class(&item.node_type, types),
-                number(item.x + text::LEGEND_SWATCH_WIDTH + text::LEGEND_SWATCH_GAP),
-                number(item.baseline),
-                number(text::LEGEND_ITEM_FONT),
-                escape(&item.label)
-            )
+            let swatch = match item.swatch {
+                // The border of the type's boxes: the line its type gives them.
+                true => format!(
+                    r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" class="{}{}{}" stroke-width="{}"/>"#,
+                    number(item.x),
+                    number(item.baseline - text::LEGEND_SWATCH_RISE),
+                    number(text::LEGEND_SWATCH_WIDTH),
+                    number(text::LEGEND_SWATCH_HEIGHT),
+                    number(LEGEND_SWATCH_CORNER),
+                    fill_class(&item.node_type, types),
+                    types.get(&item.node_type).and_then(|style| style.look.line).unwrap_or_default().class(),
+                    outline_class(&item.node_type, types),
+                    number(LEGEND_SWATCH_BORDER),
+                ),
+                false => String::new(),
+            };
+            let mut text_x = item.x + if item.swatch { text::LEGEND_SWATCH_WIDTH + text::LEGEND_SWATCH_GAP } else { 0.0 };
+            // The sample of the type's line, with its heads, where the label would stand: the label moves after it.
+            let look = types.get(&item.node_type).and_then(|style| LineLook::of(&item.node_type, style));
+            let look = look.map(|look| if bands { look } else { LineLook { band: None, ..look } });
+            let line = match (item.line, look) {
+                (Some(length), Some(look)) if look.band.is_some() => {
+                    let y = item.baseline - text::LEGEND_SWATCH_RISE + text::LEGEND_SWATCH_HEIGHT / 2.0;
+                    let sample = legend_band(&look);
+                    let edge = legend_band_edge([[text_x, y], [text_x + length, y]]);
+                    text_x += length + text::LEGEND_SWATCH_GAP;
+                    let line = types[&item.node_type].look.line.unwrap_or_default();
+                    format!(r#"<g class="band">{}</g>"#, render_band_parts(&edge, &sample, "", band_classes(&look.kind, line), &Merged::default()).concat())
+                }
+                (Some(length), Some(look)) => {
+                    let y = item.baseline - text::LEGEND_SWATCH_RISE + text::LEGEND_SWATCH_HEIGHT / 2.0;
+                    let mut points = [[text_x, y], [text_x + length, y]];
+                    cut_under_heads(&mut points, &look, 0.0);
+                    text_x += length + text::LEGEND_SWATCH_GAP;
+                    let dash = types[&item.node_type].look.line.unwrap_or_default();
+                    format!(
+                        r#"<path d="M{} {} H{}" class="l-{}{}{}" stroke-width="{}"{}{}/>"#,
+                        number(points[0][0]),
+                        number(y),
+                        number(points[1][0]),
+                        look.kind,
+                        dash.class(),
+                        outline_class(&item.node_type, types),
+                        number(look.width),
+                        sequence.map(|look| step_dash(dash, look)).unwrap_or_default(),
+                        head_markers(&look)
+                    )
+                }
+                _ => String::new(),
+            };
+            // A look that shares its label with the next mark shows its mark alone: the label follows the last and
+            // names the types of every look of its group, for the hover to light them all.
+            let label = match item.label.is_empty() {
+                true => String::new(),
+                false => format!(
+                    r#"<text x="{}" y="{}" class="t-muted" font-size="{}" font-weight="{NAME_WEIGHT}"{}>{}</text>"#,
+                    number(text_x),
+                    number(item.baseline),
+                    number(text::LEGEND_ITEM_FONT),
+                    legend_names("data-legend-kinds", &item.kinds),
+                    escape(&item.label)
+                ),
+            };
+            let classes = types.get(&item.node_type).map(|style| type_classes(&style.lineage)).unwrap_or_default();
+            format!(r#"<g{classes} data-legend-semantic-kind="{}">{swatch}{line}{label}</g>"#, escape(&item.node_type))
         })
         .collect();
+    items.extend(legend.tags.iter().map(|item| {
+        // The meaning of a group of marks names its tags and its types, for the hover to light them all.
+        let meaning = match item.description.is_empty() {
+            true => String::new(),
+            false => format!(
+                r#"<text x="{}" y="{}" class="t-muted" font-size="{}" font-weight="{NAME_WEIGHT}"{}{}>{}</text>"#,
+                number(item.x),
+                number(item.baseline),
+                number(text::LEGEND_ITEM_FONT),
+                legend_names("data-legend-tags", &item.tags),
+                legend_names("data-legend-kinds", &item.kinds),
+                escape(&item.description)
+            ),
+        };
+        // One id for the item: the plate inside it carries none of its own.
+        format!(r#"<g data-tag-id="{}">{}{meaning}</g>"#, escape(&item.plate.tag), plate_group(&item.plate, icons, ""))
+    }));
     format!(
-        "<g data-legend=\"\">\n    <text x=\"{}\" y=\"{}\" class=\"t-primary\" font-size=\"{}\" font-weight=\"650\">{}</text>\n    {}\n  </g>",
+        "<g data-legend=\"\">\n    <text x=\"{}\" y=\"{}\" class=\"t-primary\" font-size=\"{}\" font-weight=\"{NAME_WEIGHT}\">{}</text>\n    {}\n  </g>",
         number(legend.x),
         number(legend.title_y),
         number(text::LEGEND_TITLE_FONT),
@@ -2220,15 +1927,74 @@ fn render_legend(legend: &LegendGeometry, types: &NodeTypes) -> String {
     )
 }
 
-fn arrow_markers() -> String {
-    ["default", "emphasis", "security"]
-        .iter()
-        .map(|variant| {
-            let id = if *variant == "default" { "arrowhead".to_string() } else { format!("arrowhead-{variant}") };
-            format!(r#"<marker id="{id}" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-{variant}"/></marker>"#)
-        })
-        .collect::<Vec<_>>()
-        .join("\n    ")
+/// The signature of the credit: `shadrenkov/genetic` in Clicker Script, one path in units of `credit_signature_em` to
+/// the em, its origin the start of the text on its baseline, y down; its view box is the box of its points.
+const CREDIT_SIGNATURE: &str = include_str!("../assets/credit.svg");
+
+/// The view box and the path of the credit's signature.
+fn signature() -> Option<([f64; 4], &'static str)> {
+    let view = CREDIT_SIGNATURE.split_once("viewBox=\"")?.1.split_once('"')?.0;
+    let view: Vec<f64> = view.split_whitespace().filter_map(|value| value.parse().ok()).collect();
+    let path = CREDIT_SIGNATURE.split_once(" d=\"")?.1.split_once('"')?.0;
+    Some((view.try_into().ok()?, path))
+}
+
+/// The credit of a picture in its bottom-right corner — a mark and the signature, a path, in a link to the address of
+/// the model whose title is the text of the model, in the colour `--credit` of the styles — and how far it grows the
+/// canvas down. The signature ends on the right margin. It takes the last row of the
+/// legend when it keeps `credit_gap_pixels` from the end of that row; else a line of its own under everything, its
+/// baseline `credit_line_pixels` under the bottom of what is drawn, and the canvas grows by that line. None for an
+/// empty text. The layout never sees it.
+fn credit(geometry: &GeometryFile, settings: &RenderSettings) -> Option<(String, f64)> {
+    let text = settings.credit_text.as_str();
+    if text.is_empty() {
+        return None;
+    }
+    let ([ink_left, ink_top, ink_width, ink_height], path) = signature()?;
+    let [width, height] = geometry.view_box;
+    let margin = settings.canvas_margin_pixels;
+    // The scale as the markup writes it, so the ink ends on the margin at any size of the signature.
+    let scale = scale4(settings.credit_signature_pixels / settings.credit_signature_em);
+    let [mark, tall] = settings.credit_mark_pixels;
+    let right = width - margin;
+    // The origin of the signature: its ink ends on the margin.
+    let start = right - (ink_left + ink_width) * scale;
+    let left = start + ink_left * scale - settings.credit_mark_gap_pixels - mark;
+    let row = geometry.legend.as_ref().filter(|legend| legend.end + settings.credit_gap_pixels <= left).map(|legend| {
+        legend.items.iter().map(|item| item.baseline).chain(legend.tags.iter().map(|tag| tag.baseline)).fold(legend.title_y, f64::max)
+    });
+    let (baseline, grown) = match row {
+        Some(baseline) => (baseline, 0.0),
+        None => (height - margin + settings.credit_line_pixels, settings.credit_line_pixels),
+    };
+    // The mark, a double helix centred on the middle of the signature's ink: two strands that cross twice, from the
+    // top corners down to the bottom ones, each passing the other side in the middle; a rung at the top, in the middle
+    // and at the bottom, where they stand apart.
+    let top = baseline + (ink_top + ink_height / 2.0) * scale - tall / 2.0;
+    let (half, quarter) = (tall / 2.0, tall / 2.0 / 2.0);
+    let [w, h, q] = [mark, half, quarter].map(number);
+    let helix = format!(
+        "M{} {}c0 {q} {w} {q} {w} {h}s-{w} {q}-{w} {h}h{w}c0-{q}-{w}-{q}-{w}-{h}s{w}-{q} {w}-{h}h-{w}m0 {h}h{w}",
+        number(left),
+        number(top)
+    );
+    // The signature is filled and traced by a pen as thin as the model says, so its hairlines hold at a small size;
+    // a path draws the same in every renderer. The title names the credit for a reader and for search.
+    let body = format!(
+        r#"<title>{}</title><path d="{helix}" fill="none" stroke="currentColor" stroke-width="{}"/><path transform="matrix({} 0 0 {} {} {})" stroke="currentColor" stroke-width="{}" d="{path}"/>"#,
+        escape(text),
+        number(settings.credit_mark_stroke_pixels),
+        number4(scale),
+        number4(scale),
+        number(start),
+        number(baseline),
+        number(settings.credit_signature_stroke_pixels / scale),
+    );
+    let markup = match settings.credit_link.is_empty() {
+        true => format!(r#"<g class="genetic-credit">{body}</g>"#),
+        false => format!(r#"<a href="{}" target="_blank" class="genetic-credit">{body}</a>"#, escape(&settings.credit_link)),
+    };
+    Some((markup, grown))
 }
 
 /// The smallest node the region of the shadow filter is sized for: a node of a sequence at its narrowest. A Gantt
@@ -2247,6 +2013,18 @@ fn shadow_filter(layers: &[[f64; 4]], smallest: [f64; 2]) -> String {
     let (top, bottom) = (reach(|blur, _, down| blur - down), reach(|blur, _, down| blur + down));
     let [width, height] = smallest;
     let share = |pixels: f64, of: f64| (pixels / of * 100.0).ceil();
+    let cast = shadow_layers(layers);
+    format!(
+        r#"<filter id="node-shadow" filterUnits="objectBoundingBox" x="-{}%" y="-{}%" width="{}%" height="{}%" color-interpolation-filters="sRGB">{cast}</filter>"#,
+        share(left, width),
+        share(top, height),
+        100.0 + share(left, width) + share(right, width),
+        100.0 + share(top, height) + share(bottom, height)
+    )
+}
+
+/// The layers of a shadow, blurred and moved, each `[opacity, blur, right, down]`, and their merge.
+pub(crate) fn shadow_layers(layers: &[[f64; 4]]) -> String {
     let cast: String = layers
         .iter()
         .enumerate()
@@ -2261,20 +2039,14 @@ fn shadow_filter(layers: &[[f64; 4]], smallest: [f64; 2]) -> String {
         })
         .collect();
     let merge: String = (0..layers.len()).map(|index| format!(r#"<feMergeNode in="layer{index}"/>"#)).collect();
-    format!(
-        r#"<filter id="node-shadow" filterUnits="objectBoundingBox" x="-{}%" y="-{}%" width="{}%" height="{}%" color-interpolation-filters="sRGB">{cast}<feMerge>{merge}</feMerge></filter>"#,
-        share(left, width),
-        share(top, height),
-        100.0 + share(left, width) + share(right, width),
-        100.0 + share(top, height) + share(bottom, height)
-    )
+    format!("{cast}<feMerge>{merge}</feMerge>")
 }
 
 /// The silhouette of a node: the boxes that together cover all it draws — the face with its tile, or the face and
 /// the cards of its stack.
-fn silhouette(node: &NodeGeometry, volume: Body) -> Vec<Rect> {
-    let face = [node.x, node.y, node.x + node.width, node.y + node.height];
-    let moved = |[left, top, right, bottom]: Rect, [aside, down]: [f64; 2]| [left + aside, top + down, right + aside, bottom + down];
+fn silhouette(node: &NodeGeometry, volume: Body) -> Vec<Area> {
+    let face = node.area();
+    let moved = |[left, top, right, bottom]: Area, [aside, down]: [f64; 2]| [left + aside, top + down, right + aside, bottom + down];
     match volume {
         Body::Flat => vec![face],
         Body::Tile(depth) => vec![[face[0], face[1], face[2], face[3] + depth]],
@@ -2288,7 +2060,7 @@ fn silhouette(node: &NodeGeometry, volume: Body) -> Vec<Rect> {
 /// darker.
 fn render_shadow(node: &NodeGeometry, volume: Body) -> String {
     let boxes = silhouette(node, volume);
-    let rect = |&[left, top, right, bottom]: &Rect, class: &str| {
+    let rect = |&[left, top, right, bottom]: &Area, class: &str| {
         format!(
             r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}"{class}/>"#,
             number(left),
@@ -2338,29 +2110,78 @@ fn layer(name: &str, items: Vec<String>) -> String {
     format!("  <!-- {name} -->\n  <g>\n  {}\n  </g>", items.join("\n  "))
 }
 
+/// Where the engine that drew a picture lives: written into every picture, on its root and in a comment.
+const GENERATOR_URL: &str = "https://github.com/shadrenkov/genetic";
+
 /// Diagram SVG. The spec hash is in the data-spec-hash attribute: consumers use it to detect a stale picture.
 /// `sequence` — the look of a sequence: the picture of another kind takes nothing from it.
+/// Whether the picture shows a hint: on a relation, a node, a child, a tag plate, a frame, a title of a grid or a
+/// group of a Gantt chart. Only such a picture carries the hint block, its script and its styles.
+fn has_hints(geometry: &GeometryFile) -> bool {
+    let in_nodes = geometry.nodes.iter().any(|node| {
+        node.hint.is_some()
+            || node.children.iter().flat_map(|children| &children.items).any(|child| child.hint.is_some())
+            || node.tags.iter().flat_map(|tags| &tags.plates).any(|plate| plate.hint.is_some())
+    });
+    in_nodes
+        || geometry.edges.iter().any(|edge| edge.hint.is_some())
+        || geometry.frames.iter().any(|frame| frame.hint.is_some())
+        || geometry.grid.iter().flat_map(|grid| &grid.titles).any(|title| title.hint.is_some())
+        || geometry.gantt.iter().flat_map(|gantt| &gantt.bands).any(|band| band.hint.is_some())
+}
+
 pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &RenderSettings, sequence: &SequenceSettings) -> String {
+    render_svg_with_block(geometry, icons, settings, sequence, None)
+}
+
+/// Diagram SVG, with a draw.io diagram when `block` is given: the root then ends with the attribute `content` that
+/// holds it, and the spec and the layout are not written as metadata — the block carries them.
+pub fn render_svg_with_block(
+    geometry: &GeometryFile,
+    icons: &IconFolder,
+    settings: &RenderSettings,
+    sequence: &SequenceSettings,
+    block: Option<&str>,
+) -> String {
     let look = (!geometry.trunks.is_empty()).then_some(sequence);
     let paints: Vec<Option<String>> = match look {
         Some(look) => geometry.edges.iter().map(|edge| step_paint(look, tone_of(geometry, &edge.from))).collect(),
         None => vec![None; geometry.edges.len()],
     };
+    // The credit in the corner, after the layout: the canvas grows by the line it takes of its own.
+    let credit = credit(geometry, settings);
     let [width, height] = geometry.view_box;
-    let (width, height) = (number(width), number(height));
+    let (width, height) = (number(width), number(height + credit.as_ref().map_or(0.0, |(_, grown)| *grown)));
     let shadow = geometry.style.shadow == Switch::On;
     let lit = geometry.style.face == Face::Lit;
     let bodies: Vec<Body> = geometry.nodes.iter().map(|node| Body::of(node.volume, settings)).collect();
-    // The lines end on the volumes; their labels and hints keep their places.
-    let volumes: Vec<(Rect, [f64; 2])> = geometry
+    // The lines end on the volumes; their labels keep their places.
+    let volumes: Vec<(Area, [f64; 2])> = geometry
         .nodes
         .iter()
         .zip(&bodies)
         .filter(|(_, body)| **body != Body::Flat)
-        .map(|(node, body)| ([node.x, node.y, node.x + node.width, node.y + node.height], body.reach()))
+        .map(|(node, body)| (node.area(), body.reach()))
         .collect();
     let edges: Vec<EdgeGeometry> = geometry.edges.iter().map(|edge| EdgeGeometry { points: landed(&edge.points, &volumes), ..edge.clone() }).collect();
-    let tiles = geometry.nodes.iter().zip(&bodies).filter(|(_, body)| matches!(body, Body::Tile(_)));
+    // The look of every relation of a type with a relation look; none — the line of every relation.
+    // A step of a sequence whose type names no width is as wide as every step.
+    let typed: Vec<Option<LineLook>> = edges
+        .iter()
+        .map(|edge| {
+            let mut typed = line_look(edge, &geometry.node_types)?;
+            let named = edge.kind.as_ref().and_then(|kind| geometry.node_types[kind].look.width).is_some();
+            if let Some(look) = look.filter(|_| !named) {
+                typed.width = look.step_width_pixels;
+            }
+            Some(typed)
+        })
+        .collect();
+    // The band of every relation a diagram of nodes draws as a band; a sequence draws a band as a line.
+    let bands: Vec<Option<&BandShape>> =
+        typed.iter().map(|typed| typed.as_ref().and_then(|typed| typed.band.as_ref()).filter(|_| look.is_none())).collect();
+    let banded = bands.iter().any(Option::is_some);
+    let tiles =geometry.nodes.iter().zip(&bodies).filter(|(_, body)| matches!(body, Body::Tile(_)));
     let shadow_region = match &geometry.gantt {
         Some(_) => geometry.nodes.iter().fold([f64::MAX, f64::MAX], |[width, height], node| [width.min(node.width), height.min(node.height)]),
         None => SHADOW_REGION_NODE,
@@ -2368,22 +2189,25 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
     let mut svg = String::new();
     let _ = writeln!(
         svg,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{}" data-spec-hash="{}"{}>"#,
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{}" data-spec-hash="{}" data-generator="{GENERATOR_URL}">"#,
         escape(&geometry.title),
         escape(&geometry.spec_hash),
-        geometry
-            .source_version
-            .as_ref()
-            .map(|version| format!(r#" data-source-version="{}""#, escape(version)))
-            .unwrap_or_default()
     );
+    // The block goes to the end of the root once the rest is written: its characters take no glyphs.
+    let root_end = svg.rfind('>').unwrap_or_default();
+    let _ = writeln!(svg, "  <!-- Drawn by Genetic: {GENERATOR_URL} -->");
     // The styles go here once the rest is written: the font subsets are chosen by the characters of the picture.
     let styles_at = svg.len();
     let _ = writeln!(
         svg,
-        "  <defs>\n    {}{}\n    {}\n    {}{}{}\n  </defs>",
+        "  <defs>\n    {}{}\n    {}\n    {}{}\n  </defs>",
         arrow_markers(),
-        look.map(|look| step_markers(&paints, look)).unwrap_or_default(),
+        look.map(|look| {
+            let untyped: Vec<Option<String>> = paints.iter().zip(&typed).filter(|(_, typed)| typed.is_none()).map(|(paint, _)| paint.clone()).collect();
+            step_markers(&untyped, look)
+        })
+        .unwrap_or_default()
+            + &typed_markers(typed.iter().zip(&bands).filter(|(_, band)| band.is_none()).filter_map(|(typed, _)| typed.as_ref())),
         glow_filters(),
         if shadow { shadow_filter(&settings.node_shadow_layers, shadow_region) } else { String::new() },
         match lit {
@@ -2392,12 +2216,6 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         } + &match tiles.clone().next() {
             Some(_) => format!("\n    {}", tile_gradients(tiles.map(|(node, _)| (node_tone(&node.node_type, &geometry.node_types), node.width)))),
             None => String::new(),
-        },
-        // The backing of a hint has soft edges: a blurred rectangle, no outline.
-        if geometry.edges.iter().any(|edge| edge.hint.is_some()) {
-            "\n    <filter id=\"hint-soft\" filterUnits=\"objectBoundingBox\" x=\"-15%\" y=\"-30%\" width=\"130%\" height=\"160%\"><feGaussianBlur stdDeviation=\"5\"/></filter>"
-        } else {
-            ""
         }
     );
     let _ = writeln!(
@@ -2417,15 +2235,36 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
             let _ = writeln!(svg, "{}", layer("Shadows", vec![format!(r#"<g class="g-shadows">{}</g>"#, casts.collect::<String>())]));
         }
     }
+    // A sequence draws its frames by its model: their outline, and the fill of some types at a share of their own.
+    let outline = FrameOutline::of(look);
+    let fill_opacity = |frame: &FrameGeometry| {
+        let own = look.zip(frame.frame_type.as_ref()).and_then(|(look, kind)| look.frame_fill_opacity.get(kind));
+        own.copied().unwrap_or(settings.container_fill_opacity)
+    };
+    // The layers of the fills of `around` on a plate, each at the fill of its frame.
+    let layers = |text_box: &TextBoxGeometry, around: Vec<&FrameGeometry>| -> String {
+        around.into_iter().map(|frame| plate_layers(text_box, std::iter::once(frame), &geometry.node_types, fill_opacity(frame))).collect()
+    };
     let _ = writeln!(
         svg,
         "{}",
         layer(
             "Frames",
             geometry
-                .frames
+                .grid
                 .iter()
-                .map(|frame| render_frame(frame, &geometry.node_types, settings.container_fill_opacity))
+                .flat_map(|grid| render_grid(grid, &geometry.node_types, icons, settings.container_fill_opacity))
+                .chain(
+                    geometry
+                        .frames
+                        .iter()
+                        .map(|frame| {
+                            let square = square_corners(frame, &geometry.frames);
+                            let shared = shared_sides(frame, &geometry.frames).map(|side| side.is_some());
+                            render_frame(frame, &geometry.node_types, fill_opacity(frame), square, shared, outline)
+                        }),
+                )
+                .chain(band_dividers(&geometry.frames, &geometry.node_types))
                 .collect()
         )
     );
@@ -2451,7 +2290,7 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
                 });
                 let trunk = trunk.as_ref();
                 let plain = if node.href.is_some() { r#" style="cursor:default""# } else { "" };
-                let trunk = trunk.zip(look).map(|(trunk, look)| render_trunk(trunk, tone_of(geometry, &node.id), look, geometry.style.activations != Activations::Off, plain));
+                let trunk = trunk.zip(look).map(|(trunk, look)| render_trunk(trunk, tone_of(geometry, &node.id), look, plain));
                 // The bars of the node lie over its trunk, a nested one over the bar it is nested on.
                 let fill = fill_class(&node.node_type, &geometry.node_types);
                 let bars = geometry.activations.iter().filter(|bar| bar.node == node.id).map(|bar| render_bar(bar, &fill, plain));
@@ -2468,24 +2307,67 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         svg,
         "{}",
         layer("Relations", {
-            let gaps = crossing_gaps(&edges);
-            edges
+            // Bands lie under the lines, a later band over an earlier one; a band crosses no gap and cuts none.
+            // A gap never cuts a head off from its line: it goes into the other line of the crossing.
+            let backs: Vec<[f64; 2]> = edges.iter().zip(&typed).map(|(edge, typed)| crate::lines::end_backs(edge, typed.as_ref())).collect();
+            let stem = settings.crossing_stem;
+            let gaps = match banded {
+                false => crossing_gaps(&edges, &backs, stem),
+                true => {
+                    let lines: Vec<usize> = (0..edges.len()).filter(|&index| bands[index].is_none()).collect();
+                    let line_backs: Vec<[f64; 2]> = lines.iter().map(|&index| backs[index]).collect();
+                    let cut = crossing_gaps(&lines.iter().map(|&index| edges[index].clone()).collect::<Vec<_>>(), &line_backs, stem);
+                    let mut gaps = vec![Vec::new(); edges.len()];
+                    for (index, gap) in lines.into_iter().zip(cut) {
+                        gaps[index] = gap;
+                    }
+                    gaps
+                }
+            };
+            let shared = shared_dashed_ends(&edges);
+            // Lines that merge are drawn as one: a stretch a line of the same look drew before is not drawn again.
+            // The colours each typed line is drawn with: lines of one drawn look merge, whatever their types' names.
+            let colours: Vec<Option<[String; 2]>> = edges
                 .iter()
-                .zip(&gaps)
-                .zip(&paints)
-                .map(|((edge, gaps), paint)| render_edge(edge, gaps, look.map(|look| (look, paint.as_deref()))))
+                .map(|edge| {
+                    let kind = edge.kind.as_ref()?;
+                    Some(crate::looks::line_colours(kind, geometry.node_types.get(kind)?.relation()?))
+                })
+                .collect();
+            let merged = match look {
+                None => merged_stretches(&edges, &typed, &bands, &colours),
+                Some(_) => vec![Merged::default(); edges.len()],
+            };
+            let band_shadow = shadow.then_some(settings.node_shadow_layers.as_slice());
+            band_groups(&edges, &bands)
+                .iter()
+                .enumerate()
+                .map(|(number, members)| render_band_group(members, &edges, &bands, typed.as_slice(), &merged, band_shadow.map(|layers| (layers, number))))
+                .chain(
+                    edges
+                        .iter()
+                        .zip(&gaps)
+                        .zip(&paints)
+                        .zip(shared)
+                        .zip(&typed)
+                        .zip(&bands)
+                        .zip(&merged)
+                        .filter(|((_, band), _)| band.is_none())
+                        .map(|((((((edge, gaps), paint), shared), typed), _), merged)| render_edge(edge, gaps, look.map(|look| (look, paint.as_deref())), shared, typed.as_ref(), merged)),
+                )
                 .collect()
         })
     );
     // The words of the signals wait for their layer above the relation labels.
     let mut signal_words = String::new();
-    if settings.signals && geometry.style.animation == Switch::On {
+    if geometry.style.animation == Switch::On {
         // A dot on a line of its own colour is lost: where the steps take the colour of their source, the dots
         // take the colour of the text.
         let inked = look.is_some_and(|look| look.step_color == StepColor::Source);
         let tone = |id: &str| if inked { INK_CLASS.to_string() } else { format!("s-{}", tone_of(geometry, id)) };
         let tones = |edge: &EdgeGeometry| [tone(&edge.from), tone(&edge.to)];
-        let signals: Vec<[String; 2]> = match look.filter(|look| look.signal_round) {
+        // A sequence runs its signals one after another, as a round; other diagrams each by its own rhythm.
+        let signals: Vec<[String; 2]> = match look {
             Some(look) => {
                 let (turns, period) = signal_round(&edges, look);
                 let waves = look.signal_interval_seconds > 0.0;
@@ -2493,7 +2375,15 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
             }
             None => {
                 let rhythms = signal_rhythms(&edges, settings);
-                edges.iter().zip(rhythms).map(|(edge, rhythm)| { let tones = tones(edge); render_signal(edge, [&tones[0], &tones[1]], rhythm, settings) }).collect()
+                edges
+                    .iter()
+                    .zip(rhythms)
+                    .zip(&bands)
+                    .map(|((edge, rhythm), band)| {
+                        let tones = tones(edge);
+                        render_signal(edge, [&tones[0], &tones[1]], rhythm, settings, *band)
+                    })
+                    .collect()
             }
         };
         let _ = writeln!(
@@ -2508,7 +2398,8 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         "  <g class=\"relationship-hit-overlay\">\n  {}\n  </g>",
         edges
             .iter()
-            .map(render_hover_rail)
+            .zip(&bands)
+            .map(|(edge, band)| render_hover_rail(edge, *band))
             .collect::<Vec<_>>()
             .join("\n  ")
     );
@@ -2525,21 +2416,21 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
                 .iter()
                 .enumerate()
                 .filter_map(|(index, edge)| {
-                    let background = match settings.label_background {
-                        LabelBackground::Always => true,
-                        LabelBackground::Never => false,
-                        LabelBackground::Auto => {
-                            label_lies_over(geometry, index, settings.label_overlap_margin_pixels)
-                        }
-                    };
-                    let tone = tone_of(geometry, &edge.from);
-                    let paint = paints[index].as_deref();
-                    // The plate of a label inside blocks of steps takes their colour.
-                    let layers = edge.label.as_ref().filter(|_| look.is_some()).map(|label| {
-                        let around = geometry.frames.iter().filter(|frame| background && frame.steps.contains(&edge.id));
-                        plate_layers(&label.text_box, around, &geometry.node_types, settings.container_fill_opacity)
+                    // A plate only where the label lies over a line, a frame border, a node or another label.
+                    let background = label_lies_over(geometry, index, settings.label_overlap_margin_pixels);
+                    // A label inside its band reads on the band's fill.
+                    let background = background && !bands[index].is_some_and(|band| label_inside_band(edge, band));
+                    // The plate of a label inside blocks of steps takes their colour; on a diagram of nodes, the
+                    // colour of the frames that hold it whole. Outside them it has the colour of the canvas.
+                    let layers = edge.label.as_ref().and_then(|label| {
+                        let around: Vec<&FrameGeometry> = match look {
+                            Some(_) => geometry.frames.iter().filter(|frame| background && frame.steps.contains(&edge.id)).collect(),
+                            None if background => plate_frames(&geometry.frames, &label.text_box),
+                            None => return None,
+                        };
+                        Some(layers(&label.text_box, around))
                     });
-                    render_edge_label(edge, background, layers, tone, paint).or_else(|| render_lone_hint_sign(edge, tone, paint))
+                    render_edge_label(edge, background, layers)
                 })
                 .collect()
         )
@@ -2552,17 +2443,23 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
             geometry
                 .frames
                 .iter()
+                .filter(|frame| !frame.cell)
                 .map(|frame| {
                     // The title of a block that lies over a trunk: its plate keeps it readable, in the colour
                     // of its block and of the blocks around it.
                     let block = !frame.steps.is_empty();
-                    let background = settings.label_background == LabelBackground::Always
-                        || (block
-                            && (geometry.trunks.iter().any(|trunk| overlaps(rect_of(&frame.title, 0.0), line_rect(trunk.from, trunk.to)))
-                                || geometry.activations.iter().any(|bar| overlaps(rect_of(&frame.title, 0.0), bar_rect(bar)))));
-                    let around = geometry.frames.iter().filter(|other| block && background && frame.steps.iter().all(|step| other.steps.contains(step)));
-                    let layers = plate_layers(&frame.title, around, &geometry.node_types, settings.container_fill_opacity);
-                    render_frame_title(frame, &geometry.node_types, background, look.map(|_| layers.as_str()))
+                    let background = block
+                        && (geometry.trunks.iter().any(|trunk| overlaps(frame.title.area(), line_rect(trunk.from, trunk.to)))
+                            || geometry.activations.iter().any(|bar| overlaps(frame.title.area(), bar.area())));
+                    // On a diagram of nodes the plate of a title has the colour of the frames that hold it whole,
+                    // its own among them, over the canvas.
+                    let around: Vec<&FrameGeometry> = match look {
+                        Some(_) => geometry.frames.iter().filter(|other| block && background && frame.steps.iter().all(|step| other.steps.contains(step))).collect(),
+                        None if background => plate_frames(&geometry.frames, &frame.title),
+                        None => Vec::new(),
+                    };
+                    let layers = layers(&frame.title, around);
+                    render_frame_title(frame, &geometry.node_types, background, (look.is_some() || background).then_some(layers.as_str()))
                 })
                 .collect()
         )
@@ -2571,78 +2468,101 @@ pub fn render_svg(geometry: &GeometryFile, icons: &IconFolder, settings: &Render
         let _ = writeln!(svg, "  <g class=\"signal-layer\" aria-hidden=\"true\">\n  {signal_words}\n  </g>");
     }
     if let Some(legend) = &geometry.legend {
-        let _ = writeln!(svg, "  {}", render_legend(legend, &geometry.node_types));
+        let _ = writeln!(svg, "  {}", render_legend(legend, &geometry.node_types, icons, look));
     }
-    let hints: Vec<String> = geometry
-        .edges
-        .iter()
-        .filter_map(|edge| render_hint(edge, tone_of(geometry, &edge.from), look.map_or(text::HINT_FONT, |look| look.hint_font_pixels)))
-        .collect();
-    if !hints.is_empty() {
-        let _ = writeln!(svg, "  <g class=\"hint-layer\">\n  {}\n  </g>", hints.join("\n  "));
+    // The credit goes here once the font is cut: the characters of its title take no glyph of it.
+    let credit_at = svg.len();
+    // The block of a hint, one for the picture, over all of it: the hint script fills it with the hint under the
+    // pointer. The block is closed explicitly: inside a foreignObject of a picture written into a page, a closing
+    // slash does not end an HTML element.
+    let hinted = has_hints(geometry);
+    if hinted {
+        let _ = writeln!(
+            svg,
+            r#"  <foreignObject class="genetic-hint-holder" width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="genetic-hint"></div></foreignObject>"#
+        );
     }
     let _ = writeln!(
         svg,
         "  <script><![CDATA[\n{}\n  ]]></script>",
         compact_script(HOVER_JS)
     );
+    if hinted {
+        let hint = HINT_JS.replace("__HINT_DELAY__", &number(settings.hint_delay_seconds * MILLISECONDS));
+        let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(&hint));
+    }
     if geometry.gantt.is_some() {
         let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(TODAY_JS));
     }
     if geometry.frames.iter().any(|frame| !frame.steps.is_empty()) {
         let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(BLOCK_HOVER_JS));
     }
-    if let Some(look) = look.filter(|look| look.hover_round) {
+    if geometry.grid.is_some() {
+        let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(GRID_JS));
+    }
+    if typed.iter().any(Option::is_some) {
+        let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(KIND_HOVER_JS));
+    }
+    if let Some(look) = look {
         let chain = STEP_CHAIN_JS.replace("__SLOT__", &number(look.hover_slot_seconds)).replace("__FASTEST__", &number(look.hover_fastest_pixels_per_second));
         let _ = writeln!(svg, "  <script><![CDATA[\n{}\n  ]]></script>", compact_script(&chain));
     }
     // A rule of the look of a sequence, of a lit face or of a volume goes only into a picture that uses it.
     let ink = if look.is_some_and(|look| look.step_color != StepColor::Neutral) { INK_CSS } else { "" };
-    let gantt_css = if geometry.gantt.is_some() { without_block_comments(GANTT_CSS) } else { String::new() };
+    let (gantt_css, legend_css) = match geometry.gantt {
+        Some(_) => (without_block_comments(GANTT_CSS), String::new()),
+        None => (String::new(), focus_css(LEGEND_FOCUS_CSS, settings)),
+    };
     let lit = if lit { lit_css(settings.node_lit_line[1]) } else { String::new() };
-    let mut colors: BTreeMap<&str, ([bool; 2], [crate::tones::Tones; 2])> = BTreeMap::new();
+    let mut colors: BTreeMap<&str, ([bool; 2], [Tones; 2])> = BTreeMap::new();
     for (node, body) in geometry.nodes.iter().zip(&bodies).filter(|(_, body)| **body != Body::Flat) {
         let tone = node_tone(&node.node_type, &geometry.node_types);
         let entry = colors.entry(tone).or_insert_with(|| ([false; 2], side_tones(tone, &geometry.node_types, settings)));
         entry.0[usize::from(matches!(body, Body::Stack(_)))] = true;
     }
     let volume = if colors.is_empty() { String::new() } else { volume_css(&colors) };
+    let children = children_css(geometry, settings);
+    let tags = tags_css(geometry, settings);
+    // What a pointer does not light fades as much as the model says for the kind of the picture.
+    let dim = number(1.0 - geometry.gantt.as_ref().map_or(look.map_or(settings.hover_fade, |look| look.hover_fade), |gantt| gantt.hover_fade));
+    let gridded = geometry.grid.is_some() || geometry.frames.iter().any(|frame| frame.band);
+    let grid_css = match gridded {
+        true => without_block_comments(GRID_CSS).replace("__HOVER_DIM__", &dim),
+        false => String::new(),
+    };
+    // A grid takes the colours of the type grid, named by a band or not: the picture carries the type's colours.
+    let mut css_types = std::borrow::Cow::Borrowed(&geometry.node_types);
+    if let Some(style) = settings.node_types.get(GRID_TYPE).filter(|_| gridded && !geometry.node_types.contains_key(GRID_TYPE)) {
+        css_types.to_mut().insert(GRID_TYPE.to_string(), style.clone());
+    }
+    let hint_css = if hinted { without_block_comments(HINT_CSS) } else { String::new() };
     let styles = compact_styles(&with_light_fallbacks(&format!(
-        "{}\n{}{ink}{lit}{volume}{gantt_css}",
-        // What a pointer does not light fades as much as the model says for the kind of the picture.
-        without_block_comments(STYLE_CSS).replace("__HOVER_DIM__", &number(1.0 - geometry.gantt.as_ref().map_or(look.map_or(settings.hover_fade, |look| look.hover_fade), |gantt| gantt.hover_fade))),
-        node_type_css(&geometry.node_types)
+        "{}\n{}{ink}{lit}{volume}{children}{legend_css}{tags}{gantt_css}{grid_css}{hint_css}",
+        without_block_comments(STYLE_CSS).replace("__HOVER_DIM__", &dim),
+        node_type_css(
+            &css_types,
+            &typed.iter().flatten().map(|look| look.kind.as_str()).collect(),
+            &typed.iter().zip(&bands).filter(|(_, band)| band.is_some()).filter_map(|(typed, _)| typed.as_ref().map(|look| look.kind.as_str())).collect()
+        ) + if banded { BAND_CSS } else { "" }
     )));
-    let fonts = crate::fonts::styles_for(&svg);
+    let fonts = font_styles(&svg, settings);
+    if let Some((credit, _)) = &credit {
+        svg.insert_str(credit_at, &format!("  {credit}\n"));
+    }
     svg.insert_str(styles_at, &format!("  <style><![CDATA[\n{fonts}\n{styles}\n  ]]></style>\n"));
     // After the fonts: the characters of the spec are not drawn and take no glyphs.
-    if let Some(text) = &geometry.spec_text {
+    if let Some(text) = geometry.spec_text.as_ref().filter(|_| block.is_none()) {
         let _ = writeln!(svg, "  {SPEC_OPEN}{}{SPEC_CLOSE}", text.replace(CDATA_END, CDATA_SPLIT));
     }
     // The layout the picture was drawn from: a sequence and a Gantt chart have none.
-    if let Some(text) = &geometry.layout_text {
+    if let Some(text) = geometry.layout_text.as_ref().filter(|_| block.is_none()) {
         let _ = writeln!(svg, "  {LAYOUT_OPEN}{}{LAYOUT_CLOSE}", text.replace(CDATA_END, CDATA_SPLIT));
     }
     svg.push_str("</svg>\n");
+    if let Some(block) = block {
+        svg.insert_str(root_end, &format!(r#" {}="{}""#, crate::drawio::CONTENT_ATTRIBUTE, crate::drawio::xml_attr(block)));
+    }
     svg
-}
-
-/// The text of the spec a picture carries, word for word as its file was; none in a picture drawn without one.
-pub fn spec_in(svg: &str) -> Option<String> {
-    carried(svg, SPEC_OPEN, SPEC_CLOSE)
-}
-
-/// The layout a picture of the search carries, one line of JSON; none in a sequence, a Gantt chart and a picture
-/// drawn without one.
-pub fn layout_in(svg: &str) -> Option<String> {
-    carried(svg, LAYOUT_OPEN, LAYOUT_CLOSE)
-}
-
-/// The text of a metadata element of the picture, its CDATA sections joined back.
-fn carried(svg: &str, open: &str, close: &str) -> Option<String> {
-    let start = svg.find(open)? + open.len();
-    let length = svg[start..].find(close)?;
-    Some(svg[start..start + length].replace(CDATA_SPLIT, CDATA_END))
 }
 
 #[cfg(test)]
@@ -2661,34 +2581,164 @@ mod tests {
         assert_eq!(render_cell("<b>id"), "&lt;b&gt;id");
     }
 
-    /// The picture carries the spec word for word, the end of a CDATA section in it too, and gives it back.
+    /// A child with a link is a link of its own beside the body of its node, never inside the node's link; a node
+    /// whose children have no link is wrapped whole, as before. A child carries no hover attribute.
     #[test]
-    fn a_picture_gives_back_its_spec_word_for_word() {
-        let text = "{\"title\": \"a]]>b\"}\n";
-        let carried = format!("<svg>\n  {SPEC_OPEN}{}{SPEC_CLOSE}\n</svg>\n", text.replace(CDATA_END, CDATA_SPLIT));
-        assert_eq!(spec_in(&carried).as_deref(), Some(text));
-        assert_eq!(carried.matches(CDATA_END).count(), 2);
-        assert_eq!(spec_in("<svg></svg>"), None);
+    fn a_linked_child_is_a_sibling_of_its_node_link() {
+        let settings = crate::settings::Settings::for_tests();
+        let types = settings.render.node_types.clone();
+        let draw = |children: serde_json::Value| {
+            let spec: crate::spec::DiagramSpec = serde_json::from_value(serde_json::json!({
+                "nodes": [{"id": "dock", "name": "Dock", "href": "dock.svg", "children": children}]
+            }))
+            .unwrap();
+            let sizes = crate::sizes::RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
+            let height = sizes.node_content[0].box_height as f64 * sizes.rail_pixels;
+            let node = crate::geometry::node_geometry(&spec.nodes[0], &spec.tags, [0.0, 0.0, sizes.node_width_pixels, height], [72.0, 72.0], sizes.name_fit, &sizes.node_content[0], &sizes.content);
+            render_node(&node, &[], &IconFolder::new(None), &types, 12.0, None, false, None, Body::Flat)
+        };
+        let linked = draw(serde_json::json!([{"name": "Crane", "href": "crane.svg"}, {"name": "Tug"}]));
+        assert!(linked.starts_with("<g id=\"node-dock\""), "{linked}");
+        let node_link = linked.find("href=\"dock.svg\"").unwrap();
+        let close = linked[node_link..].find("</a>").unwrap() + node_link;
+        let child_link = linked.find("href=\"crane.svg\"").unwrap();
+        assert!(child_link > close, "the link of a child lies after the node's link closes");
+        assert!(linked[node_link..close].contains(">Tug<") && !linked[node_link..close].contains(">Crane<"));
+        assert_eq!(linked.matches("data-node-id").count(), 1);
+        let plain = draw(serde_json::json!([{"name": "Crane"}]));
+        assert!(plain.starts_with("<a href=\"dock.svg\""), "{plain}");
+        assert_eq!(plain.matches("<a ").count(), 1);
+        // The types of the children, each once, for the hover of a type in the legend; none without typed children.
+        assert!(!linked.contains("data-node-child-kinds") && !plain.contains("data-node-child-kinds"));
+        let typed = draw(serde_json::json!([{"name": "Crane", "type": "security"}, {"name": "Tug", "type": "backend"}, {"name": "Lock", "type": "security"}]));
+        assert!(typed.contains(r#" data-node-child-kinds="backend security" "#), "{typed}");
     }
 
-    /// Node types are styled by generated classes `c-<type>`, `t-<type>` and `s-<type>`. A class the styles write
-    /// by hand with one of these names would repaint every node of that type.
+    /// A node with a name and a description and no technology centres the two in its height; a node with a technology
+    /// keeps the room of its line under them, so its block stands higher by half of it.
     #[test]
-    fn fixed_classes_do_not_take_node_type_names() {
-        let types = crate::home::tests::home().node_types(None).unwrap();
-        let css = without_block_comments(STYLE_CSS);
-        for part in css.split('.').skip(1) {
-            let class: String = part
-                .chars()
-                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
-                .collect();
-            let kind = ["c-", "t-", "s-"].iter().find_map(|prefix| class.strip_prefix(prefix));
-            assert!(
-                kind.is_none_or(|kind| !types.contains_key(kind)),
-                "class .{class} of the styles is the class of the node type {}",
-                kind.unwrap_or_default()
-            );
-        }
+    fn a_node_without_a_technology_centres_its_texts() {
+        let settings = crate::settings::Settings::for_tests();
+        let types = settings.render.node_types.clone();
+        let spec: crate::spec::DiagramSpec = serde_json::from_value(serde_json::json!({
+            "nodes": [{"id": "dock", "name": "Dock", "description": "berths ships"}, {"id": "quay", "name": "Quay", "description": "berths ships", "technology": "Rust"}]
+        }))
+        .unwrap();
+        let sizes = crate::sizes::RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
+        let name_y = |index: usize| {
+            let height = sizes.node_content[index].box_height as f64 * sizes.rail_pixels;
+            let node = crate::geometry::node_geometry(&spec.nodes[index], &spec.tags, [0.0, 0.0, sizes.node_width_pixels, height], [72.0, 72.0], sizes.name_fit, &sizes.node_content[index], &sizes.content);
+            let svg = render_node(&node, &[], &IconFolder::new(None), &types, 12.0, None, false, None, Body::Flat);
+            let name = svg.find(">Dock<").or(svg.find(">Quay<")).unwrap();
+            let start = svg[..name].rfind("<text").unwrap();
+            let y = svg[start..name].split(r#" y=""#).nth(1).unwrap().split('"').next().unwrap();
+            y.parse::<f64>().unwrap()
+        };
+        let lift = (text::NODE_TECHNOLOGY_ROOM - text::NODE_TABLE_TOP_ROOM) / 2.0;
+        assert!((name_y(0) - name_y(1) - lift).abs() < 1e-9, "{} {}", name_y(0), name_y(1));
+    }
+
+    /// A tagged node names its tags for the hover and draws a plate group per tag in the node's order, each with the
+    /// classes of its colours; an untagged node has no tag attribute, and a picture without tags no tag style.
+    #[test]
+    fn plates_are_groups_of_their_tags() {
+        let settings = crate::settings::Settings::for_tests();
+        let types = settings.render.node_types.clone();
+        let spec: crate::spec::DiagramSpec = serde_json::from_value(serde_json::json!({
+            "tags": [{"id": "pub", "label": "public"}, {"id": "night", "label": "night & day", "color": "#123"}],
+            "nodes": [{"id": "dock", "name": "Dock", "tags": ["night", "pub"]}, {"id": "tug", "name": "Tug"}]
+        }))
+        .unwrap();
+        let sizes = crate::sizes::RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
+        let draw = |index: usize| {
+            let height = sizes.node_content[index].box_height as f64 * sizes.rail_pixels;
+            let node = crate::geometry::node_geometry(&spec.nodes[index], &spec.tags, [0.0, 0.0, sizes.node_width_pixels, height], [72.0, 72.0], sizes.name_fit, &sizes.node_content[index], &sizes.content);
+            (render_node(&node, &[], &IconFolder::new(None), &types, 12.0, None, false, None, Body::Flat), node)
+        };
+        let (tagged, node) = draw(0);
+        assert!(tagged.contains(r#"data-node-tags="night pub""#), "{tagged}");
+        let night = tagged.find(r#"<g data-tag-id="night" class="tag-1-text"><rect "#).unwrap();
+        let public = tagged.find(r#"<g data-tag-id="pub" class="tag-0-text"><rect "#).unwrap();
+        assert!(night < public);
+        assert!(tagged.contains(r#"class="tag-1"/>"#) && tagged.contains(">night &amp; day</text>"));
+        let (plain, other) = draw(1);
+        assert!(!plain.contains("data-node-tags") && !plain.contains("data-tag-id"));
+        let geometry = |nodes: Vec<NodeGeometry>| GeometryFile {
+            tags: crate::geometry::tag_styles(&spec, &nodes, &settings.tags),
+            ..serde_json::from_value(serde_json::json!({"format_version": 1, "engine_version": "", "spec_hash": "", "title": "", "view_box": [1, 1], "nodes": [], "frames": [], "edges": [], "legend": null})).unwrap()
+        };
+        let css = tags_css(&geometry(vec![node, other.clone()]), &settings.render);
+        assert!(css.contains("--tag-1-fill: #123;") && css.contains(".tag-0 { fill: var(--tag-0-fill); }"), "{css}");
+        assert!(css.contains("--text: var(--tag-0-text);"));
+        // The plates of the tag pointed at are ringed, the others fade, by the ring and the fade of the model.
+        let opacity = number(1.0 - settings.render.focus_fade);
+        assert!(css.contains(&format!("[data-tag-id]:not([data-tag-match]), svg[data-tag-focus] [data-legend] > [data-legend-semantic-kind]:not([data-kind-match]) {{ opacity: {opacity}; }}")), "{css}");
+        assert!(css.contains(&format!("stroke-width: {}px; paint-order: stroke;", number(2.0 * settings.render.focus_ring_pixels))));
+        assert_eq!(tags_css(&geometry(vec![other]), &settings.render), "");
+    }
+
+    /// The credit's signature ends on the right margin. It stands on the last row of the legend when the row leaves it
+    /// room, and the canvas keeps its size; else on a line of its own under the legend, and the canvas grows by that
+    /// line; an empty text draws none. The text is the title of the link.
+    #[test]
+    fn the_credit_stands_on_the_last_row_of_the_legend_or_on_a_line_under_it() {
+        let settings = crate::settings::Settings::for_tests();
+        let item = |baseline: f64| crate::files::LegendItemGeometry {
+            node_type: "backend".to_string(),
+            label: "Service".to_string(),
+            x: 24.0,
+            baseline,
+            line: None,
+            swatch: true,
+            kinds: Vec::new(),
+        };
+        let geometry = |end: f64| GeometryFile {
+            legend: Some(LegendGeometry { title: "Legend".to_string(), x: 24.0, title_y: 120.0, items: vec![item(140.0), item(162.0)], tags: Vec::new(), end }),
+            ..serde_json::from_value(serde_json::json!({"format_version": 1, "engine_version": "", "spec_hash": "", "title": "", "view_box": [600, 190], "nodes": [], "frames": [], "edges": [], "legend": null})).unwrap()
+        };
+        let render = &settings.render;
+        // The transform of the signature: its scale, its origin and its baseline.
+        let placed = |markup: &str| -> [f64; 3] {
+            let matrix = markup.split(r#"transform="matrix("#).nth(1).and_then(|rest| rest.split(')').next()).unwrap();
+            let values: Vec<f64> = matrix.split(' ').map(|value| value.parse().unwrap()).collect();
+            [values[0], values[4], values[5]]
+        };
+        let ([ink_left, _, ink_width, _], _) = signature().unwrap();
+        let (beside, grown) = credit(&geometry(200.0), render).unwrap();
+        assert_eq!(grown, 0.0);
+        let [scale, start, baseline] = placed(&beside);
+        assert_eq!((baseline, number(start + (ink_left + ink_width) * scale)), (162.0, "576".to_string()), "{beside}");
+        assert!(beside.contains(&format!("<title>{}</title>", render.credit_text)), "{beside}");
+        assert!(beside.starts_with(&format!(r#"<a href="{}" target="_blank" class="genetic-credit">"#, render.credit_link)), "{beside}");
+        let (under, grown) = credit(&geometry(560.0), render).unwrap();
+        assert_eq!(grown, render.credit_line_pixels);
+        assert_eq!(placed(&under)[2], 190.0 - render.canvas_margin_pixels + grown, "{under}");
+        let svg = render_svg(&geometry(560.0), &IconFolder::new(None), render, &settings.sequence);
+        assert!(svg.contains(&format!(r#"viewBox="0 0 600 {}""#, number(190.0 + grown))), "{svg}");
+        assert!(svg.contains(r#"class="genetic-credit"><title>"#), "{svg}");
+        let silent = crate::settings::RenderSettings { credit_text: String::new(), ..render.clone() };
+        assert!(credit(&geometry(200.0), &silent).is_none());
+    }
+
+    /// A tag in the legend is one group the hover finds by the tag's id: its plate carries no id of its own.
+    #[test]
+    fn a_legend_tag_holds_one_tag_id() {
+        let settings = crate::settings::Settings::for_tests();
+        let spec: crate::spec::DiagramSpec =
+            serde_json::from_value(serde_json::json!({"tags": [{"id": "pub", "label": "public", "description": "open"}], "nodes": []})).unwrap();
+        let sizes = crate::content::TagSizes::of(&settings.tags);
+        let plate = crate::geometry::plate_geometry(&spec.tags[0], 0, [10.0, 20.0], &sizes);
+        let legend = LegendGeometry {
+            title: "Legend".to_string(),
+            x: 10.0,
+            title_y: 10.0,
+            items: Vec::new(),
+            tags: vec![crate::files::LegendTagGeometry { plate, description: "open".to_string(), x: 60.0, baseline: 29.0, kinds: Vec::new(), tags: Vec::new() }],
+            end: 0.0,
+        };
+        let markup = render_legend(&legend, &settings.render.node_types, &IconFolder::new(None), None);
+        assert_eq!(markup.matches("data-tag-id").count(), 1, "{markup}");
+        assert!(markup.contains(r#"<g data-tag-id="pub"><g class="tag-0-text"><rect "#), "{markup}");
     }
 
     /// The region of the shadow holds every layer — three blurs and its offset — on the smallest node.
@@ -2699,18 +2749,6 @@ mod tests {
         assert!(filter.contains(r#"x="-13%" y="-19%" width="130%" height="160%""#), "{filter}");
         assert!(filter.contains(r#"<feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/>"#));
         assert!(filter.ends_with(r#"<feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter>"#));
-    }
-
-    #[test]
-    fn compacts_styles_and_script() {
-        assert_eq!(
-            compact_styles("svg .a > b,\n  c:hover { fill: red;  font: 'A  B', x; }\n@media (x: y) {\n  d { e: f; }\n}\n"),
-            "svg .a > b,c:hover{fill:red;font:'A  B',x;}@media (x:y){d{e:f;}}"
-        );
-        assert_eq!(
-            compact_script("/* a */\n  // b\n  var u = 'http://x'; // c\n\n  f();\n"),
-            "var u = 'http://x'; // c\nf();"
-        );
     }
 
     /// The short outline of a lit face passes the very points of the outline of the face.
@@ -2746,65 +2784,66 @@ mod tests {
         }
     }
 
-    /// An end on the bottom of a node with a volume lies on the bottom of the volume, an end on the right of a
-    /// stack on its right side; an end on another side, or on a flat node, stays.
-    #[test]
-    fn the_ends_of_a_line_land_on_the_volume() {
-        let tile = ([100.0, 100.0, 300.0, 172.0], [0.0, 7.0]);
-        let stack = ([400.0, 100.0, 600.0, 172.0], [6.0, 6.0]);
-        let volumes = [tile, stack];
-        // Into the bottom of the tile from below, and out of it downwards.
-        assert_eq!(landed(&[[200.0, 300.0], [200.0, 172.0]], &volumes), [[200.0, 300.0], [200.0, 179.0]]);
-        assert_eq!(landed(&[[200.0, 172.0], [200.0, 300.0], [350.0, 300.0]], &volumes), [[200.0, 179.0], [200.0, 300.0], [350.0, 300.0]]);
-        // The right side of a tile, its top, a flat node: as they were.
-        for points in [[[350.0, 136.0], [300.0, 136.0]], [[200.0, 20.0], [200.0, 100.0]], [[200.0, 400.0], [200.0, 372.0]]] {
-            assert_eq!(landed(&points, &volumes), points);
-        }
-        // A stack: by its full reach into the bottom and into the right side.
-        assert_eq!(landed(&[[500.0, 300.0], [500.0, 172.0]], &volumes), [[500.0, 300.0], [500.0, 178.0]]);
-        assert_eq!(landed(&[[700.0, 136.0], [600.0, 136.0]], &volumes), [[700.0, 136.0], [606.0, 136.0]]);
-        // A piece shorter than the reach keeps its end.
-        assert_eq!(landed(&[[200.0, 177.0], [200.0, 172.0]], &volumes), [[200.0, 177.0], [200.0, 172.0]]);
+    /// A frame of nodes for the tests of plates: its box, its type, a cell of a table or not.
+    fn frame_box(id: &str, [x, y, width, height]: [f64; 4], kind: Option<&str>, cell: bool) -> FrameGeometry {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "label": id, "depth": 1, "x": x, "y": y, "width": width, "height": height,
+            "title": {"x": x, "y": y, "width": 10, "height": 10, "size": 10}, "href": null, "type": kind, "cell": cell
+        }))
+        .unwrap()
     }
 
+    /// The plate of a label takes the fill of the frames it lies in: every frame that holds the whole plate, outer
+    /// first, each in the class its frame is drawn in, so in the colours of either theme. A plate across the border
+    /// of a frame takes the colour of the area around that frame, the lowest it touches: across the border of the
+    /// inner frame, the outer one; between two frames side by side, the frame around both; across the border of the
+    /// outer frame, the canvas. A cell of a table stands for the table under it: first, in the fill of the grid;
+    /// outside every frame there is nothing to lay over the plate.
     #[test]
-    fn rounds_corners_of_polyline() {
-        assert_eq!(rounded_path(&[[0.0, 0.0], [100.0, 0.0]]), "M 0 0 L 100 0");
-        assert_eq!(
-            path_with_gaps(&[[0.0, 0.0], [100.0, 0.0]], &[[40.0, 0.0]]),
-            "M 0 0 L 36 0 M 44 0 L 100 0"
-        );
-        assert_eq!(
-            path_with_gaps(&[[0.0, 0.0], [100.0, 0.0]], &[[40.0, 0.0], [40.0, 0.0]]),
-            "M 0 0 L 36 0 M 44 0 L 100 0"
-        );
-        assert_eq!(
-            rounded_path(&[[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]]),
-            "M 0 0 L 87.2 0 C 97.44 0 100 2.56 100 12.8 L 100 50"
-        );
-    }
-
-    #[test]
-    fn strips_block_comments() {
-        assert_eq!(
-            without_block_comments("/* a */\nb { c: d; } /* e */\n\nf"),
-            "b { c: d; } \nf"
-        );
-    }
-
-    #[test]
-    fn puts_light_value_before_variable() {
-        let css = "svg, svg[data-theme=\"light\"] { --a: #111; --b: var(--a); --n: 1px; }\nsvg[data-theme=\"dark\"] { --a: #fff; }\n.x { stroke: var(--b); width: 2px; fill:var(--missing); w: var(--m, 3px); }";
-        let out = with_light_fallbacks(css);
-        assert!(out.contains(".x { stroke: #111; stroke: var(--b); width: 2px; fill:var(--missing);"));
-        assert!(out.contains("w: 3px; w: var(--m, 3px);"));
-        assert!(out.contains("svg[data-theme=\"dark\"] { --a: #fff; }"));
-    }
-
-    #[test]
-    fn svg_style_has_literal_before_var() {
-        let svg = with_light_fallbacks(&without_block_comments(STYLE_CSS));
-        assert!(svg.contains("stroke: #94a3b8; stroke: var(--arrow)"));
+    fn a_plate_takes_the_fill_of_the_frames_it_lies_in() {
+        let settings = crate::settings::Settings::for_tests();
+        let types = &settings.render.node_types;
+        let frames = [
+            frame_box("outer", [0.0, 0.0, 400.0, 300.0], Some("backend"), false),
+            frame_box("inner", [20.0, 20.0, 200.0, 200.0], None, false),
+            frame_box("beside", [240.0, 20.0, 140.0, 200.0], None, false),
+            frame_box("cell", [30.0, 30.0, 100.0, 100.0], None, true),
+        ];
+        let plate = |x: f64, y: f64| TextBoxGeometry { x, y, width: 40.0, height: 14.0, size: 8.0 };
+        let ids = |x: f64, y: f64| plate_frames(&frames, &plate(x, y)).iter().map(|frame| frame.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(50.0, 50.0), ["cell", "outer", "inner"]);
+        // Across the border of the inner frame, mostly inside it: the outer frame alone, the lighter.
+        assert_eq!(ids(185.0, 100.0), ["outer"]);
+        // Between the inner frame and the one beside it: the frame around both.
+        assert_eq!(ids(215.0, 100.0), ["outer"]);
+        assert_eq!(ids(100.0, 260.0), ["outer"]);
+        // Across the border of the outer frame: the canvas, as outside every frame.
+        assert!(ids(370.0, 100.0).is_empty());
+        assert!(ids(500.0, 500.0).is_empty());
+        // A plate that ends on the inner frame's border covers half of its stroke, one that ends a little into the
+        // stroke covers some: both cross the border. One clear of the stroke lies inside.
+        assert_eq!(ids(50.0, 206.0), ["outer"]);
+        assert_eq!(ids(50.0, 205.6), ["outer"]);
+        assert_eq!(ids(50.0, 205.0), ["outer", "inner"]);
+        let layers = plate_layers(&plate(50.0, 50.0), plate_frames(&frames, &plate(50.0, 50.0)).into_iter(), types, settings.render.container_fill_opacity);
+        let drawn = render_frame(&frames[0], types, settings.render.container_fill_opacity, [false; 4], [false; 4], FrameOutline::PLAIN);
+        let class = |text: &str, from: &str| text[text.find(from).unwrap()..].split(r#"class=""#).nth(1).unwrap().split(['"', ' ']).next().unwrap().to_string();
+        assert_eq!(class(&layers, r#"data-frame-id="outer""#), "c-backend");
+        assert_eq!(class(&drawn, r#"data-frame-id="outer""#), "c-backend");
+        let opacity = format!(r#"fill-opacity="{}""#, number(settings.render.container_fill_opacity));
+        assert!(layers.contains(&opacity) && drawn.contains(&opacity), "{layers}");
+        assert!(layers.find(r#"data-frame-id="outer""#) < layers.find(r#"data-frame-id="inner""#));
+        assert!(layers.contains(r#"data-frame-id="inner" x="50" y="50" width="40" height="14" rx="3" class="c-region""#), "{layers}");
+        assert!(layers.starts_with(r#"<rect data-frame-id="cell" x="50" y="50" width="40" height="14" rx="3" class="grid-fill""#), "{layers}");
+        // An untyped band of the grid gives the fill of the grid; a typed one keeps its type.
+        let band = |kind: Option<&str>| FrameGeometry { band: true, ..frame_box("band", [0.0, 0.0, 400.0, 300.0], kind, false) };
+        let lane = plate_layers(&plate(50.0, 50.0), [band(None)].iter(), types, settings.render.container_fill_opacity);
+        assert_eq!(class(&lane, r#"data-frame-id="band""#), "grid-fill");
+        let typed = plate_layers(&plate(50.0, 50.0), [band(Some("security"))].iter(), types, settings.render.container_fill_opacity);
+        assert_eq!(class(&typed, r#"data-frame-id="band""#), "c-security");
+        // The plate under the layers is the page; a plate with no frame under it keeps the mask.
+        assert!(render_plate(&plate(50.0, 50.0), true, true).contains(r#"class="c-canvas""#));
+        assert!(render_plate(&plate(500.0, 500.0), true, false).contains(r#"class="c-mask""#));
     }
 
     #[test]
@@ -2823,7 +2862,7 @@ mod tests {
     #[test]
     fn label_area_meets_a_line_within_the_margin() {
         let text_box = TextBoxGeometry { x: 10.0, y: 20.0, width: 30.0, height: 14.0, size: 8.0 };
-        let area = rect_of(&text_box, 1.5);
+        let area = crate::geometry::grown(text_box.area(), 1.5);
         // A line through the text and a line just under the plate count; a line a clearance away does not.
         assert!(overlaps(area, line_rect([0.0, 27.0], [100.0, 27.0])));
         assert!(overlaps(area, line_rect([0.0, 35.0], [100.0, 35.0])));
@@ -2833,6 +2872,7 @@ mod tests {
 
     fn frame(frame_type: Option<&str>) -> FrameGeometry {
         FrameGeometry {
+            lineage: Vec::new(),
             id: "f".to_string(),
             label: "Frame".to_string(),
             depth: 1,
@@ -2842,19 +2882,150 @@ mod tests {
             height: 60.0,
             title: TextBoxGeometry { x: 4.0, y: 4.0, width: 40.0, height: 16.0, size: 9.0 },
             href: None,
+            hint: None,
             frame_type: frame_type.map(str::to_string),
             line: crate::spec::LineStyle::Dashed,
+            step_badge: false,
+            cell: false,
+            band: false,
+            divider: None,
             steps: Vec::new(),
         }
     }
 
     #[test]
+    fn a_band_title_draws_its_step_number_on_a_plate() {
+        let types = crate::project::tests::home().node_types(None).unwrap();
+        let badged = FrameGeometry { label: "2. Decode".to_string(), step_badge: true, band: true, ..frame(None) };
+        let title = render_frame_title(&badged, &types, false, None);
+        assert!(title.contains(r#"rx="2.5" class="t-grid"/>"#) && title.contains(">2</text>"));
+        assert!(title.contains(">Decode</text>") && !title.contains("2. Decode"));
+        let plain = render_frame_title(&FrameGeometry { label: "2. Decode".to_string(), ..frame(None) }, &types, false, None);
+        assert!(!plain.contains("step-plate") && plain.contains(">2. Decode</text>"));
+    }
+
+    /// A table: the outer border, one path of separators per line, the solid borders of the strips; a title
+    /// cell names the frames of its cells and draws its number on a plate; the frame of a cell is not seen but keeps
+    /// its id for the hover.
+    #[test]
+    fn a_table_draws_its_lines_and_title_cells() {
+        let types = crate::project::tests::home().node_types(None).unwrap();
+        let title = BandTitleGeometry {
+            lineage: Vec::new(),
+            id: "load".to_string(),
+            row: false,
+            x: 40.0,
+            y: 0.0,
+            width: 100.0,
+            height: 28.0,
+            text: TextBoxGeometry { x: 46.0, y: 6.0, width: 88.0, height: 12.0, size: 10.0 },
+            step: Some("1".to_string()),
+            lines: vec!["Load".to_string()],
+            line_step: 13.0,
+            description: None,
+            description_lines: Vec::new(),
+            description_step: 10.0,
+            picture: None,
+            band_type: None,
+            href: None,
+            hint: None,
+            cells: vec![3, 4],
+        };
+        let grid = GridGeometry {
+            x: 0.0,
+            y: 0.0,
+            width: 240.0,
+            height: 200.0,
+            cells: [40.0, 28.0],
+            stroke: 1.0,
+            separators: vec![
+                GridLine { points: [[140.0, 0.0], [140.0, 200.0]], line: LineStyle::Dashed },
+                GridLine { points: [[0.0, 100.0], [240.0, 100.0]], line: LineStyle::Dotted },
+            ],
+            rules: vec![
+                GridLine { points: [[40.0, 0.0], [40.0, 200.0]], line: LineStyle::Solid },
+                GridLine { points: [[0.0, 28.0], [240.0, 28.0]], line: LineStyle::Solid },
+            ],
+            titles: vec![title],
+            tints: Vec::new(),
+            areas: Vec::new(),
+        };
+        let parts = render_grid(&grid, &types, &IconFolder::new(None), 0.3).join("");
+        assert!(parts.contains(r#"<path d="M 140 0 V 200" class="grid-separator line-dashed" stroke-width="1"/>"#), "{parts}");
+        assert!(parts.contains(r#"<path d="M 0 100 H 240" class="grid-separator line-dotted" stroke-width="1"/>"#));
+        assert!(parts.contains(r#"<path d="M 40 0 V 200 M 0 28 H 240" class="grid-rule" stroke-width="1"/>"#));
+        assert!(parts.contains(r#"<g data-grid-cells="3 4" data-grid-title="load">"#));
+        assert!(parts.contains(r#"rx="2.5" class="t-grid"/>"#) && parts.contains(">1</text>") && parts.contains(">Load</text>"));
+        // An untyped title cell carries no type mark.
+        assert!(parts.contains(r#"class="t-grid" font-size="#) && !parts.contains("semantic-sigil"), "{parts}");
+        let cell = render_frame(&FrameGeometry { id: "crew/load".to_string(), cell: true, ..frame(None) }, &types, 0.3, [false; 4], [false; 4], FrameOutline::PLAIN);
+        assert_eq!(cell, r#"<path data-frame-id="crew/load" d="M0 0h100v60h-100z" class="grid-cell"/>"#);
+    }
+
+    /// A rich title cell: the description under the title, muted, and no border of its own; the tint of a typed band
+    /// in the fill of its type at the opacity of a typed frame, with no stroke, naming the frames of its cells. A table
+    /// without them writes no such element.
+    #[test]
+    fn a_rich_title_cell_draws_its_description_and_tint() {
+        let types = crate::project::tests::home().node_types(None).unwrap();
+        let title = BandTitleGeometry {
+            lineage: Vec::new(),
+            id: "crew".to_string(),
+            row: true,
+            x: 0.0,
+            y: 28.0,
+            width: 120.0,
+            height: 80.0,
+            text: TextBoxGeometry { x: 9.0, y: 37.0, width: 102.0, height: 12.0, size: 10.0 },
+            step: None,
+            lines: vec!["Crew".to_string()],
+            line_step: 13.0,
+            description: Some(TextBoxGeometry { x: 9.0, y: 52.0, width: 102.0, height: 20.8, size: 9.0 }),
+            description_lines: vec!["flies the cargo".to_string(), "from the pier".to_string()],
+            description_step: 10.0,
+            picture: None,
+            band_type: Some("external".to_string()),
+            href: None,
+            hint: None,
+            cells: vec![2],
+        };
+        let tint = crate::files::GridTint { x: 0.0, y: 28.0, width: 240.0, height: 80.0, band_type: "external".to_string(), rounded: [false; 4], cells: vec![2], area: false };
+        let grid = GridGeometry {
+            x: 0.0,
+            y: 0.0,
+            width: 240.0,
+            height: 108.0,
+            cells: [120.0, 28.0],
+            stroke: 1.0,
+            separators: Vec::new(),
+            rules: Vec::new(),
+            titles: vec![title],
+            tints: vec![tint],
+            areas: Vec::new(),
+        };
+        let parts = render_grid(&grid, &types, &IconFolder::new(None), 0.3).join("");
+        assert!(parts.contains(r#"<path data-grid-cells="2" d="M 0 28 L 240 28"#), "{parts}");
+        assert!(parts.contains(r#"class="c-external" fill-opacity="0.3" stroke-width="0"/>"#));
+        assert!(!parts.contains("line-dashed"));
+        // A title over its description: its lines centred on the middle of the text.
+        assert!(parts.contains(r#"class="t-muted" font-size="9" text-anchor="middle">flies the cargo</text>"#) && parts.contains(">from the pier</text>"), "{parts}");
+        assert!(parts.contains(r#"class="t-external" font-size="10" font-weight="600">Crew</text>"#));
+        assert!(parts.contains("semantic-sigil s-external"));
+        // A picture stands for the icon of the type: the title keeps the type's colour and has no icon.
+        let pictured = BandTitleGeometry { picture: Some(PictureGeometry { name: "wing".into(), x: 0.0, y: 28.0, size: 20.0 }), ..grid.titles[0].clone() };
+        let drawn = render_band_title(&pictured, &types, &IconFolder::new(None));
+        assert!(!drawn.contains("semantic-sigil") && drawn.contains(r#"class="t-external""#), "{drawn}");
+        let plain = render_grid(&GridGeometry { tints: Vec::new(), titles: Vec::new(), ..grid }, &types, &IconFolder::new(None), 0.3).join("");
+        assert!(!plain.contains("fill-opacity") && !plain.contains("t-muted"));
+    }
+
+    #[test]
     fn typed_frame_takes_type_colours_and_pale_fill() {
-        let types = crate::home::tests::home().node_types(None).unwrap();
-        let plain = render_frame(&frame(None), &types, 0.3);
+        let types = crate::project::tests::home().node_types(None).unwrap();
+        let plain = render_frame(&frame(None), &types, 0.3, [false; 4], [false; 4], FrameOutline::PLAIN);
         assert!(plain.contains(r#"class="c-region line-dashed" stroke-width="1""#));
         assert!(!plain.contains("fill-opacity"));
-        let typed = render_frame(&frame(Some("backend")), &types, 0.3);
+        let typed = render_frame(&frame(Some("backend")), &types, 0.3, [false; 4], [false; 4], FrameOutline::PLAIN);
         assert!(typed.contains(r#"class="c-backend line-dashed" fill-opacity="0.3" stroke-width="1""#));
         assert!(render_frame_title(&frame(None), &types, false, None).contains(r#"class="t-frame""#));
         let typed_title = render_frame_title(&frame(Some("backend")), &types, false, None);
@@ -2871,11 +3042,11 @@ mod tests {
 
     #[test]
     fn frame_link_covers_the_title_only() {
-        let types = crate::home::tests::home().node_types(None).unwrap();
+        let types = crate::project::tests::home().node_types(None).unwrap();
         let mut linked = frame(Some("backend"));
         linked.href = Some("docs/dock.html".to_string());
         // The frame line and its fill are not a link.
-        assert!(!render_frame(&linked, &types, 0.3).contains("<a "));
+        assert!(!render_frame(&linked, &types, 0.3, [false; 4], [false; 4], FrameOutline::PLAIN).contains("<a "));
         let title = render_frame_title(&linked, &types, false, None);
         assert!(title.starts_with(r#"<a href="docs/dock.html" target="_top" class="diagram-link"><g data-frame-title="f" data-has-link="">"#));
         // The plate, the icon and the text are all inside the link.
@@ -2888,5 +3059,184 @@ mod tests {
     #[test]
     fn escapes_markup() {
         assert_eq!(escape(r#"a<b & "c""#), "a&lt;b &amp; &quot;c&quot;");
+    }
+
+    /// A sequence draws a band as a line: the legend sample of a band type is the line of its outline colour with its
+    /// head, not a band.
+    #[test]
+    fn a_band_type_in_a_sequence_has_a_line_in_the_legend() {
+        let spec = crate::spec::tests::spec_from_json(
+            r##"{"types":{"flow":{"legend":"Flow","band":14}},"nodes":[{"id":"a","name":"A"}]}"##,
+        );
+        let settings = crate::settings::Settings::for_tests();
+        let types = crate::looks::merged_types(&settings.render.node_types, &spec, std::path::Path::new(".")).unwrap();
+        let item = crate::files::LegendItemGeometry { node_type: "flow".into(), label: "Flow".into(), x: 0.0, baseline: 20.0, line: Some(40.0), swatch: false, kinds: Vec::new() };
+        let legend = LegendGeometry { title: "Legend".into(), x: 0.0, title_y: 0.0, items: vec![item], tags: Vec::new(), end: 0.0 };
+        let banded = render_legend(&legend, &types, &IconFolder::new(None), None);
+        assert!(banded.contains(r#"<g class="band">"#), "{banded}");
+        let lined = render_legend(&legend, &types, &IconFolder::new(None), Some(&settings.sequence));
+        assert!(!lined.contains(r#"class="band""#) && lined.contains(r#"class="l-flow""#) && lined.contains("marker-end"), "{lined}");
+    }
+
+    /// Lanes share their borders: each border is drawn once, apart from the outlines of the lanes, in the line of the
+    /// lane that sets one — of two the upper —, else the dashed border of the grid; in the colour of the typed lane.
+    /// A lane draws its fill whole and its outline without the shared sides. A shared border names both lanes.
+    #[test]
+    fn lanes_draw_a_shared_border_once_in_the_look_of_its_lane() {
+        let settings = crate::settings::Settings::for_tests();
+        let types = &settings.render.node_types;
+        let lane = |id: &str, y: f64, kind: Option<&str>, line: &str, divider: Option<&str>| -> FrameGeometry {
+            serde_json::from_value(serde_json::json!({
+                "id": id, "label": id, "depth": 1, "x": 0, "y": y, "width": 200, "height": 100,
+                "title": {"x": 0, "y": y, "width": 10, "height": 10, "size": 10}, "href": null, "type": kind,
+                "line": line, "band": true, "divider": divider
+            }))
+            .unwrap()
+        };
+        let lanes = [
+            lane("top", 0.0, None, "solid", Some("dashed")),
+            lane("guard", 100.0, Some("backend"), "dotted", None),
+            lane("low", 200.0, None, "solid", Some("dashed")),
+            lane("floor", 300.0, None, "solid", Some("dashed")),
+        ];
+        assert_eq!(shared_sides(&lanes[1], &lanes), [Some(0), None, Some(2), None]);
+        let middle = render_frame(&lanes[1], types, 0.3, square_corners(&lanes[1], &lanes), shared_sides(&lanes[1], &lanes).map(|side| side.is_some()), FrameOutline::PLAIN);
+        assert!(middle.contains(r#"class="c-backend line-dotted" fill-opacity="0.3" stroke-width="0"/>"#), "{middle}");
+        assert!(middle.contains(r#"<path data-frame-outline="guard" d="M 200 100 L 200 200 M 0 200 L 0 100" class="s-backend line-dotted" stroke="currentColor" fill="none" stroke-width="1"/>"#), "{middle}");
+        let dividers = band_dividers(&lanes, types);
+        assert_eq!(dividers, [
+            r#"<path data-frame-outline="guard top" d="M 0 100 H 200" class="s-backend line-dotted" stroke="currentColor" fill="none" stroke-width="1"/>"#,
+            r#"<path data-frame-outline="guard low" d="M 0 200 H 200" class="s-backend line-dotted" stroke="currentColor" fill="none" stroke-width="1"/>"#,
+            r#"<path data-frame-outline="low floor" d="M 0 300 H 200" class="grid-line line-dashed" stroke-width="1"/>"#,
+        ]);
+        // An untyped lane: its fill in the colours of the grid, its open outline a line with no fill.
+        let low = render_frame(&lanes[2], types, 0.3, square_corners(&lanes[2], &lanes), shared_sides(&lanes[2], &lanes).map(|side| side.is_some()), FrameOutline::PLAIN);
+        assert!(low.contains(r#"class="grid-band" stroke-width="0"/>"#) && low.contains(r#"class="grid-line" stroke-width="1"/>"#), "{low}");
+    }
+
+
+    /// The straight pieces and the curves of a drawn path.
+    fn path_pieces(d: &str) -> (Vec<[[f64; 2]; 2]>, Vec<Vec<f64>>) {
+        let words: Vec<&str> = d.split_whitespace().collect();
+        let (mut straight, mut curves, mut at, mut index) = (Vec::new(), Vec::new(), [0.0, 0.0], 0);
+        let number = |index: usize| words[index].parse::<f64>().unwrap();
+        while index < words.len() {
+            match words[index] {
+                "M" => at = [number(index + 1), number(index + 2)],
+                "L" => {
+                    let to = [number(index + 1), number(index + 2)];
+                    straight.push([at, to]);
+                    at = to;
+                }
+                "C" => {
+                    let mut curve = vec![at[0], at[1]];
+                    curve.extend((1..=6).map(|step| number(index + step)));
+                    at = [number(index + 5), number(index + 6)];
+                    curves.push(curve);
+                    index += 4;
+                }
+                word => panic!("a path word {word}"),
+            }
+            index += 3;
+        }
+        (straight, curves)
+    }
+
+    /// The length two straight pieces run along each other.
+    fn run_together(a: [[f64; 2]; 2], b: [[f64; 2]; 2]) -> f64 {
+        let along_x = a[0][1] == a[1][1] && b[0][1] == b[1][1] && a[0][1] == b[0][1];
+        let along_y = a[0][0] == a[1][0] && b[0][0] == b[1][0] && a[0][0] == b[0][0];
+        let axis = if along_x { 0 } else if along_y { 1 } else { return 0.0 };
+        let span = |piece: [[f64; 2]; 2]| (piece[0][axis].min(piece[1][axis]), piece[0][axis].max(piece[1][axis]));
+        let ((a_low, a_high), (b_low, b_high)) = (span(a), span(b));
+        (a_high.min(b_high) - a_low.max(b_low)).max(0.0)
+    }
+
+    /// Bands of one look that run together into one node: their outlines along the shared stretch are drawn once — a
+    /// later band's outline cut there, its whole line kept in `data-flow-d` for the hover —, their fills whole.
+    #[test]
+    fn bands_that_merge_draw_their_outline_once() {
+        let mut settings = crate::settings::Settings::for_tests();
+        let spec = r#"{"types":{"tally":{"legend":"Tally flow","band":8}},
+            "nodes":[{"id":"office","name":"Harbour office"},{"id":"north","name":"North pier"},
+            {"id":"south","name":"South pier"},{"id":"east","name":"East pier"}],
+            "relations":[{"from":"north","to":"office","fan":"tallies","type":"tally"},{"from":"south","to":"office","fan":"tallies","type":"tally"},
+                {"from":"east","to":"office","fan":"tallies","type":"tally"}],
+            "fans":[{"id":"tallies"}],
+            "flows":[{"id":"piers","kind":"column","items":["north","south","east"]}]}"#;
+        let loaded = crate::spec::spec_of_bytes(spec.as_bytes().to_vec(), &[]).unwrap();
+        settings.render.node_types = crate::looks::merged_types(&settings.render.node_types, &loaded.spec, std::path::Path::new(".")).unwrap();
+        let graph = crate::graph::DiagramGraph::from_spec(&loaded.spec).unwrap();
+        let sizes = crate::sizes::RailSizes::new(&loaded.spec, &settings.sizes, &settings.tags, &settings.grid);
+        let genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
+        let (geometry, _) = crate::pipeline::geometry_of(&loaded, &graph, &sizes, &settings, &genes, None).unwrap();
+        let svg = render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        let attribute = |element: &str, name: &str| element.split(&format!(" {name}=\"")).nth(1).map(|rest| rest.split('"').next().unwrap().to_string());
+        let parts: Vec<(String, String, Option<String>)> = svg
+            .split("<path data-edge-from=")
+            .skip(1)
+            .map(|element| element.split("/>").next().unwrap())
+            .map(|element| (attribute(element, "class").unwrap(), attribute(element, "d").unwrap(), attribute(element, "data-flow-d")))
+            .collect();
+        let outlines: Vec<&(String, String, Option<String>)> = parts.iter().filter(|(class, ..)| class.starts_with("l-tally")).collect();
+        let fills: Vec<&(String, String, Option<String>)> = parts.iter().filter(|(class, ..)| class.starts_with("bf-tally")).collect();
+        assert_eq!((outlines.len(), fills.len()), (3, 3), "{svg}");
+        // The fills keep the whole lines; an outline cut keeps its whole line for the hover.
+        assert!(outlines.iter().any(|(_, _, flow)| flow.is_some()), "no outline cut: {svg}");
+        for ((_, d, flow), (_, fill, _)) in outlines.iter().zip(&fills) {
+            assert_eq!(flow.as_ref().unwrap_or(d), fill);
+        }
+        let pieces: Vec<Vec<[[f64; 2]; 2]>> = outlines.iter().map(|(_, d, _)| path_pieces(d).0).collect();
+        for (a, straight) in pieces.iter().enumerate() {
+            for other in pieces.iter().skip(a + 1) {
+                let together: f64 = straight.iter().map(|&one| other.iter().map(|&piece| run_together(one, piece)).sum::<f64>()).sum();
+                assert!(together < 1e-6, "two outlines drawn along one stretch, {together} px: {svg}");
+            }
+        }
+    }
+
+    #[test]
+    fn lines_that_merge_are_drawn_once_as_one_line() {
+        let settings = crate::settings::Settings::for_tests();
+        let spec = r#"{"nodes":[{"id":"office","name":"Harbour office"},{"id":"north","name":"North pier"},
+            {"id":"south","name":"South pier"},{"id":"east","name":"East pier"}],
+            "relations":[{"from":"north","to":"office","fan":"tallies"},{"from":"south","to":"office","fan":"tallies"},
+                {"from":"east","to":"office","fan":"tallies"}],
+            "fans":[{"id":"tallies","label":"sends the tallies"}],
+            "flows":[{"id":"piers","kind":"column","items":["north","south","east"]}]}"#;
+        let loaded = crate::spec::spec_of_bytes(spec.as_bytes().to_vec(), &[]).unwrap();
+        let graph = crate::graph::DiagramGraph::from_spec(&loaded.spec).unwrap();
+        let sizes = crate::sizes::RailSizes::new(&loaded.spec, &settings.sizes, &settings.tags, &settings.grid);
+        let genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
+        let (geometry, _) = crate::pipeline::geometry_of(&loaded, &graph, &sizes, &settings, &genes, None).unwrap();
+        // The routes share a trunk: two relations run together along a stretch.
+        let routes: Vec<Vec<[[f64; 2]; 2]>> = geometry.edges.iter().map(|edge| edge.points.windows(2).map(|pair| [pair[0], pair[1]]).collect()).collect();
+        let shared = (0..routes.len()).any(|a| {
+            (a + 1..routes.len()).any(|b| routes[a].iter().any(|&one| routes[b].iter().any(|&other| run_together(one, other) > 1.0)))
+        });
+        assert!(shared, "the fan shares no trunk: {:?}", geometry.edges.iter().map(|edge| &edge.points).collect::<Vec<_>>());
+        // In the picture no two lines of one look are drawn along the same stretch or the same curve.
+        let svg = render_svg(&geometry, &crate::project::IconFolder::new(None), &settings.render, &settings.sequence);
+        let lines: Vec<(String, (Vec<[[f64; 2]; 2]>, Vec<Vec<f64>>))> = svg
+            .split("<path data-edge-from=")
+            .skip(1)
+            .map(|element| {
+                let element = element.split("/>").next().unwrap();
+                let attribute = |name: &str| element.split(&format!(" {name}=\"")).nth(1).unwrap().split('"').next().unwrap().to_string();
+                (attribute("class"), path_pieces(&attribute("d")))
+            })
+            .collect();
+        assert_eq!(lines.len(), 3, "{svg}");
+        assert_eq!(svg.matches("marker-end=").count(), 1, "one head where the three meet");
+        for (a, (class, (straight, curves))) in lines.iter().enumerate() {
+            for (other_class, (other_straight, other_curves)) in lines.iter().skip(a + 1) {
+                if class != other_class {
+                    continue;
+                }
+                let together: f64 = straight.iter().map(|&one| other_straight.iter().map(|&other| run_together(one, other)).sum::<f64>()).sum();
+                assert!(together < 1e-6, "two lines of {class} drawn along one stretch, {together} px");
+                assert!(curves.iter().all(|curve| !other_curves.contains(curve)), "two lines of {class} drawn on one curve");
+            }
+        }
     }
 }

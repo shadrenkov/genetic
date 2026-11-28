@@ -1,0 +1,19 @@
+{
+  "title": "Legend groups",
+  "types": {
+    "self-service": { "legend": "Self-service" },
+    "call": { "legend": "Call", "color": "#2563eb", "color_dark": "#60a5fa" },
+    "async": { "type": "call", "line": "dashed" }
+  },
+  "nodes": [
+    { "id": "kiosk", "name": "Berth kiosk", "type": ["frontend", "self-service"] },
+    { "id": "tracker", "name": "Crate tracker", "type": ["backend", "self-service"] },
+    { "id": "dock", "name": "Dock control", "type": "backend" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database" }
+  ],
+  "relations": [
+    { "from": "kiosk", "to": "dock", "type": "call", "label": "books a berth" },
+    { "from": "dock", "to": "ledger", "type": "call", "label": "keeps the booking" },
+    { "from": "dock", "to": "tracker", "type": "async", "label": "crate landed" }
+  ]
+}

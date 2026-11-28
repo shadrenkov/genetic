@@ -1,0 +1,20 @@
+{
+  "grid": {
+    "rows": [
+      { "id": "customs", "label": "Security", "type": "security" },
+      { "id": "harbour", "label": "Rich title", "description": "a description and a picture make the grid a table", "picture": "tide-beacon" },
+      { "id": "archive", "label": "Dotted", "line": "dotted" }
+    ]
+  },
+  "nodes": [
+    { "id": "seals", "name": "Seal check", "description": "matches the seals to the manifest", "type": "backend", "row": "customs" },
+    { "id": "berths", "name": "Berth planner", "description": "gives a cleared ship its berth", "type": "backend", "row": "harbour" },
+    { "id": "tides", "name": "Tide tables", "description": "high and low water by the hour", "type": "database", "row": "harbour" },
+    { "id": "log", "name": "Port log", "description": "every arrival and its berth", "type": "database", "row": "archive" }
+  ],
+  "relations": [
+    { "from": "seals", "to": "berths", "label": "clears the ship", "role": "main" },
+    { "from": "tides", "to": "berths", "label": "gives the water levels" },
+    { "from": "berths", "to": "log", "label": "records the berth" }
+  ]
+}

@@ -1,5 +1,5 @@
 {
- "_comment": "Product brand dictionary. icon — icon name (the file `file` in this folder); keywords — words in a product name or technology that point to the brand. Add a new brand by hand: an SVG from Simple Icons (https://simpleicons.org) or a PNG from the product site. The engine does not read this file; callers use it to pick an icon.",
+ "_comment": "Product brand dictionary. icon — icon name (the file `file` in this folder); keywords — words in a product name or technology that point to the brand. Add a new brand by hand: an SVG from Simple Icons (https://simpleicons.org) or a PNG from the product site. The engine reads this file for the field brand of a node: the longest keyword found in the product name as a whole word, case ignored, gives the icon; a brands.json beside the diagrams comes first.",
  "brands": [
   {
    "icon": "apache-kafka",
@@ -179,6 +179,41 @@
    "keywords": [
     "NGINX",
     "Nginx"
+   ]
+  },
+  {
+   "icon": "rabbitmq",
+   "file": "rabbitmq.svg",
+   "keywords": [
+    "RabbitMQ"
+   ]
+  },
+  {
+   "icon": "sqlite",
+   "file": "sqlite.svg",
+   "keywords": [
+    "SQLite"
+   ]
+  },
+  {
+   "icon": "confluence",
+   "file": "confluence.svg",
+   "keywords": [
+    "Confluence"
+   ]
+  },
+  {
+   "icon": "gitlab",
+   "file": "gitlab.svg",
+   "keywords": [
+    "GitLab"
+   ]
+  },
+  {
+   "icon": "markdown",
+   "file": "markdown.svg",
+   "keywords": [
+    "Markdown"
    ]
   }
  ]

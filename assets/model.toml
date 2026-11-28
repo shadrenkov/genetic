@@ -4,44 +4,45 @@
 # The binary embeds this file; a file passed with --settings overrides individual values for one run: list only
 # the keys you change.
 #
-# Units: a rail is the layout grid step, a pixel is the picture's viewBox unit.
+# Units: a rail is the step of the slot layout, a pixel is the picture's viewBox unit.
 
 [search]
 # Genetic search by lineages. A lineage is one composition: an initial layout and its descendants.
-# Stop — CPU time of all threads, a fallback wall-clock limit or an evaluation count; early — on stagnation.
-cpu_budget_seconds = 300          # CPU time of all threads together: five minutes of one thread
-wall_budget_seconds = 1800        # fallback wall-clock limit
-max_evaluations = 0               # 0 — no limit
-stop_after_stagnant_generations = 15   # stop after this many generations of stagnation; 0 — never
-stagnation_of = "lineages"        # what stagnates: "lineages" — no lineage alive improved its own best score; "best" — the best score of the search did not change, though other lineages may still go down
+# Stop — on stagnation, or on an evaluation count (stop_by = "count"), or on time (stop_by = "time").
+stop_by = "count"                 # "count" — stagnation or count_evaluations: the result depends on the spec, the settings and the seed alone, emergency_cpu_seconds stops only a runaway search and says so; "time" — stagnation, cpu_budget_seconds, wall_budget_seconds or max_evaluations, whichever comes first: how many generations fit, and so the result, depends on the machine's speed and load
+count_evaluations = 200000        # with "count": the evaluation limit, unless max_evaluations is set; 0 — none. Above where large diagrams stagnate: about 120k evaluations for 20 nodes and 21 relations, 170k for 21 nodes and 41 relations, 3 and 7 minutes of 4 threads
+emergency_cpu_seconds = 7200      # with "count": CPU time of all threads together that stops a runaway search, far above a normal one; the result then depends on the machine
+cpu_budget_seconds = 300          # with "time": CPU time of all threads together: five minutes of one thread
+wall_budget_seconds = 1800        # with "time": fallback wall-clock limit
+max_evaluations = 0               # an evaluation limit the caller sets (--evaluations), over count_evaluations; 0 — no limit
+stop_after_stagnant_generations = 15   # stop after this many generations in which no lineage alive improved its own best score; 0 — never
+stop_after_best_stagnant_generations = 0  # stop after this many generations in which the best score of the search did not improve, the lineages behind it however they go; whichever stop comes first; 0 — never, the searches before it
 random_seed = 1
 threads = 0                       # 0 — half of the cores
 initial_population = 600          # random initial layouts; the best distinct ones become lineages
+quick_seeds = false               # the layouts of the quick mode after its descent (quick.descended_variants of them) seed the search in place of as many random initial layouts, each with a lineage of its own; their evaluations count among the search's; false — random layouts alone, the results before it
 children_per_generation = 1000    # children per generation, split evenly between lineages
 lineages = 80                     # lineages
 members_per_lineage = 4           # best members a lineage keeps
 lineage_grace_generations = 5     # grace period of a new lineage
 improvement_window_generations = 5
 min_improvement_share = 0.01      # a lineage dies if it improved less than this share over the window and is not a leader
-leaders = 5                       # leading lineages; the best member of each tries every unit one cell left and up each generation (the unit scope of compact)
-twins_lose_members = true         # a twin loses only the members of the composition a better lineage owns and goes on from the best of the rest; false — the whole twin lineage dies
-twin_grace_generations = 3        # with twins_lose_members: from the generation after this one a twin lineage dies whole again; 0 — never
-distinct_seed_compositions = true    # initial lineages are the best layouts of distinct compositions; false — distinct pairs of composition and score
+leaders = 5                       # leading lineages; the best member of each tries every unit one slot left and up each generation (the unit scope of compact)
+twin_grace_generations = 3        # a twin loses only the members of the composition a better lineage owns and goes on from the best of the rest; from the generation after this one a twin lineage dies whole; 0 — never
 # Directed moves answer defects. Every score term yields a defect; a child takes defects_per_parent of the parent's
 # defects_considered heaviest defects (by penalty × weight from [search.defect_weights]) and answers each with the main
-# move of its row of the defect table (`genetic defects-table`) or, with search.unified.fallback_chance, with a fallback.
+# move of its row of the defect table (`genetic defects-table`) or, with fallback_chance, with a fallback.
 defects_considered = 8            # how many of the parent's worst defects are considered
 defects_per_parent = 2            # how many parent defects one child fixes
 max_variants_per_operator = 2
+fallback_chance = 0.2             # the chance that a defect is answered by one of the fallbacks of its row, not by its main move
+fallback_chances = {}             # fallback_chance of single rows by the row's name, a defect kind or a kind with its case: { "fan loose" = 0.5, crossing = 0.3 }
 # Random moves — no defect asks for them, their names start with random_: random_move (a random node goes to a near
-# cell, a neighbour's line, along the flow or to the neighbours' centre), random_swap_containers, random_flow_kind and
-# random_compact (random_compact_chance below). How random_swap_containers and random_flow_kind are called:
-# "off" — never; "chance" — a child of any parent makes the move with the move's chance.
+# slot, a neighbour's line, along the flow or to the neighbours' centre), random_swap_containers, random_flow_kind and
+# random_compact (random_compact_chance below). A child of any parent makes such a move with the move's chance.
 random_move_chance = 0.15         # random_move; 0 — off
-random_swap_containers = "chance"       # swap of two whole containers of one parent
-random_swap_containers_chance = 0.3     # with "chance"; diagrams without such pairs do not roll
-random_flow_kind = "chance"             # another kind of an auto flow
-random_flow_kind_chance = 0.15          # with "chance"; diagrams without auto flows do not roll
+random_swap_containers_chance = 0.3     # random_swap_containers, a swap of two whole containers of one parent; diagrams without such pairs do not roll; 0 — off
+random_flow_kind_chance = 0.15          # random_flow_kind, another kind of an auto flow; diagrams without auto flows do not roll
 fan_spine_clearance = 2           # corridor reserve for a fan spine, rails
 max_rerouted_edges = 5
 max_reroute_candidates = 2
@@ -51,15 +52,32 @@ finalists = 4                     # best members of leading lineages, fully eval
 chain_depth = 6                   # chain: steps of a variable-depth descent for leaders each generation; 0 — off
 chain_beam = 4                    # chain: best layouts kept after each step, worse ones included
 chain_leaders = 8                 # chain: leading lineages whose best member starts a chain each generation
-# `compact` — the one compaction move: units of a scope move a cell towards a side; an occupied cell is freed by a
-# chain or only free cells are taken. Scopes: empty (empty lines go), all (every unit as far as free cells let it),
-# outer (the outermost line goes inward), unit (one unit, one cell). Calls: the excessSpace defect — empty and all from
+chain_cache_size = 0          # chain: the layouts the chains evaluated, kept by their genes; a chain that meets one again takes it from there instead of evaluating it anew — a chain, unlike a child of a generation, may meet a layout evaluated before; at most this many, emptied when full; 0 — every layout evaluated, the scores before it
+chain_lockstep = true            # chain: the chains of a generation in lockstep — the main random sequence gives each leader a seed of its own before them, in the leaders' order, and each chain draws from its own; the steps of one depth of all chains are evaluated as one batch, so the threads wait less on the slowest child of a small batch; the result depends on the seeds and the leaders' order alone, not on the thread count; false — the chains one after another on the main random sequence, a batch for every step, the scores before it
+quick_drawn_share = 0.1          # this share of the initial layouts is built by the quick placement with its forks drawn at random — its variant (bands, the kind of an auto flow, frames transposed), cycles in story order or not, the weight of a chain's row, noise in the sweeps of the rows —, each a layout of quick's rules; 0 — none, random layouts alone, the searches before it
+# `compact` — the one compaction move: units of a scope move a slot towards a side; an occupied slot is freed by a
+# chain or only free slots are taken. Scopes: empty (empty lines go), all (every unit as far as free slots let it),
+# outer (the outermost line goes inward), unit (one unit, one slot). Calls: the excessSpace defect — empty and all from
 # four sides, once per layout, the best child stays; the leaders' probe — unit left and up; the random move
-# random_compact — outer.
+# random_compact — outer. Relations passing next to the moved nodes are routed anew too, but in the leaders' probe and
+# in the packing of refold.
 random_compact_chance = 0.1       # random_compact: a child pushes the outermost line of a random side of its parent inward: the outer scope of compact; 0 — off
-compact_chain_depth = 3           # compact: how many nodes deep an occupied cell is freed by moving its node a cell further; 0 — free cells only
-compact_reroute_near = true       # compact: relations passing next to the moved nodes are routed anew too
-clear_avoided_on_move = true      # a move of nodes drops forbidden port sides of the relations it routes anew
+compact_chain_depth = 3           # compact: how many nodes deep an occupied slot is freed by moving its node a slot further; 0 — free slots only
+final_refold_cells = 3            # after the search, before the swaps of ports, rounds of refold on the winner — a child for every new shape of the content of every frame: a child frame under or beside a sibling, the units wrapped into another number of columns or rows, the freed lines gone; the cheapest child that lowers the score is the winner and the next round starts from it; a round with no better child ends the pass; 0 — no pass, the winners before it
+final_compactions = 4            # after the search and after quick, last of the passes: rounds of the obvious moves of compactness on the winner — every node of a sparse outermost row or column of a region (a container's content, or the picture) to a free place nearer in, near one of its neighbours, so that the line empties and the region shrinks; an empty row or column across a region shut, the nodes beyond it shifted toward it; a node of few relations alone in an outer line of its container slid into a gap toward the next node of its line —, a child each; the cheapest child that lowers the score is the winner and the next round starts from it; a round with no better child ends the pass; 0 — no pass, the winners before it
+compaction_sparse_share = 0.5     # final_compactions: an outermost row or column of a region is sparse when less than this share of its slots is taken
+compaction_near_slots = 2         # final_compactions: a lone node's new place lies within this many slots, across or along, of one of its neighbours
+compaction_slide_slots = 2        # final_compactions: a node slides into a gap of at most this many slots
+compaction_slide_links = 3        # final_compactions: a node of more relations than this does not slide — its place is the search's
+final_swap_ports = 3              # in every laying of a placement (the finalists', quick's ends, a redraw), rounds of reroute swap-ports — a child for every two lines of one side that run together along it and meet on the grid; the cheapest child that lowers the score is the laying and the next round starts from it; a round with no better child ends the pass; 0 — no pass, the pictures before it
+one_tree_shape = true            # during the search a fan routed as one tree is laid in the one shape its genes keep; without one — a move that moved its nodes dropped it — or when it does not fit, a few shapes are laid and measured: the side facing its ends and any side, farthest and nearest end first, the lines one by one (a loose fan: its three); the first of all that fits when none of them does. The picture drawn and the redraw still try every shape; final_tree_shapes gives the finalists every shape; false — every shape laid and measured in every evaluation, the scores before it
+tree_shapes_measured = 3         # with one_tree_shape: a fan tree, not loose, whose genes keep no shape that fits has its shapes laid in the order that lays the cheapest first most often — its first side nearest end first, any side farthest and nearest end first, its first side farthest end first, the lines one by one — and measured until this many fit, the cheapest kept; 0 — the few shapes all measured in the order of the sides, the scores before it
+final_tree_shapes = 2            # in every laying of a placement, after its swaps and band chains: every other shape of every fan tree — each hub side and free, farthest or nearest end first, the lines one by one — gives a child, the cheapest below the laying's score wins; 0 — none, the scores before it
+composition_orders = 1           # a child that changed the slots of its parent, and an initial layout, is routed in this many orders — its genes' own and others derived from its genes — and judged by the cheapest, which its genes keep: one order may route a composition badly and lose it; 1 — its own order alone, the searches before it
+final_chain_ports = 2             # in every laying of a placement, after its swaps, rounds of reroute chain-ports: a band chain off one level at a node (score.costs.band_level) gives two children — the band out pinned to the port of its side level with the band in and routed anew, or the band in level with the band out —, and a chain through several nodes a child for every level its bands' ends stand on, every band off it pinned there at once; the cheapest below the laying wins; a layout without such a chain gives no child; 0 — none
+gene_free_routing = true         # the routing of a placement without routing genes: relations routed main first, ties by spec order, no seed; the search moves the nodes only — no move of it changes the order, the forbidden sides or ports or the rails —, and the correction loop (correction_depth) mends the routing in every laying of a placement — the finalists', quick's ends, every redraw —: each round every routing move of every defect the search would consider gives children, one relation routed anew under its restriction with the other routes kept, the cheapest below the score wins; false — the routing genes of the search, the scores before it
+correction_depth = 6             # with gene_free_routing: the rounds of the correction loop at most; a round with no better child ends it
+trunk_offset_max = 6             # with gene_free_routing: the correction reroute trunk, offered by a fan member's label without a clean place, moves the trunk of its fan tree over toward the shared node — the members' turn onto it at least 1 to this many rails from their side of the corridor, a child each
 
 [search.defect_weights]
 # Weight of a defect kind in the search's choice of a defect to fix, as kind = weight; a missing kind weighs 1,
@@ -69,49 +87,51 @@ direction = 0.3
 length = 0.3
 excessSpace = 0.5
 
-[search.unified]
-# The moves that answer defects: `move_unit` (a node, a whole fan block or a whole container goes to target cells; nodes
-# of the taken cells go to the cells the unit freed), `reroute` (relations anew under a restriction: near, sides,
-# fan-side, rails+, rails-), `place_fan` (a fan as a block beside its shared node, reversed, or in one line) and
-# `compact`. Here: the share of fallbacks and the experimental `compact outer` from a defect, off by default.
-# The search answers a defect with the main move of its row of the defect table (`genetic defects-table`) and with one
-# of the row's fallbacks only with fallback_chance.
-# fallback_chances: fallback_chance of single rows by the row's name, a defect kind or a kind with its case:
-# { "fan loose" = 0.5, crossing = 0.3 }.
-fallback_chance = 0.2
-fallback_chances = {}
-# `compact outer` from a defect: one more fallback of the containerEmpty defect. The outermost line of the layout on
-# which the defect's frame has both a node and an empty cell goes inward: its units move to the next lines, as in
-# random_compact, but the side comes from the defect, not from chance. Each variant is also routed anew in every routing
-# order: the lines kept from the wider layout may not fit the narrower one. false — only the random call pushes a line.
-compact_outer = false
-# `reroute orders` from a defect: the same cells, every relation routed anew in each of the other routing orders. A
-# relation routed earlier may take the port or the room another one needs; another order lets that one go first. It is
-# the main move of the unrouted defect and a fallback of a label without a place. false — the order changes only with
-# the routing seed of other moves, and the main move of unrouted is move_unit of a culprit.
-reroute_orders = true
-
 [placement]
-# Initial layout on cells. Columns follow graph layers; column order, empty cells and fan block
-# orientation are random. A share of layouts is compact: the columns are folded.
-sparse_chance = [0.15, 0.6]       # chance of an empty cell between blocks: from and to
+# Initial layout on slots. Columns follow graph layers; column order, empty slots and fan block
+# orientation are random.
+sparse_chance = [0.15, 0.6]       # chance of an empty slot between blocks: from and to
 fan_row_chance = 0.3              # fan block as a row if it has at most fan_row_max targets
 fan_row_max = 4
 order_noise = 1.5
 keep_random_order_chance = 0.2
-margin_cells = 0
 sink_bias = 1.0                   # the more incoming relations a node has, the lower it sits in its column
 fan_below_chance = 0.8            # fan as a row: outgoing below the shared node, incoming above
 temporary_fan_chance = 0.5        # an initial placement puts free relations of one node in one direction as a block; 0 — off
 main_path_chance = 0.3            # an initial placement puts the main path in one row, first in its columns; 0 — off
-compact_chance = 0                # experimental, off: share of initial placements that are compact: in every group — the diagram and each frame — neighbouring columns of layers are joined one under the other, with no empty cells; 0 — a column per layer
-compact_stretch = [0.75, 1.75]    # a compact placement: a joined column is not higher than the square root of the group's cells times a random number between these two
 uniform_frames_chance = 0.7       # share of initial placements where frames of one parent get one shape: a random one of the smallest that hold the largest frame (2x3, 3x2, ...), nodes laid into it in flow order; 0 — off
+
+[quick]
+# The quick mode, `draw --quick`: one placement built by rules, no search, no chance. Items keep the order of the
+# spec, then sweeps of neighbour barycentres order every column; each item stands at the row of its neighbours; a group
+# wider than its share of the picture is folded into bands of whole columns.
+order_sweeps = 4                  # sweeps of neighbour barycentres after the order of the spec
+width_per_slot = 0.8              # a group aims at the width √(width_per_slot × its slots), in slots: slots are wider than tall
+min_width = 2                     # the narrowest width a group is folded to
+snake = true                      # every other band of a folded group runs right to left, its start under the end of the band above
+max_bands = 3                     # the variants of the placement fold a group into at most 1, 2, … this many bands, as evenly wide as the columns allow
+filled_bands = true               # one more variant fills every band up to the width of its group, as many bands as that takes
+descended_variants = 2            # the cheapest variants of the placement the descent carries down; the cheapest of them after it wins
+first_beam = 2                    # a descent that ends in a minimum — a round with no better child — before its rounds are spent also carries down the next best children of its first round that beat the placement, up to this many children in all, each the rest of the way after every variant's own descent; the cheapest end wins, a runner-up's end only when it is also cheaper after the finishing passes: a child a few points dearer at the first step may lead much lower; 1 — the best child alone: the scores before it
+band_weight = 3                   # the pull of a band on the order of a column and on the row of its ends, against 1 of a line: the barycentre of an item weighs its relations by it
+main_weight = 3                   # the same for a main relation, where the diagram has main relations, against 1 of a secondary one
+story_cycles = true               # a cycle of the relations that set the columns runs left to right in the order of its story — step numbers, then the spec —, the relation that closes it left out of the columns, a simple cycle of three nodes or more as a ring — half along one row, the rest back under it; a cycle through an item of a flow stands in one column; false — every cycle stands in one column
+chain_weight = 2                  # in the last sweep a unit with one neighbour in an earlier column — a link of a chain, where its story comes from — weighs that neighbour this many times more in the row it stands at, so a chain keeps its row rather than drift down to what hangs after it; a unit several lines meet at weighs them alike; 1 — as every neighbour: the scores before it
+descent_rounds = 10               # rounds of the targeted descent: the heaviest defects, every move of their rows of the defect table, the cheapest child that beats the layout; a round with no better child ends it; 0 — none
+rough_finalists = 4               # the children of a round of the descent, the refolds and the variants of the placement scored in full: those that move a node, the cheapest by the rough score — straight or L-shaped lines between the boxes, no route laid; 0 — every one scored in full, no rough score
+full_rounds = 2                   # with the rough score, the rounds after the descent that score every child in full and take the cheapest, while a round improves; 0 — none
+leading_defects = 3               # with the rough score, the main move — the first child — of each of this many heaviest defects leads every round of the descent, whatever its rough score
+every_target = true               # the descent moves every culprit node of a defect in turn — every end of its relations when it names none — for a move of a culprit or an end: the round's own children, one target drawn, come first, the other targets after them, ordered by the rough score; false — one drawn, as the search does: the scores before it
+round_cap = 8                     # with the rough score, a round of the descent or of the refolds scores in full, beside its leading children, at most this many that move a node — the cheapest by the rough score — and as many that only route anew, in their order; 0 — all of them: the scores before it
+full_cap = 16                     # a full round after the descent scores at most this many children that move a node — the cheapest by the rough score — and as many that only route anew, in their order; 0 — all of them: the scores before it
+laid_starts = true                # a start placement of a variant the descent carried down, whose rough score — the placement alone — is no worse than its end's, is laid with the ends, and the cheapest laying wins: the descent left it by the estimate of its routes alone; false — the ends alone, the pictures before it
 
 [score]
 # Layout score: a sum of "metric × cost" terms from [score.costs]; lower is better.
 primary_multiplier = 2            # importance factor of a main relation
 secondary_multiplier = 1
+band_bend_factor = 1.5            # a band (a relation whose type sets `band`) pays its bends this many times a line of its importance, the router its turns too; 1 — as a line
+band_length_factor = 1.8          # a band pays its length and detour this many times a line of its importance, the router its steps too; above band_bend_factor: a long band is worse than a band that turns; 1 — as a line
 bend_progression = 0.5            # each next bend costs this share more
 soft_bends = 6
 detour_allowance = 6              # detours shorter than this many rails are free
@@ -119,30 +139,20 @@ secondary_flow_factor = 0.5
 secondary_against_flow = 1        # a secondary relation pays upward and rising times this on top of its flow factor; 0 — free
 scc_direction_factor = 0.3        # a relation inside a cycle going against the flow is penalised less
 fan_trunk_ratio = 0.95
-label_bad_threshold = 25
-complete_defects = true           # every score term yields a defect with its share of the term; false — only the rows of `genetic defects-table` without the [complete_defects] mark
 frame_min_gap = 1
-# Temporary switch: what frame_align counts. One behaviour will stay and the switch will be removed.
-# "each" — each of the four borders of a frame that lies on the line of the same border of no sibling frame pays
-# frame_align, wherever the siblings stand: 0 to 4 per frame. Frames of one extent side by side or one above the other
-# share two borders; a size that shares no border earns nothing. "borders" — the previous count: a frame against the
-# sibling it is aligned with best pays for each border short of two shared ones, the left and the right or the top and
-# the bottom: 0, 1 or 2 per frame. "pairs" — the first count: a pair of siblings one above the other pays for each left
-# and right border off the line, a pair side by side — for each top and bottom one; a pair that shares no row and no
-# column pays nothing, so a frame moved aside diagonally got cheaper without getting aligned.
-frame_align_by = "each"
-sparse_line_fan_ends = true       # a line that holds an end of a fan pays no sparse_line, like a line with the fan's shared node; false — only the shared node anchors a line, and a node that fills the line of the ends is kept there to make it look full
-junction_of_one_node = true       # lines of several relations that meet at a crossing from all four sides are a junction even when all of them enter one node or leave one node: two lines joining a third from above and from below in one point read as a crossing; the lines of one fan on its spine are spared; false — a fork from one node and a merge into one node are never a junction
+bundle_fan_ends = true            # a diagonal end of a node joins the gathered bundle of the side more of its other ends lie straight beyond, the ends of the node's explicit fans counted too: they form no gathered bundle, but a line that leaves by a fan's port is no stray of the other side; false — the other ends of no fan, the scores before it
+moved_sides = true                # a line the port plan moves onto another side of its node is read by the side it now takes — its gathered bundle, the router's mates, the moves that avoid a side —, as the picture draws it; false — by the side the routing laid before the move, the scores before it
 
 [score.costs]
 unrouted = 5000
+band_narrow = 200                 # a band no corridor holds whole (its reach beside it, its head on the last piece), routed as a line instead of left unrouted; 0 — such a band stays unrouted, the scores before it
 length = 1
 bend = 8
 too_many_bends = 40
 detour = 2
 crossing = 40
-corridor_rails = 10               # a corridor between two columns or two rows with lines side by side on several rails: per rail beyond the first in every cell along the corridor, so lines side by side along the whole corridor pay more than over one cell; lines of one trunk lie on one rail; 0 — free
-junction = 60                     # lines meet from all four sides and one turns: a fork and a merge in one point; 0 — free
+corridor_rails = 10               # a corridor between two columns or two rows with lines side by side on several rails: per rail beyond the first in every slot along the corridor, so lines side by side along the whole corridor pay more than over one slot; lines of one trunk lie on one rail; 0 — free
+junction = 60                     # two lines cross at a point where a line turns: read each line by the side it comes in from and the side it goes out to, two that share neither side cross; a merge or a fork alone reads at once, however many sides its lines come from, and a crossing where nothing turns pays as a crossing; the lines of one group alone are spared; 0 — free
 reverse = 60
 same_column = 40
 upward = 60                       # a target in the same column above the source: against the flow; 40 — same as same_column
@@ -151,35 +161,33 @@ falling = 10                      # a main relation to a target right and below:
 arrow_left = 20
 arrow_up = 20
 arrow_down = 5
-split_misaligned = 40             # relations of one port turn off a shared segment in one cell but on different rails
+fork_misaligned = 40              # relations of one port turn off a shared segment in one slot but on different rails
 mixed_port = 200
-shared_port = 0                   # each extra exit or entry group at one port; 60 brings back the old penalty
-parallel_shared_port = 60         # same, for relations of one pair of nodes: together they read as one relation
-shared_length = 0                 # each extra group on a segment shared by lines of one port, per rail; 1 — old count
-fan_spread = 60
-fan_gap = 10
-fan_no_trunk = 40
-fan_comb = 50
-fan_center = 10
-fan_sides = 50
-fan_split = 150
+parallel_shared_port = 60         # each extra exit or entry group at one port of relations of one pair of nodes: together they read as one relation; other groups share a port for free
+extra_port = 5                    # each open port of a side beyond its middle one, with routing.ports_per_side above 1; below a bend, so a port that saves a bend or a mixed port opens, above a few rails of detour; 0 — free, the scores before it
+fan_split = 150                   # a fan the genes split: its relations are routed one by one
 label = 1
 label_missing = 400
-fan_label_leaf = 30               # a fan's shared label off the root of the fan's tree; a fan without a root and a split fan pay nothing; below fan_no_trunk; 0 — free, the label takes the piece with the lowest label penalty
-frame_collision = 0               # close parallel sides of two frames; the grid keeps frames apart and `genetic check` verifies it, so the score does not price it; 60 — the previous price
-frame_bottom_shared = 0           # the bottom of a nested frame next to the bottom of its parent; 0: a nested frame in the last row of its parent is a tight layout, not a flaw; 20 — the previous price
+label_relaxed = [150, 250, 350]   # a label with no strict place that a relaxed tier placed in the picture drawn — the search prices it as a missing one —, by tier: 1 — clear in the hover of both ends of its relation, 2 — of one, 3 — of neither; rising, all below label_missing — a label with a broken rule is better than none, and the search still looks for a strict place
+fan_label_off_trunk = 30          # a fan's shared label off the trunk of the fan: on a branch or a leaf; a fan without a trunk and a split fan pay nothing; below the sign trunk of an explicit fan; 0 — free, the label takes the piece with the lowest label penalty
 frame_crossing = 80
-container_empty = 16                 # per empty cell inside a frame; raised from 12 so that a frame with holes is not cheaper than a detour of one secondary link
-sparse_line = 16                  # per empty cell of a column or a row without a node of a main relation, a flow item or a node of a fan, beyond sparse_line_free; cells inside frames are not counted; the price of container_empty: a hole next to a hanging node costs as a hole in a frame; 0 — free
-sparse_line_free = 2               # empty cells such a line holds for free: a lone node in a diagram three cells high is not a defect
-frame_align = 20                  # sibling frames: per border off the line; what counts as off the line — score.frame_align_by. Below container_empty + per_row: at 40 a frame was stretched by an empty cell to reach a line of a sibling
-frame_size = 0                    # sibling frames: per cell of width and height difference of every pair, wherever they stand; 0: a size that shares no border earns nothing, and shared borders are paid by frame_align; 40 — the previous price
-flow_size = 15                    # per cell of size difference between neighbouring flow containers without same_size
+grid_outside = 10                 # per rail of a relation's line outside the outer rectangle of the author's grid, weighted by importance like length: a line goes around inside the grid rather than along its outside border; not a block — a line with no way inside still runs outside; a diagram without a grid has no such term; 0 — free
+grid_off_centre = 20              # the content of a cell of the author's grid off its centre: per slot of difference between the empty slots above and below it in a grid of rows, left and right of it in a grid of columns, both in a table; a wish, not a rule; a diagram without a grid has no such term; 0 — free
+grid_along = 10                   # the content of a cell of a grid of columns off its place up and down its band (score.grid_along_anchor), per slot; the wish grid_off_centre prices across; a grid of rows pays nothing — along a lane the flow of its relations sets the place, and the wish was a tax no layout escapes (+40 and +30 on two lane tests at the same slots) or turned an arrow against the flow; a grid of rows and columns and a diagram without a grid have no such term either; 0 — free, the scores before it
+container_empty = 16                 # per empty slot inside a frame; raised from 12 so that a frame with holes is not cheaper than a detour of one secondary link
+sparse_line = 16                  # per empty slot of a column or a row without a node of a main relation, a flow item or a node of a fan, beyond sparse_line_free; slots inside frames are not counted; the price of container_empty: a hole next to a hanging node costs as a hole in a frame; 0 — free
+sparse_line_free = 2               # empty slots such a line holds for free: a lone node in a diagram three slots high is not a defect
+frame_align = 20                  # sibling frames: per border that lies on the line of the same border of no sibling frame, wherever the siblings stand, 0 to 4 per frame; frames of one extent side by side or one above the other share two borders. Below container_empty + per_row: at 40 a frame was stretched by an empty slot to reach a line of a sibling
+flow_size = 15                    # per slot of size difference between neighbouring flow containers
 flow_line = 20                    # neighbouring containers of one flow off one line: side by side they start on one row, one below the other on one column; per pair; the price of frame_align: without it a frame of the flow dropped to share its bottom with a taller neighbour; 0 — free
-flow_gap = 40                     # per squared gap between neighbouring flow items: empty cells along the axis and offset across
+flow_gap = 40                     # per squared gap between neighbouring flow items: empty slots along the axis and offset across
 area = 0.005
-per_row = 15                      # every used row of cells; 0 — height is free up to rows.comfort
+per_row = 15                      # every used row of slots; 0 — height is free up to rows.comfort
 expansion = 2
+stick_out = 20                    # a node of several slots per row by which its bottom lies below, or its top above, every other node; one more row's worth beside per_row; 0 — free, the scores before it
+band_level = 12                   # a band chain off one level: a band that enters a node and a band of its look (colours, width, line, heads) that leaves the opposite side of it at another level, per such pair, times the smaller importance of the two; one band bend for now: 24, two band bends (bend × band_bend_factor each) — the jog draws two turns of the band — is right by the drawing, but on seed 1 it led the searches of three diagrams with band chains to dearer winners; to be measured before it is raised; the router pays it for the port it chooses; 0 — free
+band_level_rail = 0.5             # the same pair, per rail between its two levels, on top of band_level: a level a rail off is nearer than one a row off; 0 — the jog alone
+band_turn = 12                    # a band chain that turns through a node: a band in and a band of its look out by adjacent sides — twice by one side —, times the smaller importance; a band bend's price, as a turn of a line costs a bend; a chain of one look reads as one axis; 0 — free, the scores before it
 
 # Progressive size: free within comfortable limits, then grows quadratically.
 [score.costs.columns]
@@ -194,24 +202,55 @@ limit = 10
 soft = 10
 hard = 120
 
+# The signs of a bundle — the lines of one port of a node —, a row per sign: the price of the sign broken, one for a
+# bundle the routes gathered and for an explicit fan, the bundle the author asks for by `fan`. A gathered bundle is a
+# wish about a bend's worth: it is placed by its lines first. Where an explicit fan costs otherwise the row is a cell,
+# { gathered, explicit }, and says why. How each sign is read — docs/algorithm.md, "The bundle".
+[score.costs.signs]
+port     = { gathered = 40, explicit = 20 }   # one port of the shared node: each relation of the bundle that takes another port than its lines; gathered: as a crossing. A cell: the ends of an explicit fan may stand on two sides of its shared node, and a second trunk there must stay cheaper than a line around the node; a fan of bands pays it times the importance and score.band_length_factor of its bands
+side     = 40   # one side of the ends: each relation at the port that enters its end from another side than the lines
+trunk    = 20   # one trunk: the lines share less than score.fan_trunk_ratio leaves them
+crossing = 20   # each crossing among the lines of the bundle, on top of the crossing itself
+line     = 10   # the ends of the lines off one row or column, per slot of the smaller of their row and column spans
+gap      = 5    # per empty slot among the ends along their line: below a bend
+comb     = 5    # the shared node along the line of the ends rather than opposite it, per slot: a comb an author accepts — a folder above its files, a node above the column it feeds — costs a few points, not a move
+center   = { gathered = 2, explicit = 30 }   # the shared node off the middle of the ends, per slot. A cell: with the shared node level with an end the forks share a turn, so a fan is cheaper by a bend off its middle; an explicit fan pays above that bend and does not drift to the end of its line, a gathered bundle keeps a wish
+shape    = 50   # the bonus for the shape of a fan, built as a charge: a bundle that breaks none of port, side, trunk, line and comb has the shape and pays nothing; an explicit fan off it pays this once, on top of the signs it broke — the author asked for the shape. Explicit only: a gathered bundle is not asked for a shape
+
 [routing]
 hub_paths = 3                     # how many hub paths a relation tries if a path does not fit onto rails
-inherit_shifted = true            # a child on a moved grid keeps the parent's routes of untouched relations, moved with the cells
-strict_sides = true               # the relations of one node with several items of one strict flow keep one side of the items; false — any side
-strict_one_way = true             # a strict fan is the relations that leave one node for several items of one strict flow, or enter it from several; a relation in and a relation out are a chain through the node and keep no side; false — relations in either direction make a fan, and a chain along a strict flow is drawn as a comb with the arrow in and the arrow out at one port
-split_at_source = true            # a label found no place on a relation that shares its exit with other labelled relations: they are routed anew with the first turn on the rail nearer to the node, where each keeps a piece of its own; the cheaper layout stays, and its genes keep the relations routed this way (`split_at_source` of the layout file); false — no second routing
-extra_rails_over_room = true      # rails added to a corridor widen it beyond the room its frames, spines and labels need; false — they raise only its plain gap and change nothing while that room is wider
+fan_tree_step = 0.75              # a loose fan routed as one tree: a step along the tree's own segments costs this share of a step elsewhere; lower lost relations on dense tests; 1 — no pull to the tree, the scores before it
+hub_frame_factor = 1              # a hub path pays frame_crossing times this for every step into or out of a frame band its relation need not cross; 0 — free, the scores before it
+ports_per_side = 3                # open ports on a side of a node: the middle, then (n − 1) / 2 pairs about it, and on the left and right of a tall node the middle of every covered row; 1 — the middle one only, the scores before it
+port_spacing_rails = 2            # ports_per_side above 1: the distance between neighbouring ports of a side, in rails; reads nothing at ports_per_side = 1
+band_chain_growth = 3             # a tall node with a band chain through it — a band in at one side, a band of its look out at the opposite one — grows by up to this many rails, within the rows it covers, when that gives the chain a level all three nodes reach with a port, the band and its head clear of the corner; the least growth that does; 3 — a near miss of the last covered row's port (the rail it misses by and a band's head), not a node made taller by rows; 0 — no growth, the scores before it
+bands_in_one_pass = true          # a band is a wide line, routed in the one pass of every line: the bands before every line, those of fan blocks — rigid, a port and a spine each — before the others, the others the shortest first; a band that still finds no way is routed as a line in the same pass and pays score.costs.band_narrow, with no routing again and no rails on demand for it; false — a lost band has the whole layout routed again with such bands first, then routed as a line, and its corridors widened on demand, the scores before it
+bundle_extra_bends = 1            # a member of an implicit bundle (lines drawn alike out of or into one side of a node), a declared fan's member at its far end too, joins the bundle's port and trunk only where its own best free route (the fewest bends, then crossings, then length, over the sides of both ends) is not straight and the bundle's route costs it at most this many bends more and no crossing more; else it goes alone on its own best sides
+line_rails_rounds = 3             # a corridor is no limit to a line either: a relation that finds no room adds a rail to each corridor where it got stuck (between its ends when no hub path was found) and the routing goes on in the same evaluation, the relations laid already kept on their hub paths, up to this many times; a fan block that finds no routing as a block has its relations routed one by one, as a tree with no shape does; a relation stays unrouted only where no rail helps, and rails on demand widen no corridor for it; 0 — it stays unrouted and rails on demand widen its corridors in further passes, the scores before it
+relay_rails_on_demand = true      # rails on demand (labels with no place of their own) widen a layout without routing it afresh: the relations are laid on their hub paths of the evaluation widened — their rails placed anew —, those that lost their label routed anew, the trees in their shapes; false — every relation routed afresh in each widening, the scores before it
+rails_on_demand_rounds = 0        # rounds of rails on demand in one evaluation, each widening on from the last one kept; 0 — until a round gains nothing, so a child with the rails its parent chose widens no further and scores as its parent did; 2 — the scores before it
+split_rounds = 0                  # routings with the split at the source in one evaluation, each on the layout kept by the last: 0 — until the labels ask for no relation more, so a child with its parent's set of split relations scores as its parent; 1 — one, the scores before the repeat
+lane_room = true                  # the lanes of a multiport — lines of other looks, a band among lines, at one port, drawn side by side — are laid by the routing as the picture draws them: a route is laid only where the lanes of its two ports find their room free (no node, frame border along them, piece, turn or port piece of another relation, band, lanes of another port, and no crossing the routes do not make), no line of another port runs along that room or turns in it, compaction keeps it, the labels are placed beside the lanes and the picture takes them as laid; false — the picture lays the lanes after the routing and moves the labels after them, the scores before it
+trunk_meeting_rails = 4           # the trunk of a fan block meets its spine on the level of a branch or at least this many rails from every branch, so the branch beyond the meeting runs straight into the trunk or along a spine, never a short jog; 2 (sizes.min_run_rails) — the scores before it
+head_room = true                  # a port whose end would touch the end of another relation on its side — their heads or bands and render.multiport_gap — is closed to the routing, and the port plan keeps the ends of a side so far apart: no two ends at a side touch; false — the ends as near as the ports stand, the scores before it
+part_shared_tracks = true         # the picture's port plan parts a labelled line that runs on one track with another relation's line out of one port onto a port of its own, where no straight piece of its own holds its label and the full test holds, and it brings no line onto another relation's track: a label there would be read as the other relation's; false — the tracks as the routing shares them, the pictures before it
+side_rule_band_reach = true      # the side rule of the picture's port plan lays an end of a band only where its reach stands within the corners of the side, as the plan's own places keep it: a band's end by a corner is moved onto the straight part of the side in the picture, which shortens the piece before it below its corner; false — a rail within the corners whatever the end, the pictures before it
+port_plan = true                  # the ends on every side of a node placed after the routing, before the score: a line that bends more than the obvious route between its nodes — straight between facing sides, else one bend from the side facing the other node — takes it where it is free and crosses no more; the ends at one port that run on together one bundle; the bundles in the order of where their lines go, so they cross by no order; evenly at (i + 1) / (n + 1) of the side; a straight line between facing sides moved whole, lines joining one trunk from facing sides level, a band chain through a node on one level where the sides hold one; a line that then breaks a rule of the routing, crosses more or joins a trunk off level keeps the routing's ports; false — the routing's ports, the scores before it
 
 [labels]
 # Relation labels.
 shared_port_zone = 1              # no-label zone at a shared port beyond the straight piece, rails
 ambiguity_distance = 1            # a foreign line closer than this makes a label ambiguous
-ambiguity_per_line = true         # true — relations of one port that share a segment are one foreign line, and a foreign segment on the line of the label's own relation is not foreign; false — every such segment counts
 max_candidates = 36
 min_run_for_label = 2
 end_inset = 0.5
 long_run = 20
 label_gap = 0.3
+picture_relaxed = true            # a label with no clean place in the picture's last pass takes the place that falls least short of one by the relaxed rules — nearer its own line than another's, then as near, then a line through it, every other clearance kept; false — it stays where it stands; genetic check judges by the rule either way; no score reads it
+picture_wraps = true              # a label with no clean place in its own wrap in the picture's last pass tries the other wraps of its text, taken only where one falls less short; false — it keeps its wrap, as before; genetic check judges by the rule either way; no score reads it
+lone_word_letters = 3             # the other wraps of a label in the picture's last pass and in genetic check are tried in their order, those that leave a word of this many letters or fewer alone on a line among others last: «rebuild / at start» before «rebuild / at / start»; such a wrap is taken only when no other gives a clean place; 0 — every wrap in its order, the pictures before it; no score reads it
+picture_slide = 0.125             # the step a label slides by along its line in the picture's last pass and in genetic check, rails: an eighth of a rail finds the narrow places nearer its own line; 0.5 — the grid's half rail, as before; no score reads it
+clear_first = true                # a label takes a place clear of other relations' lines first: with none at the three places of its pieces (start, middle, end) it slides along them half a rail at a time, both sides, every wrap; a place another line passes nearer than ambiguity_distance only when no clear one exists; in the relaxed tiers a place a line runs through only when no other is; false — the three places alone, ambiguity priced alone, the scores before it
 
 [labels.costs]
 ambiguity = 15                    # a foreign line closer than ambiguity_distance
@@ -231,8 +270,24 @@ rail_pixels = 12
 node_height_pixels = 72
 node_width_min_pixels = 210
 node_width_max_pixels = 264
-node_width_max_table_pixels = 360 # the widest common width when a node has a table; cells that still do not fit are cut
-table_rows_advice = 12            # a table of more rows is drawn whole, with the advice to shorten it
+node_width_max_table_pixels = 360 # the widest common width when a node has a table, children or tags; cells that still do not fit are cut
+content_gap_pixels = 5            # between two blocks of a node's content, as between its texts and its table
+content_bottom_pixels = 6         # under the last block of a node's content; a node whose content ends within 2 px of the bottom of its slot stands in that slot, where 8 put it in two; 8 — the scores before it
+# The children of a node: each a frame across the node, inside the side paddings of a table, one under another.
+child_name_font_pixels = 8.5      # the name of a child, its first line
+child_description_font_pixels = 7.5  # the description of a child, its second line, muted
+child_line_step_pixels = 10       # from the baseline of a child's name to that of its description
+child_padding_pixels = 5          # above and below the text inside a child's frame
+child_inset_pixels = 6            # left and right of the text inside a child's frame
+child_gap_pixels = 4              # between two frames of children
+child_mark_pixels = 11            # the type mark and the brand icon of a child, square
+child_mark_gap_pixels = 4         # between a child's type mark or brand icon and its text
+child_corner_pixels = 7           # the cut lower right corner of a child with `corner` in the spec: the length of its legs
+# The slot of an architecture diagram grows when nodes that need a little more than one slot are common: by the
+# fewest steps of two rails — the step that keeps the centre line of a node on a rail — that hold them all. A node
+# that needs more than the grown slot spans slots, as it does in a slot that does not grow. A sequence never grows it.
+slot_growth_share = 0.33          # the share of the nodes of a diagram that must need more than the slot and no more than the grown one; above 1 — the slot never grows
+slot_growth_steps_max = 1         # the largest growth, in steps of two rails; 0 — the slot never grows
 column_gap_rails = 5
 row_gap_rails = 4
 margin_rails = 2
@@ -244,7 +299,6 @@ min_run_rails = 2                 # shortest inner line segment
 frame_pad_step_pixels = 36        # frame padding = step × nesting height
 frame_pad_variants_pixels = [24]  # tighter paddings tried by compaction
 label_clearance_pixels = 4.5
-step_badges = true                # a leading step number "N. " of a relation label is drawn as the number on a filled plate; false — as plain text
 
 [compaction]
 # Compaction of the found layout around the routed relations.
@@ -252,22 +306,39 @@ min_gap_rails = 2
 label_inset_rails = 0.5
 arrow_rails = 1
 label_gap_rails = 0.2             # gap between labels that compaction re-centres on their pieces
+label_holds_off_labels = true     # a label whose piece leaves no place clear of nodes and other labels holds where it stood, its rails kept, and the layout is compacted again: a label's text never covers another's; false — it takes a place clear of nodes alone, over another label maybe, the pictures before it
 
 [render]
 # Picture: canvas margin, legend. A caller settings file replaces the legend texts.
 canvas_margin_pixels = 24
 legend_gap_pixels = 28
 legend_title = "Legend"
-# Background plate under frame titles and relation labels: "always", "never" or "auto".
-# "auto": a relation label gets a plate only where it lies over a line, a frame border, a node or
-# another label; frame titles get none.
-label_background = "auto"
+legend_group_gap_pixels = 6        # between two marks of one item of the legend — swatches, samples and plates that share a caption, which follows once after the last; less than the room between two items, so the group reads as one
+# The credit: a mark and a handwritten signature in the bottom-right corner of every picture, a link to where the
+# engine lives, in a pale cornflower of its own — the variable --credit of the styles, in both themes —, flush with the
+# right margin. It stands on the last row of the legend when that row leaves it room; else on a line of its own under
+# everything, and the canvas grows by that line. Drawn after the layout: the score, the search and the draw.io diagram
+# never see it. An empty text — no credit; `[picture] credit = false` of a project's genetic.toml sets it so.
+# The text: the title of the link, read by a reader's assistive tools and by search; what is drawn is the signature of
+# assets/credit.svg, this text in Clicker Script made one path, so the picture carries no font for it.
+credit_text = "shadrenkov/genetic"
+credit_link = "https://github.com/shadrenkov/genetic"  # the address the credit opens; empty — the text without a link
+credit_signature_pixels = 15.5      # the size of the signature: the em of the script it is written in
+credit_signature_em = 135          # units of the path of assets/credit.svg to the em: it was made at 13.5 px on a grid of a tenth of a pixel
+credit_signature_stroke_pixels = 0.2  # a pen along the outline of the signature, in its colour: the hairlines of the script hold at a small size
+credit_mark_pixels = [5.75, 10.25]  # the mark before the signature, a double helix: its width and height
+credit_mark_gap_pixels = 4         # between the mark and the ink of the signature
+credit_mark_stroke_pixels = 0.9    # the width of the lines of the mark
+credit_gap_pixels = 24             # the least room between the last item of the legend and the credit on its row
+credit_line_pixels = 20            # a line of its own: from the bottom of what stands above to the credit's baseline; the canvas grows by it
+# Background plate under relation labels: a relation label gets a plate only where it lies over a line, a frame
+# border, a node or another label; frame titles get none.
 container_fill_opacity = 0.3       # a typed container is filled with its type's node fill at this share of opacity
-label_overlap_margin_pixels = 1.5  # "auto": room around a relation label that still counts as lying over
+label_overlap_margin_pixels = 1.5  # room around a relation label that still counts as lying over
 node_corner_pixels = 12            # the cut lower right corner of a node with `corner` in the spec: the length of its legs from the vertex of the box
-# Signals: glowing dots that drift along every relation from its source, in the colour of the source's type.
-# A relation with `reply` in the spec also carries dots that travel back, in the colour of the target's type.
-signals = true                     # false — no picture carries signals, whatever its spec says; a spec asks for them with style.animation = "on"
+# Signals, with style.animation = "on" in the spec: glowing dots that drift along every relation from its source, in
+# the colour of the source's type. A relation with `reply` in the spec also carries dots that travel back, in the
+# colour of the target's type.
 signal_spacing_pixels = 180        # distance between two dots of one relation, at most
 signal_pause_pixels = 24           # a line shorter than the spacing sends its dots closer: the line and this stretch apart, so it stands empty only while a dot crosses the stretch; a value not below the spacing — one spacing for every line
 signal_fan_thinning = 0.5          # relations that share a trunk send their dots more rarely: the spacing grows by this share of itself for every other relation of the trunk; 1 — the trunk carries as many dots as a lone line, 0 — every relation as if alone
@@ -283,6 +354,12 @@ node_lit_line = [1.7, 1.2]
 # A pointer on a node or a relation lights it and what it touches; the rest of the picture of an architecture fades
 # this much: 0 — not at all, 1 — away. Pale, but still readable. A sequence and a Gantt chart have their own.
 hover_fade = 0.75
+hint_delay_seconds = 0.5           # the pointer rests this long on an element with a hint before the hint opens; a pointer that only passes opens nothing; in every kind of diagram
+# A pointer on a tag, or on a type in the legend of an architecture or a sequence, marks what it points at: every
+# plate of the tag, the swatch of the type, in a ring of the text colour this wide, in pixels; the other plates and
+# legend items fade this much: 0 — not at all, 1 — away. A Gantt chart shows neither.
+focus_ring_pixels = 1.5
+focus_fade = 0.65
 # The volume of a node with style.volume in the spec, under its face and lit from the top left. A tile — "thin" or
 # "thick" — is the outline of the face swept straight down: its bottom shows below the face, its rounded corners
 # pass from the bottom tone to the rim tone on the left and to the right tone on the right. A stack — "stack" — is
@@ -293,6 +370,49 @@ node_side_light = [0.2, 0.36, 0.55]  # light theme, [rim, right, bottom]: the sh
 node_side_dark = [1, 0.94, 0.87]   # dark theme, [rim, right, bottom]: the share of the OKLCH lightness of the face — the mask under the type fill
 node_side_dark_chroma = 0.8        # dark theme: the share of the chroma of the type stroke the sides take, with its hue; lowered until the colour fits sRGB
 node_stack_light_shade = [0.04, 0.08]  # light theme, [near, far]: the share of black over the face of each card; the dark theme fills them with the right and the bottom tone
+# The fill of a child of a node: the face of its parent, the fill of the child's type laid over it when it has one,
+# then moved in OKLCH lightness, so a child stands apart from its parent by its fill alone. Positive is lighter.
+child_fill_light_shift = -0.04     # light theme: a shade darker than the pale face of its parent
+child_fill_dark_shift = 0.07       # dark theme: a step lighter than the deep face of its parent
+multiport_gap = 1.5                # lines of other looks at one port — a fan whose relations cannot share a line — are drawn side by side across the pieces they share there, this clear gap between their strokes, in pixels; the routing keeps it between a band's head and a line's beside it
+crossing_stem = 6                  # the least stem of its own line, in pixels, a crossing gap leaves before a line's head, or before an end with none, so the head reads as the end of its line and not as a mark alone: four strokes of a line, longer than the half gap beside it; a gap that would leave less goes into the other line of the crossing, unless that line has an end as near; 0 — the gaps where they were
+band_lane_gap = 1                  # the extra clear gap, in pixels, between the lane of a band and a lane beside it at a multiport, added to multiport_gap — a line beside a band stands off its outline and shadow; read in the picture alone, not by the routing or the score; two lines keep multiport_gap; 0 — the pictures before it
+lanes_keep_off = true             # the lanes of a port never lean toward a line of another port nearer than both bodies and multiport_gap: the port's lanes move together so that lane stands on its routed line, where none then comes too near another line; read in the picture alone; false — the pictures before it
+font_optimization = true           # the font a picture carries: the bundled variable font cut to exactly the characters the picture draws, weights 400–800, encoded as WOFF2 by the engine; false — the Unicode blocks of fonts.css that its text touches, the pictures before; genetic.toml sets it for a project
+font_brotli_quality = 9            # with font_optimization: the Brotli quality of the WOFF2, 0–11; 11 is a few per cent smaller and tens of times slower
+
+[tags]
+# Tags of nodes: a plate per tag at the bottom of a node, in the order the node lists them, left to right and on as
+# many lines as they need between the side paddings of a table. A plate is filled solid with its colour and holds
+# the tag's picture, then its label. Pixels.
+plate_height_pixels = 12           # the height of a plate; a line of plates is this high
+font_pixels = 7                    # the label of a plate, weight 600: the font of the technology line of a node, so plates stay quiet beside the texts
+plate_padding_pixels = 5           # left and right inside a plate, before its picture or label and after its label
+picture_pixels = 9                 # the square the tag's picture is fitted into, centred in the height of the plate
+picture_gap_pixels = 3             # between the picture and the label of one plate
+gap_pixels = 4                     # between two plates of one line
+line_gap_pixels = 4                # between two lines of plates
+corner_pixels = 3                  # the radius of the corners of a plate
+# The label and the picture of a plate take whichever of the two colours contrasts more with its fill (WCAG), in
+# each theme.
+text_light = "#ffffff"
+text_dark = "#0f172a"
+# The fill of a tag without a colour of its own: entry n of its theme for the tag n of the spec's `tags`, counted
+# from 0, from the first entry again past the last. Entry n of the two lists is one colour in two themes: the light
+# theme takes fills deep enough for white text, the dark theme lighter ones for dark text. Neighbours differ most:
+# the first eight are far apart in hue, from a calm blue; later entries vary the lightness too.
+palette_light = [
+  "#087bb4", "#b15602", "#177114", "#9b50a6", "#9f2d4e", "#7e7601", "#0e8575", "#584cad",
+  "#005a66", "#7e5401", "#ba4656", "#6066c9", "#80246c", "#8c2801", "#014e9a", "#498519",
+  "#086493", "#7c3d96", "#026d5f", "#99680a", "#a35679", "#7d63aa", "#058292", "#91442d",
+  "#5e3594", "#016039", "#2c58b1", "#90347b", "#4f72b3", "#3c854f", "#aa584b", "#8b1d4c",
+]
+palette_dark = [
+  "#52b5f4", "#eb9258", "#5ca357", "#d28edb", "#d06a81", "#b7af41", "#1dc5ae", "#8882db",
+  "#3fdef6", "#bd821a", "#f18790", "#97a2fc", "#fea6e5", "#feb29b", "#a2cafe", "#86bd67",
+  "#3198d6", "#ad75c5", "#12a692", "#da9e3f", "#da92b1", "#b49dde", "#11c0d6", "#c17a65",
+  "#d1b9ff", "#77e1a6", "#638dde", "#c16eab", "#8babe7", "#7ebc8b", "#e09487", "#ffabc4",
+]
 
 [sequence]
 # A sequence — a spec of the kind "sequence" — is drawn at once, without a search: the nodes in a row in the order
@@ -305,19 +425,16 @@ node_gap_pixels = 36               # between two nodes of the row
 row_bottom_pixels = 10             # under the row of nodes and their frames: nothing of the steps stands higher
 # The steps. An arrow stands one notch below the arrow before it; it goes lower only when its label, its hook or
 # the room of the words of its signals would meet something drawn above it in its own stretch from side to side.
-step_rise = true                   # false — every step lies wholly below the step before it, whatever trunks they touch
 step_notch_pixels = 14             # from an arrow down to the next one, at least: the order of the arrows is the order of the steps; never less than the height of an arrow head and 2
 step_top_pixels = 6                # what a step draws keeps this far below what is drawn above it: an arrow, a label, a hook, the border of a block
 label_font_pixels = 9              # the text of the label of a step: the size of the description of a node; the technology line under it keeps its own
-hint_font_pixels = 9               # the text of a hint of a step: the same size
 label_gap_pixels = 3               # between the label of a step and its arrow, always: the label goes lower only together with its arrow; the room of a word of a signal keeps the same gap from what is drawn under it
 label_inset_pixels = 6             # the label of a step keeps this far from the end its arrow leaves, and from a trunk it stands beside and the bar on it; from the end with the head it keeps the length of the head and 1; a longer label takes more lines, as many as it needs
 loop_width_pixels = 30             # a relation of a node to itself: how far its hook leaves the trunk to the right
 loop_height_pixels = 22            # and how far below it comes back
 loop_label_gap_pixels = 6          # between the hook and its label, which stands to the right of it
 loop_last_room_pixels = 170        # width the label of a loop of the last node may take: no trunk bounds it
-reply_word_room_pixels = 10        # with the signals on, the room of a word that rides beside an arrow, past the gap of a label: under the line for the word of a signal and, in a round, for the word of a reply; without the round the word of a reply rides above the line, and the label of such a step stands this much higher
-loop_hint_room_pixels = 16         # a loop with a hint leaves the trunk this much farther: the mark of the hint stands on its lower arm, between the arrow head and the bend
+reply_word_room_pixels = 10        # with the signals on, the room of a word that rides beside an arrow, past the gap of a label: under the line, for the word of a signal and for the word of a reply
 trunk_tail_pixels = 14             # a trunk ends this far below everything the steps draw
 # A block of steps: a container that holds relations. Its frame goes around its steps and is drawn as a frame of nodes.
 block_top_pixels = 8               # above the top border of a block: from the arrow before it and from what is drawn above it on its trunks
@@ -328,23 +445,28 @@ block_inset_pixels = 8             # a block inside a block keeps this far from 
 # The strength of the steps and of the trunks.
 step_color = "source"              # "neutral" — the colour of relations of every diagram; "source" — the line colour of the type of the node the step leaves; "text" — the colour of the primary text
 step_width_pixels = 2              # the line of a step; the head of its arrow grows with it, more slowly
-trunk_line = "auto"                # "auto" — dashed where the activations are drawn, as a lifeline under its bars, and solid where the style of the spec switches them off; "solid", "dashed" or "dotted" — always that line
-trunk_opacity = 0.5                # a solid trunk, in the line colour of the type of its node: its share of opacity
-trunk_dashed_opacity = 0.6         # a dashed or dotted trunk: a broken line reads weaker than a solid one
+trunk_opacity = 0.3                # a trunk, solid and faint, in the line colour of the type of its node — it does not shimmer under the steps: its share of opacity
 trunk_width_pixels = 1
+step_dash_pixels = [6, 3]          # a dashed step — by custom a reply: its dash and its gap; [5, 4] — the dash of relations of every diagram
+# The frames: around nodes of the row and around blocks of steps. Solid and thin, so the trunks and the steps read over them.
+frame_line = "solid"               # the line of a frame whose container names none: "solid", "dashed" or "dotted"
+frame_width_pixels = 0.5           # the outline of a frame; 1 — that of other diagrams
+frame_opacity = 0.7                # its share of opacity; 1 — that of other diagrams
+frame_fill_opacity = { condition = 0.8 } # the fill of a frame of these types at its own share of opacity, in place of container_fill_opacity of [render]: the pale grey of a condition reads only so
 # Activations: the bars on the trunks, from the first arrow of an activity to its last one. The key "activations"
 # of the style of a spec switches them: "auto", "marked" or "off".
 activation_width_pixels = 8        # the width of a bar, centred on its trunk; a bar nested on another one is shifted to the right by half of it, and an arrow ends at the edge of a bar
 activation_margin_pixels = 4       # a bar starts this far above its first arrow and ends this far below its last one: the head of an arrow does not sit on a corner
 activation_stub_pixels = 10        # a bar with one arrow — a call with no reply and nothing after it — goes this far down from the arrow; less than a notch, so the next arrow is clear of it
-# Signals of a sequence, when the spec turns them on.
-signal_round = true                # the signals run one after another: the dot of a step leaves at the moment the dot of the step before arrives, and a reply rides back right after its step; false — every step by its own rhythm, as in other diagrams
+# Signals of a sequence, when the spec turns them on: they run one after another — the dot of a step leaves at the
+# moment the dot of the step before arrives, and a reply rides back right after its step.
 signal_slot_seconds = 2.7          # the time a dot rides its step, at least
 signal_fastest_pixels_per_second = 107 # a dot rides no faster: a longer step takes a longer time
 signal_interval_seconds = 8.1      # a new dot leaves the first step this often, so several dots are on their way at once, each on a step of its own; three slots. Never two dots on one arrow: where the longest ride of a picture, with the ride back of a reply, is not shorter, the interval of that picture is the next multiple of the slot above it. 0 — a new dot leaves only when the last step is over: one dot at a time
 signal_round_pause_seconds = 0.9   # between the last step and the first one anew, where the chain of the steps is shorter than the interval or the interval is 0
-# Signals of a hover: while the pointer is on a node, a dash runs along each of its steps.
-hover_round = true                 # the dashes run one after another in the order of the steps: the dash of a step leaves when the dash of the bright step before arrives, and after the last one the chain starts anew; a new hover starts it from its first step; false — along every bright step at once, as in other diagrams
+# Signals of a hover: while the pointer is on a node, a dash runs along each of its steps, one after another in the
+# order of the steps — the dash of a step leaves when the dash of the bright step before arrives, and after the last
+# one the chain starts anew.
 hover_slot_seconds = 1.35          # the time a dash rides its step, at least: the time it takes in other diagrams
 hover_fastest_pixels_per_second = 320 # a dash rides no faster: a longer step takes a longer time
 
@@ -381,3 +503,19 @@ hover_fade = 0                     # a pointer lights its node alone: nothing el
 today_width_pixels = 1.5           # the today line: dashed, red, under the bars and the labels, from the top of the header
 today_mark_pixels = 7              # the side of the triangles at both ends of the today line, pointing down from the top of the header and up from the foot of the last band; the last band is as much higher
 description_gap_pixels = 3         # from the label of a group to its description under it
+
+[grid]
+# The author's grid: rows and columns of cells. A spec without a grid reads no key of this table.
+empty_band_pixels = 24             # the room of a row or a column that holds no node: a thin frame of its title alone — the title inset 4, the title plate 16 and a clearance of 4 under it; it stands in the corridor between its neighbours; in a table it is as large as its title cell, and no smaller than this
+title_inset_pixels = 6            # a cell drawn as a frame: from its top border to the top of its title plate
+title_gap_pixels = 22              # a cell drawn as a frame: from the bottom of its title plate to what the cell holds — a node or the top border of a frame inside it
+area_title_gap_pixels = 6          # an area of a table: from the bottom of its title to what it holds — closer than a lane's, as a container's title stands over its nodes
+bottom_pixels = 16                 # a cell: from what it holds — a node or the bottom border of a frame inside it — to its bottom border; a cell of a table has no title and keeps as much above what it holds
+side_pixels = 16                   # a cell: from what it holds — a node or the side border of a frame inside it — to its left and right borders; the cells of a column share the largest
+title_column_max_pixels = 180      # a table: the widest the column of row titles on its left grows, a picture beside a title counted; a longer title or description wraps by words
+title_padding_pixels = 6           # a table: from the border of a title cell to its text, on every side
+title_font_pixels = 10             # a table: the text of the title cells of the rows and the columns
+title_line_gap_pixels = 3          # a table: between two lines of a title, over the font, and from a title to its description
+separator_pixels = 1               # a table: the width of the lines between its rows and its columns, of its outer border and of the borders of its title strips
+description_font_pixels = 9        # a table: the description of a row or a column, muted, under its title: the font of a group description of a Gantt chart
+description_line_gap_pixels = 1    # a table: between two lines of a description, over the font: the line step of a node description

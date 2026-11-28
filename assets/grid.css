@@ -1,0 +1,18 @@
+/* The grid: written only into a picture that has one. A band without a type, drawn as a frame, and a table take the
+   colours of the node type grid: its fill behind them, its stroke for their borders, for the lines between rows and
+   columns and for the borders of the title strips, its stroke for their titles (the class t-grid). The lines between
+   rows and columns are dashed by default, by the class line-dashed of style.css, the dash of a dashed frame. The
+   cells of a table are not seen and keep the hover of their nodes. A title cell dims, as a frame title does, when none
+   of its cells holds a bright node. A plate of a label inside a band or a table takes its fill (grid-fill). Both themes
+   through the variables of the type. */
+.grid-band { fill: var(--grid-fill); stroke: var(--grid-stroke); }
+.grid-line, .grid-separator, .grid-rule { fill: none; stroke: var(--grid-stroke); }
+.grid-fill { fill: var(--grid-fill); stroke: none; }
+.grid-cell { fill: none; stroke: none; }
+svg [data-grid-cells] { cursor: default; user-select: none; transition: opacity 0.18s, filter 0.18s; }
+svg [data-grid-cells][data-has-link] { cursor: pointer; }
+svg [data-grid-cells][data-has-link]:hover, svg a.diagram-link:focus-visible > [data-grid-cells] { filter: url(#glow-frontend-3); }
+svg[data-focus-active] [data-grid-cells]:not([data-frame-bright]), svg[data-relationship-direct-active] [data-grid-cells]:not([data-frame-bright]) { opacity: __HOVER_DIM__; }
+@media (prefers-reduced-motion: reduce) {
+  svg [data-grid-cells] { transition: none; }
+}

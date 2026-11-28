@@ -1,68 +1,19 @@
 {
-  "title": "Line styles",
-  "style": { "animation": "on" },
   "nodes": [
-    {
-      "id": "api",
-      "name": "Dock control",
-      "type": "backend"
-    },
-    {
-      "id": "new",
-      "name": "Jump planner",
-      "description": "planned",
-      "type": "backend",
-      "line": "dashed"
-    },
-    {
-      "id": "legacy",
-      "name": "Old pilot registry",
-      "description": "being retired",
-      "type": "external",
-      "line": "dotted"
-    },
-    {
-      "id": "db",
-      "name": "Freight ledger",
-      "type": "database"
-    }
+    { "id": "solid", "name": "Solid", "type": "backend" },
+    { "id": "solid-too", "name": "Solid too", "type": "backend" },
+    { "id": "dashed", "name": "Dashed", "type": "backend", "line": "dashed" },
+    { "id": "dotted", "name": "Dotted", "type": "backend", "line": "dotted" },
+    { "id": "dotted-too", "name": "Dotted too", "type": "backend", "line": "dotted" }
   ],
   "containers": [
-    {
-      "id": "core",
-      "label": "Solid frame",
-      "contains": [
-        "api",
-        "db"
-      ],
-      "line": "solid"
-    },
-    {
-      "id": "future",
-      "label": "Dotted frame",
-      "contains": [
-        "new"
-      ],
-      "line": "dotted"
-    }
+    { "id": "solid-frame", "label": "Solid frame", "line": "solid", "contains": ["solid", "solid-too"] },
+    { "id": "dotted-frame", "label": "Dotted frame", "line": "dotted", "contains": ["dotted", "dotted-too"] }
   ],
   "relations": [
-    {
-      "from": "api",
-      "to": "db",
-      "label": "solid"
-    },
-    {
-      "from": "api",
-      "to": "new",
-      "label": "dashed",
-      "line": "dashed"
-    },
-    {
-      "from": "api",
-      "to": "legacy",
-      "label": "dotted",
-      "line": "dotted"
-    }
+    { "from": "solid", "to": "solid-too", "label": "solid" },
+    { "from": "solid", "to": "dashed", "label": "dashed", "line": "dashed" },
+    { "from": "dashed", "to": "dotted", "label": "dotted", "line": "dotted" },
+    { "from": "dotted", "to": "dotted-too", "label": "dotted", "line": "dotted" }
   ]
 }

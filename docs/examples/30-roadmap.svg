@@ -1,0 +1,953 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 517" width="1280" height="517" role="img" aria-label="30-roadmap" data-spec-hash="90c02de48e21" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:1;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:1;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:1;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:1;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--done-fill:rgba(34,197,94,0.22);--done-stroke:#16a34a;--off-track-fill:rgba(239,68,68,0.2);--off-track-stroke:#dc2626;--on-track-fill:rgba(59,130,246,0.2);--on-track-stroke:#2563eb;--planned-fill:rgba(148,163,184,0.22);--planned-stroke:#64748b;}svg[data-theme="dark"]{--done-fill:rgba(20,83,45,0.55);--done-stroke:#4ade80;--off-track-fill:rgba(127,29,29,0.55);--off-track-stroke:#f87171;--on-track-fill:rgba(30,64,175,0.5);--on-track-stroke:#60a5fa;--planned-fill:rgba(71,85,105,0.45);--planned-stroke:#94a3b8;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--done-fill:rgba(20,83,45,0.55);--done-stroke:#4ade80;--off-track-fill:rgba(127,29,29,0.55);--off-track-stroke:#f87171;--on-track-fill:rgba(30,64,175,0.5);--on-track-stroke:#60a5fa;--planned-fill:rgba(71,85,105,0.45);--planned-stroke:#94a3b8;}}.c-done{fill:rgba(34,197,94,0.22);fill:var(--done-fill);stroke:#16a34a;stroke:var(--done-stroke);}.t-done{fill:#16a34a;fill:var(--done-stroke);}svg .s-done{color:#16a34a;color:var(--done-stroke);}.c-off-track{fill:rgba(239,68,68,0.2);fill:var(--off-track-fill);stroke:#dc2626;stroke:var(--off-track-stroke);}.t-off-track{fill:#dc2626;fill:var(--off-track-stroke);}svg .s-off-track{color:#dc2626;color:var(--off-track-stroke);}.c-on-track{fill:rgba(59,130,246,0.2);fill:var(--on-track-fill);stroke:#2563eb;stroke:var(--on-track-stroke);}.t-on-track{fill:#2563eb;fill:var(--on-track-stroke);}svg .s-on-track{color:#2563eb;color:var(--on-track-stroke);}.c-planned{fill:rgba(148,163,184,0.22);fill:var(--planned-fill);stroke:#64748b;stroke:var(--planned-stroke);}.t-planned{fill:#64748b;fill:var(--planned-stroke);}svg .s-planned{color:#64748b;color:var(--planned-stroke);}svg,svg[data-theme="light"]{--lit-wash:0.6;--lit-shade:0.1;--lit-tone:currentcolor;--lit-line:0.95;}svg[data-theme="dark"]{--lit-wash:0.1;--lit-shade:0.2;--lit-tone:#000;--lit-line:0.3;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--lit-wash:0.1;--lit-shade:0.2;--lit-tone:#000;--lit-line:0.3;}}.lit-wash{stop-color:#fff;stop-opacity:0.6;stop-opacity:var(--lit-wash);}.lit-clear{stop-color:#fff;stop-opacity:0;}.lit-shade{stop-color:currentcolor;stop-color:var(--lit-tone);stop-opacity:0.1;stop-opacity:var(--lit-shade);}.lit{pointer-events:none;}.lit-line{fill:none;stroke:#fff;stroke-opacity:0.95;stroke-opacity:var(--lit-line);stroke-width:1.2;stroke-linecap:round;pointer-events:none;}svg,svg[data-theme="light"]{--band-0:#f8fafc;--band-1:#eef2f7;--today:#dc2626;--grid-minor:#d3dbe6;--grid-major:#a3b1c4;}svg[data-theme="dark"]{--band-0:#0b1222;--band-1:#131c31;--today:#ef4444;--grid-minor:#26324a;--grid-major:#3d4c66;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--band-0:#0b1222;--band-1:#131c31;--today:#ef4444;--grid-minor:#26324a;--grid-major:#3d4c66;}}.g-band-0{fill:#f8fafc;fill:var(--band-0);}.g-band-1{fill:#eef2f7;fill:var(--band-1);}.g-grid{stroke:#d3dbe6;stroke:var(--grid-minor);stroke-width:1;fill:none;vector-effect:non-scaling-stroke;}.g-major{stroke:#a3b1c4;stroke:var(--grid-major);}.g-period{fill:#64748b;fill:var(--text-muted);}.g-label{fill:#0f172a;fill:var(--text);}.g-progress{fill:currentcolor;fill-opacity:0.3;pointer-events:none;}.g-halo-0{stroke:#f8fafc;stroke:var(--band-0);stroke-width:3px;stroke-linejoin:round;paint-order:stroke;}.g-halo-1{stroke:#eef2f7;stroke:var(--band-1);stroke-width:3px;stroke-linejoin:round;paint-order:stroke;}.g-today{stroke:#dc2626;stroke:var(--today);stroke-dasharray:4,3;fill:none;pointer-events:none;}.g-today-mark{fill:#dc2626;fill:var(--today);pointer-events:none;}.genetic-hint-underline{fill:none;stroke:#64748b;stroke:var(--text-muted);stroke-width:0.8;stroke-linecap:round;stroke-dasharray:0.01 1.8;pointer-events:none;}.genetic-hint-holder{overflow:visible;pointer-events:none;visibility:hidden;opacity:0;}.genetic-hint-holder[data-hint-open]{visibility:visible;opacity:1;transition:opacity 0.12s;}.genetic-hint{--hint-face:var(--genetic-hint-background,var(--mask));--hint-ink:var(--genetic-hint-color,var(--text));--hint-edge:var(--genetic-hint-border,1px solid var(--panel-border));--hint-shadow:var(--genetic-hint-shadow,0 3px 12px #0f172a2e);box-sizing:border-box;width:max-content;max-width:300px;max-width:var(--genetic-hint-max-width,300px);margin:12px;padding:6px 9px;padding:var(--genetic-hint-padding,6px 9px);border-radius:6px;border-radius:var(--genetic-hint-radius,6px);background:var(--hint-face);color:var(--hint-ink);border:var(--hint-edge);box-shadow:var(--hint-shadow);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:11px;font-size:var(--genetic-hint-font-size,11px);font-weight:400;line-height:1.4;text-align:left;overflow-wrap:break-word;}.genetic-hint{--hint-muted:var(--genetic-hint-muted,var(--text-muted));--hint-rule:var(--genetic-hint-rule,var(--panel-border));--hint-tint:var(--genetic-hint-tint,color-mix(in srgb,var(--hint-ink) 8%,transparent));}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin:0;}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details) + :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin-top:0.5em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6){font-size:1em;font-weight:650;line-height:1.3;}.genetic-hint h1{font-size:1.2em;}.genetic-hint h2{font-size:1.1em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6) + *{margin-top:0.2em;}.genetic-hint th{font-weight:650;}.genetic-hint :is(b,strong){font-weight:600;color:currentcolor;color:var(--genetic-hint-accent,var(--hint-accent,currentcolor));}.genetic-hint ul{padding-left:1.3em;}.genetic-hint ol{padding-left:2.2em;}.genetic-hint dl{display:grid;grid-template-columns:max-content auto;gap:0.15em 0.75em;}.genetic-hint dt{grid-column:1;color:var(--hint-muted);}.genetic-hint dd{grid-column:2;margin:0;}.genetic-hint table{border-collapse:collapse;font-size:inherit;}.genetic-hint :is(th,td){padding:1px 0.6em 1px 0;border-bottom:1px solid var(--hint-rule);text-align:left;vertical-align:top;}.genetic-hint :is(th,td):last-child{padding-right:0;}.genetic-hint hr{border:0;border-top:1px solid var(--hint-rule);}.genetic-hint blockquote{padding-left:0.6em;border-left:2px solid var(--hint-rule);color:var(--hint-muted);}.genetic-hint :is(code,pre){font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-code-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:0.92em;}.genetic-hint code{padding:0 0.25em;border-radius:3px;background:var(--hint-tint);}.genetic-hint pre{padding:0.3em 0.5em;border-radius:4px;background:var(--hint-tint);white-space:pre-wrap;}.genetic-hint pre code{padding:0;background:none;}.genetic-hint small{font-size:0.85em;color:var(--hint-muted);}.genetic-hint mark{color:inherit;background:#facc1559;background:var(--genetic-hint-mark,#facc1559);}.genetic-hint :is(sub,sup){line-height:0;}.genetic-hint img{max-width:100%;height:auto;vertical-align:middle;}@media (prefers-reduced-motion:reduce){.genetic-hint-holder[data-hint-open]{transition:none;}}@media print{.genetic-hint-holder,.genetic-hint-underline{display:none;}}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="node-shadow" filterUnits="objectBoundingBox" x="-129%" y="-93%" width="401%" height="401%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0.5" dy="2" result="cast0"/><feFlood class="node-shadow-paint" flood-opacity="0.22"/><feComposite in2="cast0" operator="in" result="layer0"/><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/><feComposite in2="cast1" operator="in" result="layer1"/><feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter>
+    <linearGradient id="lit-done" class="s-done" x2="0" y2="1"><stop class="lit-wash"/><stop offset="0.5" class="lit-clear"/><stop offset="1" class="lit-shade"/></linearGradient>
+    <linearGradient id="lit-off-track" class="s-off-track" x2="0" y2="1"><stop class="lit-wash"/><stop offset="0.5" class="lit-clear"/><stop offset="1" class="lit-shade"/></linearGradient>
+    <linearGradient id="lit-on-track" class="s-on-track" x2="0" y2="1"><stop class="lit-wash"/><stop offset="0.5" class="lit-clear"/><stop offset="1" class="lit-shade"/></linearGradient>
+    <linearGradient id="lit-planned" class="s-planned" x2="0" y2="1"><stop class="lit-wash"/><stop offset="0.5" class="lit-clear"/><stop offset="1" class="lit-shade"/></linearGradient>
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Gantt chart -->
+  <g>
+  <path d="M 46 48 h 1204 v 85 h -1204 Z" class="g-band-0" data-frame-id="ships"/>
+  <path d="M 46 133 h 1204 v 85 h -1204 Z" class="g-band-1" data-frame-id="docks"/>
+  <path d="M 24 218 h 1226 v 68 h -1226 Z" class="g-band-0" data-frame-id="people"/>
+  <path d="M 24 286 h 1226 v 68 h -1226 Z" class="g-band-1" data-frame-id="trade"/>
+  <path d="M 24 354 h 1226 v 75 h -1226 Z" class="g-band-0" data-frame-id="checks"/>
+  <path d="M 24 48 h 22 v 170 h -22 Z" class="g-band-0" data-frame-id="port"/>
+  <path d="M 24 48 L 1250 48" class="g-grid g-major"/>
+  <path d="M 24 218 L 1250 218" class="g-grid g-major"/>
+  <path d="M 290 24 L 290 429" class="g-grid g-major"/>
+  <path d="M 354 24 L 354 429" class="g-grid"/>
+  <path d="M 418 24 L 418 429" class="g-grid"/>
+  <path d="M 482 24 L 482 429" class="g-grid"/>
+  <path d="M 546 24 L 546 429" class="g-grid"/>
+  <path d="M 610 24 L 610 429" class="g-grid"/>
+  <path d="M 674 24 L 674 429" class="g-grid"/>
+  <path d="M 738 24 L 738 429" class="g-grid"/>
+  <path d="M 802 24 L 802 429" class="g-grid"/>
+  <path d="M 866 24 L 866 429" class="g-grid"/>
+  <path d="M 930 24 L 930 429" class="g-grid"/>
+  <path d="M 994 24 L 994 429" class="g-grid"/>
+  <path d="M 1058 24 L 1058 429" class="g-grid g-major"/>
+  <path d="M 1122 24 L 1122 429" class="g-grid"/>
+  <path d="M 1186 24 L 1186 429" class="g-grid"/>
+  <path d="M 1250 24 L 1250 429" class="g-grid g-major"/>
+  <text x="322" y="39.15" class="g-period" font-size="9" text-anchor="middle">01.34</text>
+  <text x="386" y="39.15" class="g-period" font-size="9" text-anchor="middle">02.34</text>
+  <text x="450" y="39.15" class="g-period" font-size="9" text-anchor="middle">03.34</text>
+  <text x="514" y="39.15" class="g-period" font-size="9" text-anchor="middle">04.34</text>
+  <text x="578" y="39.15" class="g-period" font-size="9" text-anchor="middle">05.34</text>
+  <text x="642" y="39.15" class="g-period" font-size="9" text-anchor="middle">06.34</text>
+  <text x="706" y="39.15" class="g-period" font-size="9" text-anchor="middle">07.34</text>
+  <text x="770" y="39.15" class="g-period" font-size="9" text-anchor="middle">08.34</text>
+  <text x="834" y="39.15" class="g-period" font-size="9" text-anchor="middle">09.34</text>
+  <text x="898" y="39.15" class="g-period" font-size="9" text-anchor="middle">10.34</text>
+  <text x="962" y="39.15" class="g-period" font-size="9" text-anchor="middle">11.34</text>
+  <text x="1026" y="39.15" class="g-period" font-size="9" text-anchor="middle">12.34</text>
+  <text x="1090" y="39.15" class="g-period" font-size="9" text-anchor="middle">Q1.35</text>
+  <text x="1154" y="39.15" class="g-period" font-size="9" text-anchor="middle">Q2.35</text>
+  <text x="1218" y="39.15" class="g-period" font-size="9" text-anchor="middle">H2.35</text>
+  <g data-frame-title="ships"><g aria-hidden="true" data-node-picture="freighter-quiet" class="node-picture" transform="translate(58 68.5) scale(0.9167)"><style>
+    .pic-freighter-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-freighter-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-burn { fill: var(--text-dim, #94a3b8); stroke: none; transform-box: fill-box; transform-origin: 100% 50%; animation: pic-freighter-quiet-smoulder 2s ease-in-out infinite; }
+    .pic-freighter-quiet-core { fill: var(--bg, #ffffff); opacity: 0.7; }
+    .pic-freighter-quiet-late { animation-delay: -0.7s; }
+    @keyframes pic-freighter-quiet-smoulder {
+      0%, 100% { opacity: 0.55; transform: scaleX(0.55); }
+      40% { opacity: 1; transform: scaleX(1); }
+      70% { opacity: 0.75; transform: scaleX(0.72); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-freighter-quiet-burn { animation: none; }
+    }
+  </style>
+  <g transform="translate(4 4.4) scale(0.92)">
+    <g class="pic-freighter-quiet-burn">
+      <path d="M6.6 17.4L-4 20.8L6.6 24.2Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 19.4L1 20.8L6.6 22.2Z"/>
+    </g>
+    <g class="pic-freighter-quiet-burn pic-freighter-quiet-late">
+      <path d="M6.6 26.8L-3 30.2L6.6 33.6Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 28.8L1.6 30.2L6.6 31.6Z"/>
+    </g>
+    <path class="pic-freighter-quiet-line" d="M25.5 12V7.5M23 7.5a2.5 2.5 0 0 0 5 0M33.5 18V8.5"/>
+    <path class="pic-freighter-quiet-hull" d="M20 18V14L22 12H29L31.5 18Z"/>
+    <path class="pic-freighter-quiet-load" d="M19 28H37V38.5H19ZM25 28v10.5M31 28v10.5"/>
+    <path class="pic-freighter-quiet-hull" d="M18 18H37V28H18Z"/>
+    <path class="pic-freighter-quiet-hull" d="M37 16H42L47.3 23V27.5L42 31H37Z"/>
+    <path class="pic-freighter-quiet-hull" d="M10.5 17L18 15V36L10.5 34Z"/>
+    <path class="pic-freighter-quiet-main" d="M10.5 19.5L7 18V23.6L10.5 22.1M10.5 28.9L7 27.4V33L10.5 31.5"/>
+    <path class="pic-freighter-quiet-line" d="M41.2 18.8L44.6 23.2H39.6V18.8ZM14.2 16.1v18.8M28 18v10M22.5 15h4.5M39.5 27.5h3M12 26.3l1.2-1"/>
+    <path class="pic-freighter-quiet-rivet" d="M20.3 22.3h1.4v1.4h-1.4zM23.8 22.3h1.4v1.4h-1.4zM30.3 22.3h1.4v1.4h-1.4zM33.8 22.3h1.4v1.4h-1.4z"/>
+    <circle class="pic-freighter-quiet-lamp" cx="33.5" cy="8" r="1.1"/>
+  </g></g><text x="116" y="77.1" class="t-primary" font-weight="600" font-size="10">Freighters</text><text x="116" y="91.15" class="t-muted" font-size="9">The cargo fleet of the port:</text><text x="116" y="101.15" class="t-muted" font-size="9">hulls, drives and shields made</text><text x="116" y="111.15" class="t-muted" font-size="9">ready for the season</text></g>
+  <g data-frame-title="docks"><g aria-hidden="true" data-node-picture="dock-crane-quiet" class="node-picture" transform="translate(58 153.5) scale(0.9167)"><style>
+    .pic-dock-crane-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-move { transform-box: fill-box; transform-origin: 50% 0; animation: pic-dock-crane-quiet-sway 1.7s ease-in-out infinite alternate; }
+    @keyframes pic-dock-crane-quiet-sway {
+      from { transform: rotate(-8deg); }
+      to { transform: rotate(8deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-dock-crane-quiet-move { animation: none; }
+    }
+  </style>
+  <path class="pic-dock-crane-quiet-line" d="M17 7.5L21 12L25 7.5L29 12L33 7.5L37 12L41 7.5M15 24L26 12M10.5 4V1"/>
+  <path class="pic-dock-crane-quiet-hull" d="M7 15H15V43H7Z"/>
+  <path class="pic-dock-crane-quiet-hull" d="M5 5H16L18 7.5V15H5Z"/>
+  <path class="pic-dock-crane-quiet-main" d="M18 7.5H45.5L43 12H18M3 43.5H21"/>
+  <path class="pic-dock-crane-quiet-hull" d="M30.5 12H37.5V14.6H30.5Z"/>
+  <path class="pic-dock-crane-quiet-line" d="M8 8H13V11.5H8ZM7 24H15M7 34H15M9.5 27.5h3M9.5 30h3M9.2 39.2l1.6-1.4"/>
+  <path class="pic-dock-crane-quiet-rivet" d="M8.6 17.3h1.3v1.3H8.6zM12.1 17.3h1.3v1.3h-1.3zM8.6 20.3h1.3v1.3H8.6zM12.1 20.3h1.3v1.3h-1.3z"/>
+  <circle class="pic-dock-crane-quiet-lamp" cx="10.5" cy="1.6" r="1.1"/>
+  <g class="pic-dock-crane-quiet-move">
+    <path class="pic-dock-crane-quiet-line" d="M34 14.6V25"/>
+    <path class="pic-dock-crane-quiet-main" d="M28.5 29.5V26.5L31 25H37L39.5 26.5V29.5"/>
+    <path class="pic-dock-crane-quiet-load" d="M27.5 29.5H40.5V38.5H27.5ZM31.8 29.5v9M36.2 29.5v9"/>
+  </g></g><text x="116" y="162.1" class="t-primary" font-weight="600" font-size="10">Docks and corridor</text><text x="116" y="176.15" class="t-muted" font-size="9">Cranes, drone lanes and the</text><text x="116" y="186.15" class="t-muted" font-size="9">beacons of the approach</text><text x="116" y="196.15" class="t-muted" font-size="9">corridor</text></g>
+  <g data-frame-title="people"><g aria-hidden="true" data-node-picture="captain-quiet" class="node-picture" transform="translate(58 230) scale(0.9167)"><style>
+    .pic-captain-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-captain-quiet-gold { fill: var(--text-dim, #94a3b8); stroke: var(--text-muted, #64748b); stroke-width: 1.2; stroke-linejoin: round; }
+    .pic-captain-quiet-glint { fill: var(--bg, #ffffff); stroke: none; opacity: 0; animation: pic-captain-quiet-shine 3s ease-in-out infinite; }
+    @keyframes pic-captain-quiet-shine {
+      0%, 20%, 100% { opacity: 0; transform: translateX(-2.6px); }
+      45% { opacity: 1; }
+      70% { opacity: 0; transform: translateX(2.6px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-captain-quiet-glint { animation: none; }
+    }
+  </style>
+  <path class="pic-captain-quiet-line" d="M20.5 31.6V34M27.5 31.6V34"/>
+  <path class="pic-captain-quiet-hull" d="M4 48V43.5Q4 37.5 10 35.8L19 33.2L24 38L29 33.2L38 35.8Q44 37.5 44 43.5V48Z"/>
+  <path class="pic-captain-quiet-main" d="M16.3 21.5V26.2L19.6 31.6H28.4L31.7 26.2V21.5"/>
+  <path class="pic-captain-quiet-hull" d="M8.5 11.5Q24 0.5 39.5 11.5L35 16H13Z"/>
+  <path class="pic-captain-quiet-hull" d="M13 16H35V19.2L37 21.3H11L13 19.2Z"/>
+  <circle class="pic-captain-quiet-gold" cx="24" cy="10.6" r="3.4"/>
+  <path class="pic-captain-quiet-gold" d="M17 23H23L22.4 27H18.1ZM25 23H31L29.9 27H25.6Z"/>
+  <path class="pic-captain-quiet-glint" d="M18.9 23.5h2.1l-0.5 3h-2.1zM26.9 23.5h2.1l-0.5 3h-2.1z"/>
+  <path class="pic-captain-quiet-gold" d="M8.3 36.8L15.5 34.7L16.3 37.4L9.1 39.7ZM39.7 36.8L32.5 34.7L31.7 37.4L38.9 39.7Z"/>
+  <path class="pic-captain-quiet-line" d="M21.6 29h4.8M24 38V48M19 33.2L17.5 39.5L24 38M29 33.2L30.5 39.5L24 38"/></g><text x="116" y="243.6" class="t-primary" font-weight="600" font-size="10">Crews</text><text x="116" y="257.65" class="t-muted" font-size="9">Pilots and navigators trained</text><text x="116" y="267.65" class="t-muted" font-size="9">and licensed for the new ships</text></g>
+  <g data-frame-title="trade"><g aria-hidden="true" data-node-picture="cargo-exchange-quiet" class="node-picture" transform="translate(58 298) scale(0.9167)"><style>
+    .pic-cargo-exchange-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-exchange-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-exchange-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-cargo-exchange-quiet-pick { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.3; stroke-linejoin: round; }
+    .pic-cargo-exchange-quiet-book { fill: var(--text-dim, #94a3b8); stroke: none; animation: pic-cargo-exchange-quiet-offer 3s ease-in-out infinite; }
+    @keyframes pic-cargo-exchange-quiet-offer {
+      0%, 50%, 100% { opacity: 1; }
+      72% { opacity: 0.25; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-cargo-exchange-quiet-book { animation: none; }
+    }
+  </style>
+  <path class="pic-cargo-exchange-quiet-hull" d="M20 29H28V34H20Z"/>
+  <path class="pic-cargo-exchange-quiet-hull" d="M7 2H41L44 5V26L41 29H7L4 26V5Z"/>
+  <path class="pic-cargo-exchange-quiet-hull" d="M11 34H37L42 45.5H6Z"/>
+  <path class="pic-cargo-exchange-quiet-line" d="M8.5 6.5h8.5v11h-8.5zM31 6.5h8.5v11H31zM10.75 8.5h4v4h-4zM33.25 8.5h4v4h-4zM10.5 15h4.5M33 15h4.5M8.5 21.5h11M8.5 24.5h7M12.5 37.5h23M10.5 41.5h27"/>
+  <path class="pic-cargo-exchange-quiet-pick" d="M19.75 6.5h8.5v11h-8.5zM22 8.5h4v4h-4zM21.75 15h4.5"/>
+  <path class="pic-cargo-exchange-quiet-rivet" d="M22.6 30.8h2.8v1.3h-2.8z"/>
+  <rect class="pic-cargo-exchange-quiet-book" x="27" y="20.3" width="12.5" height="5.4" rx="1.2"/></g><text x="116" y="311.6" class="t-primary" font-weight="600" font-size="10">Trade</text><text x="116" y="325.65" class="t-muted" font-size="9">Tariffs and contracts that</text><text x="116" y="335.65" class="t-muted" font-size="9">bring the cargo to the port</text></g>
+  <g data-frame-title="checks"><g aria-hidden="true" data-node-picture="control-tower-quiet" class="node-picture" transform="translate(58 366) scale(0.9167)"><style>
+    .pic-control-tower-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-control-tower-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-control-tower-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-control-tower-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-control-tower-quiet-glass { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.3; stroke-linejoin: round; }
+    .pic-control-tower-quiet-radar { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.8; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 50%; animation: pic-control-tower-quiet-turn 2.8s ease-in-out infinite; }
+    @keyframes pic-control-tower-quiet-turn {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-control-tower-quiet-radar { animation: none; }
+    }
+  </style>
+  <path class="pic-control-tower-quiet-line" d="M24 9.5V4.5M35.5 12V7.5"/>
+  <path class="pic-control-tower-quiet-hull" d="M20.5 23H27.5L29.5 43.5H18.5Z"/>
+  <path class="pic-control-tower-quiet-hull" d="M10.5 12H37.5L41 17.5L37 23H11L7 17.5Z"/>
+  <path class="pic-control-tower-quiet-hull" d="M16.5 12L18.5 9.5H29.5L31.5 12Z"/>
+  <path class="pic-control-tower-quiet-glass" d="M12.6 14.5H35.4L37.4 17.5L35.6 20.5H12.4L10.6 17.5ZM18.5 14.5v6M24 14.5v6M29.5 14.5v6"/>
+  <path class="pic-control-tower-quiet-main" d="M12 43.8H36"/>
+  <path class="pic-control-tower-quiet-line" d="M20 28.5h8M19.5 34h9M22.5 37v4h3v-4zM22.3 25.5l1.4-1.1"/>
+  <path class="pic-control-tower-quiet-rivet" d="M34.9 6.2h1.2v1.2h-1.2zM23.3 30.6h1.4V32h-1.4z"/>
+  <path class="pic-control-tower-quiet-radar" d="M17 4.5H31"/></g><text x="116" y="379.6" class="t-primary" font-weight="600" font-size="10">Inspections</text><text x="116" y="393.65" class="t-muted" font-size="9">The yearly check of the port</text><text x="116" y="403.65" class="t-muted" font-size="9">before the trade season</text></g>
+  <g data-frame-title="port"><text x="38.5" y="133" class="t-primary" font-weight="600" font-size="10" text-anchor="middle" transform="rotate(-90 38.5 133)">Starport</text></g>
+  <g data-today-x="703.94"><line x1="703.94" y1="24" x2="703.94" y2="429" class="g-today" stroke-width="1.5"/><path d="M 700.44 24 L 707.44 24 L 703.94 30.06 Z" class="g-today-mark"/><path d="M 700.44 429 L 707.44 429 L 703.94 422.94 Z" class="g-today-mark"/></g>
+  </g>
+  <!-- Shadows -->
+  <g>
+  <g class="g-shadows"><path d="M 307.52 54 L 453.23 54 L 458.23 71 L 453.23 88 L 307.52 88 Z" class="node-shadow"/><path d="M 458.23 54 L 859.87 54 L 864.87 71 L 859.87 88 L 458.23 88 L 463.23 71 Z" class="node-shadow"/><path d="M 864.87 54 L 1092.4 54 L 1097.4 71 L 1092.4 88 L 864.87 88 L 869.87 71 Z" class="node-shadow"/><path d="M 1100.31 64 L 1107.31 71 L 1100.31 78 L 1093.31 71 Z" class="node-shadow"/><path d="M 366.43 93 L 670 93 L 675 110 L 670 127 L 366.43 127 Z" class="node-shadow"/><path d="M 679.13 93 L 756.71 93 L 761.71 110 L 756.71 127 L 679.13 127 Z" class="node-shadow"/><path d="M 284 139 L 542 139 L 547 156 L 542 173 L 284 173 Q 286 170.17 284 167.33 Q 282 164.5 284 161.67 Q 286 158.83 284 156 Q 282 153.17 284 150.33 Q 286 147.5 284 144.67 Q 282 141.83 284 139 Z" class="node-shadow"/><path d="M 547 139 L 1117.29 139 L 1122.29 156 L 1117.29 173 L 547 173 L 552 156 Z" class="node-shadow"/><path d="M 869.06 178 L 1256 178 Q 1258 180.83 1256 183.67 Q 1254 186.5 1256 189.33 Q 1258 192.17 1256 195 Q 1254 197.83 1256 200.67 Q 1258 203.5 1256 206.33 Q 1254 209.17 1256 212 L 869.06 212 Z" class="node-shadow"/><path d="M 366.43 225.5 L 670 225.5 L 675 242.5 L 670 259.5 L 366.43 259.5 Z" class="node-shadow"/><path d="M 679.16 235.5 L 686.16 242.5 L 679.16 249.5 L 672.16 242.5 Z" class="node-shadow"/><path d="M 1165.25 264.5 L 1172.25 271.5 L 1165.25 278.5 L 1158.25 271.5 Z" class="node-shadow"/><path d="M 443.81 332.5 L 450.81 339.5 L 443.81 346.5 L 436.81 339.5 Z" class="node-shadow"/><path d="M 284 293.5 L 606 293.5 L 611 310.5 L 606 327.5 L 284 327.5 Q 286 324.67 284 321.83 Q 282 319 284 316.17 Q 286 313.33 284 310.5 Q 282 307.67 284 304.83 Q 286 302 284 299.17 Q 282 296.33 284 293.5 Z" class="node-shadow"/><path d="M 611 293.5 L 1020.97 293.5 L 1025.97 310.5 L 1020.97 327.5 L 611 327.5 L 616 310.5 Z" class="node-shadow"/><path d="M 1065.47 303.5 L 1072.47 310.5 L 1065.47 317.5 L 1058.47 310.5 Z" class="node-shadow"/><path d="M 619.53 371 L 798 371 L 803 388 L 798 405 L 619.53 405 Z" class="node-shadow"/><path d="M 809.47 381 L 816.47 388 L 809.47 395 L 802.47 388 Z" class="node-shadow"/></g>
+  </g>
+  <!-- Frames -->
+  <g>
+  
+  </g>
+  <!-- Relations -->
+  <g>
+  
+  </g>
+  <g class="relationship-hit-overlay">
+  
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-survey" class="type-done" data-node-id="survey" data-node-label="Hull survey of the freighters of the outer docks" data-node-kind="done" data-node-frames="0 5" aria-label="Hull survey of the freighters of the outer docks" tabindex="0">
+    <path d="M 307.52 54 L 453.23 54 L 458.23 71 L 453.23 88 L 307.52 88 Z" class="c-mask"/>
+    <path d="M 307.52 54 L 453.23 54 L 458.23 71 L 453.23 88 L 307.52 88 Z" class="c-done" stroke-width="1"/>
+    <path d="M 307.52 54 L 453.23 54 L 458.23 71 L 453.23 88 L 307.52 88 Z" fill="url(#lit-done)" class="lit"/>
+    <path d="M309.22 55.7H451.53" class="lit-line"/>
+    <text x="312.52" y="64.15" class="g-label" font-size="9">Hull survey of</text>
+    <text x="312.52" y="74.15" class="g-label" font-size="9">the freighters of</text>
+    <text x="312.52" y="84.15" class="g-label" font-size="9">the outer docks</text>
+  </g>
+  <g id="node-drive" class="type-on-track" data-node-id="drive" data-node-label="Overhaul of the jump drives and their cooling loops" data-node-kind="on-track" data-node-frames="0 5" aria-label="Overhaul of the jump drives and their cooling loops" data-hint="&lt;h4&gt;Overhaul of the jump drives&lt;/h4&gt;&lt;p&gt;&lt;span style=&quot;padding:0 5px;border-radius:4px;background:var(--on-track-fill);border:1px solid var(--on-track-stroke)&quot;&gt;on track&lt;/span&gt; 70 %&lt;/p&gt;&lt;dl&gt;&lt;dt&gt;Task&lt;/dt&gt;&lt;dd&gt;&lt;code&gt;REFIT-214&lt;/code&gt;&lt;/dd&gt;&lt;dt&gt;Crew&lt;/dt&gt;&lt;dd&gt;Drive yard, shift B&lt;/dd&gt;&lt;dt&gt;Due&lt;/dt&gt;&lt;dd&gt;29 September&lt;/dd&gt;&lt;dt&gt;Blocks&lt;/dt&gt;&lt;dd&gt;&lt;code&gt;REFIT-231&lt;/code&gt; space trials&lt;/dd&gt;&lt;/dl&gt;&lt;hr&gt;&lt;p&gt;Four of six freighters are done; the cooling loops of the last two wait for new pumps.&lt;/p&gt;" tabindex="0">
+    <path d="M 458.23 54 L 859.87 54 L 864.87 71 L 859.87 88 L 458.23 88 L 463.23 71 Z" class="c-mask"/>
+    <path d="M 458.23 54 L 859.87 54 L 864.87 71 L 859.87 88 L 458.23 88 L 463.23 71 Z" class="c-on-track" stroke-width="1"/>
+    <clipPath id="progress-drive"><rect x="458.23" y="54" width="284.65" height="34"/></clipPath><path d="M 458.23 54 L 859.87 54 L 864.87 71 L 859.87 88 L 458.23 88 L 463.23 71 Z" class="g-progress s-on-track" clip-path="url(#progress-drive)"/>
+    <path d="M 458.23 54 L 859.87 54 L 864.87 71 L 859.87 88 L 458.23 88 L 463.23 71 Z" fill="url(#lit-on-track)" class="lit"/>
+    <path d="M459.93 55.7H858.17" class="lit-line"/>
+    <g aria-hidden="true" data-node-picture="loader-droid" class="node-picture" transform="translate(468.23 62) scale(0.375)"><style>
+    .pic-loader-droid-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-loader-droid-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-loader-droid-load { fill: var(--region-stroke, #d97706); fill-opacity: 0.2; stroke: var(--region-stroke, #d97706); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-loader-droid-eye { fill: var(--region-stroke, #d97706); stroke: none; }
+    .pic-loader-droid-lift { animation: pic-loader-droid-hoist 3.2s ease-in-out infinite; }
+    @keyframes pic-loader-droid-hoist {
+      0%, 10%, 100% { transform: translateY(0); }
+      45%, 62% { transform: translateY(-13px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-loader-droid-lift { animation: none; }
+    }
+  </style>
+  <path class="pic-loader-droid-line" d="M11 6V1.5M18.5 13V17M22.5 13V17"/>
+  <path class="pic-loader-droid-hull" d="M10 6H27L29 8V13H12L10 11Z"/>
+  <path class="pic-loader-droid-hull" d="M8.5 17H29L31.5 20V34H6V20Z"/>
+  <rect class="pic-loader-droid-hull" x="4" y="34" width="29" height="10" rx="5"/>
+  <path class="pic-loader-droid-main" d="M31.5 24H36.5M36.5 13V41.5M34.5 41.5H38.5M34.8 13H38.2"/>
+  <g class="pic-loader-droid-lift">
+    <path class="pic-loader-droid-main" d="M36.5 39.8H46.8"/>
+    <path class="pic-loader-droid-load" d="M39 29.3H46.6V37.9H39ZM39 33.6h7.6"/>
+  </g>
+  <rect class="pic-loader-droid-line" x="12.6" y="7.7" width="13.6" height="3.8" rx="1.9"/>
+  <path class="pic-loader-droid-line" d="M10 21.5H19V27.5H10ZM22.5 22h6M22.5 24.5h6M22.5 27h6M6 30.5H31.5M9.5 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M17.2 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M24.9 39a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M25.5 32.6l1.6-1.2"/>
+  <path class="pic-loader-droid-rivet" d="M11.6 23.2h1.3v1.3h-1.3zM15.6 23.2h1.3v1.3h-1.3zM10.4 0.9h1.2v1.2h-1.2z"/>
+  <circle class="pic-loader-droid-eye" cx="21.5" cy="9.6" r="1.7"/></g>
+    <text x="490.23" y="74.15" class="g-label" font-size="9">Overhaul of the jump drives and their cooling loops</text>
+  </g>
+  <g id="node-trials" class="type-planned" data-node-id="trials" data-node-label="Space trials with a full cargo hold" data-node-kind="planned" data-node-frames="0 5" aria-label="Space trials with a full cargo hold" tabindex="0">
+    <path d="M 864.87 54 L 1092.4 54 L 1097.4 71 L 1092.4 88 L 864.87 88 L 869.87 71 Z" class="c-mask"/>
+    <path d="M 864.87 54 L 1092.4 54 L 1097.4 71 L 1092.4 88 L 864.87 88 L 869.87 71 Z" class="c-planned" stroke-width="1"/>
+    <path d="M 864.87 54 L 1092.4 54 L 1097.4 71 L 1092.4 88 L 864.87 88 L 869.87 71 Z" fill="url(#lit-planned)" class="lit"/>
+    <path d="M866.57 55.7H1090.7" class="lit-line"/>
+    <text x="874.87" y="74.15" class="g-label" font-size="9">Space trials with a full cargo hold</text>
+  </g>
+  <g id="node-shields" class="type-done" data-node-id="shields" data-node-label="Shield emitters for the hot season" data-node-kind="done" data-node-frames="0 5" aria-label="Shield emitters for the hot season" tabindex="0">
+    <path d="M 366.43 93 L 670 93 L 675 110 L 670 127 L 366.43 127 Z" class="c-mask"/>
+    <path d="M 366.43 93 L 670 93 L 675 110 L 670 127 L 366.43 127 Z" class="c-done" stroke-width="1"/>
+    <path d="M 366.43 93 L 670 93 L 675 110 L 670 127 L 366.43 127 Z" fill="url(#lit-done)" class="lit"/>
+    <path d="M368.13 94.7H668.3" class="lit-line"/>
+    <text x="371.43" y="113.15" class="g-label" font-size="9">Shield emitters for the hot season</text>
+  </g>
+  <g id="node-coat" class="type-on-track" data-node-id="coat" data-node-label="Heat coat of the hulls" data-node-kind="on-track" data-node-frames="0 5" aria-label="Heat coat of the hulls" tabindex="0">
+    <path d="M 679.13 93 L 756.71 93 L 761.71 110 L 756.71 127 L 679.13 127 Z" class="c-mask"/>
+    <path d="M 679.13 93 L 756.71 93 L 761.71 110 L 756.71 127 L 679.13 127 Z" class="c-on-track" stroke-width="1"/>
+    <clipPath id="progress-coat"><rect x="679.13" y="93" width="33.03" height="34"/></clipPath><path d="M 679.13 93 L 756.71 93 L 761.71 110 L 756.71 127 L 679.13 127 Z" class="g-progress s-on-track" clip-path="url(#progress-coat)"/>
+    <path d="M 679.13 93 L 756.71 93 L 761.71 110 L 756.71 127 L 679.13 127 Z" fill="url(#lit-on-track)" class="lit"/>
+    <path d="M680.83 94.7H755.01" class="lit-line"/>
+    <text x="684.13" y="103.15" class="g-label" font-size="9">Heat</text>
+    <text x="684.13" y="113.15" class="g-label" font-size="9">coat of</text>
+    <text x="684.13" y="123.15" class="g-label" font-size="9">the hulls</text>
+  </g>
+  <g id="node-cargo" class="type-done" data-node-id="cargo" data-node-label="Cargo cranes of the docks" data-node-kind="done" data-node-frames="1 5" aria-label="Cargo cranes of the docks" tabindex="0">
+    <path d="M 284 139 L 542 139 L 547 156 L 542 173 L 284 173 Q 286 170.17 284 167.33 Q 282 164.5 284 161.67 Q 286 158.83 284 156 Q 282 153.17 284 150.33 Q 286 147.5 284 144.67 Q 282 141.83 284 139 Z" class="c-mask"/>
+    <path d="M 284 139 L 542 139 L 547 156 L 542 173 L 284 173 Q 286 170.17 284 167.33 Q 282 164.5 284 161.67 Q 286 158.83 284 156 Q 282 153.17 284 150.33 Q 286 147.5 284 144.67 Q 282 141.83 284 139 Z" class="c-done" stroke-width="1"/>
+    <path d="M 284 139 L 542 139 L 547 156 L 542 173 L 284 173 Q 286 170.17 284 167.33 Q 282 164.5 284 161.67 Q 286 158.83 284 156 Q 282 153.17 284 150.33 Q 286 147.5 284 144.67 Q 282 141.83 284 139 Z" fill="url(#lit-done)" class="lit"/>
+    <path d="M285.7 140.7H540.3" class="lit-line"/>
+    <text x="295" y="159.15" class="g-label" font-size="9">Cargo cranes of the docks</text>
+  </g>
+  <g id="node-lanes" class="type-off-track" data-node-id="lanes" data-node-label="Automated lanes for the container drones" data-node-kind="off-track" data-node-frames="1 5" aria-label="Automated lanes for the container drones" data-hint="&lt;p&gt;The drones of the first lane failed their &lt;b&gt;night trials&lt;/b&gt;: the beacons blinded their cameras.&lt;/p&gt;&lt;p&gt;The lanes wait for new cameras; the fleet keeps loading by crane.&lt;/p&gt;" tabindex="0">
+    <path d="M 547 139 L 1117.29 139 L 1122.29 156 L 1117.29 173 L 547 173 L 552 156 Z" class="c-mask"/>
+    <path d="M 547 139 L 1117.29 139 L 1122.29 156 L 1117.29 173 L 547 173 L 552 156 Z" class="c-off-track" stroke-width="1"/>
+    <clipPath id="progress-lanes"><rect x="547" y="139" width="46.02" height="34"/></clipPath><path d="M 547 139 L 1117.29 139 L 1122.29 156 L 1117.29 173 L 547 173 L 552 156 Z" class="g-progress s-off-track" clip-path="url(#progress-lanes)"/>
+    <path d="M 547 139 L 1117.29 139 L 1122.29 156 L 1117.29 173 L 547 173 L 552 156 Z" fill="url(#lit-off-track)" class="lit"/>
+    <path d="M548.7 140.7H1115.59" class="lit-line"/>
+    <g aria-hidden="true" data-node-picture="relay-dish" class="node-picture" transform="translate(557 147) scale(0.375)"><style>
+    .pic-relay-dish-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-relay-dish-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-relay-dish-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-relay-dish-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-relay-dish-lamp { fill: var(--region-stroke, #d97706); stroke: none; }
+    .pic-relay-dish-wave { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.7; stroke-linecap: round; opacity: 0.1; animation: pic-relay-dish-pulse 2.4s ease-in-out infinite; }
+    .pic-relay-dish-second { animation-delay: 0.3s; }
+    .pic-relay-dish-third { animation-delay: 0.6s; }
+    @keyframes pic-relay-dish-pulse {
+      0%, 60%, 100% { opacity: 0.1; }
+      22% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-relay-dish-wave { animation: none; }
+    }
+  </style>
+  <path class="pic-relay-dish-line" d="M9 14L27 16L29 34M10.5 45L13.6 31M20 45L16.4 32.6M12.6 36.5L18.4 40.5M17.4 36.5L11.6 40.5M36 37V27"/>
+  <path class="pic-relay-dish-hull" d="M9 14A18 18 0 0 0 29 34Z"/>
+  <path class="pic-relay-dish-line" d="M19 24L14.1 28.9M14.2 21.5A12 12 0 0 0 21.5 28.8"/>
+  <path class="pic-relay-dish-main" d="M19 24L27 16M6 45.5H44"/>
+  <path class="pic-relay-dish-hull" d="M11.5 31.5L14.3 28.7L17.5 31.9L14.7 34.7Z"/>
+  <path class="pic-relay-dish-hull" d="M26 37H41L43 39.5V45.5H26Z"/>
+  <path class="pic-relay-dish-line" d="M29 40h5v3h-5zM37 43h3.5"/>
+  <path class="pic-relay-dish-rivet" d="M36.8 39.4h1.3v1.3h-1.3zM39.3 39.4h1.3v1.3h-1.3z"/>
+  <circle class="pic-relay-dish-hull" cx="27" cy="16" r="1.9"/>
+  <circle class="pic-relay-dish-lamp" cx="36" cy="26.4" r="1.1"/>
+  <path class="pic-relay-dish-wave" d="M28.55 10.2A6 6 0 0 1 32.8 14.45"/>
+  <path class="pic-relay-dish-wave pic-relay-dish-second" d="M29.85 5.37A11 11 0 0 1 37.63 13.15"/>
+  <path class="pic-relay-dish-wave pic-relay-dish-third" d="M31.14 0.75A16 16 0 0 1 42.45 11.86"/></g>
+    <text x="579" y="159.15" class="g-label" font-size="9">Automated lanes for the container drones</text>
+  </g>
+  <g id="node-beacon" class="type-planned" data-node-id="beacon" data-node-label="Navigation beacons of the approach corridor" data-node-kind="planned" data-node-frames="1 5" aria-label="Navigation beacons of the approach corridor" tabindex="0">
+    <path d="M 869.06 178 L 1256 178 Q 1258 180.83 1256 183.67 Q 1254 186.5 1256 189.33 Q 1258 192.17 1256 195 Q 1254 197.83 1256 200.67 Q 1258 203.5 1256 206.33 Q 1254 209.17 1256 212 L 869.06 212 Z" class="c-mask"/>
+    <path d="M 869.06 178 L 1256 178 Q 1258 180.83 1256 183.67 Q 1254 186.5 1256 189.33 Q 1258 192.17 1256 195 Q 1254 197.83 1256 200.67 Q 1258 203.5 1256 206.33 Q 1254 209.17 1256 212 L 869.06 212 Z" class="c-planned" stroke-width="1"/>
+    <path d="M 869.06 178 L 1256 178 Q 1258 180.83 1256 183.67 Q 1254 186.5 1256 189.33 Q 1258 192.17 1256 195 Q 1254 197.83 1256 200.67 Q 1258 203.5 1256 206.33 Q 1254 209.17 1256 212 L 869.06 212 Z" fill="url(#lit-planned)" class="lit"/>
+    <path d="M870.76 179.7H1252.3" class="lit-line"/>
+    <text x="874.06" y="198.15" class="g-label" font-size="9">Navigation beacons of the approach corridor</text>
+  </g>
+  <g id="node-simulator" class="type-done" data-node-id="simulator" data-node-label="Crew training on the drive simulator" data-node-kind="done" data-node-frames="2" aria-label="Crew training on the drive simulator · two hundred simulator hours per pilot" tabindex="0">
+    <path d="M 366.43 225.5 L 670 225.5 L 675 242.5 L 670 259.5 L 366.43 259.5 Z" class="c-mask"/>
+    <path d="M 366.43 225.5 L 670 225.5 L 675 242.5 L 670 259.5 L 366.43 259.5 Z" class="c-done" stroke-width="1"/>
+    <path d="M 366.43 225.5 L 670 225.5 L 675 242.5 L 670 259.5 L 366.43 259.5 Z" fill="url(#lit-done)" class="lit"/>
+    <path d="M368.13 227.2H668.3" class="lit-line"/>
+    <text x="371.43" y="245.65" class="g-label" font-size="9">Crew training on the drive simulator</text>
+  </g>
+  <g id="node-academy" class="type-planned" data-node-id="academy" data-node-label="Academy of the deep-space navigators" data-node-kind="planned" data-node-frames="2" aria-label="Academy of the deep-space navigators" tabindex="0">
+    <path d="M 839.27 225.5 L 1160.9 225.5 L 1165.9 242.5 L 1160.9 259.5 L 839.27 259.5 Z" class="c-mask"/>
+    <path d="M 839.27 225.5 L 1160.9 225.5 L 1165.9 242.5 L 1160.9 259.5 L 839.27 259.5 Z" class="c-planned line-dotted" stroke-width="1"/>
+    <text x="844.27" y="245.65" class="g-label" font-size="9">Academy of the deep-space navigators</text>
+  </g>
+  <g id="node-tariffs" class="type-done" data-node-id="tariffs" data-node-label="New docking tariffs" data-node-kind="done" data-node-frames="3" aria-label="New docking tariffs" tabindex="0">
+    <path d="M 284 293.5 L 606 293.5 L 611 310.5 L 606 327.5 L 284 327.5 Q 286 324.67 284 321.83 Q 282 319 284 316.17 Q 286 313.33 284 310.5 Q 282 307.67 284 304.83 Q 286 302 284 299.17 Q 282 296.33 284 293.5 Z" class="c-mask"/>
+    <path d="M 284 293.5 L 606 293.5 L 611 310.5 L 606 327.5 L 284 327.5 Q 286 324.67 284 321.83 Q 282 319 284 316.17 Q 286 313.33 284 310.5 Q 282 307.67 284 304.83 Q 286 302 284 299.17 Q 282 296.33 284 293.5 Z" class="c-done" stroke-width="1"/>
+    <path d="M 284 293.5 L 606 293.5 L 611 310.5 L 606 327.5 L 284 327.5 Q 286 324.67 284 321.83 Q 282 319 284 316.17 Q 286 313.33 284 310.5 Q 282 307.67 284 304.83 Q 286 302 284 299.17 Q 282 296.33 284 293.5 Z" fill="url(#lit-done)" class="lit"/>
+    <path d="M285.7 295.2H604.3" class="lit-line"/>
+    <text x="295" y="313.65" class="g-label" font-size="9">New docking tariffs</text>
+  </g>
+  <g id="node-guild" class="type-off-track" data-node-id="guild" data-node-label="Contracts with the merchant guild for the next two seasons" data-node-kind="off-track" data-node-frames="3" aria-label="Contracts with the merchant guild for the next two seasons" tabindex="0">
+    <path d="M 611 293.5 L 1020.97 293.5 L 1025.97 310.5 L 1020.97 327.5 L 611 327.5 L 616 310.5 Z" class="c-mask"/>
+    <path d="M 611 293.5 L 1020.97 293.5 L 1025.97 310.5 L 1020.97 327.5 L 611 327.5 L 616 310.5 Z" class="c-off-track" stroke-width="1"/>
+    <clipPath id="progress-guild"><rect x="611" y="293.5" width="41.5" height="34"/></clipPath><path d="M 611 293.5 L 1020.97 293.5 L 1025.97 310.5 L 1020.97 327.5 L 611 327.5 L 616 310.5 Z" class="g-progress s-off-track" clip-path="url(#progress-guild)"/>
+    <path d="M 611 293.5 L 1020.97 293.5 L 1025.97 310.5 L 1020.97 327.5 L 611 327.5 L 616 310.5 Z" fill="url(#lit-off-track)" class="lit"/>
+    <path d="M612.7 295.2H1019.27" class="lit-line"/>
+    <g aria-hidden="true" data-node-picture="credit-union" class="node-picture" transform="translate(621 301.5) scale(0.375)"><style>
+    .pic-credit-union-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-credit-union-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-credit-union-ring { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.1; }
+    .pic-credit-union-gold { fill: var(--region-stroke, #d97706); stroke: var(--text, #0f172a); stroke-width: 1.2; stroke-linejoin: round; }
+    .pic-credit-union-glint { fill: var(--bg, #ffffff); stroke: none; opacity: 0; animation: pic-credit-union-shine 3.4s ease-in-out infinite; }
+    @keyframes pic-credit-union-shine {
+      0%, 30%, 100% { opacity: 0; }
+      50% { opacity: 0.9; }
+      70% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-credit-union-glint { animation: none; }
+    }
+  </style>
+  <path class="pic-credit-union-hull" d="M2.5 16L24 2.5L45.5 16Z"/>
+  <ellipse class="pic-credit-union-ring" cx="24" cy="11" rx="7.2" ry="2" transform="rotate(-18 24 11)"/>
+  <circle class="pic-credit-union-gold" cx="24" cy="11" r="3"/>
+  <circle class="pic-credit-union-glint" cx="23" cy="10" r="1.1"/>
+  <path class="pic-credit-union-hull" d="M5 16H43V20H5Z"/>
+  <path class="pic-credit-union-hull" d="M8 20h4.5v18H8z"/>
+  <path class="pic-credit-union-hull" d="M17.2 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M26.3 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M35.5 20h4.5v18h-4.5z"/>
+  <path class="pic-credit-union-hull" d="M5 38H43V41.5H5Z"/>
+  <path class="pic-credit-union-hull" d="M2 41.5H46V45.5H2Z"/>
+  <path class="pic-credit-union-line" d="M10.25 23v12M19.45 23v12M28.55 23v12M37.75 23v12"/></g>
+    <text x="643" y="313.65" class="g-label" font-size="9">Contracts with the merchant guild for the next two seasons</text>
+  </g>
+  <g id="node-safety" class="type-on-track" data-node-id="safety" data-node-label="Annual safety check of the port" data-node-kind="on-track" data-node-frames="4" aria-label="Annual safety check of the port" tabindex="0">
+    <path d="M 619.53 371 L 798 371 L 803 388 L 798 405 L 619.53 405 Z" class="c-mask"/>
+    <path d="M 619.53 371 L 798 371 L 803 388 L 798 405 L 619.53 405 Z" class="c-on-track" stroke-width="1"/>
+    <clipPath id="progress-safety"><rect x="619.53" y="371" width="91.74" height="34"/></clipPath><path d="M 619.53 371 L 798 371 L 803 388 L 798 405 L 619.53 405 Z" class="g-progress s-on-track" clip-path="url(#progress-safety)"/>
+    <path d="M 619.53 371 L 798 371 L 803 388 L 798 405 L 619.53 405 Z" fill="url(#lit-on-track)" class="lit"/>
+    <path d="M621.23 372.7H796.3" class="lit-line"/>
+    <text x="624.53" y="386.15" class="g-label" font-size="9">Annual safety</text>
+    <text x="624.53" y="396.15" class="g-label" font-size="9">check of the port</text>
+  </g>
+  <g id="node-ready" class="type-planned" data-node-id="ready" data-node-label="Fleet ready for the trade season" data-node-kind="planned" data-node-frames="0 5" aria-label="Fleet ready for the trade season" data-hint="&lt;p&gt;Every freighter has passed its trials with a &lt;b&gt;full hold&lt;/b&gt; and may sign a guild contract.&lt;/p&gt;" tabindex="0">
+    <path d="M 1100.31 64 L 1107.31 71 L 1100.31 78 L 1093.31 71 Z" class="c-mask"/>
+    <path d="M 1100.31 64 L 1107.31 71 L 1100.31 78 L 1093.31 71 Z" class="c-planned" stroke-width="2"/>
+    <path d="M 1100.31 64 L 1107.31 71 L 1100.31 78 L 1093.31 71 Z" fill="url(#lit-planned)" class="lit"/>
+    <text x="1111.31" y="69.15" class="g-label g-halo-0" font-weight="600" font-size="9">Fleet ready for</text>
+    <text x="1111.31" y="79.15" class="g-label g-halo-0" font-weight="600" font-size="9">the trade season</text>
+    <rect x="1111.31" y="60.6" width="86.4" height="20.8" fill="none" pointer-events="all"/>
+  </g>
+  <g id="node-licences" class="type-done" data-node-id="licences" data-node-label="Pilot licences renewed" data-node-kind="done" data-node-frames="2" aria-label="Pilot licences renewed" tabindex="0">
+    <path d="M 679.16 235.5 L 686.16 242.5 L 679.16 249.5 L 672.16 242.5 Z" class="c-mask"/>
+    <path d="M 679.16 235.5 L 686.16 242.5 L 679.16 249.5 L 672.16 242.5 Z" class="c-done" stroke-width="2"/>
+    <path d="M 679.16 235.5 L 686.16 242.5 L 679.16 249.5 L 672.16 242.5 Z" fill="url(#lit-done)" class="lit"/>
+    <text x="690.16" y="245.65" class="g-label g-halo-0" font-weight="600" font-size="9">Pilot licences renewed</text>
+  </g>
+  <g id="node-exam" class="type-planned" data-node-id="exam" data-node-label="Navigators sworn in" data-node-kind="planned" data-node-frames="2" aria-label="Navigators sworn in" tabindex="0">
+    <path d="M 1165.25 264.5 L 1172.25 271.5 L 1165.25 278.5 L 1158.25 271.5 Z" class="c-mask"/>
+    <path d="M 1165.25 264.5 L 1172.25 271.5 L 1165.25 278.5 L 1158.25 271.5 Z" class="c-planned" stroke-width="2"/>
+    <path d="M 1165.25 264.5 L 1172.25 271.5 L 1165.25 278.5 L 1158.25 271.5 Z" fill="url(#lit-planned)" class="lit"/>
+    <text x="1176.25" y="269.65" class="g-label g-halo-0" font-weight="600" font-size="9">Navigators</text>
+    <text x="1176.25" y="279.65" class="g-label g-halo-0" font-weight="600" font-size="9">sworn in</text>
+  </g>
+  <g id="node-hearing" class="type-off-track" data-node-id="hearing" data-node-label="Fee hearing" data-node-kind="off-track" data-node-frames="3" aria-label="Fee hearing" tabindex="0">
+    <path d="M 443.81 332.5 L 450.81 339.5 L 443.81 346.5 L 436.81 339.5 Z" class="c-mask"/>
+    <path d="M 443.81 332.5 L 450.81 339.5 L 443.81 346.5 L 436.81 339.5 Z" class="c-off-track" stroke-width="2"/>
+    <path d="M 443.81 332.5 L 450.81 339.5 L 443.81 346.5 L 436.81 339.5 Z" fill="url(#lit-off-track)" class="lit"/>
+    <text x="454.81" y="342.65" class="g-label g-halo-1" font-weight="600" font-size="9">Fee hearing</text>
+  </g>
+  <g id="node-signed" class="type-planned" data-node-id="signed" data-node-label="Guild contracts signed" data-node-kind="planned" data-node-frames="3" aria-label="Guild contracts signed" tabindex="0">
+    <path d="M 1065.47 303.5 L 1072.47 310.5 L 1065.47 317.5 L 1058.47 310.5 Z" class="c-mask"/>
+    <path d="M 1065.47 303.5 L 1072.47 310.5 L 1065.47 317.5 L 1058.47 310.5 Z" class="c-planned" stroke-width="2"/>
+    <path d="M 1065.47 303.5 L 1072.47 310.5 L 1065.47 317.5 L 1058.47 310.5 Z" fill="url(#lit-planned)" class="lit"/>
+    <g aria-hidden="true" data-node-picture="ledger" class="node-picture" transform="translate(1076.47 301.5) scale(0.375)"><style>
+    .pic-ledger-main { fill: none; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-ledger-head { fill: none; stroke: var(--region-stroke, #d97706); stroke-width: 1.5; stroke-linecap: round; }
+    .pic-ledger-box { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 0.9; stroke-linejoin: round; }
+    .pic-ledger-tick { fill: var(--region-stroke, #d97706); stroke: none; opacity: 0.1; animation: pic-ledger-check 3.2s ease-in-out infinite; }
+    .pic-ledger-b { animation-delay: 0.45s; }
+    .pic-ledger-c { animation-delay: 0.9s; }
+    .pic-ledger-d { animation-delay: 1.35s; }
+    @keyframes pic-ledger-check {
+      0%, 6%, 72%, 100% { opacity: 0.1; }
+      14%, 56% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-ledger-tick { animation: none; opacity: 0.85; }
+    }
+  </style>
+  <path class="pic-ledger-line" d="M33.5 3V0.8"/>
+  <path class="pic-ledger-hull" d="M11 3H37L40.5 6.5V42L37.5 45H10.5L7.5 42V6.5Z"/>
+  <path class="pic-ledger-main" d="M11.5 7.5H36.5V37.5H11.5Z"/>
+  <path class="pic-ledger-head" d="M14.5 11.5h8.5"/>
+  <path class="pic-ledger-line" d="M29 11.5h4.5M11.5 14H36.5M20 17.7h13M20 22.9h10M20 28.1h12.5M20 33.3h8M19 41.3h10M7.5 20v8M40.5 20v8"/>
+  <path class="pic-ledger-box" d="M14.2 16.2h3v3h-3zM14.2 21.4h3v3h-3zM14.2 26.6h3v3h-3zM14.2 31.8h3v3h-3z"/>
+  <path class="pic-ledger-rivet" d="M12.4 40.6h1.4V42h-1.4zM34.2 40.6h1.4V42h-1.4zM32.9 0.2h1.2v1.2h-1.2z"/>
+  <rect class="pic-ledger-tick" x="14.2" y="16.2" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-b" x="14.2" y="21.4" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-c" x="14.2" y="26.6" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-tick pic-ledger-d" x="14.2" y="31.8" width="3" height="3" rx="0.6"/></g>
+    <text x="1098.47" y="313.65" class="g-label g-halo-1" font-weight="600" font-size="9">Guild contracts signed</text>
+  </g>
+  <g id="node-pass" class="type-planned" data-node-id="pass" data-node-label="Safety pass" data-node-kind="planned" data-node-frames="4" aria-label="Safety pass" tabindex="0">
+    <path d="M 809.47 381 L 816.47 388 L 809.47 395 L 802.47 388 Z" class="c-mask"/>
+    <path d="M 809.47 381 L 816.47 388 L 809.47 395 L 802.47 388 Z" class="c-planned" stroke-width="2"/>
+    <path d="M 809.47 381 L 816.47 388 L 809.47 395 L 802.47 388 Z" fill="url(#lit-planned)" class="lit"/>
+    <text x="820.47" y="391.15" class="g-label g-halo-0" font-weight="600" font-size="9">Safety pass</text>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  
+  </g>
+  <!-- Frame titles -->
+  <g>
+  
+  </g>
+  <g data-legend="">
+    <text x="24" y="469" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-done" data-legend-semantic-kind="done"><rect x="24" y="480" width="16" height="10" rx="2.5" class="c-done" stroke-width="1"/><text x="48" y="489" class="t-muted" font-size="10" font-weight="600">Done</text></g>
+    <g class="type-planned" data-legend-semantic-kind="planned"><rect x="89" y="480" width="16" height="10" rx="2.5" class="c-planned" stroke-width="1"/><text x="113" y="489" class="t-muted" font-size="10" font-weight="600">Planned</text></g>
+    <g class="type-on-track" data-legend-semantic-kind="on-track"><rect x="173" y="480" width="16" height="10" rx="2.5" class="c-on-track" stroke-width="1"/><text x="197" y="489" class="t-muted" font-size="10" font-weight="600">On track</text></g>
+    <g class="type-off-track" data-legend-semantic-kind="off-track"><rect x="263" y="480" width="16" height="10" rx="2.5" class="c-off-track" stroke-width="1"/><text x="287" y="489" class="t-muted" font-size="10" font-weight="600">Off track</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M1155.79 480.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 1165.19 489)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <foreignObject class="genetic-hint-holder" width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="genetic-hint"></div></foreignObject>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+var holder = svg && svg.querySelector('.genetic-hint-holder');
+var block = holder && holder.firstElementChild;
+if (!block || !svg.getScreenCTM || !svg.createSVGPoint) return;
+var DELAY = 500;
+var AFTER = [12, 20];
+var BEFORE = [8, 8];
+var ROOM = 12;
+var MEASURE = 4096;
+var current = null, open = false, timer = 0, closed = -Infinity, pointer = [0, 0];
+function hinted(el) {
+var at = el && el.closest ? el.closest('[data-hint], g[data-edge-id], [data-frame-title]') : null;
+if (at && !at.hasAttribute('data-hint')) {
+var edge = at.getAttribute('data-edge-id');
+at = svg.querySelector(edge !== null ? '.relationship-hit-rail[data-hit-edge="' + CSS.escape(edge) + '"]' : '[data-hint][data-frame-id="' + CSS.escape(at.getAttribute('data-frame-title')) + '"], [data-frame-border="' + CSS.escape(at.getAttribute('data-frame-title')) + '"]');
+}
+return at && at.hasAttribute('data-hint') ? at : null;
+}
+function fill(text) {
+block.replaceChildren.apply(block, new DOMParser().parseFromString(text, 'text/html').body.childNodes);
+holder.setAttribute('width', MEASURE);
+holder.setAttribute('height', MEASURE);
+holder.setAttribute('width', block.offsetWidth + 2 * ROOM);
+holder.setAttribute('height', block.offsetHeight + 2 * ROOM);
+}
+function place() {
+var ctm = svg.getScreenCTM();
+if (!ctm) return;
+var box = svg.getBoundingClientRect();
+var low = [Math.max(box.left, 0), Math.max(box.top, 0)];
+var high = [Math.min(box.right, window.innerWidth), Math.min(box.bottom, window.innerHeight)];
+var w = block.offsetWidth, h = block.offsetHeight, x = pointer[0], y = pointer[1];
+var right = x + AFTER[0], left = x - BEFORE[0] - w, below = y + AFTER[1], above = y - BEFORE[1] - h;
+function fits(start, size, axis) { return start >= low[axis] && start + size <= high[axis]; }
+var top = fits(below, h, 1) ? below : fits(above, h, 1) ? above : null;
+var spot = top === null ? [high[0] - x > x - low[0] ? right : left, y - h / 2] : [fits(right, w, 0) ? right : left, top];
+var at = svg.createSVGPoint();
+at.x = Math.max(low[0], Math.min(spot[0], high[0] - w)) - ROOM;
+at.y = Math.max(low[1], Math.min(spot[1], high[1] - h)) - ROOM;
+at = at.matrixTransform(ctm.inverse());
+holder.setAttribute('transform', 'translate(' + at.x + ' ' + at.y + ') scale(' + 1 / Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) + ')');
+}
+function accent(at) {
+var edge = at.getAttribute('data-hit-edge');
+var line = edge !== null ? svg.querySelector('g[data-edge-id="' + CSS.escape(edge) + '"]') : null;
+var node = line ? svg.querySelector('[data-node-id="' + CSS.escape(line.getAttribute('data-edge-from') || '') + '"]') : at.closest('[data-node-kind]');
+var kind = node && node.getAttribute('data-node-kind');
+return kind ? 'var(--' + CSS.escape(kind) + '-stroke)' : '';
+}
+function show() {
+open = true;
+holder.parentNode.appendChild(holder);
+block.style.setProperty('--hint-accent', accent(current));
+fill(current.getAttribute('data-hint'));
+place();
+holder.setAttribute('data-hint-open', '');
+}
+function close() {
+clearTimeout(timer);
+if (!open) return;
+open = false;
+closed = Date.now();
+holder.removeAttribute('data-hint-open');
+}
+svg.addEventListener('pointerover', function (e) {
+pointer = [e.clientX, e.clientY];
+var at = hinted(e.target);
+if (at === current) return;
+var soon = open || Date.now() - closed < DELAY;
+close();
+current = at;
+if (at) {
+if (soon) show();
+else timer = setTimeout(show, DELAY);
+}
+});
+svg.addEventListener('pointermove', function (e) {
+pointer = [e.clientX, e.clientY];
+if (open) place();
+});
+svg.addEventListener('pointerleave', function () {
+close();
+current = null;
+});
+svg.addEventListener('pointerdown', function () {
+close();
+closed = -Infinity;
+});
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+var line = svg.querySelector('[data-today-periods]');
+if (!line) return;
+var MINUTE = 60000; // milliseconds
+var now = new Date();
+var moment = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes()) / MINUTE);
+var x = null;
+line.getAttribute('data-today-periods').split(' ').forEach(function (period) {
+var p = period.split(',').map(Number);
+if (moment >= p[0] && moment < p[0] + p[1]) x = p[2] + p[3] * (moment - p[0]) / p[1];
+});
+if (x === null) { line.setAttribute('display', 'none'); return; }
+line.setAttribute('transform', 'translate(' + (x - Number(line.getAttribute('data-today-x'))).toFixed(2) + ' 0)');
+line.removeAttribute('display');
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "kind": "gantt",
+  "scale": [
+    { "start": "2034-01-01", "end": "2034-12-31", "unit": "months" },
+    { "start": "2035-01-01", "end": "2035-06-30", "unit": "quarters" },
+    { "start": "2035-07-01", "end": "2035-12-31", "unit": "halves" }
+  ],
+  "today": "2034-07-15",
+  "style": { "face": "lit", "shadow": "on" },
+  "nodes": [
+    { "id": "survey", "name": "Hull survey of the freighters of the outer docks", "start": "2034-01-09", "end": "2034-03-19", "type": "done" },
+    { "id": "drive", "name": "Overhaul of the jump drives and their cooling loops", "start": "2034-03-20", "end": "2034-09-29", "type": "on-track", "progress": 70, "picture": "loader-droid", "hint": "<h4>Overhaul of the jump drives</h4><p><span style=\"padding:0 5px;border-radius:4px;background:var(--on-track-fill);border:1px solid var(--on-track-stroke)\">on track</span> 70 %</p><dl><dt>Task</dt><dd><code>REFIT-214</code></dd><dt>Crew</dt><dd>Drive yard, shift B</dd><dt>Due</dt><dd>29 September</dd><dt>Blocks</dt><dd><code>REFIT-231</code> space trials</dd></dl><hr><p>Four of six freighters are done; the cooling loops of the last two wait for new pumps.</p>" },
+    { "id": "trials", "name": "Space trials with a full cargo hold", "start": "2034-09-30", "end": "2035-02-23" },
+    { "id": "ready", "name": "Fleet ready for the trade season", "start": "2035-03-01", "hint": "Every freighter has passed its trials with a <b>full hold</b> and may sign a guild contract." },
+    { "id": "shields", "name": "Shield emitters for the hot season", "start": "2034-02-06", "end": "2034-06-30", "type": "done" },
+    { "id": "coat", "name": "Heat coat of the hulls", "start": "2034-07-03", "end": "2034-08-11", "type": "on-track", "progress": 40 },
+    { "id": "cargo", "name": "Cargo cranes of the docks", "start": "2033-10-02", "end": "2034-04-30", "type": "done" },
+    { "id": "lanes", "name": "Automated lanes for the container drones", "start": "2034-05-01", "end": "2035-03-30", "type": "off-track", "progress": 8, "picture": "relay-dish", "hint": "The drones of the first lane failed their <b>night trials</b>: the beacons blinded their cameras.\n\nThe lanes wait for new cameras; the fleet keeps loading by crane." },
+    { "id": "beacon", "name": "Navigation beacons of the approach corridor", "start": "2034-10-02", "end": "2036-03-31" },
+    { "id": "simulator", "name": "Crew training on the drive simulator", "start": "2034-02-06", "end": "2034-06-30", "type": "done", "description": "two hundred simulator hours per pilot" },
+    { "id": "licences", "name": "Pilot licences renewed", "start": "2034-07-03", "type": "done" },
+    { "id": "academy", "name": "Academy of the deep-space navigators", "start": "2034-09-18", "end": "2035-05-31", "line": "dotted" },
+    { "id": "exam", "name": "Navigators sworn in", "start": "2035-06-01" },
+    { "id": "hearing", "name": "Fee hearing", "start": "2034-03-13", "type": "off-track" },
+    { "id": "tariffs", "name": "New docking tariffs", "start": "2033-11-07", "end": "2034-05-31", "type": "done" },
+    { "id": "guild", "name": "Contracts with the merchant guild for the next two seasons", "start": "2034-06-01", "end": "2034-12-15", "type": "off-track", "progress": 10, "picture": "credit-union" },
+    { "id": "signed", "name": "Guild contracts signed", "start": "2035-01-11", "picture": "ledger" },
+    { "id": "safety", "name": "Annual safety check of the port", "start": "2034-06-05", "end": "2034-08-31", "type": "on-track", "progress": 50 },
+    { "id": "pass", "name": "Safety pass", "start": "2034-09-04" }
+  ],
+  "containers": [
+    { "id": "port", "label": "Starport", "contains": ["ships", "docks"] },
+    { "id": "ships", "label": "Freighters", "picture": "freighter-quiet", "description": "The cargo fleet of the port: hulls, drives and shields made ready for the season", "contains": ["survey", "drive", "trials", "ready", "shields", "coat"] },
+    { "id": "docks", "label": "Docks and corridor", "picture": "dock-crane-quiet", "description": "Cranes, drone lanes and the beacons of the approach corridor", "contains": ["cargo", "lanes", "beacon"] },
+    { "id": "people", "label": "Crews", "picture": "captain-quiet", "description": "Pilots and navigators trained and licensed for the new ships", "contains": ["simulator", "licences", "academy", "exam"] },
+    { "id": "trade", "label": "Trade", "picture": "cargo-exchange-quiet", "description": "Tariffs and contracts that bring the cargo to the port", "contains": ["hearing", "tariffs", "guild", "signed"] },
+    { "id": "checks", "label": "Inspections", "picture": "control-tower-quiet", "description": "The yearly check of the port before the trade season", "contains": ["safety", "pass"] }
+  ],
+  "flows": [
+    { "id": "season", "items": ["trials", "ready"] },
+    { "id": "navigators", "items": ["academy", "exam"] },
+    { "id": "contracts", "items": ["guild", "signed"] }
+  ]
+}
+]]></metadata>
+</svg>

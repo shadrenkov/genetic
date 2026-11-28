@@ -1,0 +1,22 @@
+{
+  "style": { "shadow": "on" },
+  "types": {
+    "main-flow": { "legend": "Main flow", "band": 14, "light": { "fill": "#dbeafe", "stroke": "#2563eb" }, "dark": { "fill": "#1e3a5f", "stroke": "#60a5fa" } },
+    "inspection": { "legend": "Inspection", "band": 12, "light": { "fill": "#ccfbf1", "stroke": "#0d9488" }, "dark": { "fill": "#134e4a", "stroke": "#2dd4bf" } }
+  },
+  "nodes": [
+    { "id": "dock", "name": "Unloading dock", "type": "backend" },
+    { "id": "scale", "name": "Weigh station", "type": "backend" },
+    { "id": "customs", "name": "Customs hall", "type": "security" },
+    { "id": "hold", "name": "Bonded hold", "type": "database" },
+    { "id": "bay", "name": "Inspection bay", "type": "security" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database" }
+  ],
+  "relations": [
+    { "from": "dock", "to": "scale", "type": "main-flow", "role": "main" },
+    { "from": "scale", "to": "customs", "label": "weighed", "type": "main-flow", "role": "main" },
+    { "from": "customs", "to": "hold", "label": "cleared", "type": "main-flow", "role": "main" },
+    { "from": "customs", "to": "bay", "label": "opened", "type": "inspection" },
+    { "from": "scale", "to": "ledger", "label": "records the weight" }
+  ]
+}

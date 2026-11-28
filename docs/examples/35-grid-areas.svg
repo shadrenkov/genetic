@@ -1,0 +1,482 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1072 548" width="1072" height="548" role="img" aria-label="35-grid-areas" data-spec-hash="cca832e667fc" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--backend-fill:rgba(52,211,153,0.18);--backend-stroke:#059669;--database-fill:rgba(167,139,250,0.2);--database-stroke:#7c3aed;--frontend-fill:rgba(34,211,238,0.15);--frontend-stroke:#0891b2;--grid-fill:#f8fafc;--grid-stroke:#64748b;}svg[data-theme="dark"]{--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--frontend-fill:rgba(8,51,68,0.4);--frontend-stroke:#22d3ee;--grid-fill:rgba(30,41,59,0.35);--grid-stroke:#94a3b8;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--frontend-fill:rgba(8,51,68,0.4);--frontend-stroke:#22d3ee;--grid-fill:rgba(30,41,59,0.35);--grid-stroke:#94a3b8;}}.c-backend{fill:rgba(52,211,153,0.18);fill:var(--backend-fill);stroke:#059669;stroke:var(--backend-stroke);}.t-backend{fill:#059669;fill:var(--backend-stroke);}svg .s-backend{color:#059669;color:var(--backend-stroke);}.c-database{fill:rgba(167,139,250,0.2);fill:var(--database-fill);stroke:#7c3aed;stroke:var(--database-stroke);}.t-database{fill:#7c3aed;fill:var(--database-stroke);}svg .s-database{color:#7c3aed;color:var(--database-stroke);}.c-frontend{fill:rgba(34,211,238,0.15);fill:var(--frontend-fill);stroke:#0891b2;stroke:var(--frontend-stroke);}.t-frontend{fill:#0891b2;fill:var(--frontend-stroke);}svg .s-frontend{color:#0891b2;color:var(--frontend-stroke);}.c-grid{fill:#f8fafc;fill:var(--grid-fill);stroke:#64748b;stroke:var(--grid-stroke);}.t-grid{fill:#64748b;fill:var(--grid-stroke);}svg .s-grid{color:#64748b;color:var(--grid-stroke);}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}.grid-band{fill:#f8fafc;fill:var(--grid-fill);stroke:#64748b;stroke:var(--grid-stroke);}.grid-line,.grid-separator,.grid-rule{fill:none;stroke:#64748b;stroke:var(--grid-stroke);}.grid-fill{fill:#f8fafc;fill:var(--grid-fill);stroke:none;}.grid-cell{fill:none;stroke:none;}svg [data-grid-cells]{cursor:default;user-select:none;transition:opacity 0.18s,filter 0.18s;}svg [data-grid-cells][data-has-link]{cursor:pointer;}svg [data-grid-cells][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-grid-cells]{filter:url(#glow-frontend-3);}svg[data-focus-active] [data-grid-cells]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-grid-cells]:not([data-frame-bright]){opacity:0.25;}@media (prefers-reduced-motion:reduce){svg [data-grid-cells]{transition:none;}}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  <path d="M 63.2 44 L 1028.8 44 C 1044.16 44 1048 47.84 1048 63.2 L 1048 440.8 C 1048 456.16 1044.16 460 1028.8 460 L 63.2 460 C 47.84 460 44 456.16 44 440.8 L 44 63.2 C 44 47.84 47.84 44 63.2 44 Z" class="grid-band" stroke-width="1"/>
+  <path data-grid-cells="2" d="M 140 192 L 800 192 C 800 192 800 192 800 192 L 800 336 C 800 336 800 336 800 336 L 140 336 C 140 336 140 336 140 336 L 140 192 C 140 192 140 192 140 192 Z" class="c-backend" fill-opacity="0.3" stroke-width="0"/>
+  <path d="M 44 192 H 1048 M 44 336 H 1048 M 464 44 V 192 M 800 44 V 336" class="grid-separator line-dashed" stroke-width="1"/>
+  <path d="M 140 44 V 460 M 44 68 H 1048" class="grid-rule" stroke-width="1"/>
+  <g data-grid-cells="0 1" data-grid-title="quay"><text x="50" y="133.5" class="t-grid" font-size="10" font-weight="600">Quay</text></g>
+  <g data-grid-cells="2 3" data-grid-title="office"><text x="50" y="267.5" class="t-grid" font-size="10" font-weight="600">Harbour office</text></g>
+  <g data-grid-cells="4" data-grid-title="base"><text x="50" y="401.5" class="t-grid" font-size="10" font-weight="600">Platform</text></g>
+  <g data-grid-cells="0 2 4" data-grid-title="arrive"><rect x="278" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="282.5" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">1</text><text x="290" y="59.5" class="t-grid" font-size="10" font-weight="600">Arrive</text></g>
+  <g data-grid-cells="1 2 4" data-grid-title="load"><rect x="614" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="618.5" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">2</text><text x="626" y="59.5" class="t-grid" font-size="10" font-weight="600">Load</text></g>
+  <g data-grid-cells="3 4" data-grid-title="depart"><rect x="900" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="904.5" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">3</text><text x="912" y="59.5" class="t-grid" font-size="10" font-weight="600">Depart</text></g>
+  <g class="type-backend" data-grid-cells="2" data-grid-title="billing"><g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(150 204.8) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g><text x="165" y="213.5" class="t-backend" font-size="10" font-weight="600">Billing system</text></g>
+  <g data-grid-cells="4" data-grid-title="Services"><text x="150" y="357.5" class="t-grid" font-size="10" font-weight="600">Services</text></g>
+  <path data-frame-id="quay/arrive" d="M140 68h324v124h-324z" class="grid-cell"/>
+  <path data-frame-id="quay/load" d="M464 68h336v124h-336z" class="grid-cell"/>
+  <path data-frame-id="billing" d="M140 192h660v144h-660z" class="grid-cell type-backend"/>
+  <path data-frame-id="office/depart" d="M800 192h248v144h-248z" class="grid-cell"/>
+  <path data-frame-id="Services" d="M140 336h908v124h-908z" class="grid-cell"/>
+  </g>
+  <!-- Relations -->
+  <g>
+  <path data-edge-from="gate" data-edge-to="scale" data-edge-id="r0" data-edge-label="sends the ship" d="M 372 120 L 473.25 120" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="scale" data-edge-to="invoice" data-edge-id="r1" data-edge-label="reports the weight" d="M 588 156 L 588 221.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="invoice" data-edge-to="pass" data-edge-id="r2" data-edge-label="clears the ship" d="M 696 264 L 809.25 264" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="tariff" data-edge-to="invoice" data-edge-id="r3" data-edge-label="gives the rates" d="M 372 264 L 473.25 264" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="invoice" data-edge-to="bus" data-edge-id="r4" data-edge-label="posts the charge" d="M 588 300 L 588 365.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="bus" data-edge-to="ledger" data-edge-id="r5" data-edge-label="stores it" d="M 696 408 L 809.25 408" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 372 120 L 480 120"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 588 156 L 588 228"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 696 264 L 816 264"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 372 264 L 480 264"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 588 300 L 588 372"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 696 408 L 816 408"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-gate" class="type-frontend" data-node-id="gate" data-node-label="Quay gate" data-node-kind="frontend" data-node-frames="0" aria-label="Quay gate" tabindex="0">
+    <path d="M 165.6 84 L 362.4 84 C 370.08 84 372 85.92 372 93.6 L 372 146.4 C 372 154.08 370.08 156 362.4 156 L 165.6 156 C 157.92 156 156 154.08 156 146.4 L 156 93.6 C 156 85.92 157.92 84 165.6 84 Z" class="c-mask"/>
+    <path d="M 165.6 84 L 362.4 84 C 370.08 84 372 85.92 372 93.6 L 372 146.4 C 372 154.08 370.08 156 362.4 156 L 165.6 156 C 157.92 156 156 154.08 156 146.4 L 156 93.6 C 156 85.92 157.92 84 165.6 84 Z" class="c-frontend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(162 90) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
+    <text x="264" y="124" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Quay gate</text>
+  </g>
+  <g id="node-scale" class="type-backend" data-node-id="scale" data-node-label="Cargo scale" data-node-kind="backend" data-node-frames="1" aria-label="Cargo scale" tabindex="0">
+    <path d="M 489.6 84 L 686.4 84 C 694.08 84 696 85.92 696 93.6 L 696 146.4 C 696 154.08 694.08 156 686.4 156 L 489.6 156 C 481.92 156 480 154.08 480 146.4 L 480 93.6 C 480 85.92 481.92 84 489.6 84 Z" class="c-mask"/>
+    <path d="M 489.6 84 L 686.4 84 C 694.08 84 696 85.92 696 93.6 L 696 146.4 C 696 154.08 694.08 156 686.4 156 L 489.6 156 C 481.92 156 480 154.08 480 146.4 L 480 93.6 C 480 85.92 481.92 84 489.6 84 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(486 90) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="588" y="124" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cargo scale</text>
+  </g>
+  <g id="node-invoice" class="type-backend" data-node-id="invoice" data-node-label="Invoice desk" data-node-kind="backend" data-node-frames="2" aria-label="Invoice desk" tabindex="0">
+    <path d="M 489.6 228 L 686.4 228 C 694.08 228 696 229.92 696 237.6 L 696 290.4 C 696 298.08 694.08 300 686.4 300 L 489.6 300 C 481.92 300 480 298.08 480 290.4 L 480 237.6 C 480 229.92 481.92 228 489.6 228 Z" class="c-mask"/>
+    <path d="M 489.6 228 L 686.4 228 C 694.08 228 696 229.92 696 237.6 L 696 290.4 C 696 298.08 694.08 300 686.4 300 L 489.6 300 C 481.92 300 480 298.08 480 290.4 L 480 237.6 C 480 229.92 481.92 228 489.6 228 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(486 234) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="588" y="268" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Invoice desk</text>
+  </g>
+  <g id="node-tariff" class="type-database" data-node-id="tariff" data-node-label="Tariff table" data-node-kind="database" data-node-frames="2" aria-label="Tariff table" tabindex="0">
+    <path d="M 165.6 228 L 362.4 228 C 370.08 228 372 229.92 372 237.6 L 372 290.4 C 372 298.08 370.08 300 362.4 300 L 165.6 300 C 157.92 300 156 298.08 156 290.4 L 156 237.6 C 156 229.92 157.92 228 165.6 228 Z" class="c-mask"/>
+    <path d="M 165.6 228 L 362.4 228 C 370.08 228 372 229.92 372 237.6 L 372 290.4 C 372 298.08 370.08 300 362.4 300 L 165.6 300 C 157.92 300 156 298.08 156 290.4 L 156 237.6 C 156 229.92 157.92 228 165.6 228 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(162 234) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="264" y="268" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tariff table</text>
+  </g>
+  <g id="node-pass" class="type-frontend" data-node-id="pass" data-node-label="Exit pass" data-node-kind="frontend" data-node-frames="3" aria-label="Exit pass" tabindex="0">
+    <path d="M 825.6 228 L 1022.4 228 C 1030.08 228 1032 229.92 1032 237.6 L 1032 290.4 C 1032 298.08 1030.08 300 1022.4 300 L 825.6 300 C 817.92 300 816 298.08 816 290.4 L 816 237.6 C 816 229.92 817.92 228 825.6 228 Z" class="c-mask"/>
+    <path d="M 825.6 228 L 1022.4 228 C 1030.08 228 1032 229.92 1032 237.6 L 1032 290.4 C 1032 298.08 1030.08 300 1022.4 300 L 825.6 300 C 817.92 300 816 298.08 816 290.4 L 816 237.6 C 816 229.92 817.92 228 825.6 228 Z" class="c-frontend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-frontend" transform="translate(822 234) scale(0.69)"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12"/><circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/><circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/></g>
+    <text x="924" y="268" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Exit pass</text>
+  </g>
+  <g id="node-bus" class="type-backend" data-node-id="bus" data-node-label="Harbour bus" data-node-kind="backend" data-node-frames="4" aria-label="Harbour bus" tabindex="0">
+    <path d="M 489.6 372 L 686.4 372 C 694.08 372 696 373.92 696 381.6 L 696 434.4 C 696 442.08 694.08 444 686.4 444 L 489.6 444 C 481.92 444 480 442.08 480 434.4 L 480 381.6 C 480 373.92 481.92 372 489.6 372 Z" class="c-mask"/>
+    <path d="M 489.6 372 L 686.4 372 C 694.08 372 696 373.92 696 381.6 L 696 434.4 C 696 442.08 694.08 444 686.4 444 L 489.6 444 C 481.92 444 480 442.08 480 434.4 L 480 381.6 C 480 373.92 481.92 372 489.6 372 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(486 378) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="588" y="412" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Harbour bus</text>
+  </g>
+  <g id="node-ledger" class="type-database" data-node-id="ledger" data-node-label="Freight ledger" data-node-kind="database" data-node-frames="4" aria-label="Freight ledger" tabindex="0">
+    <path d="M 825.6 372 L 1022.4 372 C 1030.08 372 1032 373.92 1032 381.6 L 1032 434.4 C 1032 442.08 1030.08 444 1022.4 444 L 825.6 444 C 817.92 444 816 442.08 816 434.4 L 816 381.6 C 816 373.92 817.92 372 825.6 372 Z" class="c-mask"/>
+    <path d="M 825.6 372 L 1022.4 372 C 1030.08 372 1032 373.92 1032 381.6 L 1032 434.4 C 1032 442.08 1030.08 444 1022.4 444 L 825.6 444 C 817.92 444 816 442.08 816 434.4 L 816 381.6 C 816 373.92 817.92 372 825.6 372 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(822 378) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="924" y="412" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight ledger</text>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g data-edge-from="gate" data-edge-to="scale" data-edge-id="r0" data-edge-label="sends the ship"><rect x="379.4" y="101.5" width="77.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="418" y="111.5" class="t-muted" font-size="8" text-anchor="middle">sends the ship</text></g>
+  <g data-edge-from="scale" data-edge-to="invoice" data-edge-id="r1" data-edge-label="reports the weight"><rect x="487.1" y="167" width="96.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="535.3" y="177" class="t-muted" font-size="8" text-anchor="middle">reports the weight</text></g>
+  <g data-edge-from="invoice" data-edge-to="pass" data-edge-id="r2" data-edge-label="clears the ship"><rect x="707" y="245.5" width="82" height="14" rx="3" fill="none" pointer-events="all"/><text x="748" y="255.5" class="t-muted" font-size="8" text-anchor="middle">clears the ship</text></g>
+  <g data-edge-from="tariff" data-edge-to="invoice" data-edge-id="r3" data-edge-label="gives the rates"><rect x="385" y="245.5" width="82" height="14" rx="3" fill="none" pointer-events="all"/><text x="426" y="255.5" class="t-muted" font-size="8" text-anchor="middle">gives the rates</text></g>
+  <g data-edge-from="invoice" data-edge-to="bus" data-edge-id="r4" data-edge-label="posts the charge"><rect x="496.7" y="311" width="86.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="540.1" y="321" class="t-muted" font-size="8" text-anchor="middle">posts the charge</text></g>
+  <g data-edge-from="bus" data-edge-to="ledger" data-edge-id="r5" data-edge-label="stores it"><rect x="729.4" y="389.5" width="53.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="756" y="399.5" class="t-muted" font-size="8" text-anchor="middle">stores it</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  
+  </g>
+  <g data-legend="">
+    <text x="24" y="500" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-frontend" data-legend-semantic-kind="frontend"><rect x="24" y="511" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="520" class="t-muted" font-size="10" font-weight="600">Frontend</text></g>
+    <g class="type-backend" data-legend-semantic-kind="backend"><rect x="114" y="511" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="520" class="t-muted" font-size="10" font-weight="600">Service</text></g>
+    <g class="type-database" data-legend-semantic-kind="database"><rect x="198" y="511" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="520" class="t-muted" font-size="10" font-weight="600">Storage</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M947.79 511.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 957.19 520)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function all(selector) { return Array.prototype.slice.call(svg.querySelectorAll(selector)); }
+function light() {
+var frames = all('path[data-frame-id]');
+all('[data-grid-cells]').forEach(function (title) {
+var bright = title.getAttribute('data-grid-cells').split(' ').some(function (index) {
+return index !== '' && frames[index] && frames[index].hasAttribute('data-frame-bright');
+});
+if (bright) title.setAttribute('data-frame-bright', '');
+});
+}
+svg.addEventListener('pointerover', light);
+svg.addEventListener('focusin', light);
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "grid": {
+    "rows": [
+      { "id": "quay", "label": "Quay" },
+      { "id": "office", "label": "Harbour office" },
+      { "id": "base", "label": "Platform" }
+    ],
+    "columns": [
+      { "id": "arrive", "label": "1. Arrive" },
+      { "id": "load", "label": "2. Load" },
+      { "id": "depart", "label": "3. Depart" }
+    ],
+    "area_map": [
+      ".       .       .",
+      "billing billing .",
+      "Services Services Services"
+    ],
+    "areas": [
+      { "id": "billing", "label": "Billing system", "type": "backend" }
+    ]
+  },
+  "nodes": [
+    { "id": "gate", "name": "Quay gate", "type": "frontend", "row": "quay", "column": "arrive" },
+    { "id": "scale", "name": "Cargo scale", "type": "backend", "row": "quay", "column": "load" },
+    { "id": "invoice", "name": "Invoice desk", "type": "backend", "area": "billing" },
+    { "id": "tariff", "name": "Tariff table", "type": "database", "area": "billing" },
+    { "id": "pass", "name": "Exit pass", "type": "frontend", "row": "office", "column": "depart" },
+    { "id": "bus", "name": "Harbour bus", "type": "backend", "area": "Services" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database", "area": "Services" }
+  ],
+  "relations": [
+    { "from": "gate", "to": "scale", "label": "sends the ship", "role": "main" },
+    { "from": "scale", "to": "invoice", "label": "reports the weight", "role": "main" },
+    { "from": "invoice", "to": "pass", "label": "clears the ship", "role": "main" },
+    { "from": "tariff", "to": "invoice", "label": "gives the rates" },
+    { "from": "invoice", "to": "bus", "label": "posts the charge" },
+    { "from": "bus", "to": "ledger", "label": "stores it" }
+  ]
+}
+]]></metadata>
+  <metadata id="genetic-layout"><![CDATA[{"format_version":1,"engine_version":"0.1.0","spec_hash":"a110bf6e5ce1","structure_hash":"fe6744d5bf73","random_seed":1,"score":{"total":309.91555555555556,"parts":{"length":78.0,"bends":0.0,"direction":40.0,"labels":13.8,"gridOffCentre":20.0,"frameAlign":100.0,"area":13.115555555555558,"rows":45.0}},"stats":{"evaluations":6139,"generations":21,"milliseconds":511,"cpu_milliseconds":1366,"threads":4,"stopped_because":"every lineage unchanged for 15 generations"},"genes":{"row":[0,0,1,1,1,2,2],"column":[0,1,1,0,2,1,2],"extra_column_rails":[],"extra_row_rails":[],"routing_order":"fans-first","routing_seed":654113501,"avoided_sides":{},"split_fans":[]},"routing":{"width_rails":90,"height_rails":43,"column_starts":[12,39,67],"row_starts":[6,19,32],"routes":[{"edge":"r0","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"points":[[30,9],[39,9]]},{"edge":"r1","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[48,12],[48,19]]},{"edge":"r2","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"points":[[57,22],[67,22]]},{"edge":"r3","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"points":[[30,22],[39,22]]},{"edge":"r4","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[48,25],[48,32]]},{"edge":"r5","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"points":[[57,35],[67,35]]}],"hub_paths":[{"edge":"r0","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[9,0]]},{"edge":"r1","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[17,1]]},{"edge":"r2","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[25,0]]},{"edge":"r3","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[23,0]]},{"edge":"r4","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[31,1]]},{"edge":"r5","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[39,0]]}]},"ids":{"nodes":["gate","scale","invoice","tariff","pass","bus","ledger"],"edges":["gate>scale#1","scale>invoice#1","invoice>pass#1","tariff>invoice#1","invoice>bus#1","bus>ledger#1"]}}]]></metadata>
+</svg>

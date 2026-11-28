@@ -1,0 +1,711 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1353.2 745" width="1353.2" height="745" role="img" aria-label="29-booking-sequence" data-spec-hash="05eecf5cf3c8" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--backend-fill:rgba(52,211,153,0.18);--backend-stroke:#059669;--condition-fill:rgba(15,23,42,0.03);--condition-stroke:#334155;--database-fill:rgba(167,139,250,0.2);--database-stroke:#7c3aed;--exception-fill:rgba(239,68,68,0.12);--exception-stroke:#dc2626;--external-fill:rgba(148,163,184,0.18);--external-stroke:#64748b;--frontend-fill:rgba(34,211,238,0.15);--frontend-stroke:#0891b2;--loop-fill:rgba(59,130,246,0.08);--loop-stroke:#2563eb;--person-fill:rgba(148,163,184,0.18);--person-stroke:#64748b;--security-fill:rgba(251,113,133,0.15);--security-stroke:#e11d48;}svg[data-theme="dark"]{--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--condition-fill:rgba(248,250,252,0.05);--condition-stroke:#cbd5e1;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--exception-fill:rgba(127,29,29,0.45);--exception-stroke:#f87171;--external-fill:rgba(30,41,59,0.5);--external-stroke:#94a3b8;--frontend-fill:rgba(8,51,68,0.4);--frontend-stroke:#22d3ee;--loop-fill:rgba(30,64,175,0.3);--loop-stroke:#60a5fa;--person-fill:rgba(30,41,59,0.5);--person-stroke:#94a3b8;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--condition-fill:rgba(248,250,252,0.05);--condition-stroke:#cbd5e1;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--exception-fill:rgba(127,29,29,0.45);--exception-stroke:#f87171;--external-fill:rgba(30,41,59,0.5);--external-stroke:#94a3b8;--frontend-fill:rgba(8,51,68,0.4);--frontend-stroke:#22d3ee;--loop-fill:rgba(30,64,175,0.3);--loop-stroke:#60a5fa;--person-fill:rgba(30,41,59,0.5);--person-stroke:#94a3b8;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;}}.c-backend{fill:rgba(52,211,153,0.18);fill:var(--backend-fill);stroke:#059669;stroke:var(--backend-stroke);}.t-backend{fill:#059669;fill:var(--backend-stroke);}svg .s-backend{color:#059669;color:var(--backend-stroke);}.c-condition{fill:rgba(15,23,42,0.03);fill:var(--condition-fill);stroke:#334155;stroke:var(--condition-stroke);}.t-condition{fill:#334155;fill:var(--condition-stroke);}svg .s-condition{color:#334155;color:var(--condition-stroke);}.c-database{fill:rgba(167,139,250,0.2);fill:var(--database-fill);stroke:#7c3aed;stroke:var(--database-stroke);}.t-database{fill:#7c3aed;fill:var(--database-stroke);}svg .s-database{color:#7c3aed;color:var(--database-stroke);}.c-exception{fill:rgba(239,68,68,0.12);fill:var(--exception-fill);stroke:#dc2626;stroke:var(--exception-stroke);}.t-exception{fill:#dc2626;fill:var(--exception-stroke);}svg .s-exception{color:#dc2626;color:var(--exception-stroke);}.c-external{fill:rgba(148,163,184,0.18);fill:var(--external-fill);stroke:#64748b;stroke:var(--external-stroke);}.t-external{fill:#64748b;fill:var(--external-stroke);}svg .s-external{color:#64748b;color:var(--external-stroke);}.c-frontend{fill:rgba(34,211,238,0.15);fill:var(--frontend-fill);stroke:#0891b2;stroke:var(--frontend-stroke);}.t-frontend{fill:#0891b2;fill:var(--frontend-stroke);}svg .s-frontend{color:#0891b2;color:var(--frontend-stroke);}.c-loop{fill:rgba(59,130,246,0.08);fill:var(--loop-fill);stroke:#2563eb;stroke:var(--loop-stroke);}.t-loop{fill:#2563eb;fill:var(--loop-stroke);}svg .s-loop{color:#2563eb;color:var(--loop-stroke);}.c-person{fill:rgba(148,163,184,0.18);fill:var(--person-fill);stroke:#64748b;stroke:var(--person-stroke);}.t-person{fill:#64748b;fill:var(--person-stroke);}svg .s-person{color:#64748b;color:var(--person-stroke);}.c-security{fill:rgba(251,113,133,0.15);fill:var(--security-fill);stroke:#e11d48;stroke:var(--security-stroke);}.t-security{fill:#e11d48;fill:var(--security-stroke);}svg .s-security{color:#e11d48;color:var(--security-stroke);}svg .q-ink{color:#0f172a;color:var(--text);}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}.genetic-hint-underline{fill:none;stroke:#64748b;stroke:var(--text-muted);stroke-width:0.8;stroke-linecap:round;stroke-dasharray:0.01 1.8;pointer-events:none;}.genetic-hint-holder{overflow:visible;pointer-events:none;visibility:hidden;opacity:0;}.genetic-hint-holder[data-hint-open]{visibility:visible;opacity:1;transition:opacity 0.12s;}.genetic-hint{--hint-face:var(--genetic-hint-background,var(--mask));--hint-ink:var(--genetic-hint-color,var(--text));--hint-edge:var(--genetic-hint-border,1px solid var(--panel-border));--hint-shadow:var(--genetic-hint-shadow,0 3px 12px #0f172a2e);box-sizing:border-box;width:max-content;max-width:300px;max-width:var(--genetic-hint-max-width,300px);margin:12px;padding:6px 9px;padding:var(--genetic-hint-padding,6px 9px);border-radius:6px;border-radius:var(--genetic-hint-radius,6px);background:var(--hint-face);color:var(--hint-ink);border:var(--hint-edge);box-shadow:var(--hint-shadow);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:11px;font-size:var(--genetic-hint-font-size,11px);font-weight:400;line-height:1.4;text-align:left;overflow-wrap:break-word;}.genetic-hint{--hint-muted:var(--genetic-hint-muted,var(--text-muted));--hint-rule:var(--genetic-hint-rule,var(--panel-border));--hint-tint:var(--genetic-hint-tint,color-mix(in srgb,var(--hint-ink) 8%,transparent));}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin:0;}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details) + :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin-top:0.5em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6){font-size:1em;font-weight:650;line-height:1.3;}.genetic-hint h1{font-size:1.2em;}.genetic-hint h2{font-size:1.1em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6) + *{margin-top:0.2em;}.genetic-hint th{font-weight:650;}.genetic-hint :is(b,strong){font-weight:600;color:currentcolor;color:var(--genetic-hint-accent,var(--hint-accent,currentcolor));}.genetic-hint ul{padding-left:1.3em;}.genetic-hint ol{padding-left:2.2em;}.genetic-hint dl{display:grid;grid-template-columns:max-content auto;gap:0.15em 0.75em;}.genetic-hint dt{grid-column:1;color:var(--hint-muted);}.genetic-hint dd{grid-column:2;margin:0;}.genetic-hint table{border-collapse:collapse;font-size:inherit;}.genetic-hint :is(th,td){padding:1px 0.6em 1px 0;border-bottom:1px solid var(--hint-rule);text-align:left;vertical-align:top;}.genetic-hint :is(th,td):last-child{padding-right:0;}.genetic-hint hr{border:0;border-top:1px solid var(--hint-rule);}.genetic-hint blockquote{padding-left:0.6em;border-left:2px solid var(--hint-rule);color:var(--hint-muted);}.genetic-hint :is(code,pre){font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-code-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:0.92em;}.genetic-hint code{padding:0 0.25em;border-radius:3px;background:var(--hint-tint);}.genetic-hint pre{padding:0.3em 0.5em;border-radius:4px;background:var(--hint-tint);white-space:pre-wrap;}.genetic-hint pre code{padding:0;background:none;}.genetic-hint small{font-size:0.85em;color:var(--hint-muted);}.genetic-hint mark{color:inherit;background:#facc1559;background:var(--genetic-hint-mark,#facc1559);}.genetic-hint :is(sub,sup){line-height:0;}.genetic-hint img{max-width:100%;height:auto;vertical-align:middle;}@media (prefers-reduced-motion:reduce){.genetic-hint-holder[data-hint-open]{transition:none;}}@media print{.genetic-hint-holder,.genetic-hint-underline{display:none;}}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <marker id="step-head-s-person" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-person" fill="currentcolor"/></marker>
+    <marker id="step-head-s-frontend" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-frontend" fill="currentcolor"/></marker>
+    <marker id="step-head-s-security" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-security" fill="currentcolor"/></marker>
+    <marker id="step-head-s-backend" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-backend" fill="currentcolor"/></marker>
+    <marker id="step-head-s-database" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-database" fill="currentcolor"/></marker>
+    <marker id="step-head-s-external" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="12" refX="1" refY="6" orient="auto"><polygon points="0 0, 9 6, 0 12" class="s-external" fill="currentcolor"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  <path data-frame-id="space" data-frame-steps="[&quot;number&quot;,&quot;pad&quot;,&quot;weigh&quot;,&quot;window&quot;,&quot;confirmed&quot;,&quot;no-space&quot;,&quot;refused&quot;]" d="M 309.2 305 L 1310 305 C 1325.36 305 1329.2 308.84 1329.2 324.2 L 1329.2 532.8 C 1329.2 548.16 1325.36 552 1310 552 L 309.2 552 C 293.84 552 290 548.16 290 532.8 L 290 324.2 C 290 308.84 293.84 305 309.2 305 Z" class="c-condition type-condition" fill-opacity="0.8" stroke-width="0.5" stroke-opacity="0.7"/>
+  <path data-frame-id="free" data-frame-steps="[&quot;number&quot;,&quot;pad&quot;,&quot;weigh&quot;,&quot;window&quot;,&quot;confirmed&quot;]" d="M 317.2 327 L 1302 327 C 1317.36 327 1321.2 330.84 1321.2 346.2 L 1321.2 465.8 C 1321.2 481.16 1317.36 485 1302 485 L 317.2 485 C 301.84 485 298 481.16 298 465.8 L 298 346.2 C 298 330.84 301.84 327 317.2 327 Z" class="c-condition type-condition" fill-opacity="0.8" stroke-width="0.5" stroke-opacity="0.7"/>
+  <path data-frame-id="freight" d="M 631.2 24 L 1036.8 24 C 1052.16 24 1056 27.84 1056 43.2 L 1056 132.8 C 1056 148.16 1052.16 152 1036.8 152 L 631.2 152 C 615.84 152 612 148.16 612 132.8 L 612 43.2 C 612 27.84 615.84 24 631.2 24 Z" class="c-region" stroke-width="0.5" stroke-opacity="0.7"/>
+  <path data-frame-id="crates" data-frame-steps="[&quot;weigh&quot;]" d="M 1157.2 386 L 1294 386 C 1309.36 386 1313.2 389.84 1313.2 405.2 L 1313.2 425.8 C 1313.2 441.16 1309.36 445 1294 445 L 1157.2 445 C 1141.84 445 1138 441.16 1138 425.8 L 1138 405.2 C 1138 389.84 1141.84 386 1157.2 386 Z" class="c-loop type-loop" fill-opacity="0.3" stroke-width="0.5" stroke-opacity="0.7"/>
+  <path data-frame-id="full" data-frame-steps="[&quot;no-space&quot;,&quot;refused&quot;]" d="M 317.2 493 L 930.8 493 C 946.16 493 950 496.84 950 512.2 L 950 524.8 C 950 540.16 946.16 544 930.8 544 L 317.2 544 C 301.84 544 298 540.16 298 524.8 L 298 512.2 C 298 496.84 301.84 493 317.2 493 Z" class="c-exception type-exception" fill-opacity="0.3" stroke-width="0.5" stroke-opacity="0.7"/>
+  <path data-frame-id="launch" data-frame-steps="[&quot;go&quot;]" d="M 113.2 599 L 1146.8 599 C 1162.16 599 1166 602.84 1166 618.2 L 1166 623.8 C 1166 639.16 1162.16 643 1146.8 643 L 113.2 643 C 97.84 643 94 639.16 94 623.8 L 94 618.2 C 94 602.84 97.84 599 113.2 599 Z" class="c-region" stroke-width="0.5" stroke-opacity="0.7"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-captain" class="type-person" data-node-id="captain" data-node-label="Captain" data-node-kind="person" data-node-frames="" aria-label="Captain · books freight from the bridge" tabindex="0">
+    <path data-trunk-of="captain" d="M 108 132 L 108 657" class="s-person" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 108 132 L 108 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke"/>
+    <rect x="104" y="175" width="8" height="414" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="captain" x="104" y="175" width="8" height="414" rx="1.5" class="c-person" stroke-width="1"/>
+    <rect x="104" y="623" width="8" height="14" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="captain" x="104" y="623" width="8" height="14" rx="1.5" class="c-person" stroke-width="1"/>
+    <path d="M 33.6 60 L 182.4 60 C 190.08 60 192 61.92 192 69.6 L 192 122.4 C 192 130.08 190.08 132 182.4 132 L 33.6 132 C 25.92 132 24 130.08 24 122.4 L 24 69.6 C 24 61.92 25.92 60 33.6 60 Z" class="c-mask"/>
+    <path d="M 33.6 60 L 182.4 60 C 190.08 60 192 61.92 192 69.6 L 192 122.4 C 192 130.08 190.08 132 182.4 132 L 33.6 132 C 25.92 132 24 130.08 24 122.4 L 24 69.6 C 24 61.92 25.92 60 33.6 60 Z" class="c-person" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-person" transform="translate(30 66) scale(0.69)"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 13.8c0-2.9 2.3-4.6 5.2-4.6s5.2 1.7 5.2 4.6"/></g>
+    <text x="108" y="87.3" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Captain</text>
+    <text x="108" y="101.5" class="t-muted" font-size="9" text-anchor="middle">books freight from the</text>
+    <text x="108" y="111.5" class="t-muted" font-size="9" text-anchor="middle">bridge</text>
+  </g>
+  <g id="node-exchange" class="type-frontend" data-node-id="exchange" data-node-label="Cargo exchange" data-node-kind="frontend" data-node-frames="" aria-label="Cargo exchange · listings, hold booking and checkout · [React, Next.js]" tabindex="0">
+    <path data-trunk-of="exchange" d="M 312 132 L 312 657" class="s-frontend" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 312 132 L 312 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke"/>
+    <rect x="308" y="175" width="8" height="414" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="exchange" x="308" y="175" width="8" height="414" rx="1.5" class="c-frontend" stroke-width="1"/>
+    <path d="M 237.6 60 L 386.4 60 C 394.08 60 396 61.92 396 69.6 L 396 122.4 C 396 130.08 394.08 132 386.4 132 L 237.6 132 C 229.92 132 228 130.08 228 122.4 L 228 69.6 C 228 61.92 229.92 60 237.6 60 Z" class="c-mask"/>
+    <path d="M 237.6 60 L 386.4 60 C 394.08 60 396 61.92 396 69.6 L 396 122.4 C 396 130.08 394.08 132 386.4 132 L 237.6 132 C 229.92 132 228 130.08 228 122.4 L 228 69.6 C 228 61.92 229.92 60 237.6 60 Z" class="c-frontend" stroke-width="1.5"/>
+    <g aria-hidden="true" data-node-picture="cargo-exchange" class="node-picture" transform="translate(242 74) scale(0.9167)"><style>
+    .pic-cargo-exchange-hull { fill: var(--text-muted, #64748b); fill-opacity: 0.16; stroke: var(--text, #0f172a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-exchange-line { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-cargo-exchange-rivet { fill: var(--text-muted, #64748b); stroke: none; }
+    .pic-cargo-exchange-pick { fill: var(--region-stroke, #d97706); fill-opacity: 0.2; stroke: var(--region-stroke, #d97706); stroke-width: 1.3; stroke-linejoin: round; }
+    .pic-cargo-exchange-book { fill: var(--region-stroke, #d97706); stroke: none; animation: pic-cargo-exchange-offer 3s ease-in-out infinite; }
+    @keyframes pic-cargo-exchange-offer {
+      0%, 50%, 100% { opacity: 1; }
+      72% { opacity: 0.25; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-cargo-exchange-book { animation: none; }
+    }
+  </style>
+  <path class="pic-cargo-exchange-hull" d="M20 29H28V34H20Z"/>
+  <path class="pic-cargo-exchange-hull" d="M7 2H41L44 5V26L41 29H7L4 26V5Z"/>
+  <path class="pic-cargo-exchange-hull" d="M11 34H37L42 45.5H6Z"/>
+  <path class="pic-cargo-exchange-line" d="M8.5 6.5h8.5v11h-8.5zM31 6.5h8.5v11H31zM10.75 8.5h4v4h-4zM33.25 8.5h4v4h-4zM10.5 15h4.5M33 15h4.5M8.5 21.5h11M8.5 24.5h7M12.5 37.5h23M10.5 41.5h27"/>
+  <path class="pic-cargo-exchange-pick" d="M19.75 6.5h8.5v11h-8.5zM22 8.5h4v4h-4zM21.75 15h4.5"/>
+  <path class="pic-cargo-exchange-rivet" d="M22.6 30.8h2.8v1.3h-2.8z"/>
+  <rect class="pic-cargo-exchange-book" x="27" y="20.3" width="12.5" height="5.4" rx="1.2"/></g>
+    <text x="300" y="76.35" class="t-primary" font-size="9.5" font-weight="600">Cargo exchange</text>
+    <text x="300" y="90.25" class="t-muted" font-size="9">listings,</text>
+    <text x="300" y="100.25" class="t-muted" font-size="9">hold booking</text>
+    <text x="300" y="110.25" class="t-muted" font-size="9">and checkout</text>
+    <text x="300" y="124" class="t-frontend" font-size="7">[React, Next.js]</text>
+  </g>
+  <g id="node-gate" class="type-security" data-node-id="gate" data-node-label="Customs gate" data-node-kind="security" data-node-frames="" aria-label="Customs gate · checks pilot licences and routes calls · [APISIX]" data-has-link="" tabindex="0">
+    <path data-trunk-of="gate" d="M 516 132 L 516 657" class="s-security" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 516 132 L 516 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke" style="cursor:default"/>
+    <rect x="512" y="204" width="8" height="77" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="gate" x="512" y="204" width="8" height="77" rx="1.5" class="c-security" stroke-width="1" style="cursor:default"/>
+    <a href="https://example.com/docs/customs-gate" target="_top" class="diagram-link"><path d="M 441.6 60 L 590.4 60 C 598.08 60 600 61.92 600 69.6 L 600 122.4 C 600 130.08 598.08 132 590.4 132 L 441.6 132 C 433.92 132 432 130.08 432 122.4 L 432 69.6 C 432 61.92 433.92 60 441.6 60 Z" class="c-mask"/>
+    <path d="M 441.6 60 L 590.4 60 C 598.08 60 600 61.92 600 69.6 L 600 122.4 C 600 130.08 598.08 132 590.4 132 L 441.6 132 C 433.92 132 432 130.08 432 122.4 L 432 69.6 C 432 61.92 433.92 60 441.6 60 Z" class="c-security" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-security" transform="translate(438 66) scale(0.69)"><path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/><path d="m5.8 8 1.5 1.5 3-3"/></g>
+    <text x="516" y="81.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Customs gate</text>
+    <text x="516" y="96" class="t-muted" font-size="9" text-anchor="middle">checks pilot licences and</text>
+    <text x="516" y="106" class="t-muted" font-size="9" text-anchor="middle">routes calls</text>
+    <text x="516" y="124" class="t-security" font-size="7" text-anchor="middle">[APISIX]</text></a>
+  </g>
+  <g id="node-orders" class="type-backend" data-node-id="orders" data-node-label="Freight orders" data-node-kind="backend" data-node-frames="2" aria-label="Freight orders · creates bookings and reserves hold space · [Go]" tabindex="0">
+    <path data-trunk-of="orders" d="M 732 132 L 732 657" class="s-backend" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 732 132 L 732 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke"/>
+    <rect x="728" y="273" width="8" height="261" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="orders" x="728" y="273" width="8" height="261" rx="1.5" class="c-backend" stroke-width="1"/>
+    <path d="M 657.6 60 L 806.4 60 C 814.08 60 816 61.92 816 69.6 L 816 122.4 C 816 130.08 814.08 132 806.4 132 L 657.6 132 C 649.92 132 648 130.08 648 122.4 L 648 69.6 C 648 61.92 649.92 60 657.6 60 Z" class="c-mask"/>
+    <path d="M 657.6 60 L 806.4 60 C 814.08 60 816 61.92 816 69.6 L 816 122.4 C 816 130.08 814.08 132 806.4 132 L 657.6 132 C 649.92 132 648 130.08 648 122.4 L 648 69.6 C 648 61.92 649.92 60 657.6 60 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(654 66) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="732" y="81.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight orders</text>
+    <text x="732" y="96" class="t-muted" font-size="9" text-anchor="middle">creates bookings and</text>
+    <text x="732" y="106" class="t-muted" font-size="9" text-anchor="middle">reserves hold space</text>
+    <text x="732" y="124" class="t-backend" font-size="7" text-anchor="middle">[Go]</text>
+  </g>
+  <g id="node-ledger" class="type-database" data-node-id="ledger" data-node-label="Freight ledger" data-node-kind="database" data-node-frames="2" aria-label="Freight ledger · bookings, payments and launch status · [PostgreSQL]" tabindex="0">
+    <path data-trunk-of="ledger" d="M 936 132 L 936 657" class="s-database" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 936 132 L 936 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke"/>
+    <rect x="932" y="287" width="8" height="233" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="ledger" x="932" y="287" width="8" height="233" rx="1.5" class="c-database" stroke-width="1"/>
+    <path d="M 861.6 60 L 1010.4 60 C 1018.08 60 1020 61.92 1020 69.6 L 1020 122.4 C 1020 130.08 1018.08 132 1010.4 132 L 861.6 132 C 853.92 132 852 130.08 852 122.4 L 852 69.6 C 852 61.92 853.92 60 861.6 60 Z" class="c-mask"/>
+    <path d="M 861.6 60 L 1010.4 60 C 1018.08 60 1020 61.92 1020 69.6 L 1020 122.4 C 1020 130.08 1018.08 132 1010.4 132 L 861.6 132 C 853.92 132 852 130.08 852 122.4 L 852 69.6 C 852 61.92 853.92 60 861.6 60 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(858 66) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="936" y="81.8" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight ledger</text>
+    <text x="936" y="96" class="t-muted" font-size="9" text-anchor="middle">bookings, payments and</text>
+    <text x="936" y="106" class="t-muted" font-size="9" text-anchor="middle">launch status</text>
+    <text x="936" y="124" class="t-database" font-size="7" text-anchor="middle">[PostgreSQL]</text>
+  </g>
+  <g id="node-dock" class="type-external" data-node-id="dock" data-node-label="Launch dock" data-node-kind="external" data-node-frames="" aria-label="Launch dock · loads the hold and clears the pad" tabindex="0">
+    <path data-trunk-of="dock" d="M 1152 132 L 1152 657" class="s-external" stroke="currentcolor" stroke-opacity="0.3" fill="none" pointer-events="none"/><path d="M 1152 132 L 1152 657" stroke="transparent" stroke-width="10" fill="none" pointer-events="stroke"/>
+    <rect x="1148" y="368" width="8" height="93" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="dock" x="1148" y="368" width="8" height="93" rx="1.5" class="c-external" stroke-width="1"/>
+    <rect x="1148" y="623" width="8" height="14" rx="1.5" class="c-mask" pointer-events="none"/><rect data-bar-of="dock" x="1148" y="623" width="8" height="14" rx="1.5" class="c-external" stroke-width="1"/>
+    <g data-hint="&lt;p&gt;The dock belongs to the &lt;b&gt;port authority&lt;/b&gt;, not to the exchange: it takes orders for pads and crews and answers in its own time.&lt;/p&gt;"><path d="M 1077.6 60 L 1226.4 60 C 1234.08 60 1236 61.92 1236 69.6 L 1236 122.4 C 1236 130.08 1234.08 132 1226.4 132 L 1077.6 132 C 1069.92 132 1068 130.08 1068 122.4 L 1068 69.6 C 1068 61.92 1069.92 60 1077.6 60 Z" class="c-mask"/>
+    <path d="M 1077.6 60 L 1226.4 60 C 1234.08 60 1236 61.92 1236 69.6 L 1236 122.4 C 1236 130.08 1234.08 132 1226.4 132 L 1077.6 132 C 1069.92 132 1068 130.08 1068 122.4 L 1068 69.6 C 1068 61.92 1069.92 60 1077.6 60 Z" class="c-external" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-external" transform="translate(1074 66) scale(0.69)"><path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/></g>
+    <text x="1152" y="87.3" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Launch dock</text>
+    <text x="1152" y="101.5" class="t-muted" font-size="9" text-anchor="middle">loads the hold and clears</text>
+    <text x="1152" y="111.5" class="t-muted" font-size="9" text-anchor="middle">the pad</text></g>
+  </g>
+  </g>
+  <!-- Relations -->
+  <g>
+  <path data-edge-from="captain" data-edge-to="exchange" data-edge-id="r0" data-edge-label="picks a crate and a route" d="M 112 179 L 300 179" class="s-person" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-person)"/>
+  <path data-edge-from="exchange" data-edge-to="gate" data-edge-id="r1" data-edge-label="sends the booking with the pilot licence and the manifest of the hold [HTTPS]" d="M 316 208 L 504 208" class="s-frontend" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-frontend)"/>
+  <path data-edge-from="gate" data-edge-to="gate" data-edge-id="r2" data-edge-label="checks the licence and the request rate" d="M 520 222 L 539 222 C 547.8 222 550 224.2 550 233 L 550 233 C 550 241.8 547.8 244 539 244 L 528 244" class="s-security" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-security)"/>
+  <path data-edge-from="gate" data-edge-to="orders" data-edge-id="r3" data-edge-label="passes the booking [gRPC]" d="M 520 277 L 720 277" class="s-security" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-security)"/>
+  <path data-edge-from="orders" data-edge-to="ledger" data-edge-id="r4" data-edge-label="reserves hold space and writes the booking, the route and the credits to take once the crate is aboard the freighter [SQL]" d="M 736 291 L 924 291" class="s-backend" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-backend)"/>
+  <path data-edge-from="ledger" data-edge-to="orders" data-edge-id="number" data-edge-label="booking number" d="M 932 350 L 744 350" class="s-database line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-database)"/>
+  <path data-edge-from="orders" data-edge-to="dock" data-edge-id="pad" data-edge-label="asks for a pad and a loading crew" data-has-link="" d="M 736 372 L 1140 372" class="s-backend" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-backend)"/>
+  <path data-edge-from="dock" data-edge-to="dock" data-edge-id="weigh" data-edge-label="weighs the crate and seals the hold" d="M 1156 409 L 1175 409 C 1183.8 409 1186 411.2 1186 420 L 1186 420 C 1186 428.8 1183.8 431 1175 431 L 1164 431" class="s-external" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-external)"/>
+  <path data-edge-from="dock" data-edge-to="orders" data-edge-id="window" data-edge-label="pad and launch window" d="M 1148 457 L 744 457" class="s-external line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-external)"/>
+  <path data-edge-from="orders" data-edge-to="exchange" data-edge-id="confirmed" data-edge-label="booking confirmed" d="M 728 471 L 324 471" class="s-backend line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-backend)"/>
+  <path data-edge-from="ledger" data-edge-to="orders" data-edge-id="no-space" data-edge-label="no space left" d="M 932 516 L 744 516" class="s-database line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-database)"/>
+  <path data-edge-from="orders" data-edge-to="exchange" data-edge-id="refused" data-edge-label="booking refused" d="M 728 530 L 324 530" class="s-backend line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-backend)"/>
+  <path data-edge-from="exchange" data-edge-to="captain" data-edge-id="r12" data-edge-label="shows the launch window and the pad, or the refusal" d="M 308 585 L 120 585" class="s-frontend line-dashed" stroke="currentcolor" fill="none" stroke-width="2" style="stroke-dasharray:6,3" marker-end="url(#step-head-s-frontend)"/>
+  <path data-edge-from="dock" data-edge-to="captain" data-edge-id="go" data-edge-label="clears the launch" d="M 1148 627 L 120 627" class="s-external" stroke="currentcolor" fill="none" stroke-width="2" marker-end="url(#step-head-s-external)"/>
+  </g>
+  <g class="signal-layer" aria-hidden="true">
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="-0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 112 179 L 308 179"/><animate attributeName="opacity" dur="10.8s" begin="-0s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="21.6s" begin="2.7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.125;1" path="M 316 208 L 512 208"/><animate attributeName="opacity" dur="21.6s" begin="2.7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0102;0.1148;0.125;1"/></g><g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="21.6s" begin="13.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.125;1" path="M 316 208 L 512 208"/><animate attributeName="opacity" dur="21.6s" begin="13.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0102;0.1148;0.125;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="5.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 520 222 L 539 222 C 547.8 222 550 224.2 550 233 L 550 233 C 550 241.8 547.8 244 539 244 L 520 244"/><animate attributeName="opacity" dur="10.8s" begin="5.4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0488;0.2012;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="8.1s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 520 277 L 728 277"/><animate attributeName="opacity" dur="10.8s" begin="8.1s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0192;0.2308;0.25;1"/></g><g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="10.8s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0;0" keyTimes="0;0.25;1" path="M 520 277 L 728 277"/><animate attributeName="opacity" dur="10.8s" begin="10.8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0192;0.2308;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="13.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 736 291 L 932 291"/><animate attributeName="opacity" dur="10.8s" begin="13.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="16.2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 932 350 L 736 350"/><animate attributeName="opacity" dur="10.8s" begin="16.2s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="18.9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.3565;1" path="M 736 372 L 1148 372"/><animate attributeName="opacity" dur="10.8s" begin="18.9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.3426;0.3565;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="22.75s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 1156 409 L 1175 409 C 1183.8 409 1186 411.2 1186 420 L 1186 420 C 1186 428.8 1183.8 431 1175 431 L 1156 431"/><animate attributeName="opacity" dur="10.8s" begin="22.75s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0488;0.2012;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="25.45s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.3565;1" path="M 1148 457 L 736 457"/><animate attributeName="opacity" dur="10.8s" begin="25.45s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.3426;0.3565;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="29.3s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.3565;1" path="M 728 471 L 316 471"/><animate attributeName="opacity" dur="10.8s" begin="29.3s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.3426;0.3565;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="33.15s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 932 516 L 736 516"/><animate attributeName="opacity" dur="10.8s" begin="33.15s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="35.85s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.3565;1" path="M 728 530 L 316 530"/><animate attributeName="opacity" dur="10.8s" begin="35.85s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.3426;0.3565;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="39.7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 308 585 L 112 585"/><animate attributeName="opacity" dur="10.8s" begin="39.7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><circle r="6.5" class="signal-glow"/><circle r="2.2"/><animateMotion dur="10.8s" begin="42.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.8963;1" path="M 1148 627 L 112 627"/><animate attributeName="opacity" dur="10.8s" begin="42.4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.8825;0.8963;1"/></g>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 112 179 L 308 179"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 316 208 L 512 208"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" data-hint="&lt;p&gt;The gate counts the calls of every pilot.&lt;/p&gt;&lt;p&gt;A pilot over the &lt;b&gt;rate&lt;/b&gt; waits a minute; a pilot without a valid &lt;b&gt;licence&lt;/b&gt; gets a refusal, and the booking goes no further.&lt;/p&gt;" d="M 520 222 L 539 222 C 547.8 222 550 224.2 550 233 L 550 233 C 550 241.8 547.8 244 539 244 L 520 244"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 520 277 L 728 277"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" data-hint="&lt;p&gt;One transaction: the hold space and the booking are written together or not at all.&lt;/p&gt;&lt;p&gt;Two captains who ask for the last free space in the same second get &lt;b&gt;one booking&lt;/b&gt; and &lt;b&gt;one refusal&lt;/b&gt;.&lt;/p&gt;" d="M 736 291 L 932 291"/>
+  <path class="relationship-hit-rail" data-hit-edge="number" d="M 932 350 L 736 350"/>
+  <a href="https://example.com/docs/launch-pads" target="_top" class="diagram-link"><path class="relationship-hit-rail" data-hit-edge="pad" data-has-link="" d="M 736 372 L 1148 372"/></a>
+  <path class="relationship-hit-rail" data-hit-edge="weigh" d="M 1156 409 L 1175 409 C 1183.8 409 1186 411.2 1186 420 L 1186 420 C 1186 428.8 1183.8 431 1175 431 L 1156 431"/>
+  <path class="relationship-hit-rail" data-hit-edge="window" d="M 1148 457 L 736 457"/>
+  <path class="relationship-hit-rail" data-hit-edge="confirmed" d="M 728 471 L 316 471"/>
+  <path class="relationship-hit-rail" data-hit-edge="no-space" d="M 932 516 L 736 516"/>
+  <path class="relationship-hit-rail" data-hit-edge="refused" d="M 728 530 L 316 530"/>
+  <path class="relationship-hit-rail" data-hit-edge="r12" d="M 308 585 L 112 585"/>
+  <path class="relationship-hit-rail" data-hit-edge="go" d="M 1148 627 L 112 627"/>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g data-edge-from="captain" data-edge-to="exchange" data-edge-id="r0" data-edge-label="picks a crate and a route"><rect x="137.5" y="162" width="145" height="14" rx="3" fill="none" pointer-events="all"/><text x="210" y="172" class="t-muted" font-size="9" text-anchor="middle">picks a crate and a route</text></g>
+  <g data-edge-from="exchange" data-edge-to="gate" data-edge-id="r1" data-edge-label="sends the booking with the pilot licence and the manifest of the hold [HTTPS]"><rect x="344.2" y="162" width="139.6" height="43" rx="3" fill="none" pointer-events="all"/><text x="414" y="172" class="t-muted" font-size="9" text-anchor="middle">sends the booking with</text><text x="414" y="182" class="t-muted" font-size="9" text-anchor="middle">the pilot licence and</text><text x="414" y="192" class="t-muted" font-size="9" text-anchor="middle">the manifest of the hold</text><text x="414" y="201" class="t-edge-technology" font-size="7" text-anchor="middle">[HTTPS]</text></g>
+  <g data-edge-from="gate" data-edge-to="gate" data-edge-id="r2" data-edge-label="checks the licence and the request rate"><rect x="556" y="221" width="118" height="24" rx="3" fill="none" pointer-events="all"/><text x="615" y="231" class="t-muted" font-size="9" text-anchor="middle">checks the licence</text><text x="615" y="241" class="t-muted" font-size="9" text-anchor="middle">and the request rate</text><path d="M 566.4 233.7 h 97.2 M 561 243.7 h 108" class="genetic-hint-underline"/></g>
+  <g data-edge-from="gate" data-edge-to="orders" data-edge-id="r3" data-edge-label="passes the booking [gRPC]"><rect x="570.4" y="251" width="107.2" height="23" rx="3" fill="none" pointer-events="all"/><text x="624" y="261" class="t-muted" font-size="9" text-anchor="middle">passes the booking</text><text x="624" y="270" class="t-edge-technology" font-size="7" text-anchor="middle">[gRPC]</text></g>
+  <g data-edge-from="orders" data-edge-to="ledger" data-edge-id="r4" data-edge-label="reserves hold space and writes the booking, the route and the credits to take once the crate is aboard the freighter [SQL]"><rect x="748" y="235" width="172" height="53" rx="3" fill="none" pointer-events="all"/><text x="834" y="245" class="t-muted" font-size="9" text-anchor="middle">reserves hold space and writes</text><text x="834" y="255" class="t-muted" font-size="9" text-anchor="middle">the booking, the route and</text><text x="834" y="265" class="t-muted" font-size="9" text-anchor="middle">the credits to take once the</text><text x="834" y="275" class="t-muted" font-size="9" text-anchor="middle">crate is aboard the freighter</text><text x="834" y="284" class="t-edge-technology" font-size="7" text-anchor="middle">[SQL]</text><path d="M 753 247.7 h 162 M 763.8 257.7 h 140.4 M 758.4 267.7 h 151.2 M 755.7 277.7 h 156.6" class="genetic-hint-underline"/></g>
+  <g data-edge-from="ledger" data-edge-to="orders" data-edge-id="number" data-edge-label="booking number"><rect x="791.2" y="333" width="85.6" height="14" rx="3" fill="none" pointer-events="all"/><text x="834" y="343" class="t-muted" font-size="9" text-anchor="middle">booking number</text></g>
+  <a href="https://example.com/docs/launch-pads" target="_top" class="diagram-link"><g data-edge-from="orders" data-edge-to="dock" data-edge-id="pad" data-edge-label="asks for a pad and a loading crew" data-has-link=""><rect x="949.8" y="355" width="188.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="1043.9" y="365" class="t-muted" font-size="9" text-anchor="middle">asks for a pad and a loading crew</text></g></a>
+  <g data-edge-from="dock" data-edge-to="dock" data-edge-id="weigh" data-edge-label="weighs the crate and seals the hold"><rect x="1192" y="408" width="107.2" height="24" rx="3" fill="none" pointer-events="all"/><text x="1245.6" y="418" class="t-muted" font-size="9" text-anchor="middle">weighs the crate</text><text x="1245.6" y="428" class="t-muted" font-size="9" text-anchor="middle">and seals the hold</text></g>
+  <g data-edge-from="dock" data-edge-to="orders" data-edge-id="window" data-edge-label="pad and launch window"><rect x="982.3" y="440" width="123.4" height="14" rx="3" fill="none" pointer-events="all"/><text x="1044" y="450" class="t-muted" font-size="9" text-anchor="middle">pad and launch window</text></g>
+  <g data-edge-from="orders" data-edge-to="exchange" data-edge-id="confirmed" data-edge-label="booking confirmed"><rect x="571.1" y="454" width="101.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="622" y="464" class="t-muted" font-size="9" text-anchor="middle">booking confirmed</text></g>
+  <g data-edge-from="ledger" data-edge-to="orders" data-edge-id="no-space" data-edge-label="no space left"><rect x="793.9" y="499" width="80.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="834" y="509" class="t-muted" font-size="9" text-anchor="middle">no space left</text></g>
+  <g data-edge-from="orders" data-edge-to="exchange" data-edge-id="refused" data-edge-label="booking refused"><rect x="576.5" y="513" width="91" height="14" rx="3" fill="none" pointer-events="all"/><text x="622" y="523" class="t-muted" font-size="9" text-anchor="middle">booking refused</text></g>
+  <g data-edge-from="exchange" data-edge-to="captain" data-edge-id="r12" data-edge-label="shows the launch window and the pad, or the refusal"><rect x="132.1" y="558" width="155.8" height="24" rx="3" fill="none" pointer-events="all"/><text x="210" y="568" class="t-muted" font-size="9" text-anchor="middle">shows the launch window</text><text x="210" y="578" class="t-muted" font-size="9" text-anchor="middle">and the pad, or the refusal</text></g>
+  <g data-edge-from="dock" data-edge-to="captain" data-edge-id="go" data-edge-label="clears the launch"><rect x="573.1" y="610" width="101.8" height="14" rx="3" fill="none" pointer-events="all"/><text x="624" y="620" class="t-muted" font-size="9" text-anchor="middle">clears the launch</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  <g data-frame-title="space"><rect x="320" y="309" width="106" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(324 313.62) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g><text x="339" y="322" class="t-condition" font-size="9" font-weight="600">alt: hold space</text></g>
+  <g data-frame-title="free"><rect x="320" y="331" width="95.2" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(324 335.62) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g><text x="339" y="344" class="t-condition" font-size="9" font-weight="600">space is free</text></g>
+  <g data-frame-title="freight"><rect x="616" y="28" width="91" height="16" rx="3" fill="none" pointer-events="all"/><text x="620" y="41" class="t-frame" font-size="9" font-weight="600">Freight service</text></g>
+  <g data-frame-title="crates"><rect x="1160" y="390" width="116.8" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-loop" transform="translate(1164 394.62) scale(0.69)"><path d="M12.8 9.5A5 5 0 1 1 12.3 5.4"/><path d="M12.8 2.4v3.2H9.6"/></g><text x="1179" y="403" class="t-loop" font-size="9" font-weight="600">loop: every crate</text></g>
+  <g data-frame-title="full"><rect x="320" y="497" width="111.4" height="16" rx="3" fill="none" pointer-events="all"/><g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(324 501.62) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g><text x="339" y="510" class="t-exception" font-size="9" font-weight="600">the hold is full</text></g>
+  <g data-frame-title="launch"><rect x="116" y="603" width="123.4" height="16" rx="3" fill="none" pointer-events="all"/><text x="120" y="616" class="t-frame" font-size="9" font-weight="600">opt: the pad is clear</text></g>
+  </g>
+  <g class="signal-layer" aria-hidden="true">
+  <g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">crate</text><animateMotion dur="10.8s" begin="-0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 112 179 L 308 179"/><animate attributeName="opacity" dur="10.8s" begin="-0s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">booking</text><animateMotion dur="21.6s" begin="2.7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.125;1" path="M 316 208 L 512 208"/><animate attributeName="opacity" dur="21.6s" begin="2.7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0102;0.1148;0.125;1"/></g><g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">manifest</text><animateMotion dur="21.6s" begin="13.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.125;1" path="M 316 208 L 512 208"/><animate attributeName="opacity" dur="21.6s" begin="13.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0102;0.1148;0.125;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">booking</text><animateMotion dur="10.8s" begin="8.1s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 520 277 L 728 277"/><animate attributeName="opacity" dur="10.8s" begin="8.1s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0192;0.2308;0.25;1"/></g><g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">accepted</text><animateMotion dur="10.8s" begin="10.8s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0;0" keyTimes="0;0.25;1" path="M 520 277 L 728 277"/><animate attributeName="opacity" dur="10.8s" begin="10.8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0192;0.2308;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">number</text><animateMotion dur="10.8s" begin="16.2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.25;1" path="M 932 350 L 736 350"/><animate attributeName="opacity" dur="10.8s" begin="16.2s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0204;0.2296;0.25;1"/></g>
+  <g class="signal-word q-ink" opacity="0"><text x="0" y="11.5">go</text><animateMotion dur="10.8s" begin="42.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.8963;1" path="M 1148 627 L 112 627"/><animate attributeName="opacity" dur="10.8s" begin="42.4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0138;0.8825;0.8963;1"/></g>
+  </g>
+  <g data-legend="">
+    <text x="24" y="697" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-frontend" data-legend-semantic-kind="frontend"><rect x="24" y="708" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/><text x="48" y="717" class="t-muted" font-size="10" font-weight="600">Frontend</text></g>
+    <g class="type-backend" data-legend-semantic-kind="backend"><rect x="114" y="708" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="138" y="717" class="t-muted" font-size="10" font-weight="600">Service</text></g>
+    <g class="type-database" data-legend-semantic-kind="database"><rect x="198" y="708" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="222" y="717" class="t-muted" font-size="10" font-weight="600">Storage</text></g>
+    <g class="type-security" data-legend-semantic-kind="security"><rect x="282" y="708" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/><text x="306" y="717" class="t-muted" font-size="10" font-weight="600">Security</text></g>
+    <g class="type-external" data-legend-semantic-kind="external"><rect x="372" y="708" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/><text x="396" y="717" class="t-muted" font-size="10" font-weight="600">External</text></g>
+    <g class="type-person" data-legend-semantic-kind="person"><rect x="462" y="708" width="16" height="10" rx="2.5" class="c-person" stroke-width="1"/><text x="486" y="717" class="t-muted" font-size="10" font-weight="600">Person</text></g>
+    <g class="type-condition" data-legend-semantic-kind="condition"><rect x="540" y="708" width="16" height="10" rx="2.5" class="c-condition" stroke-width="1"/><text x="564" y="717" class="t-muted" font-size="10" font-weight="600">Condition</text></g>
+    <g class="type-exception" data-legend-semantic-kind="exception"><rect x="636" y="708" width="16" height="10" rx="2.5" class="c-exception" stroke-width="1"/><text x="660" y="717" class="t-muted" font-size="10" font-weight="600">Exception</text></g>
+    <g class="type-loop" data-legend-semantic-kind="loop"><rect x="732" y="708" width="16" height="10" rx="2.5" class="c-loop" stroke-width="1"/><text x="756" y="717" class="t-muted" font-size="10" font-weight="600">Loop</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M1228.99 708.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 1238.39 717)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <foreignObject class="genetic-hint-holder" width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="genetic-hint"></div></foreignObject>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+var holder = svg && svg.querySelector('.genetic-hint-holder');
+var block = holder && holder.firstElementChild;
+if (!block || !svg.getScreenCTM || !svg.createSVGPoint) return;
+var DELAY = 500;
+var AFTER = [12, 20];
+var BEFORE = [8, 8];
+var ROOM = 12;
+var MEASURE = 4096;
+var current = null, open = false, timer = 0, closed = -Infinity, pointer = [0, 0];
+function hinted(el) {
+var at = el && el.closest ? el.closest('[data-hint], g[data-edge-id], [data-frame-title]') : null;
+if (at && !at.hasAttribute('data-hint')) {
+var edge = at.getAttribute('data-edge-id');
+at = svg.querySelector(edge !== null ? '.relationship-hit-rail[data-hit-edge="' + CSS.escape(edge) + '"]' : '[data-hint][data-frame-id="' + CSS.escape(at.getAttribute('data-frame-title')) + '"], [data-frame-border="' + CSS.escape(at.getAttribute('data-frame-title')) + '"]');
+}
+return at && at.hasAttribute('data-hint') ? at : null;
+}
+function fill(text) {
+block.replaceChildren.apply(block, new DOMParser().parseFromString(text, 'text/html').body.childNodes);
+holder.setAttribute('width', MEASURE);
+holder.setAttribute('height', MEASURE);
+holder.setAttribute('width', block.offsetWidth + 2 * ROOM);
+holder.setAttribute('height', block.offsetHeight + 2 * ROOM);
+}
+function place() {
+var ctm = svg.getScreenCTM();
+if (!ctm) return;
+var box = svg.getBoundingClientRect();
+var low = [Math.max(box.left, 0), Math.max(box.top, 0)];
+var high = [Math.min(box.right, window.innerWidth), Math.min(box.bottom, window.innerHeight)];
+var w = block.offsetWidth, h = block.offsetHeight, x = pointer[0], y = pointer[1];
+var right = x + AFTER[0], left = x - BEFORE[0] - w, below = y + AFTER[1], above = y - BEFORE[1] - h;
+function fits(start, size, axis) { return start >= low[axis] && start + size <= high[axis]; }
+var top = fits(below, h, 1) ? below : fits(above, h, 1) ? above : null;
+var spot = top === null ? [high[0] - x > x - low[0] ? right : left, y - h / 2] : [fits(right, w, 0) ? right : left, top];
+var at = svg.createSVGPoint();
+at.x = Math.max(low[0], Math.min(spot[0], high[0] - w)) - ROOM;
+at.y = Math.max(low[1], Math.min(spot[1], high[1] - h)) - ROOM;
+at = at.matrixTransform(ctm.inverse());
+holder.setAttribute('transform', 'translate(' + at.x + ' ' + at.y + ') scale(' + 1 / Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) + ')');
+}
+function accent(at) {
+var edge = at.getAttribute('data-hit-edge');
+var line = edge !== null ? svg.querySelector('g[data-edge-id="' + CSS.escape(edge) + '"]') : null;
+var node = line ? svg.querySelector('[data-node-id="' + CSS.escape(line.getAttribute('data-edge-from') || '') + '"]') : at.closest('[data-node-kind]');
+var kind = node && node.getAttribute('data-node-kind');
+return kind ? 'var(--' + CSS.escape(kind) + '-stroke)' : '';
+}
+function show() {
+open = true;
+holder.parentNode.appendChild(holder);
+block.style.setProperty('--hint-accent', accent(current));
+fill(current.getAttribute('data-hint'));
+place();
+holder.setAttribute('data-hint-open', '');
+}
+function close() {
+clearTimeout(timer);
+if (!open) return;
+open = false;
+closed = Date.now();
+holder.removeAttribute('data-hint-open');
+}
+svg.addEventListener('pointerover', function (e) {
+pointer = [e.clientX, e.clientY];
+var at = hinted(e.target);
+if (at === current) return;
+var soon = open || Date.now() - closed < DELAY;
+close();
+current = at;
+if (at) {
+if (soon) show();
+else timer = setTimeout(show, DELAY);
+}
+});
+svg.addEventListener('pointermove', function (e) {
+pointer = [e.clientX, e.clientY];
+if (open) place();
+});
+svg.addEventListener('pointerleave', function () {
+close();
+current = null;
+});
+svg.addEventListener('pointerdown', function () {
+close();
+closed = -Infinity;
+});
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function all(selector) { return Array.prototype.slice.call(svg.querySelectorAll(selector)); }
+function light() {
+var bright = {};
+all('[data-edge-id][data-focus-match], [data-edge-id][data-relationship-preview]').forEach(function (el) { bright[el.getAttribute('data-edge-id')] = true; });
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+var steps = frame.getAttribute('data-frame-steps');
+if (!steps || !JSON.parse(steps).some(function (id) { return bright[id] === true; })) return;
+var id = frame.getAttribute('data-frame-id');
+frame.setAttribute('data-frame-bright', '');
+if (titles[index]) titles[index].setAttribute('data-frame-bright', '');
+all('rect[data-frame-id]').forEach(function (layer) { if (layer.getAttribute('data-frame-id') === id) layer.setAttribute('data-frame-bright', ''); });
+});
+}
+svg.addEventListener('pointerover', light);
+svg.addEventListener('focusin', light);
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+var SLOT = 1.35;
+var FASTEST = 320;
+var DASH = 0.075;
+function chain() {
+var layer = svg.querySelector('.semantic-lens-overlay:not([data-step-chain])');
+if (!layer) return;
+layer.setAttribute('data-step-chain', '');
+var flows = Array.prototype.slice.call(layer.querySelectorAll('.semantic-lens-flow'));
+if (!flows.length || !flows[0].animate) return;
+var slots = flows.map(function (flow) { return Math.max(SLOT, flow.getTotalLength() / FASTEST); });
+var total = slots.reduce(function (sum, slot) { return sum + slot; }, 0);
+var clock = document.timeline ? document.timeline.currentTime : null;
+var start = 0;
+flows.forEach(function (flow, index) {
+var from = start / total;
+start += slots[index];
+var to = index + 1 === flows.length ? 1 : start / total;
+flow.style.animation = 'none';
+flow.style.opacity = '0';
+var frames = [];
+if (from > 0) frames.push({ offset: 0, opacity: 0, strokeDashoffset: 0 }, { offset: from, opacity: 0, strokeDashoffset: 0 });
+frames.push({ offset: from, opacity: 0.9, strokeDashoffset: 0 }, { offset: to, opacity: 0.9, strokeDashoffset: DASH - 1 });
+if (to < 1) frames.push({ offset: to, opacity: 0, strokeDashoffset: DASH - 1 }, { offset: 1, opacity: 0, strokeDashoffset: DASH - 1 });
+var run = flow.animate(frames, { duration: total * 1000, iterations: Infinity });
+if (clock !== null) run.startTime = clock;
+});
+}
+svg.addEventListener('pointerover', chain);
+svg.addEventListener('focusin', chain);
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "kind": "sequence",
+  "style": { "animation": "on" },
+  "nodes": [
+    { "id": "captain", "name": "Captain", "description": "books freight from the bridge", "type": "person" },
+    { "id": "exchange", "name": "Cargo exchange", "description": "listings, hold booking and checkout", "technology": "React, Next.js", "type": "frontend", "picture": "cargo-exchange" },
+    { "id": "gate", "name": "Customs gate", "description": "checks pilot licences and routes calls", "technology": "APISIX", "type": "security", "href": "https://example.com/docs/customs-gate" },
+    { "id": "orders", "name": "Freight orders", "description": "creates bookings and reserves hold space", "technology": "Go", "type": "backend" },
+    { "id": "ledger", "name": "Freight ledger", "description": "bookings, payments and launch status", "technology": "PostgreSQL", "type": "database" },
+    { "id": "dock", "name": "Launch dock", "description": "loads the hold and clears the pad", "type": "external", "hint": "The dock belongs to the <b>port authority</b>, not to the exchange: it takes orders for pads and crews and answers in its own time." }
+  ],
+  "containers": [
+    { "id": "freight", "label": "Freight service", "contains": ["orders", "ledger"] },
+    { "id": "space", "label": "alt: hold space", "type": "condition", "contains": ["free", "full"] },
+    { "id": "free", "label": "space is free", "type": "condition", "contains": ["number", "pad", "crates", "window", "confirmed"] },
+    { "id": "crates", "label": "loop: every crate", "type": "loop", "contains": ["weigh"] },
+    { "id": "full", "label": "the hold is full", "type": "exception", "contains": ["no-space", "refused"] },
+    { "id": "launch", "label": "opt: the pad is clear", "contains": ["go"] }
+  ],
+  "relations": [
+    { "from": "captain", "to": "exchange", "label": "picks a crate and a route", "signal": "crate" },
+    { "from": "exchange", "to": "gate", "label": "sends the booking with the pilot licence and the manifest of the hold", "technology": "HTTPS", "signal": ["booking", "manifest"] },
+    { "from": "gate", "to": "gate", "label": "checks the licence and the request rate", "hint": "The gate counts the calls of every pilot.\n\nA pilot over the <b>rate</b> waits a minute; a pilot without a valid <b>licence</b> gets a refusal, and the booking goes no further." },
+    { "from": "gate", "to": "orders", "label": "passes the booking", "technology": "gRPC", "signal": "booking", "reply": "accepted" },
+    { "from": "orders", "to": "ledger", "label": "reserves hold space and writes the booking, the route and the credits to take once the crate is aboard the freighter", "technology": "SQL", "hint": "One transaction: the hold space and the booking are written together or not at all.\n\nTwo captains who ask for the last free space in the same second get <b>one booking</b> and <b>one refusal</b>." },
+    { "id": "number", "from": "ledger", "to": "orders", "label": "booking number", "line": "dashed", "signal": "number" },
+    { "id": "pad", "from": "orders", "to": "dock", "label": "asks for a pad and a loading crew", "href": "https://example.com/docs/launch-pads" },
+    { "id": "weigh", "from": "dock", "to": "dock", "label": "weighs the crate and seals the hold" },
+    { "id": "window", "from": "dock", "to": "orders", "label": "pad and launch window", "line": "dashed" },
+    { "id": "confirmed", "from": "orders", "to": "exchange", "label": "booking confirmed", "line": "dashed" },
+    { "id": "no-space", "from": "ledger", "to": "orders", "label": "no space left", "line": "dashed" },
+    { "id": "refused", "from": "orders", "to": "exchange", "label": "booking refused", "line": "dashed" },
+    { "from": "exchange", "to": "captain", "label": "shows the launch window and the pad, or the refusal", "line": "dashed" },
+    { "id": "go", "from": "dock", "to": "captain", "label": "clears the launch", "signal": "go" }
+  ]
+}
+]]></metadata>
+</svg>

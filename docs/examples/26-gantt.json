@@ -1,0 +1,25 @@
+{
+  "kind": "gantt",
+  "scale": [
+    { "start": "2034-01-01", "end": "2034-12-31", "unit": "months" },
+    { "start": "2035-01-01", "end": "2035-06-30", "unit": "quarters" }
+  ],
+  "today": "2034-07-15",
+  "nodes": [
+    { "id": "survey", "name": "Hull survey of the outer docks", "start": "2034-01-09", "end": "2034-03-19", "type": "done" },
+    { "id": "drive", "name": "Overhaul of the jump drives", "start": "2034-03-20", "end": "2034-09-29", "type": "on-track", "progress": 70 },
+    { "id": "trials", "name": "Space trials with a full hold", "start": "2034-09-30", "end": "2035-02-23" },
+    { "id": "ready", "name": "Fleet ready for the season", "start": "2035-03-01" },
+    { "id": "tariffs", "name": "New docking tariffs", "start": "2034-01-09", "end": "2034-05-31", "type": "done" },
+    { "id": "guild", "name": "Contracts with the merchant guild", "start": "2034-06-01", "end": "2034-12-15", "type": "off-track", "progress": 10 },
+    { "id": "signed", "name": "Contracts signed", "start": "2035-01-11" }
+  ],
+  "containers": [
+    { "id": "ships", "label": "Freighters", "contains": ["survey", "drive", "trials", "ready"] },
+    { "id": "trade", "label": "Trade", "contains": ["tariffs", "guild", "signed"] }
+  ],
+  "flows": [
+    { "id": "fleet", "items": ["trials", "ready"] },
+    { "id": "contracts", "items": ["guild", "signed"] }
+  ]
+}

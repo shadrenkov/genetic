@@ -1,395 +1,300 @@
-//! Relation hints: the text of a hint with its marked words, its lines, and the place of its block.
-//! The place is a pure function over rectangles: the caller gives every size in its own units.
+//! Hints of every element: a hint is a string of HTML. The engine forbids only what runs code or reaches out of the
+//! block into the page that holds the picture; anything else is the author's. It gives the HTML the picture carries,
+//! with the paragraphs of a plain hint, and the visible text of a hint for the tooltip of draw.io.
 
-use crate::files::{HintRule, HintSpan};
-use crate::text;
+/// Tags a hint may not hold: they run code, embed another document, or act on the whole page — its styles, its
+/// address, its reload — or, in SVG, set an event or a link on another element.
+const FORBIDDEN: [&str; 15] = [
+    "script", "style", "link", "meta", "base", "iframe", "frame", "frameset", "object", "embed", "applet", "portal",
+    "fencedframe", "set", "animate",
+];
+/// Attributes a hint may not hold, besides those of events, which start with `on`.
+const FORBIDDEN_ATTRIBUTES: [&str; 1] = ["srcdoc"];
+const EVENT_PREFIX: &str = "on";
+/// Schemes of an address that runs code: no attribute value may hold one.
+const SCRIPT_SCHEMES: [&str; 2] = ["javascript:", "vbscript:"];
+/// Tags of blocks: a hint that holds none is plain, and an empty line in it starts a paragraph.
+const BLOCKS: [&str; 26] = [
+    "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "tr", "blockquote",
+    "pre", "hr", "section", "article", "header", "footer", "figure", "details", "address",
+];
+/// Tags that start a line of the visible text, and end it when they close.
+const LINES: [&str; 19] = [
+    "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "tr", "blockquote",
+    "pre", "figure",
+];
+/// Tags that hold nothing and close nothing.
+const VOID: [&str; 13] = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"];
+/// What stands between a key of a key-value list and its value, and between the cells of a row, in the visible text.
+const KEY_END: &str = ": ";
+const CELL_GAP: &str = " | ";
+const BULLET: &str = "• ";
 
-/// Rectangle: left, top, right, bottom.
-pub type Rect = [f64; 4];
+/// A piece of the source of a hint, as a browser reads it.
+enum Piece<'a> {
+    Text(&'a str),
+    /// An opening tag: its name in lower case and its attributes, names in lower case, values as written.
+    Open(String, Vec<(String, &'a str)>),
+    Close(String),
+}
 
-/// Paragraphs of a hint as characters, each with its mark. An empty line separates paragraphs, a single line
-/// break is a space; `<b>…</b>` marks words. Any other `<` is an error.
-pub fn parse(hint: &str) -> Result<Vec<Vec<(char, bool)>>, String> {
-    let mut marked = Vec::new();
-    let (mut mark, mut rest) = (false, hint);
-    while let Some(character) = rest.chars().next() {
-        if character == '<' {
-            let tag = if mark { "</b>" } else { "<b>" };
-            rest = rest.strip_prefix(tag).ok_or_else(|| {
-                format!(
-                    "hint: \"{}\" — only <b>…</b> marks words, and a mark holds no other mark",
-                    rest.chars().take(12).collect::<String>()
-                )
-            })?;
-            mark = !mark;
+/// The pieces of a hint. A comment, a doctype and the like are left out; a `<` that starts no tag is text. A tag cut
+/// off by the end of the hint is still a tag.
+fn pieces(hint: &str) -> Vec<Piece<'_>> {
+    let mut out = Vec::new();
+    let mut rest = hint;
+    let mut text = 0;
+    while let Some(at) = rest[text..].find('<').map(|at| at + text) {
+        let after = &rest[at + 1..];
+        let next = after.chars().next();
+        let closing = next == Some('/') && after[1..].starts_with(|c: char| c.is_ascii_alphabetic());
+        if !(closing || next.is_some_and(|c| c.is_ascii_alphabetic() || c == '!' || c == '?')) {
+            text = at + 1;
             continue;
         }
-        marked.push((character, mark));
-        rest = &rest[character.len_utf8()..];
-    }
-    if mark {
-        return Err("hint: <b> is not closed".to_string());
-    }
-    let mut paragraphs: Vec<Vec<(char, bool)>> = vec![Vec::new()];
-    for line in marked.split(|&(character, _)| character == '\n') {
-        let paragraph = paragraphs.last_mut().unwrap();
-        if !line.iter().all(|(character, _)| character.is_whitespace()) {
-            if !paragraph.is_empty() {
-                paragraph.push((' ', false));
-            }
-            paragraph.extend_from_slice(line);
-        } else if !paragraph.is_empty() {
-            paragraphs.push(Vec::new());
+        if at > 0 {
+            out.push(Piece::Text(&rest[..at]));
         }
+        rest = if next == Some('!') || next == Some('?') {
+            skip_comment(after)
+        } else if closing {
+            let end = after.find('>').map_or(after.len(), |end| end + 1);
+            out.push(Piece::Close(name(&after[1..]).0));
+            &after[end..]
+        } else {
+            let (name, tail) = name(after);
+            let (attributes, tail) = attributes(tail);
+            out.push(Piece::Open(name, attributes));
+            tail
+        };
+        text = 0;
     }
-    paragraphs.retain(|paragraph| !paragraph.is_empty());
-    if paragraphs.is_empty() {
+    if !rest.is_empty() {
+        out.push(Piece::Text(rest));
+    }
+    out
+}
+
+/// What follows a comment, a doctype or a processing instruction that starts after `<`.
+fn skip_comment(after: &str) -> &str {
+    if let Some(body) = after.strip_prefix("!--") {
+        if let Some(rest) = body.strip_prefix('>').or_else(|| body.strip_prefix("->")) {
+            return rest;
+        }
+        let end = [body.find("-->").map(|at| at + 3), body.find("--!>").map(|at| at + 4)].into_iter().flatten().min();
+        return &body[end.unwrap_or(body.len())..];
+    }
+    &after[after.find('>').map_or(after.len(), |end| end + 1)..]
+}
+
+/// The name of a tag, in lower case, and what follows it.
+fn name(source: &str) -> (String, &str) {
+    let end = source.find(|c: char| c.is_ascii_whitespace() || c == '/' || c == '>').unwrap_or(source.len());
+    (source[..end].to_ascii_lowercase(), &source[end..])
+}
+
+/// The attributes of a tag up to its `>`, and what follows it.
+fn attributes(mut rest: &str) -> (Vec<(String, &str)>, &str) {
+    let mut out = Vec::new();
+    loop {
+        rest = rest.trim_start_matches(|c: char| c.is_ascii_whitespace() || c == '/');
+        match rest.chars().next() {
+            None => return (out, rest),
+            Some('>') => return (out, &rest[1..]),
+            _ => {}
+        }
+        // A name may start with `=`; it ends at white space, `/`, `>` or `=`.
+        let end = rest[1..].find(|c: char| c.is_ascii_whitespace() || c == '/' || c == '>' || c == '=').map_or(rest.len(), |end| end + 1);
+        let attribute = rest[..end].to_ascii_lowercase();
+        rest = &rest[end..];
+        let after = rest.trim_start_matches(|c: char| c.is_ascii_whitespace());
+        let mut value = "";
+        if let Some(after) = after.strip_prefix('=') {
+            let after = after.trim_start_matches(|c: char| c.is_ascii_whitespace());
+            (value, rest) = match after.chars().next() {
+                Some(quote @ ('"' | '\'')) => {
+                    let end = after[1..].find(quote).map_or(after.len(), |end| end + 1);
+                    (&after[1..end], &after[(end + 1).min(after.len())..])
+                }
+                _ => after.split_at(after.find(|c: char| c.is_ascii_whitespace() || c == '>').unwrap_or(after.len())),
+            };
+        }
+        out.push((attribute, value));
+    }
+}
+
+/// An attribute value as a browser reads an address in it: entities decoded, white space and control characters
+/// left out, in lower case.
+fn address(value: &str) -> String {
+    let mut out = String::new();
+    let mut rest = value;
+    while let Some(character) = rest.chars().next() {
+        let (character, length) = if character == '&' { entity(rest) } else { (Some(character), character.len_utf8()) };
+        if let Some(character) = character.filter(|c| !c.is_whitespace() && !c.is_control()) {
+            out.extend(character.to_lowercase());
+        }
+        rest = &rest[length..];
+    }
+    out
+}
+
+/// What a hint may not hold: the forbidden tag, attribute or address it holds first, as an error. The error says
+/// what a hint takes.
+pub fn check(hint: &str) -> Result<(), String> {
+    if hint.trim().is_empty() {
         return Err("hint is empty".to_string());
     }
-    Ok(paragraphs)
-}
-
-/// Lines of a hint wrapped by words to `width` characters; an empty line stands between paragraphs.
-/// A word longer than a line stays whole.
-pub fn wrap(paragraphs: &[Vec<(char, bool)>], width: usize) -> Vec<Vec<HintSpan>> {
-    let units = |characters: &[(char, bool)]| {
-        text::text_width_units(&characters.iter().map(|&(character, _)| character).collect::<String>())
-    };
-    let mut lines = Vec::new();
-    for (index, paragraph) in paragraphs.iter().enumerate() {
-        if index > 0 {
-            lines.push(Vec::new());
+    let why = "a hint takes any HTML but what runs code or reaches out of the hint into the page";
+    for piece in pieces(hint) {
+        let Piece::Open(name, attributes) = piece else { continue };
+        if FORBIDDEN.contains(&name.as_str()) {
+            return Err(format!("hint: <{name}> is not allowed; {why}"));
         }
-        let mut line: Vec<(char, bool)> = Vec::new();
-        for word in paragraph
-            .split(|(character, _)| character.is_whitespace())
-            .filter(|word| !word.is_empty())
-        {
-            if !line.is_empty() && units(&line) + 1 + units(word) > width {
-                lines.push(spans(&std::mem::take(&mut line)));
+        for (attribute, value) in attributes {
+            if attribute.starts_with(EVENT_PREFIX) || FORBIDDEN_ATTRIBUTES.contains(&attribute.as_str()) {
+                return Err(format!("hint: <{name}> takes no attribute {attribute}; {why}"));
             }
-            if let Some(&(_, mark)) = line.last() {
-                // A space inside a marked run is marked too: the run stays one piece.
-                line.push((' ', mark && word[0].1));
-            }
-            line.extend_from_slice(word);
-        }
-        lines.push(spans(&line));
-    }
-    lines
-}
-
-fn spans(line: &[(char, bool)]) -> Vec<HintSpan> {
-    let mut spans: Vec<HintSpan> = Vec::new();
-    for &(character, mark) in line {
-        match spans.last_mut() {
-            Some(span) if span.mark == mark => span.text.push(character),
-            _ => spans.push(HintSpan { text: character.to_string(), mark }),
-        }
-    }
-    spans
-}
-
-/// Point halfway along a polyline.
-pub fn middle(points: &[[f64; 2]]) -> [f64; 2] {
-    let length = |pair: &[[f64; 2]]| (pair[1][0] - pair[0][0]).abs() + (pair[1][1] - pair[0][1]).abs();
-    let mut left = points.windows(2).map(length).sum::<f64>() / 2.0;
-    for pair in points.windows(2) {
-        let piece = length(pair);
-        if piece >= left && piece > 0.0 {
-            let share = left / piece;
-            return [
-                pair[0][0] + (pair[1][0] - pair[0][0]) * share,
-                pair[0][1] + (pair[1][1] - pair[0][1]) * share,
-            ];
-        }
-        left -= piece;
-    }
-    points.first().copied().unwrap_or_default()
-}
-
-/// What the mark of a hint keeps away from on its line, in the caller's units.
-pub struct SignRoom<'a> {
-    /// Lines of the other relations: a crossing, a shared trunk or a line that runs close by.
-    pub others: &'a [Vec<[f64; 2]>],
-    /// Rectangles the mark does not stand in: the label of the relation with a little room.
-    pub avoid: &'a [Rect],
-    /// Room kept from the two ends of the line, from the start of a rounded corner and from another line.
-    pub end: f64,
-    pub bend: f64,
-    pub other: f64,
-    /// Reach of a rounded corner from its vertex along a long piece; half of a shorter piece.
-    pub corner: f64,
-    /// Step between the points tried.
-    pub step: f64,
-}
-
-/// Places of the mark of a hint on the line of its relation: the points that keep the room, the nearest to
-/// `beside` — the centre of the label, or the middle of the line — first. The mark never stands on a bend or a
-/// crossing or near them; it moves along the line to another piece rather than break that. A line with no such
-/// point gives the point with the most room alone, and `false`.
-pub fn sign_places(points: &[[f64; 2]], beside: [f64; 2], room: &SignRoom) -> (Vec<[f64; 2]>, bool) {
-    let size = |pair: &[[f64; 2]]| (pair[1][0] - pair[0][0]).abs() + (pair[1][1] - pair[0][1]).abs();
-    let sizes: Vec<f64> = points.windows(2).map(size).collect();
-    let length: f64 = sizes.iter().sum();
-    // Where each bend starts and ends along the line: its vertex and the reach of its rounded corner.
-    let mut bends = Vec::new();
-    let mut along = 0.0;
-    for index in 1..sizes.len() {
-        along += sizes[index - 1];
-        bends.push((along, room.corner.min(sizes[index - 1] / 2.0).min(sizes[index] / 2.0)));
-    }
-    let to_piece = |point: [f64; 2], pair: &[[f64; 2]]| {
-        let (across, down) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
-        let span = across * across + down * down;
-        let share = if span > 0.0 { (((point[0] - pair[0][0]) * across + (point[1] - pair[0][1]) * down) / span).clamp(0.0, 1.0) } else { 0.0 };
-        (point[0] - pair[0][0] - across * share).hypot(point[1] - pair[0][1] - down * share)
-    };
-    let inside = |point: [f64; 2], rect: &Rect| point[0] > rect[0] && point[0] < rect[2] && point[1] > rect[1] && point[1] < rect[3];
-    // Room left at a point after what must be kept: negative when the point is too close to something.
-    let slack = |point: [f64; 2], at: f64| {
-        let ends = at.min(length - at) - room.end;
-        let bend = bends.iter().map(|&(vertex, reach)| (at - vertex).abs() - reach - room.bend).fold(f64::INFINITY, f64::min);
-        let other = room.others.iter().flat_map(|line| line.windows(2)).map(|pair| to_piece(point, pair) - room.other).fold(f64::INFINITY, f64::min);
-        ends.min(bend).min(other)
-    };
-    let mut kept: Vec<(f64, [f64; 2])> = Vec::new();
-    let mut roomiest: Option<(f64, [f64; 2])> = None;
-    let mut start = 0.0;
-    for (pair, &piece) in points.windows(2).zip(&sizes) {
-        let count = (piece / room.step).floor() as usize;
-        for index in 0..=count {
-            let share = if piece > 0.0 { index as f64 * room.step / piece } else { 0.0 };
-            let point = [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
-            if room.avoid.iter().any(|rect| inside(point, rect)) {
-                continue;
-            }
-            let left = slack(point, start + piece * share);
-            if left >= 0.0 {
-                kept.push(((point[0] - beside[0]).hypot(point[1] - beside[1]), point));
-            }
-            if roomiest.is_none_or(|(most, _)| left > most) {
-                roomiest = Some((left, point));
+            let address = address(value);
+            if let Some(scheme) = SCRIPT_SCHEMES.iter().find(|scheme| address.contains(*scheme)) {
+                return Err(format!("hint: <{name} {attribute}> holds {scheme}; {why}"));
             }
         }
-        start += piece;
     }
-    if kept.is_empty() {
-        return (vec![roomiest.map_or_else(|| middle(points), |(_, point)| point)], false);
-    }
-    kept.sort_by(|a, b| a.0.total_cmp(&b.0));
-    (kept.into_iter().map(|(_, point)| point).collect(), true)
+    Ok(())
 }
 
-/// What the leader of a hint keeps to.
-pub struct LeaderRoom<'a> {
-    /// The inside of the block, the label and the nodes: no way through them.
-    pub core: Rect,
-    pub blocked: &'a [Rect],
-    /// The relation's own line: the leader neither runs beside it nor comes back across it.
-    pub line: &'a [[f64; 2]],
-    /// No piece of the leader is shorter, nor the whole leader longer.
-    pub least: f64,
-    pub most: f64,
-    /// What a break adds to the length when ways are compared: a straight leader wins over a shorter broken one.
-    pub turn: f64,
-}
-
-/// Leader of a hint block, as on a drawing: from `start` — the mark of the hint on the relation's line — to one
-/// of `targets`, points of a rule of the block, straight or with one break at 45°. It comes to a shelf from
-/// above and to a bar from the left, and its last piece never lies along the rule. Every piece is at least
-/// `least` long: a shorter one reads as a crooked line, not as a piece. The cheapest way wins — its length and
-/// what a break adds; `None` when every way is refused.
-pub fn leader(start: [f64; 2], targets: &[([f64; 2], HintRule)], room: &LeaderRoom) -> Option<(f64, Vec<[f64; 2]>, HintRule)> {
-    let inside = |point: [f64; 2], rect: Rect| point[0] > rect[0] && point[0] < rect[2] && point[1] > rect[1] && point[1] < rect[3];
-    // The relation's own line counts from a little way off the start, where the leader has left it.
-    let on_line = |point: [f64; 2]| {
-        (point[0] - start[0]).hypot(point[1] - start[1]) > 9.0
-            && room.line.windows(2).any(|pair| {
-                let (low, high) = ([pair[0][0].min(pair[1][0]), pair[0][1].min(pair[1][1])], [pair[0][0].max(pair[1][0]), pair[0][1].max(pair[1][1])]);
-                inside(point, [low[0] - 4.5, low[1] - 4.5, high[0] + 4.5, high[1] + 4.5])
-            })
-    };
-    let crosses = |way: &[[f64; 2]]| {
-        way.windows(2).any(|pair| {
-            let steps = ((pair[1][0] - pair[0][0]).hypot(pair[1][1] - pair[0][1]) / 2.0).ceil().max(1.0) as usize;
-            (0..=steps).any(|index| {
-                let share = index as f64 / steps as f64;
-                let point = [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
-                inside(point, room.core) || room.blocked.iter().any(|&rect| inside(point, rect)) || on_line(point)
-            })
-        })
-    };
-    let mut best: Option<(f64, Vec<[f64; 2]>, HintRule)> = None;
-    for &(target, rule) in targets {
-        let (across, down) = (target[0] - start[0], target[1] - start[1]);
-        let toward = if rule == HintRule::Top { down } else { across };
-        let slant = across.abs().min(down.abs());
-        let (slanted, straight) = (slant * std::f64::consts::SQRT_2, across.abs() + down.abs() - 2.0 * slant);
-        let (has_slant, has_straight) = (slanted > 0.01, straight > 0.01);
-        if toward <= 0.01 || (has_slant && slanted < room.least) || (has_straight && straight < room.least) {
+/// The HTML a picture carries for a hint: a plain hint — one without a tag of a block — as paragraphs, an empty line
+/// starting the next; any other hint as it is.
+pub fn html(hint: &str) -> String {
+    let blocks = pieces(hint).iter().any(|piece| matches!(piece, Piece::Open(name, _) if BLOCKS.contains(&name.as_str())));
+    if blocks {
+        return hint.to_string();
+    }
+    let mut paragraphs: Vec<String> = vec![String::new()];
+    for line in hint.lines() {
+        if line.trim().is_empty() {
+            if !paragraphs.last().unwrap().is_empty() {
+                paragraphs.push(String::new());
+            }
             continue;
         }
-        let cost = slanted + straight + if has_slant && has_straight { room.turn } else { 0.0 };
-        if cost > room.most || best.as_ref().is_some_and(|(least, ..)| cost >= *least) {
-            continue;
+        let paragraph = paragraphs.last_mut().unwrap();
+        if !paragraph.is_empty() {
+            paragraph.push('\n');
         }
-        // A straight piece that runs along the rule cannot arrive at it: it goes first and the slant arrives.
-        let along_rule = has_straight && ((across.abs() > down.abs()) == (rule == HintRule::Top));
-        let first = [start[0] + slant * across.signum(), start[1] + slant * down.signum()];
-        let second = [target[0] - slant * across.signum(), target[1] - slant * down.signum()];
-        let ways = [(!along_rule).then(|| vec![start, first, target]), (has_slant || !along_rule).then(|| vec![start, second, target])];
-        if let Some(mut way) = ways.into_iter().flatten().find(|way| !crosses(way)) {
-            way.dedup_by(|a, b| (a[0] - b[0]).abs() < 0.01 && (a[1] - b[1]).abs() < 0.01);
-            best = Some((cost, way, rule));
-        }
+        paragraph.push_str(line);
     }
-    best
+    paragraphs.iter().filter(|paragraph| !paragraph.is_empty()).map(|paragraph| format!("<p>{paragraph}</p>")).collect()
 }
 
-/// Where a hint block may go.
-#[derive(Clone, Copy)]
-pub struct Scene<'a> {
-    /// The block lies inside.
-    pub bounds: Rect,
-    /// What the block must not cover, each with its clearance already added.
-    pub forbidden: &'a [Rect],
-    /// What the block wants to be beside: the label of the relation or the middle of its line.
-    pub anchor: Rect,
-    /// Clearance kept from the anchor by the places aligned to it.
-    pub gap: f64,
-    /// The mark of the hint on the line, and how far after it the places that hang by it start: under the mark
-    /// or to the right of it, where the leader comes down onto a shelf or across onto a bar.
-    pub sign: [f64; 2],
-    pub lead: f64,
-    /// What the leader from the mark to a block at a place costs; `None` when no way is free.
-    pub way: &'a dyn Fn(Rect) -> Option<f64>,
-    /// The farthest distance from the anchor that still counts as beside it.
-    pub near: f64,
-    /// Step of the scan over the picture.
-    pub step: f64,
-}
-
-/// How a place was found: beside the anchor; anywhere free; with a shape other than the first; nowhere free —
-/// the place of the least overlap.
-pub const LEVEL_BESIDE: u8 = 0;
-pub const LEVEL_ANYWHERE: u8 = 1;
-pub const LEVEL_OTHER_SHAPE: u8 = 2;
-pub const LEVEL_OVERLAP: u8 = 3;
-
-/// Free place of a hint block: the index of the size taken from `sizes` (width and height, the wanted one
-/// first), the rectangle and the level. The place nearest to the anchor wins, below it rather than beside it and
-/// beside rather than above; another shape beside the anchor is taken before the wanted shape far from it.
-/// With `led`, only a place the leader reaches counts, and a short straight leader wins over a nearer place.
-pub fn place(sizes: &[[f64; 2]], scene: &Scene, led: bool) -> Option<(usize, Rect, u8)> {
-    for beside in [true, false] {
-        let free = |rect: Rect| {
-            let fits = !scene.forbidden.iter().any(|&other| overlaps(rect, other));
-            (fits && (!beside || distance(rect, scene.anchor) <= scene.near)).then(|| nearness(rect, scene))
-        };
-        for (index, &size) in sizes.iter().enumerate() {
-            if let Some((_, rect)) = best(size, scene, &free, led.then_some(scene.way)) {
-                let level = match (index, beside) {
-                    (0, true) => LEVEL_BESIDE,
-                    (0, false) => LEVEL_ANYWHERE,
-                    _ => LEVEL_OTHER_SHAPE,
-                };
-                return Some((index, rect, level));
+/// The visible text of a hint, for a tooltip that shows plain text: each block on its line, a key of a key-value
+/// list before its value, a list item after a bullet, the cells of a table row joined, a rule as an empty line, the
+/// paragraphs of a plain hint apart; other runs of white space are one space but in `<pre>`. Images and other
+/// elements without text show nothing.
+pub fn text(hint: &str) -> String {
+    let mut out = String::new();
+    let mut pre = 0usize;
+    for piece in pieces(&html(hint)) {
+        match piece {
+            Piece::Open(name, _) => {
+                pre += usize::from(name == "pre");
+                open(&mut out, &name);
+            }
+            Piece::Close(name) => {
+                pre = pre.saturating_sub(usize::from(name == "pre"));
+                close(&mut out, &name);
+            }
+            Piece::Text(mut rest) => {
+                while let Some(character) = rest.chars().next() {
+                    let (character, length) = if character == '&' { entity(rest) } else { (Some(character), character.len_utf8()) };
+                    match character {
+                        Some(character) if pre > 0 || !character.is_whitespace() => out.push(character),
+                        Some(_) if !out.is_empty() && !out.ends_with([' ', '\n']) => out.push(' '),
+                        Some(_) => {}
+                        None => out.push_str(&rest[..length]),
+                    }
+                    rest = &rest[length..];
+                }
             }
         }
     }
-    None
+    let lines: Vec<&str> = out.lines().map(str::trim).collect();
+    lines.join("\n").trim().to_string()
 }
 
-/// Nothing is free: the place of the least covered area among the shapes that fit the picture, then the nearest.
-pub fn least_covered(sizes: &[[f64; 2]], scene: &Scene) -> (usize, Rect) {
-    let covered = |rect: Rect| {
-        let area: f64 = scene.forbidden.iter().map(|&other| overlap(rect, other)).sum();
-        Some(area + nearness(rect, scene) / 1000.0)
+/// The character an `&` starts and the length of its source: a numeric reference, an entity of XML or one of a few
+/// of HTML. `None` for a name the engine does not know, which stays as it is written; an `&` that starts no
+/// `&name;` is itself.
+fn entity(rest: &str) -> (Option<char>, usize) {
+    let name = rest[1..].split(';').next().filter(|name| rest[1..].len() > name.len());
+    let Some(name) = name.filter(|name| !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '#')) else {
+        return (Some('&'), 1);
     };
-    let least = sizes
-        .iter()
-        .enumerate()
-        .filter_map(|(index, &size)| best(size, scene, &covered, None).map(|(cost, rect)| (cost, index, rect)))
-        .min_by(|a, b| a.0.total_cmp(&b.0));
-    let [x0, y0, ..] = scene.bounds;
-    least.map_or((0, [x0, y0, x0 + sizes[0][0], y0 + sizes[0][1]]), |(_, index, rect)| (index, rect))
+    let number = match name.strip_prefix("#x").or_else(|| name.strip_prefix("#X")) {
+        Some(hex) => u32::from_str_radix(hex, 16).ok(),
+        None => name.strip_prefix('#').and_then(|decimal| decimal.parse().ok()),
+    };
+    let character = match name.to_ascii_lowercase().as_str() {
+        "amp" => Some('&'),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "quot" => Some('"'),
+        "apos" => Some('\''),
+        "nbsp" => Some('\u{a0}'),
+        "colon" => Some(':'),
+        "tab" => Some('\t'),
+        "newline" => Some('\n'),
+        "mdash" => Some('—'),
+        "ndash" => Some('–'),
+        "middot" => Some('·'),
+        "hellip" => Some('…'),
+        _ => number.and_then(char::from_u32),
+    };
+    (character, name.len() + 2)
 }
 
-/// The cheapest place of a block inside the bounds: a scan by the step plus the places aligned to the anchor and
-/// to the mark. `way` adds the cost of the leader and drops the places it does not reach; it is asked only while
-/// a place can still win: the places go by their cost without it.
-fn best(size: [f64; 2], scene: &Scene, cost: &dyn Fn(Rect) -> Option<f64>, way: Option<&dyn Fn(Rect) -> Option<f64>>) -> Option<(f64, Rect)> {
-    let [width, height] = size;
-    let (bounds, anchor, gap) = (scene.bounds, scene.anchor, scene.gap);
-    let along = |low: f64, high: f64, aligned: [f64; 7]| -> Vec<f64> {
-        let count = ((high - low) / scene.step).floor().max(0.0) as usize;
-        (0..=count)
-            .map(|index| low + index as f64 * scene.step)
-            .chain(aligned)
-            .filter(|&value| value >= low && value <= high)
-            .collect()
-    };
-    let aligned = |axis: usize, size: f64| {
-        let (low, high) = (anchor[axis], anchor[axis + 2]);
-        let sign = scene.sign[axis];
-        [(low + high - size) / 2.0, sign + scene.lead, sign - size / 2.0, high + gap, low - gap - size, low, high - size]
-    };
-    let xs = along(bounds[0], bounds[2] - width, aligned(0, width));
-    let ys = along(bounds[1], bounds[3] - height, aligned(1, height));
-    let mut places: Vec<(f64, Rect)> = ys
-        .iter()
-        .flat_map(|&y| xs.iter().map(move |&x| [x, y, x + width, y + height]))
-        .filter_map(|rect| cost(rect).map(|cost| (cost, rect)))
-        .collect();
-    places.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let Some(way) = way else {
-        return places.first().copied();
-    };
-    let mut best: Option<(f64, Rect)> = None;
-    for (cost, rect) in places {
-        if best.is_some_and(|(least, _)| cost >= least) {
-            break;
-        }
-        if let Some(cost) = way(rect).map(|more| cost + more).filter(|&cost| best.is_none_or(|(least, _)| cost < least)) {
-            best = Some((cost, rect));
-        }
+/// A new line of the visible text, unless one has just begun.
+fn line(out: &mut String) {
+    out.truncate(out.trim_end_matches([' ', '\t']).len());
+    if !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
     }
-    best
 }
 
-/// Cost of a free place: the distance to the anchor, a handicap for a place beside the anchor and a larger one
-/// for a place above it, and a little for centres that do not line up.
-fn nearness(rect: Rect, scene: &Scene) -> f64 {
-    let anchor = scene.anchor;
-    let handicap = if rect[1] >= anchor[3] {
-        0.0
-    } else if rect[3] <= anchor[1] {
-        scene.near / 2.0
-    } else {
-        scene.near / 4.0
-    };
-    let off_centre = (rect[0] + rect[2] - anchor[0] - anchor[2]).abs() + (rect[1] + rect[3] - anchor[1] - anchor[3]).abs();
-    distance(rect, anchor) + handicap + off_centre / 40.0
+/// The visible text at an opening tag.
+fn open(out: &mut String, name: &str) {
+    match name {
+        "br" => {
+            out.truncate(out.trim_end_matches(' ').len());
+            out.push('\n');
+        }
+        "hr" => {
+            line(out);
+            out.push('\n');
+        }
+        "dd" if out.ends_with(KEY_END) => {}
+        "th" | "td" if !out.is_empty() && !out.ends_with('\n') => {
+            out.truncate(out.trim_end().len());
+            out.push_str(CELL_GAP);
+        }
+        _ if LINES.contains(&name) => {
+            line(out);
+            if name == "li" {
+                out.push_str(BULLET);
+            }
+        }
+        _ => {}
+    }
 }
 
-/// Gap between two rectangles; 0 when they touch or overlap.
-fn distance(a: Rect, b: Rect) -> f64 {
-    let across = (b[0] - a[2]).max(a[0] - b[2]).max(0.0);
-    let down = (b[1] - a[3]).max(a[1] - b[3]).max(0.0);
-    across.hypot(down)
-}
-
-/// Area two rectangles share.
-pub(crate) fn overlap(a: Rect, b: Rect) -> f64 {
-    let width = a[2].min(b[2]) - a[0].max(b[0]);
-    let height = a[3].min(b[3]) - a[1].max(b[1]);
-    if width > 0.0 && height > 0.0 { width * height } else { 0.0 }
-}
-
-/// Two rectangles share some area; touching edges do not count.
-pub(crate) fn overlaps(a: Rect, b: Rect) -> bool {
-    overlap(a, b) > 0.0
+/// The visible text at a closing tag.
+fn close(out: &mut String, name: &str) {
+    if name == "dt" {
+        out.truncate(out.trim_end().len());
+        out.push_str(KEY_END);
+    } else if LINES.contains(&name) && !VOID.contains(&name) {
+        line(out);
+    }
 }
 
 #[cfg(test)]
@@ -397,71 +302,42 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_paragraphs_and_marks() {
-        let paragraphs = parse("one <b>two</b>\nthree\n\nfour").unwrap();
-        assert_eq!(paragraphs.len(), 2);
-        let lines = wrap(&paragraphs, 9);
-        let texts: Vec<String> = lines
-            .iter()
-            .map(|line| line.iter().map(|span| span.text.as_str()).collect())
-            .collect();
-        assert_eq!(texts, ["one two", "three", "", "four"]);
-        assert!(lines[0][1].mark && !lines[0][0].mark);
-        assert!(parse("a <i>b</i>").is_err());
-        assert!(parse("a <b>b").is_err());
-        assert!(parse("<b>a <b>b</b></b>").is_err());
-        assert!(parse(" \n ").is_err());
+    fn a_plain_hint_is_paragraphs() {
+        assert_eq!(html("one <b>two</b>\nthree\n\n \n&four & more"), "<p>one <b>two</b>\nthree</p><p>&four & more</p>");
+        assert_eq!(text("one <b>two</b>\nthree\n\n&four & more"), "one two three\n&four & more");
+        let card = "<h4>A</h4>\n\n<p>b</p>";
+        assert_eq!(html(card), card);
+        assert!(check(" \n ").is_err());
+        assert!(check("<b></b>").is_ok());
     }
 
     #[test]
-    fn the_mark_keeps_off_bends_crossings_and_ends() {
-        let line = [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]];
-        let crossing = vec![vec![[30.0, -50.0], [30.0, 50.0]]];
-        let room = |others: &'static [Vec<[f64; 2]>]| SignRoom { others, avoid: &[], end: 18.0, bend: 10.0, other: 10.0, corner: 12.0, step: 2.0 };
-        // Beside the bend the nearest point is the bend itself: the mark stops where the room ends, the reach of
-        // the corner and the room after it away from the vertex.
-        let (points, kept) = sign_places(&line, [100.0, 0.0], &room(&[]));
-        let from_bend = (points[0][0] - 100.0).abs() + points[0][1].abs();
-        assert!(kept && (21.9..=24.1).contains(&from_bend));
-        // A crossing at 30: the mark is at least 10 away from it.
-        let others: &'static [Vec<[f64; 2]>] = Box::leak(Box::new(crossing));
-        let (points, kept) = sign_places(&line, [30.0, 0.0], &room(others));
-        assert!(kept && (points[0][0] - 30.0).abs() >= 9.99 && points[0][1] == 0.0);
-        // A line too short for any room: the point with the most of it, and no promise.
-        assert!(!sign_places(&[[0.0, 0.0], [20.0, 0.0]], [10.0, 0.0], &room(&[])).1);
+    fn blocks_stand_on_their_lines() {
+        let card = "<h4 class=x>Repair</h4><p><b>Late</b> &#183; 60&#x25;&nbsp;<span style=\"color:red\">now</span></p>\
+                    <dl><dt>Task</dt><dd><code>ABC-1</code></dd></dl><hr/><img src=\"a.png\" alt=\"pier\">\
+                    <ul><li>one<li>two</ul><table><tr><th colspan=\"2\">Pier</th><td rowspan='1'>3</td></tr></table>\
+                    <pre>a  b\n c</pre>Tail<br>end &unknown; <!-- <b>gone</b> --> a < b";
+        assert_eq!(text(card), "Repair\nLate · 60% now\nTask: ABC-1\n\n• one\n• two\nPier | 3\na  b\nc\nTail\nend &unknown; a < b");
     }
 
     #[test]
-    fn the_leader_comes_from_above_or_from_the_left_in_pieces_long_enough() {
-        let room = LeaderRoom { core: [0.0, 0.0, 0.0, 0.0], blocked: &[], line: &[], least: 10.0, most: 200.0, turn: 14.0 };
-        let length = |pair: &[[f64; 2]]| (pair[1][0] - pair[0][0]).hypot(pair[1][1] - pair[0][1]);
-        // Straight down onto a shelf.
-        let (_, way, rule) = leader([50.0, 0.0], &[([50.0, 30.0], HintRule::Top)], &room).unwrap();
-        assert_eq!((way, rule), (vec![[50.0, 0.0], [50.0, 30.0]], HintRule::Top));
-        // A shelf above the mark or a bar at its left is not reached; nor a rule a few pixels away.
-        assert!(leader([50.0, 0.0], &[([50.0, -30.0], HintRule::Top), ([20.0, 0.0], HintRule::Left), ([50.0, 6.0], HintRule::Top)], &room).is_none());
-        // A piece of three pixels is refused: the way with a short slant and the way with a short straight piece.
-        assert!(leader([50.0, 0.0], &[([53.0, 40.0], HintRule::Top), ([90.0, 43.0], HintRule::Top)], &room).is_none());
-        // A shelf far to the side: the level piece goes first, the slant comes down onto the rule.
-        let (_, way, _) = leader([0.0, 0.0], &[([60.0, 20.0], HintRule::Top)], &room).unwrap();
-        assert_eq!(way, vec![[0.0, 0.0], [40.0, 0.0], [60.0, 20.0]]);
-        assert!(way.windows(2).all(|pair| length(pair) >= 10.0));
-        // A bar below and to the right: the upright piece goes first, the slant arrives from the left.
-        let (_, way, rule) = leader([0.0, 0.0], &[([20.0, 60.0], HintRule::Left)], &room).unwrap();
-        assert_eq!((way, rule), (vec![[0.0, 0.0], [0.0, 40.0], [20.0, 60.0]], HintRule::Left));
-    }
-
-    #[test]
-    fn places_a_block_below_its_anchor_or_steps_back() {
-        let anchor = [100.0, 100.0, 160.0, 114.0];
-        let scene = |bounds: Rect, forbidden: &'static [Rect]| Scene { bounds, forbidden, anchor, gap: 6.0, sign: [130.0, 117.0], lead: 10.0, way: &|_| Some(0.0), near: 40.0, step: 10.0 };
-        let (index, rect, level) = place(&[[80.0, 40.0], [50.0, 60.0]], &scene([0.0, 0.0, 400.0, 300.0], &[[94.0, 94.0, 166.0, 120.0]]), true).unwrap();
-        assert_eq!((index, level), (0, LEVEL_BESIDE));
-        assert_eq!(rect, [90.0, 120.0, 170.0, 160.0]);
-        // The whole picture is taken: no free place; the least overlap, never outside the bounds.
-        let taken = scene([0.0, 0.0, 120.0, 120.0], &[[0.0, 0.0, 120.0, 120.0]]);
-        assert!(place(&[[80.0, 40.0]], &taken, false).is_none());
-        let (_, rect) = least_covered(&[[80.0, 40.0]], &taken);
-        assert!(rect[0] >= 0.0 && rect[2] <= 120.0 && rect[1] >= 0.0 && rect[3] <= 120.0);
+    fn only_what_runs_or_reaches_out_is_an_error() {
+        let error = |hint: &str| check(hint).unwrap_err();
+        assert!(check("<p class=\"x\" style='background:var(--done-fill)' data-a=1>a<img src=\"https://a/b.png\"></p><a href=\"https://a\">a</a><svg><rect/></svg><p>open").is_ok());
+        assert!(error("<SCRIPT>x</SCRIPT>").contains("<script> is not allowed"));
+        assert!(error("<svg><script>x").contains("<script> is not allowed"));
+        assert!(error("a <style>p{}</style>").contains("<style> is not allowed"));
+        for tag in ["link", "meta", "base", "iframe", "object", "embed", "set", "animate"] {
+            assert!(error(&format!("<{tag} x>")).contains(&format!("<{tag}> is not allowed")));
+        }
+        assert!(error("<img src=x onerror=alert(1)>").contains("<img> takes no attribute onerror"));
+        assert!(error("<img/onError=1 src=x>").contains("no attribute onerror"));
+        assert!(error("<p title=\"a>b\" onclick=1>").contains("no attribute onclick"));
+        assert!(error("<iframe srcdoc=x>").contains("<iframe>"));
+        assert!(error("<div srcdoc=x>").contains("no attribute srcdoc"));
+        assert!(error("<a href=\" JaVa&#x09;script&colon;x\">").contains("holds javascript:"));
+        assert!(error("<a href='vbscript:x'>").contains("vbscript:"));
+        // What a browser does not read as a tag is text.
+        assert!(check("a < b, <3, <!-- <script> -->, &lt;script&gt;").is_ok());
     }
 }

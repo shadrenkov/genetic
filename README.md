@@ -1,19 +1,43 @@
-# Genetic
+# <img src="assets/logo.svg" width="32" height="32" alt=""> Genetic
 
-**Describe your system in JSON — get a clean architecture diagram.** No dragging boxes, no fighting with arrows: you list the parts and how they talk, Genetic finds the layout.
+**Describe your system in JSON — get a clean diagram.** No dragging boxes, no fighting with arrows: you list the parts and how they talk, Genetic finds the layout. One format draws four kinds of diagrams: an architecture, a data model, a sequence and a Gantt chart.
 
-![A starport cargo exchange drawn by Genetic](docs/examples/18-shop.svg)
+To see the pictures below live, open `docs/examples.html` from a copy of the repository: signals drift along the lines, and a node, a line or a tag answers the pointer.
 
-To see it live, open `docs/examples.html` from a copy of the repository: signals drift along the lines, and a node or a line answers the pointer.
+## Architecture
+
+What a system is made of and how its parts work together: services, stores, people and outside systems, the boundaries they live in, and the story that runs across them — for an overview, a scenario, a data flow, a deployment, a process across lanes and phases.
+
+![A starport cargo exchange drawn by Genetic](docs/examples/27-architecture.svg)
+
+## Data model
+
+What a system keeps: the entities, their key attributes and how they refer to each other, with the cardinality of every reference. An architecture diagram of tables.
+
+![The freight ledger, a data model drawn by Genetic](docs/examples/28-data-model.svg)
+
+## Sequence
+
+How one interaction unfolds in time: who calls whom, what comes back, in what order, and what changes under a condition, in a loop or on a failure. Drawn at once, without a search.
+
+![A crate leaves the starport, a sequence drawn by Genetic](docs/examples/29-booking-sequence.svg)
+
+## Gantt chart
+
+How work is planned in time: what is done when and what is late, read against today. Drawn at once, without a search.
+
+![The refit of a starport, a Gantt chart drawn by Genetic](docs/examples/30-roadmap.svg)
 
 ## Why Genetic
 
 - **You write what, not where.** Nodes, containers and relations — Genetic places the boxes, routes every line around them and puts labels where they fit.
 - **Readable by default.** Main relations run left to right, lines avoid crossings, fans share one trunk, nested frames never collide.
 - **Diagrams live in git.** A spec is a small JSON file: review it in a pull request, generate it from code, keep it next to the docs.
-- **One file to share.** The output is a single light SVG with the font, icons, light and dark themes, links and hover highlighting built in.
-- **It shows what happens.** Switch the signals on, and dots drift along every line and carry the words you give them — a booking out, a receipt back; a line that needs explaining opens a hint under the pointer.
-- **Stable between edits.** Pass the previous layout and nodes stay where readers expect them.
+- **One file to share.** The output is a single light SVG with the font, icons, light and dark themes, links and hover highlighting built in — and the spec it was drawn from.
+- **Opens in draw.io.** With `--drawio` the same SVG is also a draw.io diagram: boxes, connectors at their ports and bends, frames and the legend, ready to move and annotate.
+- **It shows what happens.** Switch the signals on, and dots drift along every line and carry the words you give them; a line that needs explaining opens a hint under the pointer.
+- **Stable between edits.** The picture keeps its layout: an edit that keeps the structure is drawn at once from it, and a new node is fitted in while the others stay where readers expect them.
+- **It checks and advises.** One command checks the spec, names what is wrong, and advises where the diagram would read better.
 
 ## Get started
 
@@ -23,21 +47,18 @@ You need [Rust](https://www.rust-lang.org/tools/install).
 cargo build --release
 ```
 
-The binary is `target/release/genetic`. Keep it inside this folder, or point it here with `--home`: it reads node types and icons from `node.types.toml` and `assets/`.
-
-## Draw your first diagram
+The binary is `target/release/genetic`. Keep it inside this folder: it reads node types and icons from `node.types.toml` and `assets/` on every run.
 
 Save this as `starport.json`:
 
 ```json
 {
-  "title": "My starport",
   "nodes": [
-    { "id": "web", "name": "Captain's console", "description": "cargo listings, booking and tracking for captains", "type": "frontend", "icon": "react" },
-    { "id": "api", "name": "Dock control", "description": "validates bookings and hands long work to the loader droids", "type": "backend", "icon": "go" },
+    { "id": "web", "name": "Captain's console", "description": "cargo listings, booking and tracking for captains", "type": "frontend", "brand": "React" },
+    { "id": "api", "name": "Dock control", "description": "validates bookings and hands long work to the loader droids", "type": "backend", "brand": "Go" },
     { "id": "worker", "name": "Loader droids", "description": "move containers and print manifests", "type": "backend" },
-    { "id": "db", "name": "Freight ledger", "description": "bookings, ships and manifests", "type": "database", "icon": "postgresql" },
-    { "id": "cache", "name": "Fee cache", "description": "current docking fees", "type": "database", "icon": "redis" }
+    { "id": "db", "name": "Freight ledger", "description": "bookings, ships and manifests", "type": "database", "brand": "PostgreSQL" },
+    { "id": "cache", "name": "Fee cache", "description": "current docking fees", "type": "database", "brand": "Redis" }
   ],
   "containers": [
     { "id": "app", "label": "Starport", "contains": ["api", "worker"] },
@@ -46,7 +67,7 @@ Save this as `starport.json`:
   "relations": [
     { "from": "web", "to": "api", "label": "books a berth and tracks the cargo", "technology": "HTTPS", "role": "main" },
     { "from": "api", "to": "worker", "label": "queues loading jobs" },
-    { "from": "api", "to": "cache", "label": "reads current docking fees" },
+    { "from": "cache", "to": "api", "label": "serves the current docking fees" },
     { "from": "worker", "to": "db", "label": "writes manifests and loading status", "technology": "SQL" }
   ]
 }
@@ -58,115 +79,36 @@ Run:
 genetic draw starport.json
 ```
 
-A few seconds later you have `starport.svg`:
+A few seconds later you have `starport.svg` — [this picture](docs/examples/07-containers.svg), ready to show in a page and, drawn with `--drawio`, to open and edit in draw.io — and the command has checked the spec: an error, a warning or an advice would stand under the result line. The picture carries its spec and the layout the search found.
 
-![Containers example](docs/examples/06-containers.svg)
-
-One file: the picture carries its spec and the layout the search found. After editing texts, redraw instantly without a new search — the layout comes from the picture:
+Run the same command after every edit. While the structure stays — texts, links, icons, signals, the style — the picture is drawn at once from its layout; when you add a node or rewire a relation, the search starts from that layout, so the arrangement stays familiar (`--relayout` asks for a new one). Draw a whole folder at once, and take the spec back out of a picture when only the picture is at hand:
 
 ```sh
-genetic redraw starport.json
-```
-
-After changing the structure, search again: the same command keeps the familiar arrangement, since it starts from the layout of the picture already there (`--fresh` asks for a new one):
-
-```sh
-genetic draw starport.json
-```
-
-Lost the spec, got only the picture? Take it back out:
-
-```sh
+genetic draw diagrams/*.json
 genetic spec starport.svg --out starport.json
+genetic draw starport.json --drawio
 ```
 
-## Draw a sequence
+The last line makes the picture a draw.io diagram too: a browser shows it as before, draw.io opens it to edit, and `genetic spec` still takes the spec back out.
 
-The same parts, one exchange in time. Add `"kind": "sequence"`: the nodes stand in a row in the order of `nodes`, and the relations become arrows, top to bottom in the order of `relations`. A container that lists relations by `id` frames them as a block of steps — here an `alt` with two branches:
+A diagram a program builds on the fly, for one look, takes `genetic draw view.json --quick`: no search, an arrangement built by rules in a fraction of a second — [Quick drawing](docs/reference.md#314-quick-drawing).
 
-```json
-{
-  "title": "A captain books a berth",
-  "kind": "sequence",
-  "style": { "animation": "on" },
-  "nodes": [
-    { "id": "captain", "name": "Captain", "type": "person" },
-    { "id": "web", "name": "Captain's console", "type": "frontend", "icon": "react" },
-    { "id": "api", "name": "Dock control", "type": "backend", "icon": "go" },
-    { "id": "db", "name": "Freight ledger", "type": "database", "icon": "postgresql" }
-  ],
-  "containers": [
-    { "id": "berth", "label": "alt: a berth is free", "type": "condition", "contains": ["free", "busy"] },
-    { "id": "free", "label": "free", "type": "condition", "contains": ["hold", "booked"] },
-    { "id": "busy", "label": "all berths taken", "type": "exception", "contains": ["refused"] }
-  ],
-  "relations": [
-    { "from": "captain", "to": "web", "label": "picks a berth and a date", "signal": "date" },
-    { "from": "web", "to": "api", "label": "books the berth", "technology": "HTTPS", "signal": "booking" },
-    { "from": "api", "to": "api", "label": "checks the ship's papers" },
-    { "from": "api", "to": "db", "label": "looks for a free berth", "technology": "SQL" },
-    { "id": "hold", "from": "db", "to": "api", "label": "berth 7 is held", "line": "dashed", "signal": "berth 7" },
-    { "id": "booked", "from": "api", "to": "web", "label": "booking confirmed", "line": "dashed", "signal": "ticket" },
-    { "id": "refused", "from": "api", "to": "web", "label": "no berth on that date", "line": "dashed" },
-    { "from": "web", "to": "captain", "label": "shows the result", "line": "dashed" }
-  ]
-}
-```
+Settings the diagrams of a project share — the legend title, a default style, a library of types of your own, tags, brand icons, node pictures — lie beside them: `genetic.toml`, `brands/`, `pictures/`. A type is a set of values any element names, like a class of CSS: `[types.postgres] type = "database"`, `brand = "PostgreSQL 16"` gives every node of `"type": "postgres"` the colours of a store and the logo, and one edit restyles them all.
 
-`genetic draw berth.json` draws it at once — no search, no layout. The bars on the lines are activations: the engine reads from the order of the arrows when each node is busy. With the signals on, a dot rides each arrow in turn, as the exchange goes, carrying the words of its `signal`.
-
-![A sequence example](docs/examples/24-sequence-berth.svg)
-
-## Draw a data model
-
-Give a node a `table` — a list of rows, each a list of cells — and it becomes an entity: a row per attribute with its type and key. A node grows as many cells of the grid as its rows need, and the lines go around it. `<b>…</b>` makes a cell bold; the type `table` draws an entity, `file` a document:
-
-```json
-{
-  "title": "Freight ledger entities",
-  "nodes": [
-    { "id": "port", "name": "Port", "type": "table", "table": [["<b>id</b>", "uuid", "PK"], ["name", "text", "UQ"]] },
-    { "id": "captain", "name": "Captain", "description": "a pilot with a licence who books freight", "type": "table",
-      "table": [["<b>id</b>", "uuid", "PK"], ["name", "text"], ["licence", "text", "UQ"], ["home_port_id", "uuid", "FK"], ["joined_at", "timestamp"]] }
-  ],
-  "relations": [
-    { "from": "port", "to": "captain", "label": "is home of" }
-  ]
-}
-```
-
-The whole model, seven entities and a document — [`22-entities.json`](docs/examples/22-entities.json):
-
-![A data model example](docs/examples/22-entities.svg)
-
-## What you can draw
-
-- typed nodes with product logos, descriptions and technologies;
-- containers, nested as deep as you need;
-- relations with labels, a marked main story with step numbers on plates, and fans — many relations drawn as one trunk;
-- signals — dots on the lines with the words of what travels there and back, where the spec switches them on;
-- hints — a few explaining paragraphs on a relation, shown on hover;
-- node pictures — a large drawing in a node, with a quiet animation of its own;
-- node tables — rows of short texts in a node: the attributes of an entity, the services of a server;
-- flows — a fixed order of steps or stages;
-- scenario diagrams with steps, conditions and exceptions;
-- sequence diagrams — the nodes in a row, a line down from each, the calls and the answers as arrows in the order of time, with `alt`, `opt` and `loop` blocks around them; drawn at once, without a search;
-- Gantt charts — dated works as bars in the bands of their groups, milestones, dependencies, four statuses and a today line that follows the reader's calendar; drawn at once, without a search;
-- links on nodes, frames and relations;
-- the look of a node — a volume: a tile or a stack of cards — and of the whole picture: a lit face and a soft shadow under the nodes.
-
-Three things make a diagram read well: give every node a `type`, label every relation, and mark the main story with `"role": "main"`.
+A sequence is the same spec with `"kind": "sequence"`, a Gantt chart with `"kind": "gantt"`: both are drawn at once.
 
 ## Documentation
 
-- [Reference](docs/reference.md) — the full guide for a person and for an agent: the spec format, what every element is for, how to write names and labels, which command to run when, how to put a picture into a page, how to add your own brand icons, node types and node pictures.
-- [Examples](docs/examples.md) — every feature with a picture. In a copy of the repository, open `docs/examples.html` in a browser for hover highlighting, hints and the dark theme.
+- [Reference](docs/reference.md) — the full guide for a person and for an agent: how to prepare a project and draw a diagram step by step, the spec format element by element, what `draw` prints, how to put a picture into a page or open it in draw.io, the settings of a project, and recipes of common diagrams.
+- [Features](docs/features.md) — every feature in a numbered table, with its fields, its section of the reference and its example.
+- [Examples](docs/examples.md) — a minimal example of every feature and a full example of every kind of diagram. In a copy of the repository, open `docs/examples.html` in a browser for hover highlighting, hints and the dark theme.
+- [Internals](docs/internals.md) — the SVG file Genetic writes: its structure, the spec and the layout it carries, the draw.io diagram; for those who write tools around it.
 - [Algorithm](docs/algorithm.md) and [file map](docs/files.md) — for those who develop the engine.
 
 ## How it works
 
-A genetic algorithm evolves many candidate layouts on a grid, routes every relation for each of them, and keeps the ones with the fewest crossings, bends and wasted space. A sequence diagram and a Gantt chart need no search: the picture of one follows from the order of the spec, of the other from its days.
+A genetic algorithm evolves many candidate placements of the nodes in slots, routes every relation of each by fixed rules, and keeps the ones with the fewest crossings, bends and wasted space; the routing of the winner is then mended by targeted corrections. A sequence diagram and a Gantt chart need no search: the picture of one follows from the order of the spec, of the other from its days.
 
 ## License
 
-[MIT](LICENSE). The SVG styles, markup and hover behaviour are adapted from [Archify](https://github.com/tt-a1i/archify) (MIT); the font is JetBrains Mono (OFL). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). The SVG styles, markup and hover behaviour are adapted from [Archify](https://github.com/tt-a1i/archify) (MIT); the font is JetBrains Mono (OFL), and the signature in the corner is drawn from Clicker Script (OFL). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,22 @@
+{
+  "types": {
+    "call": { "legend": "Call", "color": "#2563eb", "color_dark": "#60a5fa" },
+    "reply": { "legend": "Reply", "color": "#16a34a", "color_dark": "#4ade80", "line": "dashed", "end": "open" },
+    "holds": { "legend": "Holds", "color": "#7c3aed", "color_dark": "#a78bfa", "start": "er-one", "end": "er-zero-many" },
+    "database": { "color": "#b45309", "color_dark": "#fbbf24", "end": "diamond-empty" }
+  },
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "type": "frontend" },
+    { "id": "orders", "name": "Freight orders", "type": "backend" },
+    { "id": "berths", "name": "Berth plan", "type": "database" },
+    { "id": "crates", "name": "Crate register", "type": "database" },
+    { "id": "stats", "name": "Trade stats", "type": "backend" }
+  ],
+  "relations": [
+    { "from": "web", "to": "orders", "type": "call", "label": "books a berth", "role": "main" },
+    { "from": "orders", "to": "web", "type": "reply", "label": "booking number" },
+    { "from": "orders", "to": "berths", "type": "call", "label": "reserves a berth", "role": "main" },
+    { "from": "berths", "to": "crates", "type": "holds", "label": "berth and its crates" },
+    { "from": "crates", "to": "stats", "label": "nightly totals" }
+  ]
+}

@@ -1,0 +1,479 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 828 628" width="828" height="628" role="img" aria-label="21-flow-strict" data-spec-hash="58525af7db71" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--backend-fill:rgba(52,211,153,0.18);--backend-stroke:#059669;--cloud-fill:rgba(251,191,36,0.18);--cloud-stroke:#d97706;--database-fill:rgba(167,139,250,0.2);--database-stroke:#7c3aed;}svg[data-theme="dark"]{--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--cloud-fill:rgba(120,53,15,0.3);--cloud-stroke:#fbbf24;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--backend-fill:rgba(6,78,59,0.4);--backend-stroke:#34d399;--cloud-fill:rgba(120,53,15,0.3);--cloud-stroke:#fbbf24;--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;}}.c-backend{fill:rgba(52,211,153,0.18);fill:var(--backend-fill);stroke:#059669;stroke:var(--backend-stroke);}.t-backend{fill:#059669;fill:var(--backend-stroke);}svg .s-backend{color:#059669;color:var(--backend-stroke);}.c-cloud{fill:rgba(251,191,36,0.18);fill:var(--cloud-fill);stroke:#d97706;stroke:var(--cloud-stroke);}.t-cloud{fill:#d97706;fill:var(--cloud-stroke);}svg .s-cloud{color:#d97706;color:var(--cloud-stroke);}.c-database{fill:rgba(167,139,250,0.2);fill:var(--database-fill);stroke:#7c3aed;stroke:var(--database-stroke);}.t-database{fill:#7c3aed;fill:var(--database-stroke);}svg .s-database{color:#7c3aed;color:var(--database-stroke);}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  
+  </g>
+  <!-- Relations -->
+  <g>
+  <path data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps" d="M 168 96 L 168 173.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="charts" data-edge-to="coast" data-edge-id="r1" d="M 60 216 L 36.8 216 C 26.56 216 24 218.56 24 228.8 L 24 299.2 C 24 309.44 26.56 312 36.8 312 L 53.25 312" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="charts" data-edge-to="depths" data-edge-id="r2" data-flow-d="M 60 216 L 36.8 216 C 26.56 216 24 218.56 24 228.8 L 24 395.2 C 24 405.44 26.56 408 36.8 408 L 60 408" d="M 24 299.2 L 24 395.2 C 24 405.44 26.56 408 36.8 408 L 53.25 408" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="logbook" data-edge-id="r3" data-flow-d="M 168 96 L 168 119.2 C 168 129.44 170.56 132 180.8 132 L 419.2 132 C 429.44 132 432 134.56 432 144.8 L 432 180" d="M 168 119.2 C 168 129.44 170.56 132 180.8 132 L 419.2 132 C 429.44 132 432 134.56 432 144.8 L 432 173.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="logbook" data-edge-to="spring" data-edge-id="r4" d="M 324 216 L 300.8 216 C 290.56 216 288 218.56 288 228.8 L 288 299.2 C 288 309.44 290.56 312 300.8 312 L 317.25 312" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="logbook" data-edge-to="autumn" data-edge-id="r5" data-flow-d="M 324 216 L 300.8 216 C 290.56 216 288 218.56 288 228.8 L 288 395.2 C 288 405.44 290.56 408 300.8 408 L 324 408" d="M 288 299.2 L 288 395.2 C 288 405.44 290.56 408 300.8 408 L 317.25 408" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="harbour" data-edge-to="crew" data-edge-id="r6" data-flow-d="M 168 96 L 168 119.2 C 168 129.44 170.56 132 180.8 132 L 683.2 132 C 693.44 132 696 134.56 696 144.8 L 696 180" d="M 419.2 132 L 683.2 132 C 693.44 132 696 134.56 696 144.8 L 696 173.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="watch" data-edge-id="r7" d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 299.2 C 552 309.44 554.56 312 564.8 312 L 581.25 312" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="pay" data-edge-id="r8" data-flow-d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 395.2 C 552 405.44 554.56 408 564.8 408 L 588 408" d="M 552 299.2 L 552 395.2 C 552 405.44 554.56 408 564.8 408 L 581.25 408" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="crew" data-edge-to="leave" data-edge-id="r9" data-flow-d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 491.2 C 552 501.44 554.56 504 564.8 504 L 588 504" d="M 552 395.2 L 552 491.2 C 552 501.44 554.56 504 564.8 504 L 581.25 504" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 168 96 L 168 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 60 216 L 36.8 216 C 26.56 216 24 218.56 24 228.8 L 24 299.2 C 24 309.44 26.56 312 36.8 312 L 60 312"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" d="M 60 216 L 36.8 216 C 26.56 216 24 218.56 24 228.8 L 24 395.2 C 24 405.44 26.56 408 36.8 408 L 60 408"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" d="M 168 96 L 168 119.2 C 168 129.44 170.56 132 180.8 132 L 419.2 132 C 429.44 132 432 134.56 432 144.8 L 432 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" d="M 324 216 L 300.8 216 C 290.56 216 288 218.56 288 228.8 L 288 299.2 C 288 309.44 290.56 312 300.8 312 L 324 312"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" d="M 324 216 L 300.8 216 C 290.56 216 288 218.56 288 228.8 L 288 395.2 C 288 405.44 290.56 408 300.8 408 L 324 408"/>
+  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 168 96 L 168 119.2 C 168 129.44 170.56 132 180.8 132 L 683.2 132 C 693.44 132 696 134.56 696 144.8 L 696 180"/>
+  <path class="relationship-hit-rail" data-hit-edge="r7" d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 299.2 C 552 309.44 554.56 312 564.8 312 L 588 312"/>
+  <path class="relationship-hit-rail" data-hit-edge="r8" d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 395.2 C 552 405.44 554.56 408 564.8 408 L 588 408"/>
+  <path class="relationship-hit-rail" data-hit-edge="r9" d="M 588 216 L 564.8 216 C 554.56 216 552 218.56 552 228.8 L 552 491.2 C 552 501.44 554.56 504 564.8 504 L 588 504"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-harbour" class="type-backend" data-node-id="harbour" data-node-label="Harbour office" data-node-kind="backend" data-node-frames="" aria-label="Harbour office · files the papers" tabindex="0">
+    <path d="M 69.6 24 L 266.4 24 C 274.08 24 276 25.92 276 33.6 L 276 86.4 C 276 94.08 274.08 96 266.4 96 L 69.6 96 C 61.92 96 60 94.08 60 86.4 L 60 33.6 C 60 25.92 61.92 24 69.6 24 Z" class="c-mask"/>
+    <path d="M 69.6 24 L 266.4 24 C 274.08 24 276 25.92 276 33.6 L 276 86.4 C 276 94.08 274.08 96 266.4 96 L 69.6 96 C 61.92 96 60 94.08 60 86.4 L 60 33.6 C 60 25.92 61.92 24 69.6 24 Z" class="c-backend" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(66 30) scale(0.69)"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.2 1.8V4M9.8 1.8V4M6.2 12v2.2M9.8 12v2.2M1.8 6.2H4M1.8 9.8H4M12 6.2h2.2M12 9.8h2.2"/><rect x="6.8" y="6.8" width="2.4" height="2.4" rx=".4" class="sigil-fill"/></g>
+    <text x="168" y="56.3" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Harbour office</text>
+    <text x="168" y="70.5" class="t-muted" font-size="9" text-anchor="middle">files the papers</text>
+  </g>
+  <g id="node-charts" class="type-cloud" data-node-id="charts" data-node-label="charts/" data-node-kind="cloud" data-node-frames="" aria-label="charts/ · [Folder]" tabindex="0">
+    <path d="M 69.6 180 L 266.4 180 C 274.08 180 276 181.92 276 189.6 L 276 242.4 C 276 250.08 274.08 252 266.4 252 L 69.6 252 C 61.92 252 60 250.08 60 242.4 L 60 189.6 C 60 181.92 61.92 180 69.6 180 Z" class="c-mask"/>
+    <path d="M 69.6 180 L 266.4 180 C 274.08 180 276 181.92 276 189.6 L 276 242.4 C 276 250.08 274.08 252 266.4 252 L 69.6 252 C 61.92 252 60 250.08 60 242.4 L 60 189.6 C 60 181.92 61.92 180 69.6 180 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(66 186) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="168" y="220" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">charts/</text>
+    <text x="168" y="244" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+  </g>
+  <g id="node-coast" class="type-database" data-node-id="coast" data-node-label="coastline.map" data-node-kind="database" data-node-frames="" aria-label="coastline.map · [File]" tabindex="0">
+    <path d="M 69.6 276 L 266.4 276 C 274.08 276 276 277.92 276 285.6 L 276 338.4 C 276 346.08 274.08 348 266.4 348 L 69.6 348 C 61.92 348 60 346.08 60 338.4 L 60 285.6 C 60 277.92 61.92 276 69.6 276 Z" class="c-mask"/>
+    <path d="M 69.6 276 L 266.4 276 C 274.08 276 276 277.92 276 285.6 L 276 338.4 C 276 346.08 274.08 348 266.4 348 L 69.6 348 C 61.92 348 60 346.08 60 338.4 L 60 285.6 C 60 277.92 61.92 276 69.6 276 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(66 282) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="168" y="316" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">coastline.map</text>
+    <text x="168" y="340" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-depths" class="type-database" data-node-id="depths" data-node-label="depth-soundings.csv" data-node-kind="database" data-node-frames="" aria-label="depth-soundings.csv · [File]" tabindex="0">
+    <path d="M 69.6 372 L 266.4 372 C 274.08 372 276 373.92 276 381.6 L 276 434.4 C 276 442.08 274.08 444 266.4 444 L 69.6 444 C 61.92 444 60 442.08 60 434.4 L 60 381.6 C 60 373.92 61.92 372 69.6 372 Z" class="c-mask"/>
+    <path d="M 69.6 372 L 266.4 372 C 274.08 372 276 373.92 276 381.6 L 276 434.4 C 276 442.08 274.08 444 266.4 444 L 69.6 444 C 61.92 444 60 442.08 60 434.4 L 60 381.6 C 60 373.92 61.92 372 69.6 372 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(66 378) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="168" y="412" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">depth-soundings.csv</text>
+    <text x="168" y="436" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-logbook" class="type-cloud" data-node-id="logbook" data-node-label="logbook/" data-node-kind="cloud" data-node-frames="" aria-label="logbook/ · [Folder]" tabindex="0">
+    <path d="M 333.6 180 L 530.4 180 C 538.08 180 540 181.92 540 189.6 L 540 242.4 C 540 250.08 538.08 252 530.4 252 L 333.6 252 C 325.92 252 324 250.08 324 242.4 L 324 189.6 C 324 181.92 325.92 180 333.6 180 Z" class="c-mask"/>
+    <path d="M 333.6 180 L 530.4 180 C 538.08 180 540 181.92 540 189.6 L 540 242.4 C 540 250.08 538.08 252 530.4 252 L 333.6 252 C 325.92 252 324 250.08 324 242.4 L 324 189.6 C 324 181.92 325.92 180 333.6 180 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(330 186) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="432" y="220" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">logbook/</text>
+    <text x="432" y="244" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+  </g>
+  <g id="node-spring" class="type-database" data-node-id="spring" data-node-label="spring-voyage.md" data-node-kind="database" data-node-frames="" aria-label="spring-voyage.md · [File]" tabindex="0">
+    <path d="M 333.6 276 L 530.4 276 C 538.08 276 540 277.92 540 285.6 L 540 338.4 C 540 346.08 538.08 348 530.4 348 L 333.6 348 C 325.92 348 324 346.08 324 338.4 L 324 285.6 C 324 277.92 325.92 276 333.6 276 Z" class="c-mask"/>
+    <path d="M 333.6 276 L 530.4 276 C 538.08 276 540 277.92 540 285.6 L 540 338.4 C 540 346.08 538.08 348 530.4 348 L 333.6 348 C 325.92 348 324 346.08 324 338.4 L 324 285.6 C 324 277.92 325.92 276 333.6 276 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(330 282) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="432" y="316" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">spring-voyage.md</text>
+    <text x="432" y="340" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-autumn" class="type-database" data-node-id="autumn" data-node-label="autumn-voyage.md" data-node-kind="database" data-node-frames="" aria-label="autumn-voyage.md · [File]" tabindex="0">
+    <path d="M 333.6 372 L 530.4 372 C 538.08 372 540 373.92 540 381.6 L 540 434.4 C 540 442.08 538.08 444 530.4 444 L 333.6 444 C 325.92 444 324 442.08 324 434.4 L 324 381.6 C 324 373.92 325.92 372 333.6 372 Z" class="c-mask"/>
+    <path d="M 333.6 372 L 530.4 372 C 538.08 372 540 373.92 540 381.6 L 540 434.4 C 540 442.08 538.08 444 530.4 444 L 333.6 444 C 325.92 444 324 442.08 324 434.4 L 324 381.6 C 324 373.92 325.92 372 333.6 372 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(330 378) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="432" y="412" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">autumn-voyage.md</text>
+    <text x="432" y="436" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-crew" class="type-cloud" data-node-id="crew" data-node-label="crew/" data-node-kind="cloud" data-node-frames="" aria-label="crew/ · [Folder]" tabindex="0">
+    <path d="M 597.6 180 L 794.4 180 C 802.08 180 804 181.92 804 189.6 L 804 242.4 C 804 250.08 802.08 252 794.4 252 L 597.6 252 C 589.92 252 588 250.08 588 242.4 L 588 189.6 C 588 181.92 589.92 180 597.6 180 Z" class="c-mask"/>
+    <path d="M 597.6 180 L 794.4 180 C 802.08 180 804 181.92 804 189.6 L 804 242.4 C 804 250.08 802.08 252 794.4 252 L 597.6 252 C 589.92 252 588 250.08 588 242.4 L 588 189.6 C 588 181.92 589.92 180 597.6 180 Z" class="c-cloud" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-cloud" transform="translate(594 186) scale(0.69)"><path d="M8 1.4 14 5.2v5L8 14.2 2 10.2v-5Z"/><path d="M2 5.2 8 9l6-3.8M8 9v5.2"/></g>
+    <text x="696" y="220" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crew/</text>
+    <text x="696" y="244" class="t-cloud" font-size="7" text-anchor="middle">[Folder]</text>
+  </g>
+  <g id="node-watch" class="type-database" data-node-id="watch" data-node-label="watch-roster.csv" data-node-kind="database" data-node-frames="" aria-label="watch-roster.csv · [File]" tabindex="0">
+    <path d="M 597.6 276 L 794.4 276 C 802.08 276 804 277.92 804 285.6 L 804 338.4 C 804 346.08 802.08 348 794.4 348 L 597.6 348 C 589.92 348 588 346.08 588 338.4 L 588 285.6 C 588 277.92 589.92 276 597.6 276 Z" class="c-mask"/>
+    <path d="M 597.6 276 L 794.4 276 C 802.08 276 804 277.92 804 285.6 L 804 338.4 C 804 346.08 802.08 348 794.4 348 L 597.6 348 C 589.92 348 588 346.08 588 338.4 L 588 285.6 C 588 277.92 589.92 276 597.6 276 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 282) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="316" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">watch-roster.csv</text>
+    <text x="696" y="340" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-pay" class="type-database" data-node-id="pay" data-node-label="pay.csv" data-node-kind="database" data-node-frames="" aria-label="pay.csv · [File]" tabindex="0">
+    <path d="M 597.6 372 L 794.4 372 C 802.08 372 804 373.92 804 381.6 L 804 434.4 C 804 442.08 802.08 444 794.4 444 L 597.6 444 C 589.92 444 588 442.08 588 434.4 L 588 381.6 C 588 373.92 589.92 372 597.6 372 Z" class="c-mask"/>
+    <path d="M 597.6 372 L 794.4 372 C 802.08 372 804 373.92 804 381.6 L 804 434.4 C 804 442.08 802.08 444 794.4 444 L 597.6 444 C 589.92 444 588 442.08 588 434.4 L 588 381.6 C 588 373.92 589.92 372 597.6 372 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 378) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="412" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pay.csv</text>
+    <text x="696" y="436" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  <g id="node-leave" class="type-database" data-node-id="leave" data-node-label="shore-leave.txt" data-node-kind="database" data-node-frames="" aria-label="shore-leave.txt · [File]" tabindex="0">
+    <path d="M 597.6 468 L 794.4 468 C 802.08 468 804 469.92 804 477.6 L 804 530.4 C 804 538.08 802.08 540 794.4 540 L 597.6 540 C 589.92 540 588 538.08 588 530.4 L 588 477.6 C 588 469.92 589.92 468 597.6 468 Z" class="c-mask"/>
+    <path d="M 597.6 468 L 794.4 468 C 802.08 468 804 469.92 804 477.6 L 804 530.4 C 804 538.08 802.08 540 794.4 540 L 597.6 540 C 589.92 540 588 538.08 588 530.4 L 588 477.6 C 588 469.92 589.92 468 597.6 468 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(594 474) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="696" y="508" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">shore-leave.txt</text>
+    <text x="696" y="532" class="t-database" font-size="7" text-anchor="middle">[File]</text>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g data-edge-from="harbour" data-edge-to="charts" data-edge-id="r0" data-edge-label="keeps"><rect x="128.75" y="117" width="34" height="14" rx="3" fill="none" pointer-events="all"/><text x="145.75" y="127" class="t-muted" font-size="8" text-anchor="middle">keeps</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  
+  </g>
+  <g data-legend="">
+    <text x="24" y="580" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-backend" data-legend-semantic-kind="backend"><rect x="24" y="591" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/><text x="48" y="600" class="t-muted" font-size="10" font-weight="600">Service</text></g>
+    <g class="type-database" data-legend-semantic-kind="database"><rect x="108" y="591" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="132" y="600" class="t-muted" font-size="10" font-weight="600">Storage</text></g>
+    <g class="type-cloud" data-legend-semantic-kind="cloud"><rect x="192" y="591" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/><text x="216" y="600" class="t-muted" font-size="10" font-weight="600">Layer</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M703.79 591.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 713.19 600)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "nodes": [
+    { "id": "harbour", "name": "Harbour office", "type": "backend", "description": "files the papers" },
+    { "id": "charts", "name": "charts/", "type": "cloud", "technology": "Folder" },
+    { "id": "coast", "name": "coastline.map", "type": "database", "technology": "File" },
+    { "id": "depths", "name": "depth-soundings.csv", "type": "database", "technology": "File" },
+    { "id": "logbook", "name": "logbook/", "type": "cloud", "technology": "Folder" },
+    { "id": "spring", "name": "spring-voyage.md", "type": "database", "technology": "File" },
+    { "id": "autumn", "name": "autumn-voyage.md", "type": "database", "technology": "File" },
+    { "id": "crew", "name": "crew/", "type": "cloud", "technology": "Folder" },
+    { "id": "watch", "name": "watch-roster.csv", "type": "database", "technology": "File" },
+    { "id": "pay", "name": "pay.csv", "type": "database", "technology": "File" },
+    { "id": "leave", "name": "shore-leave.txt", "type": "database", "technology": "File" }
+  ],
+  "relations": [
+    { "from": "harbour", "to": "charts", "label": "keeps" },
+    { "from": "charts", "to": "coast" },
+    { "from": "charts", "to": "depths" },
+    { "from": "harbour", "to": "logbook", "label": "keeps" },
+    { "from": "logbook", "to": "spring" },
+    { "from": "logbook", "to": "autumn" },
+    { "from": "harbour", "to": "crew", "label": "keeps" },
+    { "from": "crew", "to": "watch" },
+    { "from": "crew", "to": "pay" },
+    { "from": "crew", "to": "leave" }
+  ],
+  "flows": [
+    { "id": "folders", "kind": "row", "items": ["charts", "logbook", "crew"] },
+    { "id": "charts_files", "kind": "column", "items": ["charts", "coast", "depths"] },
+    { "id": "logbook_files", "kind": "column", "items": ["logbook", "spring", "autumn"] },
+    { "id": "crew_files", "kind": "column", "items": ["crew", "watch", "pay", "leave"] }
+  ]
+}
+]]></metadata>
+  <metadata id="genetic-layout"><![CDATA[{"format_version":1,"engine_version":"0.1.0","spec_hash":"d3b53eebf48e","structure_hash":"edf1b745dbcd","random_seed":1,"score":{"total":409.86,"parts":{"length":162.0,"bends":120.0,"bundleSigns":23.0,"labels":13.2,"area":16.66,"rows":75.0}},"stats":{"evaluations":2163,"generations":19,"milliseconds":298,"cpu_milliseconds":878,"threads":4,"stopped_because":"every lineage unchanged for 15 generations"},"genes":{"row":[0,1,2,3,1,2,3,1,2,3,4],"column":[0,0,0,0,1,1,1,2,2,2,2],"extra_column_rails":[],"extra_row_rails":[],"routing_order":"long-first","routing_seed":3901520892,"avoided_sides":{},"split_fans":[],"flow_kinds":["row","column","column","column"]},"routing":{"width_rails":73,"height_rails":54,"column_starts":[5,29,52],"row_starts":[2,15,25,35,45],"routes":[{"edge":"r0","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[14,8],[14,15]]},{"edge":"r1","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[5,18],[2,18],[2,28],[5,28]]},{"edge":"r2","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[5,18],[2,18],[2,38],[5,38]]},{"edge":"r3","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[14,8],[14,11],[38,11],[38,15]]},{"edge":"r4","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[29,18],[26,18],[26,28],[29,28]]},{"edge":"r5","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[29,18],[26,18],[26,38],[29,38]]},{"edge":"r6","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[14,8],[14,11],[61,11],[61,15]]},{"edge":"r7","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[52,18],[49,18],[49,28],[52,28]]},{"edge":"r8","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[52,18],[49,18],[49,38],[52,38]]},{"edge":"r9","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"points":[[52,18],[49,18],[49,48],[52,48]]}],"hub_paths":[{"edge":"r0","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[15,1]]},{"edge":"r1","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[21,2],[28,1],[35,1]]},{"edge":"r2","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[21,2],[28,1],[35,1],[42,1],[49,1]]},{"edge":"r3","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[15,1],[16,0],[17,0]]},{"edge":"r4","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[23,2],[30,1],[37,1]]},{"edge":"r5","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[23,2],[30,1],[37,1],[44,1],[51,1]]},{"edge":"r6","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[15,1],[16,0],[17,0],[18,0],[19,0]]},{"edge":"r7","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[25,2],[32,1],[39,1]]},{"edge":"r8","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[25,2],[32,1],[39,1],[46,1],[53,1]]},{"edge":"r9","source_side":2,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[25,2],[32,1],[39,1],[46,1],[53,1],[60,1],[67,1]]}]},"ids":{"nodes":["harbour","charts","coast","depths","logbook","spring","autumn","crew","watch","pay","leave"],"edges":["harbour>charts#1","charts>coast#1","charts>depths#1","harbour>logbook#1","logbook>spring#1","logbook>autumn#1","harbour>crew#1","crew>watch#1","crew>pay#1","crew>leave#1"]}}]]></metadata>
+</svg>

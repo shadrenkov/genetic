@@ -5,31 +5,26 @@ use crate::compaction::compact_layout;
 use crate::evaluation::{EvaluationContext, EvaluationSummary, evaluate};
 use crate::evolution::{SearchOutcome, search_layout};
 use crate::files::{
-    GeometryFile, LAYOUT_FORMAT_VERSION, LayoutFile, ScoreRecord, layout_line, read_json, read_layout,
-    read_layout_carried,
+    GeometryFile, LAYOUT_FORMAT_VERSION, LayoutFile, ScoreRecord, layout_line, read_layout_carried,
 };
 use crate::genes::Genes;
 use crate::geometry::build_geometry;
 use crate::graph::DiagramGraph;
-use crate::icons::IconFolder;
+use crate::project::IconFolder;
 use crate::previous;
 use crate::settings::Settings;
 use crate::sizes::RailSizes;
 use crate::spec::{LoadedSpec, load_spec};
-use crate::svg::render_svg;
+use crate::svg::render_svg_with_block;
 use std::path::{Path, PathBuf};
 
 /// Where and under which name to write the picture.
 pub struct OutputNames {
-    /// The layout file `<name>-layout.json` of an engine that wrote the layout beside the picture: read once when the
-    /// picture carries no layout, never written.
-    pub old_layout: PathBuf,
     pub svg: PathBuf,
 }
 
 impl OutputNames {
-    /// `<folder>/<name>.svg`, and the old `<name>-layout.json` beside it. The default name is the spec name without
-    /// `-spec` and `.json`.
+    /// `<folder>/<name>.svg`. The default name is the spec name without `-spec` and `.json`.
     pub fn new(spec_file: &Path, output_folder: Option<&Path>, name: Option<&str>) -> OutputNames {
         let default_name = spec_file
             .file_name()
@@ -45,10 +40,7 @@ impl OutputNames {
                 .map(Path::to_path_buf)
                 .unwrap_or_default()
         });
-        OutputNames {
-            old_layout: folder.join(format!("{name}-layout.json")),
-            svg: folder.join(format!("{name}.svg")),
-        }
+        OutputNames { svg: folder.join(format!("{name}.svg")) }
     }
 }
 
@@ -58,15 +50,13 @@ pub struct LayoutRequest<'a> {
     pub outputs: OutputNames,
     pub icons: IconFolder,
     pub quiet: bool,
-    /// Source version label from the caller.
-    pub source_version: Option<&'a str>,
     /// Search report folder, or None.
     pub trace_folder: Option<&'a Path>,
     /// The previous layout given explicitly, a picture or a layout JSON; without it — the layout the target picture
     /// carries. Carried onto the spec, it becomes one of the search lineages.
     pub layout_file: Option<&'a Path>,
     /// No previous layout: a new arrangement.
-    pub fresh: bool,
+    pub relayout: bool,
 }
 
 /// A layout found for a drawing: the layout, the text a picture carried word for word, and the file it came from.
@@ -76,82 +66,97 @@ pub struct FoundLayout {
     pub file: PathBuf,
 }
 
-/// The layout of a drawing: the one given; else the one the target picture carries; else an old layout file beside
-/// it, read with a note — the picture carries the layout from then on. None — there is none of them.
+/// The layout of a drawing: the one given; else the one the target picture carries — in its metadata, or in the root
+/// cell of its draw.io diagram, a file draw.io saved among them. None — there is none: a file draw.io saved without a
+/// layout is searched anew, as with `--relayout`.
 pub fn found_layout(given: Option<&Path>, outputs: &OutputNames) -> Result<Option<FoundLayout>, String> {
-    let pictured = || -> Result<Option<FoundLayout>, String> {
-        if !outputs.svg.exists() {
-            return Ok(None);
-        }
-        let file = &outputs.svg;
-        let svg = std::fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))?;
-        let Some(carried) = crate::svg::layout_in(&svg) else { return Ok(None) };
-        let layout = serde_json::from_str(&carried).map_err(|error| format!("{}: {error}", file.display()))?;
-        Ok(Some(FoundLayout { layout, carried: Some(carried), file: file.clone() }))
-    };
     if let Some(file) = given {
-        // A caller written before the layout moved into the picture still names the old file beside it; the engine no
-        // longer writes that file, so once the picture is drawn the file is older than the picture. A file written
-        // or edited after the picture is meant: it wins.
-        if same_file(file, &outputs.old_layout) && older(file, &outputs.svg) {
-            if let Some(found) = pictured()? {
-                eprintln!("  note: {} is older than {}: the layout of the picture is taken", file.display(), found.file.display());
-                return Ok(Some(found));
-            }
-        }
         let (layout, carried) = read_layout_carried(file)?;
         return Ok(Some(FoundLayout { layout, carried, file: file.to_path_buf() }));
     }
-    if let Some(found) = pictured()? {
-        return Ok(Some(found));
+    if !outputs.svg.exists() {
+        return Ok(None);
     }
-    if outputs.old_layout.exists() {
-        let file = &outputs.old_layout;
-        let layout = read_json(file)?;
-        eprintln!("  note: the layout of {} — an old layout file; the picture carries it from now on", file.display());
-        return Ok(Some(FoundLayout { layout, carried: None, file: file.clone() }));
-    }
-    Ok(None)
+    let file = &outputs.svg;
+    let svg = std::fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))?;
+    let Some(carried) = crate::files::layout_in(&svg) else { return Ok(None) };
+    let layout = serde_json::from_str(&carried).map_err(|error| format!("{}: {error}", file.display()))?;
+    Ok(Some(FoundLayout { layout, carried: Some(carried), file: file.clone() }))
 }
 
-/// The first file was last changed before the second; false when either time is unknown.
-fn older(first: &Path, second: &Path) -> bool {
-    let changed = |file: &Path| std::fs::metadata(file).and_then(|data| data.modified()).ok();
-    matches!((changed(first), changed(second)), (Some(first), Some(second)) if first < second)
-}
-
-/// Two paths of one file; a path that does not exist is the same only as itself.
-fn same_file(first: &Path, second: &Path) -> bool {
-    match (first.canonicalize(), second.canonicalize()) {
-        (Ok(first), Ok(second)) => first == second,
-        _ => first == second,
-    }
+/// The spec of a file with the project's part laid over it — its tags, its default style and the icons of brands — and
+/// the advice about that part.
+pub(crate) fn project_spec(spec_file: &Path, settings: &Settings) -> Result<(LoadedSpec, Vec<String>), String> {
+    let mut loaded = load_spec(spec_file, &settings.book, settings.project.tags())?;
+    let mut advice = loaded.cascade.advice.clone();
+    advice.extend(settings.project.apply(&mut loaded).map_err(|error| format!("{}: {error}", spec_file.display()))?);
+    Ok((loaded, advice))
 }
 
 pub(crate) fn prepared(
     spec_file: &Path,
     settings: &Settings,
 ) -> Result<(LoadedSpec, DiagramGraph, RailSizes), String> {
-    let loaded = load_spec(spec_file)?;
+    let (loaded, _) = project_spec(spec_file, settings)?;
     loaded.spec.refuse_direct(spec_file)?;
-    // The texts decide how many cells a node takes; the graph gives the search a cell for each of them.
-    let sizes = RailSizes::new(&loaded.spec, &settings.sizes);
-    let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
-    if settings.routing.strict_one_way {
-        graph.keep_one_way_strict_fans();
+    // The texts decide how many slots a node takes; the graph gives the search a slot for each of them.
+    let sizes = RailSizes::new(&loaded.spec, &settings.sizes, &settings.tags, &settings.grid);
+    refuse_too_long(&sizes)?;
+    for warning in crate::spec::field_warnings(&loaded.spec) {
+        crate::messages::say(format!("warning: {warning}"));
     }
-    if settings.routing.strict_sides {
-        graph.join_strict_fans();
-    }
-    for warning in crate::fans::suppressed_label_warnings(&graph) {
-        eprintln!("  warning: {warning}");
-    }
-    warn_too_long(&sizes, settings);
+    let graph = graph_of(&loaded, &sizes, settings)?;
+    warn_too_long(&sizes);
     Ok((loaded, graph, sizes))
 }
 
-/// Warnings about the texts that do not fit a node of the widest width, and the advice about long tables.
-fn warn_too_long(sizes: &RailSizes, settings: &Settings) {
+/// The graph the search works on: the nodes with the slots their texts take, and what the settings and the looks
+/// of the relations make of the fans, the ports and the rails.
+fn graph_of(loaded: &LoadedSpec, sizes: &RailSizes, settings: &Settings) -> Result<DiagramGraph, String> {
+    let mut graph = DiagramGraph::with_spans(&loaded.spec, &sizes.node_span)?;
+    graph.allow_tall_fan_blocks();
+    graph.join_strict_fans();
+    let types = &settings.render.node_types;
+    graph.line_keys = crate::looks::line_keys(&loaded.spec, types);
+    graph.separate_incompatible(&graph.line_keys.clone());
+    graph.head_rails = crate::looks::head_rails(&loaded.spec, types, settings.sizes.rail_pixels, settings.compaction.arrow_rails);
+    graph.head_extents = crate::looks::head_extents(&loaded.spec, types, settings.sizes.rail_pixels);
+    // A sequence draws no band: its relations are lines.
+    if !loaded.spec.is_sequence() {
+        graph.band_rails = crate::looks::band_rails(&loaded.spec, types, settings.sizes.rail_pixels);
+        graph.link_band_chains();
+    }
+    graph.lane_reach = crate::geometry::multiport_reach(&loaded.spec, &graph, &settings.render, settings.sizes.rail_pixels);
+    graph.lane_bodies = crate::geometry::lane_bodies(&loaded.spec, &graph, &settings.render, settings.sizes.rail_pixels);
+    graph.lane_heads = (0..loaded.spec.relations.len()).map(|index| crate::looks::relation_head_reach(&loaded.spec, index, types)).collect();
+    graph.end_piece_room =
+        (0..loaded.spec.relations.len()).map(|index| crate::lines::end_piece_room(crate::looks::relation_look(&loaded.spec, index, types).as_ref())).collect();
+    Ok(graph)
+}
+
+/// A child and a plate are never cut: one whose line does not stand whole in a node of the widest width stops the
+/// command.
+fn refuse_too_long(sizes: &RailSizes) -> Result<(), String> {
+    if let Some((node, child)) = sizes.too_long.children.first() {
+        return Err(format!("node {node}: child \"{child}\" does not fit a node {} px wide — shorten it", sizes.node_width_pixels));
+    }
+    match sizes.too_long.plates.first() {
+        Some(tag) => Err(format!("tag {tag}: the plate does not fit a node {} px wide — shorten the label", sizes.node_width_pixels)),
+        None => Ok(()),
+    }
+}
+
+/// A picture whose spec has no `title` is named after its file: the name screen readers and embedding pages read.
+fn name_untitled(geometry: &mut GeometryFile, svg: &Path) {
+    if geometry.title.trim().is_empty() {
+        if let Some(stem) = svg.file_stem() {
+            geometry.title = stem.to_string_lossy().into_owned();
+        }
+    }
+}
+
+/// Warnings about the texts that do not fit a node of the widest width.
+fn warn_too_long(sizes: &RailSizes) {
     for (what, nodes, advice) in [
         ("description is cut", &sizes.too_long.descriptions, "shorten the description or the name"),
         ("name is cut", &sizes.too_long.names, "shorten the name"),
@@ -159,19 +164,12 @@ fn warn_too_long(sizes: &RailSizes, settings: &Settings) {
         ("cells of the table are cut", &sizes.too_long.tables, "shorten the cells of the widest column"),
     ] {
         if !nodes.is_empty() {
-            eprintln!(
-                "  warning: {what} in a node {} px wide: {} — {advice}",
+            crate::messages::say(format!(
+                "warning: {what} in a node {} px wide: {} — {advice}",
                 sizes.node_width_pixels,
                 nodes.join(", ")
-            );
+            ));
         }
-    }
-    if !sizes.too_long.long_tables.is_empty() {
-        eprintln!(
-            "  advice: a table of more than {} rows makes a tall node: {} — shorten the table",
-            settings.sizes.table_rows_advice,
-            sizes.too_long.long_tables.join(", ")
-        );
     }
 }
 
@@ -182,9 +180,8 @@ pub fn run_direct(
     settings: &Settings,
     outputs: &OutputNames,
     icons: &IconFolder,
-    source_version: Option<&str>,
 ) -> Result<Option<GeometryFile>, String> {
-    let loaded = load_spec(spec_file)?;
+    let (loaded, _) = project_spec(spec_file, settings)?;
     if !loaded.spec.is_direct() {
         return Ok(None);
     }
@@ -192,32 +189,46 @@ pub fn run_direct(
         icons.check_pictures(&loaded.spec)?;
         let (mut geometry, warnings) = crate::gantt::build_gantt(&loaded.spec, &loaded.spec_hash, settings, crate::gantt::today_utc())?;
         for warning in warnings {
-            eprintln!("  warning: {warning}");
+            crate::messages::say(format!("warning: {warning}"));
         }
         for hint in crate::gantt::stale_hints(&loaded.spec, crate::gantt::today_utc()) {
-            eprintln!("  hint: {hint}");
+            crate::messages::say(format!("hint: {hint}"));
         }
-        geometry.source_version = source_version.map(str::to_string);
         geometry.spec_text = Some(loaded.text.clone());
-        std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
-            .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
+        name_untitled(&mut geometry, &outputs.svg);
+        write_picture(outputs, &geometry, icons, settings)?;
         return Ok(Some(geometry));
     }
     icons.check_pictures(&loaded.spec)?;
     let sizes = crate::sequence::sequence_sizes(&loaded.spec, settings);
-    warn_too_long(&sizes, settings);
-    for warning in crate::sequence::activation_warnings(&loaded.spec) {
-        eprintln!("  warning: {warning}");
+    refuse_too_long(&sizes)?;
+    warn_too_long(&sizes);
+    let fields = crate::spec::field_warnings(&loaded.spec).into_iter().chain(crate::sequence::field_warnings(&loaded.spec));
+    for warning in fields.chain(crate::sequence::activation_warnings(&loaded.spec)) {
+        crate::messages::say(format!("warning: {warning}"));
     }
     let mut geometry = crate::sequence::build_sequence(&loaded.spec, &loaded.spec_hash, &sizes, settings)?;
     for warning in crate::sequence::label_warnings(&geometry, &settings.sequence) {
-        eprintln!("  warning: {warning}");
+        crate::messages::say(format!("warning: {warning}"));
     }
-    geometry.source_version = source_version.map(str::to_string);
     geometry.spec_text = Some(loaded.text.clone());
-    std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
-        .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
+    name_untitled(&mut geometry, &outputs.svg);
+    write_picture(outputs, &geometry, icons, settings)?;
     Ok(Some(geometry))
+}
+
+/// Writes the picture of a geometry, with the draw.io diagram when the settings ask for it; then the note of what
+/// the diagram leaves out of the picture, when it leaves out anything.
+pub fn write_picture(outputs: &OutputNames, geometry: &GeometryFile, icons: &IconFolder, settings: &Settings) -> Result<(), String> {
+    let block = settings.drawio.then(|| crate::drawio::block(geometry, icons, settings));
+    let svg = render_svg_with_block(geometry, icons, &settings.render, &settings.sequence, block.as_deref());
+    std::fs::write(&outputs.svg, svg).map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
+    if settings.drawio
+        && let Some(note) = crate::drawio::left_out_note(&crate::drawio::left_out(geometry))
+    {
+        crate::messages::say(note);
+    }
+    Ok(())
 }
 
 /// Geometry from genes: evaluation, compaction, pixels.
@@ -229,36 +240,32 @@ pub(crate) fn geometry_of(
     genes: &Genes,
     routes_of: Option<&EvaluationSummary>,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
+    geometry_with(loaded, graph, sizes, settings, genes, routes_of, |_| ()).map(|(geometry, score, ())| (geometry, score))
+}
+
+/// The same, and what `inspect` reads of the evaluation once the geometry is built.
+pub(crate) fn geometry_with<T>(
+    loaded: &LoadedSpec,
+    graph: &DiagramGraph,
+    sizes: &RailSizes,
+    settings: &Settings,
+    genes: &Genes,
+    routes_of: Option<&EvaluationSummary>,
+    inspect: impl FnOnce(&mut crate::evaluation::Evaluation) -> T,
+) -> Result<(GeometryFile, crate::score::Score, T), String> {
     let context = EvaluationContext::new(graph, sizes, settings);
-    let evaluation = evaluate(&context, genes, routes_of);
+    let mut evaluation = evaluate(&context, genes, routes_of);
     for &edge in &evaluation.failed_edges {
-        eprintln!(
-            "  relation {} is not routed: move nodes apart or simplify the diagram",
-            graph.edges[edge].id
-        );
+        crate::messages::say(format!("relation {} is not routed: move nodes apart or simplify the diagram", graph.edges[edge].id));
     }
     for missing in &evaluation.labels.missing {
-        eprintln!(
-            "  no room for label \"{}\": the label is not drawn",
-            missing.text
-        );
+        crate::messages::say(format!("no room for label \"{}\": the label is not drawn", missing.text));
     }
-    // Debugging: where each fan's shared label sits — relations of the fan under it, routed relations of the fan.
-    if std::env::var_os("GENETIC_FAN_LABELS").is_some() {
-        for (index, fan) in graph.fans.iter().enumerate() {
-            if !crate::fans::has_shared_label(graph, index) {
-                continue;
-            }
-            let placed = evaluation.labels.placed.iter().find(|placed| placed.fan == Some(index));
-            let place = match placed.map(|placed| placed.fan_cover) {
-                Some(Some((under, routed))) if under == routed => format!("root {under}/{routed}"),
-                Some(Some((1, routed))) => format!("leaf 1/{routed}"),
-                Some(Some((under, routed))) => format!("spine {under}/{routed}"),
-                Some(None) => "no root: several sides of the shared node or a split fan".to_string(),
-                None => "no shared label: no trunk or no room".to_string(),
-            };
-            eprintln!("  fan label {} [{}]: {place}", graph.nodes[fan.common_node].id, fan.edges.len());
-        }
+    for relaxed in &evaluation.labels.relaxed {
+        crate::messages::say(format!(
+            "no clear room for label \"{}\": it stands beside lines of other relations (relaxed tier {})",
+            relaxed.label.text, relaxed.tier
+        ));
     }
     let compacted = compact_layout(graph, genes, &evaluation, sizes, &settings.compaction);
     let geometry = build_geometry(
@@ -268,14 +275,17 @@ pub(crate) fn geometry_of(
         &compacted,
         sizes,
         &settings.render,
+        &settings.tags,
+        true,
     )?;
-    Ok((geometry, evaluation.score))
+    let inspected = inspect(&mut evaluation);
+    Ok((geometry, evaluation.score, inspected))
 }
 
 /// Geometry and SVG from genes: the geometry with the source version, then the markup that carries the spec and the
 /// layout, one line of JSON.
 #[allow(clippy::too_many_arguments)]
-fn draw(
+pub(crate) fn draw(
     loaded: &LoadedSpec,
     graph: &DiagramGraph,
     sizes: &RailSizes,
@@ -283,27 +293,72 @@ fn draw(
     genes: &Genes,
     outputs: &OutputNames,
     icons: &IconFolder,
-    source_version: Option<&str>,
     routes_of: Option<&EvaluationSummary>,
     layout_text: String,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
-    let (mut geometry, score) = geometry_of(loaded, graph, sizes, settings, genes, routes_of)?;
-    geometry.source_version = source_version.map(str::to_string);
-    geometry.spec_text = Some(loaded.text.clone());
-    geometry.layout_text = Some(layout_text);
-    std::fs::write(&outputs.svg, render_svg(&geometry, icons, &settings.render, &settings.sequence))
-        .map_err(|error| format!("{}: {error}", outputs.svg.display()))?;
-    Ok((geometry, score))
+    let (geometry, score) = geometry_of(loaded, graph, sizes, settings, genes, routes_of)?;
+    Ok((written(loaded, settings, outputs, icons, geometry, layout_text)?, score))
 }
 
-fn score_record(outcome_score: &crate::score::Score) -> ScoreRecord {
+/// The picture of a geometry written: the spec and the layout text it carries put in.
+fn written(
+    loaded: &LoadedSpec,
+    settings: &Settings,
+    outputs: &OutputNames,
+    icons: &IconFolder,
+    mut geometry: GeometryFile,
+    layout_text: String,
+) -> Result<GeometryFile, String> {
+    geometry.spec_text = Some(loaded.text.clone());
+    name_untitled(&mut geometry, &outputs.svg);
+    geometry.layout_text = Some(layout_text);
+    write_picture(outputs, &geometry, icons, settings)?;
+    Ok(geometry)
+}
+
+/// A score as a layout keeps it: the total and the terms by name.
+fn score_record(score: &crate::score::Score) -> ScoreRecord {
     ScoreRecord {
-        total: outcome_score.total,
-        parts: outcome_score
-            .parts
-            .iter()
-            .map(|(name, value)| (name.to_string(), serde_json::json!(value)))
-            .collect(),
+        total: score.total,
+        parts: score.parts.iter().map(|(name, value)| (name.to_string(), serde_json::json!(value))).collect(),
+    }
+}
+
+/// The text of a stored layout with the score of its drawing: a layout written by another engine, or by hand, holds a
+/// score its picture no longer has. The rest stays word for word, and a text that holds the score already is kept as it
+/// is, so that a redraw with nothing changed repeats the picture byte for byte.
+fn with_drawn_score(text: String, score: &crate::score::Score) -> Result<String, String> {
+    let mut layout: serde_json::Value = serde_json::from_str(&text).map_err(|error| format!("layout: {error}"))?;
+    let drawn = serde_json::to_value(score_record(score)).map_err(|error| format!("layout: {error}"))?;
+    if layout.get("score") == Some(&drawn) {
+        return Ok(text);
+    }
+    layout["score"] = drawn;
+    serde_json::to_string(&layout).map_err(|error| format!("layout: {error}"))
+}
+
+/// The layout a picture carries of genes evaluated on their routes: the score, the genes as stored, the routes and the
+/// names; no structure hash and no stats of a search.
+pub(crate) fn layout_record(
+    graph: &DiagramGraph,
+    spec_hash: &str,
+    random_seed: u32,
+    genes: &Genes,
+    summary: &EvaluationSummary,
+) -> LayoutFile {
+    LayoutFile {
+        format_version: LAYOUT_FORMAT_VERSION,
+        engine_version: env!("CARGO_PKG_VERSION").to_string(),
+        spec_hash: spec_hash.to_string(),
+        structure_hash: None,
+        random_seed,
+        score: score_record(&summary.score),
+        stats: None,
+        // The placement alone: every picture lays it afresh (`evolution::lay`), so the file keeps no routes and no
+        // routing choice.
+        genes: graph.stored_genes(&genes.placement_only()),
+        routing: None,
+        ids: Some(previous::layout_ids(graph, &genes.placement_only())),
     }
 }
 
@@ -321,11 +376,7 @@ fn previous_genes(found: &FoundLayout, graph: &DiagramGraph, log: &mut dyn FnMut
                 "previous layout carried over: {}",
                 adapted.summary()
             ));
-            let mut genes = adapted.genes;
-            if genes.split_at_source.is_empty() {
-                genes.split_at_source = layout.recorded_split(graph);
-            }
-            Some(genes)
+            Some(adapted.genes)
         }
         None => {
             log("could not carry the previous layout onto the spec");
@@ -334,12 +385,55 @@ fn previous_genes(found: &FoundLayout, graph: &DiagramGraph, log: &mut dyn FnMut
     }
 }
 
-/// The layout command: layout search, then SVG. Pixel geometry is built in memory: redraw draws the picture
-/// from the layout, there is no separate geometry file.
-pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFile), String> {
+/// What `draw` did: drew from the layout of the picture already there, which still fits the spec, with its score; or
+/// searched.
+pub enum Drawn {
+    Kept(crate::score::Score),
+    Searched(Box<SearchOutcome>),
+}
+
+/// The search of a drawing on the graph `prepared` built: its winner scored as it is drawn. `draw` and `bench` both
+/// search by it, so a score of `bench` is the score of the picture `draw` draws with the same seed and limit.
+pub(crate) fn search(
+    graph: &DiagramGraph,
+    sizes: &RailSizes,
+    settings: &Settings,
+    previous: Option<Genes>,
+    log: &mut dyn FnMut(&str),
+) -> SearchOutcome {
+    let search_settings = settings.for_search();
+    let context = EvaluationContext::new(graph, sizes, &search_settings);
+    let mut outcome = if settings.quick.on {
+        crate::evolution::quick_layout(&context, log)
+    } else {
+        search_layout(&context, previous, log)
+    };
+    // The picture is a placement laid afresh by the one routing: the routes the search inherited were its estimate of
+    // a placement. The winner's and the other candidates' are laid, and the cheapest laying wins.
+    let drawn = EvaluationContext::new(graph, sizes, settings);
+    let candidates = std::mem::take(&mut outcome.candidates);
+    let (genes, summary) = std::iter::once(&outcome.best.genes)
+        .chain(&candidates)
+        .map(|genes| crate::evolution::lay(&drawn, genes))
+        .reduce(|best, laid| if laid.1.score.total < best.1.score.total - crate::score::ROUNDING { laid } else { best })
+        .expect("the winner is laid");
+    if outcome.best.genes.row != genes.row || outcome.best.genes.column != genes.column {
+        log(&format!("laid afresh, another finalist wins: {:.1}", summary.score.total));
+    }
+    outcome.best.composition = genes.composition();
+    outcome.best.genes = genes;
+    outcome.best.score = summary.score.total;
+    outcome.best.summary = std::sync::Arc::new(summary);
+    outcome
+}
+
+/// The draw command: the layout of the picture already there while it fits the spec, else a layout search; then
+/// SVG. Pixel geometry is built in memory: redraw draws the picture from the layout, there is no separate geometry
+/// file.
+pub fn run_layout(request: &LayoutRequest) -> Result<Drawn, String> {
     let (loaded, graph, sizes) = prepared(request.spec_file, request.settings)?;
     request.icons.check_pictures(&loaded.spec)?;
-    let context = EvaluationContext::new(&graph, &sizes, request.settings);
+    let structure = graph.structure_hash();
     let quiet = request.quiet;
     let mut log = |message: &str| {
         if !quiet {
@@ -348,7 +442,7 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
     };
     // Read before the search: the picture written after it takes the place of the target picture.
     let found = match request.layout_file {
-        _ if request.fresh => None,
+        _ if request.relayout => None,
         // An explicit file that is not there leaves the search without a previous layout, as before the picture
         // carried the layout.
         Some(file) if !file.exists() => {
@@ -360,25 +454,21 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
             None
         }),
     };
+    // The picture already there, not one given: while its layout fits, it is drawn as it is.
+    let fitting = found.as_ref().filter(|_| request.layout_file.is_none()).and_then(|found| fitting(found, &graph, &structure));
+    if let Some((layout, _)) = fitting {
+        let (_, score) = draw_from(&loaded, &graph, &sizes, request.settings, &layout, &request.outputs, &request.icons)?;
+        return Ok(Drawn::Kept(score));
+    }
     let previous = found.as_ref().and_then(|found| previous_genes(found, &graph, &mut log));
-    let outcome = search_layout(&context, previous, &mut |message| {
-        if !quiet {
-            eprintln!("  {message}");
-        }
-    });
+    let outcome = search(&graph, &sizes, request.settings, previous, &mut log);
+    let seed = request.settings.search.random_seed;
     let layout = LayoutFile {
-        format_version: LAYOUT_FORMAT_VERSION,
-        engine_version: env!("CARGO_PKG_VERSION").to_string(),
-        spec_hash: loaded.layout_hash.clone(),
-        source_version: request.source_version.map(str::to_string),
-        random_seed: request.settings.search.random_seed,
-        score: score_record(&outcome.best.summary.score),
+        structure_hash: Some(structure),
         stats: Some(outcome.stats.clone()),
-        genes: graph.stored_genes(&outcome.best.genes),
-        routing: Some(outcome.best.summary.routing_record(&graph)),
-        ids: Some(previous::layout_ids(&graph, &outcome.best.genes)),
+        ..layout_record(&graph, &loaded.layout_hash, seed, &outcome.best.genes, &outcome.best.summary)
     };
-    let (geometry, _) = draw(
+    draw(
         &loaded,
         &graph,
         &sizes,
@@ -386,12 +476,11 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
         &outcome.best.genes,
         &request.outputs,
         &request.icons,
-        request.source_version,
         Some(&outcome.best.summary),
         layout_line(&layout)?,
     )?;
     if let Some(folder) = request.trace_folder {
-        crate::trace::write_trace_report(
+        crate::dev::write_trace_report(
             folder,
             &loaded,
             &graph,
@@ -401,527 +490,107 @@ pub fn run_layout(request: &LayoutRequest) -> Result<(SearchOutcome, GeometryFil
             &request.icons,
         )?;
     }
-    Ok((outcome, geometry))
+    Ok(Drawn::Searched(Box::new(outcome)))
 }
 
-/// A move for `try`: put nodes into cells, a search move by name with its targets, or the search's own choice — the
-/// layout's defects and the moves that fit them. `Op` may keep only variants whose operation name is the given text
-/// or starts with it and a space: one branch of the move.
-pub enum TryMove {
-    /// Nodes into cells; with `true` every relation is routed anew, not only those of the moved nodes.
-    Put(Vec<(String, i32, i32)>, bool),
-    Op(String, Vec<String>, Option<String>),
-    /// The search's own choice; with a name `<row>|<move>` — the best child of that move for the heaviest defect of
-    /// that table row, not the best child of all.
-    Defects(Option<String>),
+/// The layout fits the spec and is drawn without a search: it was searched on the structure of the spec and its slots
+/// hold on the graph.
+fn fitting(found: &FoundLayout, graph: &DiagramGraph, structure: &str) -> Option<(LayoutFile, String)> {
+    if found.layout.structure_hash.as_deref() != Some(structure) {
+        return None;
+    }
+    let (layout, text) = readied(found, graph).ok()?;
+    crate::placement::placement_is_valid(graph, &layout.genes).then_some((layout, text))
 }
 
-/// Search moves by name: `try --op` runs one of them on a layout.
-pub const TRY_OPS: [&str; 6] = ["move-unit", "swap-containers", "flow-kind", "reroute", "place-fan", "compact"];
+/// A layout ready to draw from: the genes with the covered slots restored and the text the picture carries, or the
+/// layout written anew; an error for a layout of another set of nodes.
+fn readied(found: &FoundLayout, graph: &DiagramGraph) -> Result<(LayoutFile, String), String> {
+    let mut layout = found.layout.clone();
+    let text = match &found.carried {
+        Some(text) => text.clone(),
+        None => layout_line(&layout)?,
+    };
+    if layout.genes.row.len() != graph.real_nodes {
+        return Err(format!(
+            "{}: layout belongs to another spec — {} nodes, while the spec has {}",
+            found.file.display(),
+            layout.genes.row.len(),
+            graph.real_nodes
+        ));
+    }
+    graph.restore_covered(&mut layout.genes);
+    Ok((layout, text))
+}
 
-/// Units of `--op move-unit`, given as its first target; the node, fan or container follows as the second.
-pub const TRY_UNITS: [&str; 4] = ["node", "fan", "container", "group"];
-
-/// Restrictions of `--op reroute`, given as its first target; the relation, fan or node follows as the second.
-pub const TRY_REROUTES: [&str; 7] = ["edges", "near", "sides", "fan-side", "rails+", "rails-", "orders"];
-
-/// All variants of a search move by name on the genes; the parent summary gives routes to moves that need them.
-fn op_variants(
+/// The picture from a ready layout, its saved routes kept while they hold; the layout it carries holds the score of
+/// this drawing.
+#[allow(clippy::too_many_arguments)]
+fn draw_from(
+    loaded: &LoadedSpec,
     graph: &DiagramGraph,
-    genes: &Genes,
-    parent: &EvaluationSummary,
-    op: &str,
-    targets: &[String],
+    sizes: &RailSizes,
     settings: &Settings,
-) -> Result<Vec<Genes>, String> {
-    use crate::mutations as m;
-    let mut random = crate::random::Random::new(settings.search.random_seed);
-    let limit = 64;
-    let target = |index: usize| -> Result<&str, String> {
-        targets.get(index).map(String::as_str).ok_or_else(|| format!("--op {op}: target {} is missing", index + 1))
-    };
-    let node = |index: usize| -> Result<usize, String> {
-        let id = target(index)?;
-        graph.nodes.iter().position(|node| node.id == id).ok_or_else(|| format!("no node {id}"))
-    };
-    let edge = |index: usize| -> Result<usize, String> {
-        let id = target(index)?;
-        graph.edges.iter().position(|edge| edge.id == id).ok_or_else(|| format!("no relation {id}"))
-    };
-    let fan = |index: usize| -> Result<usize, String> {
-        let id = target(index)?;
-        graph.fans.iter().position(|fan| fan.id == id).ok_or_else(|| format!("no fan {id}"))
-    };
-    let container = |index: usize| -> Result<usize, String> {
-        let id = target(index)?;
-        graph.containers.iter().position(|container| container.id == id).ok_or_else(|| format!("no container {id}"))
-    };
-    let all_edges: Vec<usize> = (0..graph.edges.len()).collect();
-    Ok(match op {
-        // The unit kind, then its id, then the goals of a node: `cells`, `trade`; without them — every goal.
-        "move-unit" => {
-            let unit = match target(0)? {
-                "node" => m::Unit::Node(node(1)?),
-                "fan" => m::Unit::Fan(fan(1)?),
-                "container" => m::Unit::Container(container(1)?),
-                // A rigid group is named by any of its nodes.
-                "group" => {
-                    let node = node(1)?;
-                    m::Unit::Group(
-                        graph.rigid_of_node[node]
-                            .ok_or_else(|| format!("node {} stands in no strict flow", graph.nodes[node].id))?,
-                    )
-                }
-                _ => return Err(format!("--op move-unit: the first target is one of {}", TRY_UNITS.join(", "))),
-            };
-            let goals = match targets.get(2).map(String::as_str) {
-                None => m::Goals::All,
-                Some("cells") => m::Goals::Cells,
-                Some("trade") => m::Goals::Trade,
-                Some(_) => return Err("--op move-unit: the goals are cells or trade".to_string()),
-            };
-            m::move_unit(graph, genes, unit, goals, &mut random, limit)
-        }
-        "swap-containers" => m::swap_containers(graph, genes, container(0)?, container(1)?).into_iter().collect(),
-        "flow-kind" => (0..graph.flows.len())
-            .filter(|&flow| graph.flows[flow].kind == crate::flows::FlowKind::Auto)
-            .flat_map(|flow| {
-                let current = crate::flows::kind_of(graph, genes, flow);
-                crate::flows::CONCRETE_KINDS
-                    .iter()
-                    .filter(move |kind| **kind != current)
-                    .filter_map(move |&kind| m::set_flow_kind(graph, genes, flow, kind))
-            })
-            .collect(),
-        // Without targets — every relation anew: the baseline a move is compared with.
-        "reroute" => {
-            let (edges, nodes);
-            let restriction = match targets.first().map(String::as_str) {
-                None => m::Reroute::Edges(&all_edges),
-                Some("edges") => {
-                    edges = [edge(1)?];
-                    m::Reroute::Edges(&edges)
-                }
-                Some("near") => {
-                    edges = [edge(1)?];
-                    m::Reroute::Near(&edges)
-                }
-                Some("sides") => m::Reroute::Sides(edge(1)?),
-                Some("fan-side") => m::Reroute::FanSide(fan(1)?),
-                Some("rails+") => {
-                    nodes = [node(1)?];
-                    m::Reroute::AddRails(&nodes)
-                }
-                Some("rails-") => m::Reroute::DropRails,
-                Some("orders") => m::Reroute::Orders,
-                Some(_) => return Err(format!("--op reroute: the first target is one of {}", TRY_REROUTES.join(", "))),
-            };
-            m::reroute(graph, genes, parent, restriction, &mut random, &settings.search, limit)
-        }
-        "place-fan" => m::place_fan(graph, genes, fan(0)?, m::FanPlaces::All, &mut random, limit),
-        // Without targets — every scope from every side, every unit. With targets: the scope, then the node of
-        // `unit`, then the side; without a side — all four.
-        "compact" => {
-            let (chain, near) = (settings.search.compact_chain_depth, settings.search.compact_reroute_near);
-            let scope = match targets.first().map(String::as_str) {
-                None => None,
-                Some("empty") => Some(m::CompactScope::Empty),
-                Some("outer") => Some(m::CompactScope::Outer),
-                Some("all") => Some(m::CompactScope::All),
-                Some("unit") => Some(m::CompactScope::Unit(node(1)?)),
-                Some(_) => return Err(format!("--op compact: the first target is one of {}", m::COMPACT_SCOPES.join(", "))),
-            };
-            match scope {
-                None => m::compact_all_sides(graph, genes, &settings.search, true),
-                Some(scope) => {
-                    let side = targets.get(if matches!(scope, m::CompactScope::Unit(_)) { 2 } else { 1 });
-                    let sides: Vec<usize> = match side {
-                        None => (0..4).collect(),
-                        Some(name) => vec![m::COMPACT_SIDES.iter().position(|side| side == name).ok_or_else(|| {
-                            format!("--op compact: the side is one of {}", m::COMPACT_SIDES.join(", "))
-                        })?],
-                    };
-                    sides.into_iter().flat_map(|side| m::compact_variants(graph, genes, scope, side, chain, near)).collect()
-                }
-            }
-        }
-        _ => return Err(format!("--op: one of {}", TRY_OPS.join(", "))),
-    })
-}
-
-/// Scores of variants with the parent's routes, best first; printed with their operation names.
-fn best_variant(
-    context: &EvaluationContext,
-    settings: &Settings,
-    genes: &Genes,
-    parent: &EvaluationSummary,
-    variants: Vec<Genes>,
-    variant: Option<&str>,
-) -> Result<Genes, String> {
-    let count = variants.len();
-    let variants: Vec<Genes> = variants
-        .into_iter()
-        .filter(|child| {
-            variant.is_none_or(|text| child.operation == text || child.operation.starts_with(&format!("{text} ")))
-        })
-        .collect();
-    if variants.is_empty() {
-        return Err(match variant {
-            Some(text) => format!("no variant named “{text}” among {count} on this layout"),
-            None => "the move gives no variant on this layout".to_string(),
-        });
-    }
-    let mut scored: Vec<(f64, Genes)> = variants
-        .into_iter()
-        .map(|mut child| {
-            if settings.search.clear_avoided_on_move {
-                crate::mutations::drop_stale_avoided(genes, &mut child);
-            }
-            (evaluate(context, &child, Some(parent)).score.total, child)
-        })
-        .collect();
-    scored.sort_by(|first, second| first.0.total_cmp(&second.0));
-    eprintln!(
-        "  {} variants, scores {}",
-        scored.len(),
-        scored.iter().take(8).map(|(score, _)| format!("{score:.0}")).collect::<Vec<_>>().join(" ")
-    );
-    for (score, child) in &scored {
-        eprintln!("  variant {score:.1} {}", child.operation);
-    }
-    Ok(scored.swap_remove(0).1)
-}
-
-/// The search's own choice on a layout: its defects, as many as the search considers, and every move that fits each
-/// defect, tried with several random draws of the move's target. Prints one JSON line `defects: {...}` with each defect,
-/// the chance the search picks it, and the best child of each move; returns the best child of all.
-fn defect_choice(
-    graph: &DiagramGraph,
-    context: &EvaluationContext,
-    settings: &Settings,
-    genes: &Genes,
-    parent: &EvaluationSummary,
-    only: Option<&str>,
-) -> Result<Genes, String> {
-    use crate::mutations as m;
-    let search = &settings.search;
-    let (defects, weights) = crate::defects::search_defects(graph, genes, &parent.score, search);
-    let names = |ids: &[usize], of: &dyn Fn(usize) -> String| ids.iter().map(|&id| of(id)).collect::<Vec<_>>();
-    // A defect for the report: its table row and culprits by id.
-    let describe = |of: &Genes, defect: &crate::score::Defect| {
-        serde_json::json!({
-            "kind": defect.kind.name(),
-            "row": crate::defects::row_of(graph, of, defect).name(),
-            "penalty": defect.penalty,
-            "weight": search.defect_weight(defect.kind.name()),
-            "nodes": names(&defect.nodes, &|node| graph.nodes[node].id.clone()),
-            "edges": names(&defect.edges, &|edge| graph.edges[edge].id.clone()),
-            "containers": names(&defect.containers, &|container| graph.containers[container].id.clone()),
-            "fan": defect.fan.map(|fan| graph.fans[fan].id.clone()),
-        })
-    };
-    // Every defect of the layout in the order the search ranks them; the first `considered` are those it chooses from.
-    let (ranked, _) = crate::defects::search_defects(
-        graph,
-        genes,
-        &parent.score,
-        &crate::settings::SearchSettings { defects_considered: usize::MAX, ..search.clone() },
-    );
-    let all: Vec<serde_json::Value> = ranked.iter().map(|defect| describe(genes, defect)).collect();
-    if defects.is_empty() {
-        eprintln!("defects: {}", serde_json::json!({"defects": [], "all": all, "considered": search.defects_considered}));
-        return Err("the layout has no defects".to_string());
-    }
-    let total: f64 = weights.iter().sum();
-    let mut report = Vec::new();
-    let mut best: Option<(f64, Genes)> = None;
-    let mut rows_seen: Vec<String> = Vec::new();
-    for (defect, weight) in defects.iter().zip(&weights) {
-        let row = crate::defects::row_of(graph, genes, defect);
-        let first_of_row = !rows_seen.contains(&row.name());
-        rows_seen.push(row.name());
-        let moves = crate::defects::move_chances(graph, genes, defect, search);
-        let mut tried = Vec::new();
-        for &(mutation, is_main, chance) in &moves {
-            // Several draws of the move's own random choices: target node, relation, container, variant order.
-            let mut children: Vec<Genes> = Vec::new();
-            let draws = 16;
-            let mut hits: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
-            for draw in 0..draws {
-                let mut random = crate::random::Random::new(search.random_seed.wrapping_add(draw));
-                let mut seen = std::collections::HashSet::new();
-                for mut child in m::apply_mutation(graph, genes, parent, defect, mutation, &mut random, search) {
-                    if search.clear_avoided_on_move {
-                        m::drop_stale_avoided(genes, &mut child);
-                    }
-                    if seen.insert(child.operation.clone()) {
-                        *hits.entry(child.operation.clone()).or_default() += 1;
-                    }
-                    if !children.iter().any(|other| other.operation == child.operation) {
-                        children.push(child);
-                    }
-                }
-            }
-            let mut scored: Vec<(f64, Genes)> = children
-                .into_iter()
-                .map(|child| (evaluate(context, &child, Some(parent)).score.total, child))
-                .collect();
-            scored.sort_by(|first, second| first.0.total_cmp(&second.0));
-            let top = scored.first().map(|(score, child)| {
-                let after = evaluate(context, child, Some(parent)).score;
-                serde_json::json!({"score": score, "operation": child.operation,
-                    "draws": hits.get(&child.operation).copied().unwrap_or(0) as f64 / draws as f64,
-                    "defects": after.defects.iter().map(|defect| describe(child, defect)).collect::<Vec<_>>()})
-            });
-            tried.push(serde_json::json!({"move": format!("{mutation:?}"), "main": is_main, "chance": chance,
-                "children": scored.len(), "best": top}));
-            let wanted = only.is_none_or(|name| first_of_row && name == format!("{}|{mutation:?}", row.name()));
-            if wanted
-                && let Some((score, mut child)) = scored.into_iter().next()
-                && best.as_ref().is_none_or(|(best_score, _)| score < *best_score)
-            {
-                child.cause = format!("{} {mutation:?}", defect.kind.name());
-                best = Some((score, child));
-            }
-        }
-        report.push(serde_json::json!({
-            "kind": defect.kind.name(),
-            "row": row.name(),
-            "penalty": defect.penalty,
-            "chance": weight / total,
-            "main": row.moves.iter().find(|entry| entry.is_main(search) && entry.enabled(search)).map(|entry| format!("{:?}", entry.mutation)),
-            "nodes": names(&defect.nodes, &|node| graph.nodes[node].id.clone()),
-            "edges": names(&defect.edges, &|edge| graph.edges[edge].id.clone()),
-            "containers": names(&defect.containers, &|container| graph.containers[container].id.clone()),
-            "fan": defect.fan.map(|fan| graph.fans[fan].id.clone()),
-            "moves": tried,
-        }));
-    }
-    let (_, mut child) = best.ok_or("no move for the layout's defects gives a child")?;
-    eprintln!(
-        "defects: {}",
-        serde_json::json!({"defects": report, "chosen": child.cause, "all": all, "considered": search.defects_considered})
-    );
-    child.operation = format!("{} ← {}", child.operation, child.cause);
-    Ok(child)
-}
-
-/// One move of `try` on genes: the best of its variants by score with the parent's routes.
-pub fn apply_try_move(
-    graph: &DiagramGraph,
-    context: &EvaluationContext,
-    settings: &Settings,
-    genes: &Genes,
-    parent: &EvaluationSummary,
-    moves: &TryMove,
-) -> Result<Genes, String> {
-    Ok(match moves {
-        TryMove::Op(op, targets, variant) => {
-            let variants = op_variants(graph, genes, parent, op, targets, settings)?;
-            best_variant(context, settings, genes, parent, variants, variant.as_deref())
-                .map_err(|error| format!("{op}: {error}"))?
-        }
-        TryMove::Defects(only) => {
-            // The parent's defects come from its own evaluation with its routes.
-            let mut own = genes.child();
-            own.operation = "parent".to_string();
-            let summary = evaluate(context, &own, Some(parent)).summary();
-            defect_choice(graph, context, settings, genes, &summary, only.as_deref())?
-        }
-        TryMove::Put(cells, fresh) => {
-            let mut child = genes.child();
-            let mut moved = Vec::new();
-            for (id, row, column) in cells {
-                let node = graph
-                    .nodes
-                    .iter()
-                    .position(|node| &node.id == id)
-                    .ok_or_else(|| format!("no node {id}"))?;
-                child.row[node] = *row;
-                child.column[node] = *column;
-                moved.push(node);
-            }
-            // A tall node takes the cells it covers along.
-            graph.restore_covered(&mut child);
-            child.normalize();
-            child.changed_edges = if *fresh { (0..graph.edges.len()).collect() } else { graph.edges_touching(&moved) };
-            child.operation = format!("put {}", cells.iter().map(|(id, row, column)| format!("{id}→{row},{column}")).collect::<Vec<_>>().join(" "));
-            // The kind of an `auto` flow is a gene: when the given cells break the order under the kind the layout
-            // has, the flow takes the first kind the cells fit.
-            for flow in 0..graph.flows.len() {
-                if crate::placement::placement_is_valid(graph, &child) {
-                    break;
-                }
-                if graph.flows[flow].kind != crate::flows::FlowKind::Auto || child.flow_kinds.len() != graph.flows.len() {
-                    continue;
-                }
-                let kept = child.flow_kinds[flow];
-                let fits = crate::flows::CONCRETE_KINDS.iter().copied().find(|&kind| {
-                    child.flow_kinds[flow] = kind;
-                    crate::placement::placement_is_valid(graph, &child)
-                });
-                child.flow_kinds[flow] = fits.unwrap_or(kept);
-            }
-            if !crate::placement::placement_is_valid(graph, &child) {
-                return Err("the cells are not a valid placement".to_string());
-            }
-            child
-        }
-    })
-}
-
-/// One move applied to a ready layout, no search: the child keeps the layout's routes of untouched relations.
-/// Writes the child's picture, which carries the child's layout with its routes. For debugging moves: compare its score
-/// with the layout's.
-pub fn run_try(
-    spec_file: &Path,
-    layout_file: Option<&Path>,
-    split: &[String],
-    moves: &TryMove,
-    settings: &Settings,
+    layout: &LayoutFile,
     outputs: &OutputNames,
     icons: &IconFolder,
-) -> Result<(GeometryFile, crate::score::Score, String), String> {
-    let (loaded, graph, sizes) = prepared(spec_file, settings)?;
-    icons.check_pictures(&loaded.spec)?;
-    let mut layout: LayoutFile = match layout_file {
-        Some(file) => read_layout(file)?,
-        None => {
-            let mut genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
-            genes.split_fans.clear();
-            LayoutFile {
-                format_version: LAYOUT_FORMAT_VERSION,
-                engine_version: env!("CARGO_PKG_VERSION").to_string(),
-                spec_hash: loaded.layout_hash.clone(),
-                source_version: None,
-                random_seed: 1,
-                score: ScoreRecord { total: 0.0, parts: Default::default() },
-                stats: None,
-                genes,
-                routing: None,
-                ids: None,
-            }
-        }
-    };
-    layout.adopt_recorded_split(&graph);
-    graph.restore_covered(&mut layout.genes);
-    for id in split {
-        let fan = graph.fans.iter().position(|fan| &fan.id == id).ok_or_else(|| format!("no fan {id}"))?;
-        if !layout.genes.split_fans.contains(&fan) {
-            layout.genes.split_fans.push(fan);
-            layout.routing = None;
-        }
-    }
-    let context = EvaluationContext::new(&graph, &sizes, settings);
-    // The parent with its own routes: they are what the child inherits. A layout without routes is evaluated first,
-    // and its genes take the relations that routing split at their source.
-    let parent = match layout.routing.as_ref() {
-        Some(record) => EvaluationSummary::from_routing_record(&graph, record),
-        None => {
-            let summary = evaluate(&context, &layout.genes, None).summary();
-            layout.genes.split_at_source.clone_from(&summary.split_at_source);
-            summary
-        }
-    };
-    let parent_score = {
-        let mut own = layout.genes.child();
-        own.operation = "parent".to_string();
-        evaluate(&context, &own, Some(&parent)).score.total
-    };
-    eprintln!("  parent score {parent_score:.1}");
-    let mut child = apply_try_move(&graph, &context, settings, &layout.genes, &parent, moves)?;
-    let operation = child.operation.clone();
-    let evaluation = evaluate(&context, &child, Some(&parent));
-    child.split_at_source.clone_from(&evaluation.split_at_source);
+) -> Result<(GeometryFile, crate::score::Score), String> {
+    // Every picture is its placement laid afresh by the one routing: the routes and the routing choices a layout
+    // carries are not read.
+    let context = EvaluationContext::new(graph, sizes, settings);
+    let (genes, routes) = crate::evolution::lay(&context, &layout.genes);
     let record = LayoutFile {
-        format_version: LAYOUT_FORMAT_VERSION,
-        engine_version: env!("CARGO_PKG_VERSION").to_string(),
-        spec_hash: loaded.layout_hash.clone(),
-        source_version: None,
-        random_seed: settings.search.random_seed,
-        score: score_record(&evaluation.score),
-        stats: None,
-        genes: graph.stored_genes(&child),
-        routing: Some(evaluation.summary().routing_record(&graph)),
-        ids: Some(previous::layout_ids(&graph, &child)),
+        structure_hash: layout.structure_hash.clone(),
+        stats: layout.stats.clone(),
+        ..layout_record(graph, &layout.spec_hash, layout.random_seed, &genes, &routes)
     };
-    let record = layout_line(&record)?;
-    let summary = evaluation.summary();
-    drop(evaluation);
-    // The picture is drawn from the child's own routes: nothing is routed anew.
-    let mut drawn = child.child();
-    drawn.operation = child.operation.clone();
-    let (geometry, score) = draw(
-        &loaded,
-        &graph,
-        &sizes,
-        settings,
-        &drawn,
-        outputs,
-        icons,
-        None,
-        Some(&summary),
-        record,
-    )?;
-    Ok((geometry, score, operation))
+    let (geometry, score) = geometry_of(loaded, graph, sizes, settings, &genes, Some(&routes))?;
+    let layout_text = with_drawn_score(layout_line(&record)?, &score)?;
+    Ok((written(loaded, settings, outputs, icons, geometry, layout_text)?, score))
 }
 
-/// The redraw command: the picture of a found layout, no search. The picture carries the layout it was drawn from: the
-/// text a picture gave, word for word, so that a redraw with nothing changed repeats the picture byte for byte; a
-/// layout JSON as one line, with the relations its routing record split at their source.
+/// The routes of a picture's placement laid afresh on a spec (`evolution::lay`), as a routing record: for the tools that
+/// read the routes of a picture, whose layout keeps the placement alone. The layout must fit the spec as a redraw's does.
+pub fn laid_routes(spec_file: &Path, picture: &Path, settings: &Settings) -> Result<crate::files::RoutingRecord, String> {
+    let (_, graph, sizes) = prepared(spec_file, settings)?;
+    let found = found_layout(Some(picture), &OutputNames::new(spec_file, None, None))?.ok_or_else(|| format!("{}: no layout", picture.display()))?;
+    let (layout, _) = readied(&found, &graph)?;
+    if !crate::placement::placement_is_valid(&graph, &layout.genes) {
+        return Err(format!("{}: the slots are not a valid placement of {}", picture.display(), spec_file.display()));
+    }
+    let context = EvaluationContext::new(&graph, &sizes, settings);
+    let (_, routes) = crate::evolution::lay(&context, &layout.genes);
+    Ok(routes.routing_record(&graph))
+}
+
+/// The redraw command: the picture of a found layout, no search. The picture carries the layout of this drawing: the
+/// placement of the layout it was given, laid afresh and written anew, so that a redraw with nothing changed repeats
+/// the picture byte for byte. It holds the score of this drawing. Slots that are not a valid placement are refused, as `try --put` refuses them: nothing is drawn.
 pub fn run_redraw(
     spec_file: &Path,
     found: FoundLayout,
     settings: &Settings,
     outputs: &OutputNames,
     icons: &IconFolder,
-    source_version: Option<&str>,
 ) -> Result<(GeometryFile, crate::score::Score), String> {
     let (loaded, graph, sizes) = prepared(spec_file, settings)?;
     icons.check_pictures(&loaded.spec)?;
-    let FoundLayout { mut layout, carried, file } = found;
-    let layout_file = file.as_path();
-    layout.adopt_recorded_split(&graph);
-    let layout_text = match carried {
-        Some(text) => text,
-        None => layout_line(&layout)?,
-    };
-    if layout.genes.row.len() != graph.real_nodes {
-        return Err(format!(
-            "{}: layout belongs to another spec — {} nodes, while the spec has {}",
-            layout_file.display(),
-            layout.genes.row.len(),
-            graph.real_nodes
-        ));
-    }
-    graph.restore_covered(&mut layout.genes);
-    if layout.spec_hash != loaded.layout_hash {
-        // The layout keeps the cells of the nodes, not the rows they cover: a table edited since may make its node
+    let (layout, _) = readied(&found, &graph)?;
+    let changed = layout.spec_hash != loaded.layout_hash;
+    if !crate::placement::placement_is_valid(&graph, &layout.genes) {
+        // The layout keeps the slots of the nodes, not the rows they cover: a table edited since may make its node
         // take other rows, onto a neighbour or out of its place in a flow or a frame.
-        if graph.real_nodes < graph.nodes.len() && !crate::placement::placement_is_valid(&graph, &layout.genes) {
-            return Err(format!(
+        return Err(match changed {
+            true => format!(
                 "{}: the layout does not fit the spec — a node with a table takes other rows than the layout has room \
                  for, or the structure changed; run genetic draw",
-                layout_file.display()
-            ));
-        }
-        eprintln!("  spec changed after layout: geometry is built from the previous genes");
+                found.file.display()
+            ),
+            false => format!("{}: the slots are not a valid placement", found.file.display()),
+        });
     }
-    // Saved hub paths are used while valid on the genes' grid; the rest are searched anew.
-    let saved_routes = layout
-        .routing
-        .as_ref()
-        .map(|record| EvaluationSummary::from_routing_record(&graph, record));
-    draw(
-        &loaded,
-        &graph,
-        &sizes,
-        settings,
-        &layout.genes,
-        outputs,
-        icons,
-        source_version.or(layout.source_version.as_deref()),
-        saved_routes.as_ref(),
-        layout_text,
-    )
+    if changed {
+        crate::messages::say("spec changed after layout: geometry is built from the previous genes".to_string());
+    }
+    draw_from(&loaded, &graph, &sizes, settings, &layout, outputs, icons)
 }

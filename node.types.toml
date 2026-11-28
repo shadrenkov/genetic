@@ -1,11 +1,23 @@
-# Node types: a spec names the type in the `type` field of a node or a container. This file is the one list of
-# types: the comment above a section says what the type is for.
+# Types: a type is a named set of attribute values, like a class of CSS. A node, a child, a container, a relation, a
+# row or a column of the grid, a tag, a fan or a flow names one in its `type` — one id or a list, the last winning —
+# and takes the attributes of its kind from it; its own values win. This file holds the standard types: the comment
+# above a section says what the type is for.
 #
-# A type sets its legend position, legend label, icon and light and dark theme colours. A typed container takes the
-# type's stroke for its frame and title and a pale tint of the type's fill. The icon is an SVG file in a 16 × 16
-# square: lines are drawn in the stroke colour, elements with class sigil-fill in the fill colour. A relative icon
-# path starts at the folder of the file that sets it. A new type is added here plus an icon file, no code changes.
-# A caller file (flag --node-types) sets only changed fields and may add types of its own: types merge by key.
+# A type here sets its legend position `order`, its legend label `legend`, its small mark `icon` and its light and
+# dark colours; these five are required. The icon is an SVG file in a 16 × 16 square: lines are drawn in the stroke
+# colour, elements with class sigil-fill in the fill colour. A relative path starts at the folder of the file that
+# sets it. A typed container takes the type's stroke for its frame and title and a pale tint of its fill.
+#
+# A type serves relations too: a relation takes its own `type`, else the look of the types of its source node. The
+# look of a line — `color` and `color_dark` (the dark theme; `color` by default), `width` in pixels, `line` (solid,
+# dashed, dotted; also the border of the type's boxes), heads `start` and `end` from the catalogue assets/heads.toml,
+# `band` — a wide arrow of this width in pixels, filled with the type's fill and outlined with its stroke, its head
+# `end` (`block` by default) — joins the legend with a sample of the line. Only the relation types of a data model at
+# the end of this file have a look.
+#
+# A type may set any other attribute of an element and name its own types in `type`. A project's genetic.toml
+# ([types.<name>]) and a spec's `types` change fields of these and add types of their own, each layer over the one
+# before; a chain of types is read after all layers are merged. The author guide lists every attribute.
 
 # Architecture types.
 
@@ -232,3 +244,107 @@ legend = "Off track"
 icon = "assets/icons/off-track.svg"
 light = { fill = "rgba(239, 68, 68, 0.2)", stroke = "#dc2626" }
 dark = { fill = "rgba(127, 29, 29, 0.55)", stroke = "#f87171" }
+
+# The grid: the rows and the columns of a grid that name no type of their own — their lines, their titles and their
+# fill. A band or a table without a type takes this type's colours and no icon; a band may also name it.
+[grid]
+order = 27
+legend = "Grid"
+icon = "assets/icons/grid.svg"
+light = { fill = "#f8fafc", stroke = "#64748b" }
+dark = { fill = "rgba(30, 41, 59, 0.35)", stroke = "#94a3b8" }
+
+# The relations of a data model in crow's foot notation: one type per pair of cardinalities, `start` at the `from`
+# entity and `end` at the `to` entity. The name reads er-<from>-<to>: 1 — exactly one, 01 — zero or one, 1n — one or
+# more, 0n — zero or more, "many" in the legend. A relation the other way round swaps its from and its to. The lines
+# keep the colour of every relation; the fields of their nodes are those of a table and serve no node.
+
+[er-1-1]
+order = 28
+legend = "One to one"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-mandatory-one"
+end = "er-mandatory-one"
+
+[er-1-01]
+order = 29
+legend = "One to zero or one"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-mandatory-one"
+end = "er-zero-one"
+
+[er-1-1n]
+order = 30
+legend = "One to one or more"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-mandatory-one"
+end = "er-one-many"
+
+[er-1-0n]
+order = 31
+legend = "One to many"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-mandatory-one"
+end = "er-zero-many"
+
+[er-01-01]
+order = 32
+legend = "Zero or one to zero or one"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-zero-one"
+end = "er-zero-one"
+
+[er-01-1n]
+order = 33
+legend = "Zero or one to one or more"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-zero-one"
+end = "er-one-many"
+
+[er-01-0n]
+order = 34
+legend = "Zero or one to many"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-zero-one"
+end = "er-zero-many"
+
+[er-1n-1n]
+order = 35
+legend = "One or more to one or more"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-one-many"
+end = "er-one-many"
+
+[er-1n-0n]
+order = 36
+legend = "One or more to many"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-one-many"
+end = "er-zero-many"
+
+[er-0n-0n]
+order = 37
+legend = "Many to many"
+icon = "assets/icons/table.svg"
+light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
+dark = { fill = "rgba(76, 29, 149, 0.2)", stroke = "#b4a5ee" }
+start = "er-zero-many"
+end = "er-zero-many"

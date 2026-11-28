@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "captain", "name": "Captain", "type": "person", "description": "flies the freighter", "picture": "captain" },
+    { "id": "ship", "name": "Star freighter", "type": "external", "description": "hauls containers between moons", "picture": "freighter" },
+    { "id": "control", "name": "Dock control", "type": "backend", "description": "assigns berths" }
+  ],
+  "relations": [
+    { "from": "captain", "to": "ship", "label": "sets course for the port" },
+    { "from": "ship", "to": "control", "label": "asks for a berth" }
+  ]
+}

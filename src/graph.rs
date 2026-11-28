@@ -2,7 +2,8 @@
 //! Reads a validated spec and yields the indexes all layout stages use.
 
 use crate::spec::DiagramSpec;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::VecDeque;
+use crate::hashing::{HashMap, HashSet};
 
 #[derive(Debug, Clone)]
 pub struct GraphNode {
@@ -49,6 +50,8 @@ pub struct GraphContainer {
     pub line: crate::spec::LineStyle,
     /// The container has a type: its title starts with the type icon and is wider by it.
     pub typed: bool,
+    /// The area of the grid this container is; None — a container of the author.
+    pub area: Option<crate::grid::GridArea>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +79,13 @@ pub struct Fan {
     pub blockable: bool,
 }
 
+impl Fan {
+    /// The shared node, then the members.
+    pub fn nodes(&self) -> Vec<usize> {
+        std::iter::once(self.common_node).chain(self.members.iter().copied()).collect()
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct DiagramGraph {
     pub nodes: Vec<GraphNode>,
@@ -92,7 +102,10 @@ pub struct DiagramGraph {
     pub has_primary_edges: bool,
     /// Spec flows: ordered chains of nodes and containers.
     pub flows: Vec<crate::flows::Flow>,
-    /// Rigid groups of the strict flows `column` and `row`: nodes with fixed relative cells.
+    /// The direction each relation is read in: the direction of the first flow of one axis whose two different items
+    /// hold its ends, as the author wrote it; left to right for the others.
+    pub edge_frame: Vec<crate::flows::Frame>,
+    /// Rigid groups of the strict flows `column` and `row`: nodes with fixed relative slots.
     pub rigid_groups: Vec<crate::flows::RigidGroup>,
     /// Rigid group of each node, if it stands in a strict flow.
     pub rigid_of_node: Vec<Option<usize>>,
@@ -103,25 +116,106 @@ pub struct DiagramGraph {
     /// Temporary fan candidates: relations of one node in one direction outside fans whose other ends may stand
     /// as a block. Only the initial placement uses them; routing and score do not see them.
     pub free_fans: Vec<Fan>,
-    /// Nodes of the spec. The nodes after them are covered cells: a node that is `k` cells tall is followed by
-    /// `k − 1` of them, standing right under it one by one. A covered cell has the container of its node and no
-    /// relations; the layout keeps it under its node as a rigid group, so no other node takes the cell. Only the
-    /// search sees covered cells: the grid, the routes and the picture work with the nodes of the spec.
+    /// Nodes of the spec. The nodes after them are covered slots: a node that is `k` slots tall is followed by
+    /// `k − 1` of them, standing right under it one by one. A covered slot has the container of its node and no
+    /// relations; the layout keeps it under its node as a rigid group, so no other node takes the slot. Only the
+    /// search sees covered slots: the slot layout, the routes and the picture work with the nodes of the spec.
     pub real_nodes: usize,
-    /// Covered cells of each node of the spec, as node indexes: empty for a node of one cell.
+    /// Covered slots of each node of the spec, as node indexes: empty for a node of one slot.
     covered: Vec<std::ops::Range<usize>>,
     /// Rigid groups of the strict flows: the first ones of `rigid_groups`. The rest hold a tall node each.
     pub strict_groups: usize,
+    /// Fans that are no block only because a target is tall: `allow_tall_fan_blocks` makes them blocks.
+    tall_fan_blocks: Vec<usize>,
+    /// The bindings of the grid: its rows and its columns over the cell containers. Empty without a grid.
+    pub grid_bindings: Vec<crate::flows::Binding>,
+    /// The rows and the columns of the grid that hold no node: no band of a binding, a frame of the drawing alone.
+    pub grid_empty_bands: Vec<crate::grid::EmptyBand>,
+    /// Room the heads of every relation take along its line at its start and its end, rails, in relation order;
+    /// empty — every relation has the look of every relation: its arrowhead at the end.
+    pub head_rails: Vec<[f64; 2]>,
+    /// The box every head takes at the start and the end of its relation, rails: along the line from its end and
+    /// across it on each side; zero for an end without a head. Labels keep clear of it.
+    pub head_extents: Vec<[[f64; 2]; 2]>,
+    /// How far every relation reaches from its middle at its source and at its target, pixels, as the multiport spaces
+    /// its lanes (`geometry::multiport_reach`); empty — the routing lays no lanes.
+    pub lane_reach: Vec<[f64; 2]>,
+    /// How far the body of every relation reaches from its middle, pixels (`geometry::lane_bodies`), and the room
+    /// its heads take along its line at its start and at its end, pixels (`looks::relation_head_reach`): past its
+    /// head a lane is as wide as its body.
+    pub lane_bodies: Vec<f64>,
+    pub lane_heads: Vec<[f64; 2]>,
+    /// How long the piece at each end of every relation must be for its corner and its head, pixels, at its source and
+    /// at its target (`lines::end_piece_room`): a lane that moves the corner along the piece leaves it this much;
+    /// empty — no such bound (a graph built without a spec's looks).
+    pub end_piece_room: Vec<[f64; 2]>,
+    /// The band of every relation as the routing keeps it, in relation order; empty — no relation is a band.
+    pub band_rails: Vec<Option<crate::looks::BandRails>>,
+    /// The look of every relation's line, in relation order; empty — every relation has the look of every relation.
+    pub line_keys: Vec<Option<crate::looks::LineKey>>,
+    /// The trunk group of every line group, by group: the group whose hub edges and trunk its lines share. The
+    /// lines of a fan of several looks keep the group the fan had before its looks took groups of their own, so they
+    /// still reach the shared node by one port and run one trunk, side by side. Empty — every group its own trunk.
+    pub trunk_groups: Vec<u32>,
+    /// The band chains of every relation, in relation order: the bands of its look (`band_chain`) that enter its
+    /// source and those that leave its target. Empty — no relation continues a band of its look.
+    pub band_chains: Vec<[Vec<usize>; 2]>,
 }
 
 impl DiagramGraph {
-    /// The graph of a spec where every node takes one cell.
+    /// The band of a relation, none for a line.
+    pub fn band(&self, edge: usize) -> Option<crate::looks::BandRails> {
+        self.band_rails.get(edge).copied().flatten()
+    }
+
+    /// Whether two relations make one band chain where they meet: two bands of one look (`LineKey`: colours, width,
+    /// line, heads and band) — a flow the author drew as one.
+    pub fn band_chain(&self, first: usize, second: usize) -> bool {
+        self.band(first).is_some() && self.band(second).is_some() && self.line_keys.get(first) == self.line_keys.get(second)
+    }
+
+    /// Fills `band_chains` from the bands and the looks: for every band, the bands of its look that enter its source
+    /// and those that leave its target — the pieces of a chain the band continues.
+    pub fn link_band_chains(&mut self) {
+        let count = self.edges.len();
+        self.band_chains = (0..count)
+            .map(|edge| {
+                let (source, target) = (self.edges[edge].source, self.edges[edge].target);
+                let partners = |end: usize, into: bool| -> Vec<usize> {
+                    (0..count)
+                        .filter(|&other| {
+                            let data = &self.edges[other];
+                            other != edge && data.source != data.target && (if into { data.target } else { data.source }) == end
+                        })
+                        .filter(|&other| self.band_chain(edge, other))
+                        .collect()
+                };
+                if source == target { [Vec::new(), Vec::new()] } else { [partners(source, true), partners(target, false)] }
+            })
+            .collect();
+        if self.band_chains.iter().all(|chains| chains[0].is_empty() && chains[1].is_empty()) {
+            self.band_chains.clear();
+        }
+    }
+
+    /// The bands that continue a relation's chain at one of its ends: entering its source (`at_target` false) or
+    /// leaving its target.
+    pub fn chain_partners(&self, edge: usize, at_target: bool) -> &[usize] {
+        self.band_chains.get(edge).map_or(&[], |chains| chains[at_target as usize].as_slice())
+    }
+
+    /// Two cells of the grid: their frames may share a border, as neighbours of a band do.
+    pub fn bound_neighbours(&self, first: usize, second: usize) -> bool {
+        self.containers[first].area.is_some() && self.containers[second].area.is_some()
+    }
+
+    /// The graph of a spec where every node takes one slot.
     #[cfg(test)]
     pub fn from_spec(spec: &DiagramSpec) -> Result<DiagramGraph, String> {
         DiagramGraph::with_spans(spec, &[])
     }
 
-    /// The graph of a spec whose nodes take `spans` cells of height each, in spec order; a missing span is 1.
+    /// The graph of a spec whose nodes take `spans` slots of height each, in spec order; a missing span is 1.
     pub fn with_spans(spec: &DiagramSpec, spans: &[i32]) -> Result<DiagramGraph, String> {
         let node_index: HashMap<&str, usize> = spec
             .nodes
@@ -155,6 +249,7 @@ impl DiagramGraph {
                 nesting_height: 1,
                 line: container.line.unwrap_or(crate::spec::LineStyle::Dashed),
                 typed: container.container_type.is_some(),
+                area: container.area,
             })
             .collect();
         for index in 0..containers.len() {
@@ -173,7 +268,7 @@ impl DiagramGraph {
                 container_chain: Vec::new(),
             })
             .collect();
-        // Covered cells follow the nodes of the spec: each is a node with the name and the container of its owner.
+        // Covered slots follow the nodes of the spec: each is a node with the name and the container of its owner.
         let real_nodes = nodes.len();
         let mut covered = Vec::with_capacity(real_nodes);
         for owner in 0..real_nodes {
@@ -183,7 +278,7 @@ impl DiagramGraph {
             }
             covered.push(first..nodes.len());
         }
-        let tall = |node: usize| covered.get(node).is_some_and(|cells| !cells.is_empty());
+        let tall = |node: usize| covered.get(node).is_some_and(|slots| !slots.is_empty());
         for (index, node) in nodes.iter().enumerate() {
             if let Some(container) = node.container {
                 containers[container].direct_nodes.push(index);
@@ -194,7 +289,7 @@ impl DiagramGraph {
             .collect();
         let mut visited = vec![false; containers.len()];
         for root in roots {
-            fill_container_contents(&mut containers, root, &mut visited, &mut HashSet::new())?;
+            fill_container_contents(&mut containers, root, &mut visited, &mut HashSet::default())?;
         }
         if visited.iter().any(|&seen| !seen) {
             return Err("containers are nested in a cycle".into());
@@ -257,16 +352,21 @@ impl DiagramGraph {
             .map(|edge| (edge.source, edge.target))
             .collect();
         let mut flow_layer = fill_layers_outside_flow(node_count, &all_edge_ends, dag_layer, in_flow);
-        for (owner, cells) in covered.iter().enumerate() {
-            for cell in cells.clone() {
-                flow_layer[cell] = flow_layer[owner];
+        for (owner, slots) in covered.iter().enumerate() {
+            for slot in slots.clone() {
+                flow_layer[slot] = flow_layer[owner];
             }
         }
 
         let mut fans = build_fans(spec, &nodes, &mut edges)?;
-        // A fan block stands in neighbouring cells of one line: a fan with a tall target is never a block.
-        for fan in &mut fans {
+        // A fan block stands in neighbouring slots of one line: a fan with a tall target is no block until the graph
+        // of the search lets tall targets stand in a block (`allow_tall_fan_blocks`).
+        let mut tall_fan_blocks = Vec::new();
+        for (index, fan) in fans.iter_mut().enumerate() {
             if fan.members.iter().any(|&member| tall(member)) {
+                if fan.blockable {
+                    tall_fan_blocks.push(index);
+                }
                 fan.blockable = false;
             }
         }
@@ -283,10 +383,13 @@ impl DiagramGraph {
                     fan.blockable = false;
                 }
             }
+            tall_fan_blocks.retain(|&fan: &usize| {
+                !fans[fan].members.iter().any(|&member| strict_items.contains(nodes[member].id.as_str()))
+            });
         }
         let mut free_fans = free_fans(&nodes, &edges, &outgoing_edges, &incoming_edges, &fans);
         free_fans.retain(|fan| !fan.members.iter().any(|&member| tall(member)));
-        let mut group_of_fan: HashMap<usize, u32> = HashMap::new();
+        let mut group_of_fan: HashMap<usize, u32> = HashMap::default();
         let mut group_count = 0;
         for edge in &mut edges {
             edge.group = match edge.fan {
@@ -310,26 +413,26 @@ impl DiagramGraph {
             .enumerate()
             .map(|(index, group)| {
                 let mut group_nodes: Vec<usize> =
-                    group.cells.iter().map(|(item, _, _)| node_index[item.as_str()]).collect();
-                let mut cells: Vec<(i32, i32)> = group.cells.iter().map(|&(_, row, column)| (row, column)).collect();
+                    group.slots.iter().map(|(item, _, _)| node_index[item.as_str()]).collect();
+                let mut slots: Vec<(i32, i32)> = group.slots.iter().map(|&(_, row, column)| (row, column)).collect();
                 if group_nodes.iter().any(|&node| tall(node)) {
                     // A row of the group is as high as its tallest node: the rows below step down past it, and
-                    // every tall node takes its covered cells along.
-                    let rows = cells.iter().map(|cell| cell.0).max().unwrap_or(0) + 1;
+                    // every tall node takes its covered slots along.
+                    let rows = slots.iter().map(|slot| slot.0).max().unwrap_or(0) + 1;
                     let mut top = vec![0; rows as usize + 1];
                     for row in 0..rows {
-                        let height = (0..cells.len())
-                            .filter(|&place| cells[place].0 == row)
+                        let height = (0..slots.len())
+                            .filter(|&place| slots[place].0 == row)
                             .map(|place| covered[group_nodes[place]].len() as i32 + 1)
                             .max()
                             .unwrap_or(1);
                         top[row as usize + 1] = top[row as usize] + height;
                     }
-                    for place in 0..cells.len() {
-                        cells[place].0 = top[cells[place].0 as usize];
-                        for (below, cell) in covered[group_nodes[place]].clone().enumerate() {
-                            group_nodes.push(cell);
-                            cells.push((cells[place].0 + below as i32 + 1, cells[place].1));
+                    for place in 0..slots.len() {
+                        slots[place].0 = top[slots[place].0 as usize];
+                        for (below, slot) in covered[group_nodes[place]].clone().enumerate() {
+                            group_nodes.push(slot);
+                            slots.push((slots[place].0 + below as i32 + 1, slots[place].1));
                         }
                     }
                 }
@@ -337,25 +440,25 @@ impl DiagramGraph {
                     rigid_of_node[node] = Some(index);
                 }
                 crate::flows::RigidGroup {
-                    height: cells.iter().map(|cell| cell.0).max().unwrap_or(0) + 1,
-                    width: cells.iter().map(|cell| cell.1).max().unwrap_or(0) + 1,
+                    height: slots.iter().map(|slot| slot.0).max().unwrap_or(0) + 1,
+                    width: slots.iter().map(|slot| slot.1).max().unwrap_or(0) + 1,
                     nodes: group_nodes,
-                    cells,
+                    slots,
                 }
             })
             .collect();
-        // A tall node outside the strict flows is a rigid column of its own: the node and its covered cells.
+        // A tall node outside the strict flows is a rigid column of its own: the node and its covered slots.
         let strict_groups = rigid_groups.len();
-        for (owner, cells) in covered.iter().enumerate() {
-            if cells.is_empty() || rigid_of_node[owner].is_some() {
+        for (owner, slots) in covered.iter().enumerate() {
+            if slots.is_empty() || rigid_of_node[owner].is_some() {
                 continue;
             }
-            let group_nodes: Vec<usize> = std::iter::once(owner).chain(cells.clone()).collect();
+            let group_nodes: Vec<usize> = std::iter::once(owner).chain(slots.clone()).collect();
             for &node in &group_nodes {
                 rigid_of_node[node] = Some(rigid_groups.len());
             }
             rigid_groups.push(crate::flows::RigidGroup {
-                cells: (0..group_nodes.len() as i32).map(|row| (row, 0)).collect(),
+                slots: (0..group_nodes.len() as i32).map(|row| (row, 0)).collect(),
                 height: group_nodes.len() as i32,
                 width: 1,
                 nodes: group_nodes,
@@ -366,15 +469,14 @@ impl DiagramGraph {
             .iter()
             .map(|flow| {
                 let kind = crate::flows::FlowKind::parse(&flow.kind).expect("kind is validated");
-                let items: Vec<crate::flows::FlowItem> = flow
-                    .items
-                    .iter()
+                let items: Vec<crate::flows::FlowItem> = crate::flows::ordered_items(flow)
+                    .into_iter()
                     .map(|item| match node_index.get(item.as_str()) {
                         Some(&node) => crate::flows::FlowItem::Node(node),
                         None => crate::flows::FlowItem::Container(container_index[item.as_str()]),
                     })
                     .collect();
-                // The line of a strict flow, read from the cells of its rigid group.
+                // The line of a strict flow, read from the slots of its rigid group.
                 let along: Vec<i32> = if kind.is_strict() {
                     items
                         .iter()
@@ -382,7 +484,7 @@ impl DiagramGraph {
                             crate::flows::FlowItem::Node(node) => rigid_of_node[node].map(|group| {
                                 let group: &crate::flows::RigidGroup = &rigid_groups[group];
                                 let place = group.nodes.iter().position(|&other| other == node).expect("node of the group");
-                                if kind == crate::flows::FlowKind::Column { group.cells[place].0 } else { group.cells[place].1 }
+                                if kind == crate::flows::FlowKind::Column { group.slots[place].0 } else { group.slots[place].1 }
                             }),
                             crate::flows::FlowItem::Container(_) => None,
                         })
@@ -393,14 +495,15 @@ impl DiagramGraph {
                 crate::flows::Flow {
                     id: flow.id.clone(),
                     kind,
-                    offsets: along.iter().map(|cell| cell - along[0]).collect(),
+                    offsets: along.iter().map(|slot| slot - along[0]).collect(),
+                    binding: crate::flows::Binding::of_flow(kind, &items),
                     items,
-                    same_size: flow.same_size,
                 }
             })
             .collect();
-        // Strict fans: the relations of one node with two or more items of one strict flow. A relation joins the
-        // first such flow in spec order.
+        // Strict fans: the relations that leave one node for two or more items of one strict flow, or enter it from two
+        // or more. A relation in and a relation out are a chain through the node, not a fan: they keep no side and are
+        // routed like any relation. A relation joins the first such flow in spec order.
         let mut strict_fans: Vec<crate::flows::StrictFan> = Vec::new();
         let mut strict_fan_of_edge: Vec<Option<usize>> = vec![None; edges.len()];
         for (flow_index, flow) in flows.iter().enumerate() {
@@ -409,23 +512,65 @@ impl DiagramGraph {
             }
             let on_line = |node: usize| flow.items.contains(&crate::flows::FlowItem::Node(node));
             for node in 0..node_count {
-                let fan_edges: Vec<usize> = (0..edges.len())
-                    .filter(|&edge| strict_fan_of_edge[edge].is_none())
-                    .filter(|&edge| {
-                        let (source, target) = (edges[edge].source, edges[edge].target);
-                        (source == node && target != node && on_line(target)) || (target == node && source != node && on_line(source))
-                    })
-                    .collect();
-                if fan_edges.len() < 2 {
-                    continue;
+                for outgoing in [true, false] {
+                    let fan_edges: Vec<usize> = (0..edges.len())
+                        .filter(|&edge| strict_fan_of_edge[edge].is_none())
+                        .filter(|&edge| {
+                            let (source, target) = (edges[edge].source, edges[edge].target);
+                            if outgoing {
+                                source == node && target != node && on_line(target)
+                            } else {
+                                target == node && source != node && on_line(source)
+                            }
+                        })
+                        .collect();
+                    if fan_edges.len() < 2 {
+                        continue;
+                    }
+                    for &edge in &fan_edges {
+                        strict_fan_of_edge[edge] = Some(strict_fans.len());
+                    }
+                    strict_fans.push(crate::flows::StrictFan { node, flow: flow_index, edges: fan_edges });
                 }
-                for &edge in &fan_edges {
-                    strict_fan_of_edge[edge] = Some(strict_fans.len());
-                }
-                strict_fans.push(crate::flows::StrictFan { node, flow: flow_index, edges: fan_edges });
             }
         }
+        // The frame of a relation: the first flow of one axis with its ends in two different items.
+        let mut edge_frame = vec![crate::flows::Frame::default(); edges.len()];
+        let mut framed = vec![false; edges.len()];
+        for (spec_flow, flow) in spec.flows.iter().zip(&flows) {
+            let Some(frame) = crate::flows::Frame::of_kind(&spec_flow.kind) else { continue };
+            let item_of = |node: usize| {
+                flow.items.iter().position(|&item| match item {
+                    crate::flows::FlowItem::Node(other) => other == node,
+                    crate::flows::FlowItem::Container(container) => containers[container].all_nodes.contains(&node),
+                })
+            };
+            for (edge, graph_edge) in edges.iter().enumerate() {
+                if framed[edge] {
+                    continue;
+                }
+                if let (Some(source), Some(target)) = (item_of(graph_edge.source), item_of(graph_edge.target))
+                    && source != target
+                {
+                    (edge_frame[edge], framed[edge]) = (frame, true);
+                }
+            }
+        }
+        let grid_bindings = crate::grid::bindings(&containers);
         Ok(DiagramGraph {
+            edge_frame,
+            grid_bindings,
+            grid_empty_bands: crate::grid::empty_bands(spec),
+            head_rails: Vec::new(),
+            head_extents: Vec::new(),
+            lane_reach: Vec::new(),
+            lane_bodies: Vec::new(),
+            lane_heads: Vec::new(),
+            end_piece_room: Vec::new(),
+            line_keys: Vec::new(),
+            band_rails: Vec::new(),
+            trunk_groups: Vec::new(),
+            band_chains: Vec::new(),
             strict_fans,
             strict_fan_of_edge,
             flows,
@@ -445,73 +590,86 @@ impl DiagramGraph {
             real_nodes,
             covered,
             strict_groups,
+            tall_fan_blocks,
         })
     }
 
-    /// Covered cells of a node, as node indexes, from the one right under it down: empty for a node of one cell
-    /// and for a covered cell.
-    pub fn covered_cells(&self, node: usize) -> std::ops::Range<usize> {
+    /// Fans with a tall target stand as blocks too: in a column the next target starts
+    /// below the slots the previous one covers, in a row their tops align. The temporary fans are found again
+    /// around the new blocks.
+    pub fn allow_tall_fan_blocks(&mut self) {
+        if self.tall_fan_blocks.is_empty() {
+            return;
+        }
+        for &fan in &self.tall_fan_blocks {
+            self.fans[fan].blockable = true;
+        }
+        let mut free = free_fans(&self.nodes, &self.edges, &self.outgoing_edges, &self.incoming_edges, &self.fans);
+        free.retain(|fan| fan.members.iter().all(|&member| self.covered_slots(member).is_empty()));
+        self.free_fans = free;
+    }
+
+    /// Covered slots of a node, as node indexes, from the one right under it down: empty for a node of one slot
+    /// and for a covered slot.
+    pub fn covered_slots(&self, node: usize) -> std::ops::Range<usize> {
         self.covered.get(node).cloned().unwrap_or(0..0)
     }
 
-    /// Cells of height a node takes; a covered cell is one cell.
+    /// Slots of height a node takes; a covered slot is one slot.
     pub fn span_of(&self, node: usize) -> i32 {
-        self.covered_cells(node).len() as i32 + 1
+        self.covered_slots(node).len() as i32 + 1
     }
 
-    /// Rows from one node to another by the rows they cover. 0 — the nodes stand level: the middle row of one, the
-    /// row of its side ports, lies among the rows of the other. Otherwise positive — `to` is below `from`, negative
-    /// — above: the rows between the nearest rows of the two, and 1 for nodes that share only rows off their
-    /// middles. For nodes of one cell it is the difference of their rows.
+    /// Rows from one node to another by the rows they cover. 0 — the nodes stand `level`. Otherwise positive — `to`
+    /// is below `from`, negative — above: the rows between the nearest rows of the two, and 1 for nodes that share
+    /// only rows off their middles. For nodes of one slot it is the difference of their rows.
     pub fn rows_apart(&self, row: &[i32], from: usize, to: usize) -> i32 {
-        let (from_span, to_span) = (self.span_of(from), self.span_of(to));
-        let (from_last, to_last) = (row[from] + from_span - 1, row[to] + to_span - 1);
-        let (from_middle, to_middle) = (row[from] + (from_span - 1) / 2, row[to] + (to_span - 1) / 2);
-        if (row[to]..=to_last).contains(&from_middle) || (row[from]..=from_last).contains(&to_middle) {
+        let (from_last, to_last) = (row[from] + self.span_of(from) - 1, row[to] + self.span_of(to) - 1);
+        if level((row[from], from_last), (row[to], to_last)) {
             0
         } else if row[to] > from_last {
             row[to] - from_last
         } else if to_last < row[from] {
             to_last - row[from]
         } else {
-            (to_middle - from_middle).signum()
+            (middle(row[to], to_last) - middle(row[from], from_last)).signum()
         }
     }
 
-    /// The node a covered cell belongs to; a node of the spec is its own.
+    /// The node a covered slot belongs to; a node of the spec is its own.
     pub fn owner_of(&self, node: usize) -> usize {
         if node < self.real_nodes {
             return node;
         }
-        (0..self.real_nodes).find(|&owner| self.covered[owner].contains(&node)).expect("a covered cell has a node")
+        (0..self.real_nodes).find(|&owner| self.covered[owner].contains(&node)).expect("a covered slot has a node")
     }
 
-    /// Puts every covered cell under its node. Genes read from a layout file hold the cells of the nodes of the
-    /// spec only: the covered cells are rebuilt here.
+    /// Puts every covered slot under its node. Genes read from a layout file hold the slots of the nodes of the
+    /// spec only: the covered slots are rebuilt here.
     pub fn restore_covered(&self, genes: &mut crate::genes::Genes) {
         genes.row.resize(self.nodes.len(), 0);
         genes.column.resize(self.nodes.len(), 0);
         for owner in 0..self.real_nodes {
-            for (below, cell) in self.covered[owner].clone().enumerate() {
-                genes.row[cell] = genes.row[owner] + below as i32 + 1;
-                genes.column[cell] = genes.column[owner];
+            for (below, slot) in self.covered[owner].clone().enumerate() {
+                genes.row[slot] = genes.row[owner] + below as i32 + 1;
+                genes.column[slot] = genes.column[owner];
             }
         }
     }
 
-    /// Every placed covered cell stands under its node, one by one.
+    /// Every placed covered slot stands under its node, one by one.
     pub fn covered_hold(&self, genes: &crate::genes::Genes, placed: &[bool]) -> bool {
         (0..self.real_nodes).all(|owner| {
-            self.covered[owner].clone().enumerate().all(|(below, cell)| {
-                !placed[cell]
+            self.covered[owner].clone().enumerate().all(|(below, slot)| {
+                !placed[slot]
                     || (placed[owner]
-                        && genes.row[cell] == genes.row[owner] + below as i32 + 1
-                        && genes.column[cell] == genes.column[owner])
+                        && genes.row[slot] == genes.row[owner] + below as i32 + 1
+                        && genes.column[slot] == genes.column[owner])
             })
         })
     }
 
-    /// The genes as a layout file keeps them: the cells of the nodes of the spec, without the covered ones.
+    /// The genes as a layout file keeps them: the slots of the nodes of the spec, without the covered ones.
     pub fn stored_genes(&self, genes: &crate::genes::Genes) -> crate::genes::Genes {
         let mut stored = genes.clone();
         stored.row.truncate(self.real_nodes);
@@ -519,42 +677,47 @@ impl DiagramGraph {
         stored
     }
 
-    /// Strict fans of one direction only: the relations that leave one node for two or more items of a strict flow,
-    /// or enter it from two or more. A relation in and a relation out are a chain through the node, not a fan: they
-    /// keep no side and are routed like any relation.
-    pub fn keep_one_way_strict_fans(&mut self) {
-        let mut strict_fans: Vec<crate::flows::StrictFan> = Vec::new();
-        let mut strict_fan_of_edge: Vec<Option<usize>> = vec![None; self.edges.len()];
-        for (flow_index, flow) in self.flows.iter().enumerate() {
-            if !flow.kind.is_strict() {
-                continue;
-            }
-            let on_line = |node: usize| flow.items.contains(&crate::flows::FlowItem::Node(node));
-            for node in 0..self.nodes.len() {
-                for outgoing in [true, false] {
-                    let fan_edges: Vec<usize> = (0..self.edges.len())
-                        .filter(|&edge| strict_fan_of_edge[edge].is_none())
-                        .filter(|&edge| {
-                            let (source, target) = (self.edges[edge].source, self.edges[edge].target);
-                            if outgoing {
-                                source == node && target != node && on_line(target)
-                            } else {
-                                target == node && source != node && on_line(source)
-                            }
-                        })
-                        .collect();
-                    if fan_edges.len() < 2 {
-                        continue;
-                    }
-                    for &edge in &fan_edges {
-                        strict_fan_of_edge[edge] = Some(strict_fans.len());
-                    }
-                    strict_fans.push(crate::flows::StrictFan { node, flow: flow_index, edges: fan_edges });
-                }
-            }
+    /// The hash of the structure the search works on, the first 12 characters of a sha256: nodes with their ids, the
+    /// slots they span and their containers; containers with their parents and members; relations with their ends,
+    /// role, fan and line group; fans; flows; the grid; the rails of heads and bands; which relations share a look.
+    /// A text enters only by being there or not; links, icons, colours and style never: a layout of the same hash fits
+    /// the spec. Pieces of plain numbers are written by `Debug`.
+    pub fn structure_hash(&self) -> String {
+        use std::fmt::Write;
+        let mut text = String::new();
+        for node in 0..self.real_nodes {
+            let _ = writeln!(text, "node {} {} {:?}", self.nodes[node].id, self.span_of(node), self.nodes[node].container);
         }
-        self.strict_fans = strict_fans;
-        self.strict_fan_of_edge = strict_fan_of_edge;
+        for container in &self.containers {
+            let (id, parent, nodes) = (&container.id, container.parent, &container.direct_nodes);
+            let _ = writeln!(text, "container {id} {parent:?} {nodes:?} {} {}", container.typed, area_text(container.area));
+        }
+        for edge in &self.edges {
+            let (id, source, target, fan, group) = (&edge.id, edge.source, edge.target, edge.fan, edge.group);
+            let _ = writeln!(text, "edge {id} {source} {target} {} {fan:?} {group} {}", edge.primary, edge.has_label());
+        }
+        for fan in &self.fans {
+            let labelled = fan.label.is_some() || fan.technology.is_some();
+            let _ = writeln!(text, "fan {} {:?} {} {:?} {} {labelled}", fan.id, fan.direction, fan.common_node, fan.edges, fan.blockable);
+        }
+        // A line look enters by the relations it is compatible with at either end, not by its colours.
+        let keys = &self.line_keys;
+        let class = |edge: usize, outgoing: bool| {
+            (0..keys.len()).find(|&other| crate::looks::LineKey::compatible(&keys[other], &keys[edge], outgoing))
+        };
+        let looks: Vec<(Option<usize>, Option<usize>)> = (0..keys.len()).map(|edge| (class(edge, true), class(edge, false))).collect();
+        let bands: Vec<_> = self.grid_empty_bands.iter().map(|band| (band.axis, band.band, band.before, band.typed)).collect();
+        let _ = writeln!(text, "flows {:?}", self.flows);
+        // The frames of the relations read in a flow: the score reads them, and a backward kind gives the same flows.
+        // Written only when a relation has one, so a diagram without such flows keeps the hash it had.
+        if self.edge_frame.iter().any(|&frame| frame != crate::flows::Frame::Right) {
+            let _ = writeln!(text, "frames {:?}", self.edge_frame);
+        }
+        let _ = writeln!(text, "rigid {:?} {} {:?}", self.rigid_groups, self.strict_groups, self.strict_fans);
+        let _ = writeln!(text, "grid {:?} {bands:?}", self.grid_bindings);
+        let _ = writeln!(text, "heads {:?} {:?} {:?}", self.head_rails, self.head_extents, self.band_rails);
+        let _ = writeln!(text, "looks {looks:?} {:?}", self.trunk_groups);
+        crate::spec::short_hash(text.as_bytes())
     }
 
     /// The relations of every strict fan become one group of lines: they share a trunk and fork from it, as the
@@ -571,6 +734,64 @@ impl DiagramGraph {
         }
     }
 
+    /// Relations of one fan whose lines may not share a stroke — another colour, width or line, or another head at
+    /// either end (`keys`, in relation order) — take a line group of their own each and stay in the fan; the
+    /// fan's group stays their trunk group (`trunk_group`). A fan of several such groups with a band among them is no block.
+    pub fn separate_incompatible(&mut self, keys: &[Option<crate::looks::LineKey>]) {
+        let mut next = self.edges.iter().map(|edge| edge.group).max().unwrap_or(0);
+        for fan in &mut self.fans {
+            let outgoing = fan.direction == FanDirection::Outgoing;
+            // The first relation of every class of compatible relations, and the class of each relation.
+            let mut firsts: Vec<usize> = Vec::new();
+            let classes: Vec<usize> = fan
+                .edges
+                .iter()
+                .map(|&edge| match firsts.iter().position(|&first| crate::looks::LineKey::compatible(&keys[first], &keys[edge], outgoing)) {
+                    Some(class) => class,
+                    None => {
+                        firsts.push(edge);
+                        firsts.len() - 1
+                    }
+                })
+                .collect();
+            if firsts.len() < 2 {
+                continue;
+            }
+            if self.trunk_groups.is_empty() {
+                self.trunk_groups = (0..=next).collect();
+            }
+            let trunk = self.edges[fan.edges[0]].group;
+            let groups: Vec<u32> = (0..firsts.len())
+                .map(|class| match class {
+                    0 => trunk,
+                    _ => {
+                        next += 1;
+                        self.trunk_groups.push(trunk);
+                        next
+                    }
+                })
+                .collect();
+            for (&edge, class) in fan.edges.iter().zip(classes) {
+                self.edges[edge].group = groups[class];
+            }
+            // Its lines share a block's trunk and spine as a multiport; a band needs a corridor of its own.
+            if fan.edges.iter().any(|&edge| keys[edge].as_ref().is_some_and(crate::looks::LineKey::is_band)) {
+                fan.blockable = false;
+            }
+        }
+    }
+
+    /// The group whose hub edges and trunk a relation shares: its own group, or for a relation of a fan of several
+    /// looks the group the whole fan had.
+    pub fn trunk_group(&self, edge: usize) -> u32 {
+        self.trunk_of(self.edges[edge].group)
+    }
+
+    /// The trunk group of a line group.
+    pub fn trunk_of(&self, group: u32) -> u32 {
+        self.trunk_groups.get(group as usize).copied().unwrap_or(group)
+    }
+
     /// Two relations join the same pair of nodes, in either direction.
     pub fn same_node_pair(&self, first: usize, second: usize) -> bool {
         let (a, b) = (&self.edges[first], &self.edges[second]);
@@ -579,7 +800,7 @@ impl DiagramGraph {
 
     /// Relations touching the nodes.
     pub fn edges_touching(&self, nodes: &[usize]) -> Vec<usize> {
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         let mut out = Vec::new();
         for &node in nodes {
             for &edge in self.outgoing_edges[node]
@@ -612,19 +833,29 @@ impl DiagramGraph {
         }
         false
     }
+}
 
-    pub fn edge_multiplier(
-        &self,
-        edge: usize,
-        primary_multiplier: f64,
-        secondary_multiplier: f64,
-    ) -> f64 {
-        if self.edges[edge].primary {
-            primary_multiplier
-        } else {
-            secondary_multiplier
+/// The area of a container as the structure hash writes it: an area of one band on each axis in the text of the cell
+/// it always was, so the hashes of such diagrams keep their value; a longer span by `Debug`.
+fn area_text(area: Option<crate::grid::GridArea>) -> String {
+    let band = |span: Option<crate::grid::BandSpan>| span.map(|span| span.first);
+    match area {
+        Some(area) if [area.row, area.column].into_iter().flatten().all(|span| span.first == span.last) => {
+            format!("Some(CellRef {{ row: {:?}, column: {:?} }})", band(area.row), band(area.column))
         }
+        area => format!("{area:?}"),
     }
+}
+
+/// Two nodes covering the rows `a` and `b`, first and last, stand level: the middle row of one, the row of its side
+/// ports, lies among the rows of the other. The score and the router read the rows apart by it.
+pub fn level(a: (i32, i32), b: (i32, i32)) -> bool {
+    (b.0..=b.1).contains(&middle(a.0, a.1)) || (a.0..=a.1).contains(&middle(b.0, b.1))
+}
+
+/// The middle row of the rows from `first` to `last`; the upper one of two.
+fn middle(first: i32, last: i32) -> i32 {
+    first + (last - first) / 2
 }
 
 fn fill_container_contents(
@@ -650,7 +881,7 @@ fn fill_container_contents(
     Ok(())
 }
 
-/// Fans declared in the spec. A single-relation fan is dissolved.
+/// The explicit fans: those the spec names. A single-relation fan is dissolved.
 fn build_fans(
     spec: &DiagramSpec,
     nodes: &[GraphNode],
@@ -661,7 +892,7 @@ fn build_fans(
         .iter()
         .map(|fan| (fan.id.clone(), fan.label.clone()))
         .collect();
-    let mut fan_edges: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut fan_edges: HashMap<String, Vec<usize>> = HashMap::default();
     let fan_of_edge: Vec<Option<String>> = spec
         .relations
         .iter()
@@ -730,7 +961,7 @@ fn build_fans(
             blockable: false,
         });
     }
-    let mut in_block = HashSet::new();
+    let mut in_block = HashSet::default();
     for fan in &mut fans {
         let first_container = nodes[fan.members[0]].container;
         fan.blockable = fan.members.len() == fan.member_nodes.len()
@@ -956,7 +1187,7 @@ mod tests {
     }
 
     /// The direction rule: nodes stand level when the middle row of one lies among the rows of the other, otherwise
-    /// one is above the other; for nodes of one cell it is the difference of their rows.
+    /// one is above the other; for nodes of one slot it is the difference of their rows.
     #[test]
     fn rows_apart_by_the_rows_nodes_cover() {
         let spec = spec_from_json(

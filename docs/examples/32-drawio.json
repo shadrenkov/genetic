@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "type": "frontend" },
+    { "id": "api", "name": "Dock control", "type": "backend", "technology": "Go" },
+    { "id": "db", "name": "Freight ledger", "type": "database" }
+  ],
+  "relations": [
+    { "from": "web", "to": "api", "label": "books a berth", "technology": "HTTPS" },
+    { "from": "api", "to": "db", "label": "writes the booking" }
+  ]
+}

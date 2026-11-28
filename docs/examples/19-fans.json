@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "orders", "name": "Freight orders", "type": "backend" },
+    { "id": "bus", "name": "Port beacon", "type": "messagebus", "brand": "Kafka" },
+    { "id": "mail", "name": "Captain's mail", "type": "backend" },
+    { "id": "stock", "name": "Cargo hold", "type": "backend" },
+    { "id": "bi", "name": "Trade stats", "type": "backend" }
+  ],
+  "relations": [
+    { "from": "orders", "to": "bus", "label": "freight booked", "role": "main" },
+    { "from": "bus", "to": "mail", "fan": "consumers" },
+    { "from": "bus", "to": "stock", "fan": "consumers" },
+    { "from": "bus", "to": "bi", "fan": "consumers" }
+  ],
+  "fans": [
+    { "id": "consumers", "label": "relays the signal" }
+  ]
+}

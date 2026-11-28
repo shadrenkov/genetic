@@ -1,0 +1,750 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1492 848" width="1492" height="848" role="img" aria-label="31-process" data-spec-hash="2dc26687352a" data-generator="https://github.com/shadrenkov/genetic">
+  <!-- Drawn by Genetic: https://github.com/shadrenkov/genetic -->
+  <style><![CDATA[
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1: https://openfontlicense.org */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(data:font/woff2;base64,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) format('woff2'); }
+svg{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;}svg,svg[data-theme="light"]{--node-shadow:#0f172a;--bg:#ffffff;--grid:#e2e8f0;--text:#0f172a;--text-muted:#64748b;--text-dim:#94a3b8;--text-faint:#64748b;--panel:#ffffff;--panel-border:#e2e8f0;--arrow:#94a3b8;--arrow-emphasis:#059669;--mask:#ffffff;--region-stroke:#d97706;--security-line:#e11d48;--dashed-line:#7c3aed;--dashed-label:#ea580c;--glow-out:#0891b2;--glow-in:#7c3aed;--edge-technology:#9aabc6;--credit:#9ab0e8;}svg[data-theme="dark"]{--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--bg:#020617;--grid:#1e293b;--text:#ffffff;--text-muted:#94a3b8;--text-dim:#475569;--text-faint:#7d8da1;--panel:rgba(15,23,42,0.5);--panel-border:#1e293b;--arrow:#64748b;--arrow-emphasis:#34d399;--mask:#0f172a;--region-stroke:#fbbf24;--security-line:#fb7185;--dashed-line:#a78bfa;--dashed-label:#fb923c;--glow-out:#22d3ee;--glow-in:#a78bfa;--edge-technology:#56668a;--credit:#5f72a7;}}.c-canvas{fill:#ffffff;fill:var(--bg);}.c-mask{fill:#ffffff;fill:var(--mask);stroke:none;}.node-shadow{filter:url(#node-shadow);pointer-events:none;transition:opacity 0.18s;}.node-shadow-paint{flood-color:#0f172a;flood-color:var(--node-shadow);}svg [data-node-id]:hover > .node-shadow,svg [data-node-id]:focus-visible > .node-shadow,svg[data-focus-active] [data-focus-selected] > .node-shadow,svg[data-relationship-preview-active] [data-relationship-preview-node] > .node-shadow{opacity:0;}svg[data-theme="dark"] .node-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .node-shadow{display:none;}}.t-primary{fill:#0f172a;fill:var(--text);}.t-muted{fill:#64748b;fill:var(--text-muted);}.t-dim{fill:#94a3b8;fill:var(--text-dim);}.t-frame{fill:#d97706;fill:var(--region-stroke);}.t-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.t-security-line{fill:#e11d48;fill:var(--security-line);}.t-edge-technology{fill:#9aabc6;fill:var(--edge-technology);}svg .genetic-credit{color:#9ab0e8;color:var(--credit);fill:#9ab0e8;fill:var(--credit);}.step-plate{fill:#64748b;fill:var(--text-muted);stroke:none;}.step-number{fill:#ffffff;fill:var(--bg);}.c-security-group{fill:transparent;stroke:#e11d48;stroke:var(--security-line);stroke-dasharray:4,4;}.c-region{fill:rgba(251,191,36,0.05);stroke:#d97706;stroke:var(--region-stroke);}svg .line-dashed{stroke-dasharray:8,4;}svg path.line-dashed{stroke-dasharray:5,4;}svg .line-dotted{stroke-dasharray:0.1,4;stroke-linecap:round;}svg .semantic-sigil{fill:none;stroke:currentcolor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:0.76;pointer-events:none;}svg .semantic-sigil > *{vector-effect:non-scaling-stroke;}svg .semantic-sigil .sigil-fill{fill:currentcolor;stroke:none;}svg .s-muted{color:#64748b;color:var(--text-muted);}svg .node-corner{fill:none;stroke:currentcolor;pointer-events:none;}svg .brand-mark{pointer-events:none;}svg .node-picture{pointer-events:none;}svg .brand-mark-badge{fill:rgb(255,255,255);stroke:none;}svg .brand-mark-frame{fill:none;stroke:rgb(203,213,225);stroke-width:0.8;vector-effect:non-scaling-stroke;}svg .brand-mark-fallback{fill:none;stroke:rgb(71,85,105);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}.a-default{stroke:#94a3b8;stroke:var(--arrow);fill:none;}.a-emphasis{stroke:#059669;stroke:var(--arrow-emphasis);fill:none;}.a-security{stroke:#e11d48;stroke:var(--security-line);fill:none;stroke-dasharray:5,5;}.m-default{fill:#94a3b8;fill:var(--arrow);}.m-emphasis{fill:#059669;fill:var(--arrow-emphasis);}.m-security{fill:#e11d48;fill:var(--security-line);}.signal-layer{pointer-events:none;opacity:0.8;transition:opacity 0.18s;}.signal{fill:none;stroke:currentcolor;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.001 0.999;animation:genetic-signal var(--signal-period,6s) linear infinite;}.signal-glow{stroke-width:9;opacity:0.22;}.signal-back{animation-direction:reverse;}.signal-word{fill:currentcolor;}.signal-word text{font-size:7px;text-anchor:middle;opacity:0.62;stroke:#ffffff;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;}@keyframes genetic-signal{from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}svg[data-focus-active] .signal-layer,svg[data-relationship-direct-active] .signal-layer{opacity:0;}@media print{.signal-layer{display:none;}}a.diagram-link{cursor:pointer;}svg [data-frame-title]{cursor:default;user-select:none;}svg [data-frame-title][data-has-link]{cursor:pointer;}svg [data-frame-title][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-frame-title]{filter:url(#glow-frontend-3);}svg a.diagram-link:focus-visible{outline:none;}.glow-frontend{flood-color:#0891b2;flood-color:var(--glow-out);}.glow-database{flood-color:#7c3aed;flood-color:var(--glow-in);}.glow-emphasis{flood-color:#059669;flood-color:var(--arrow-emphasis);}svg [data-node-id]{cursor:default;transition:opacity 0.18s;}svg [data-node-id][data-has-link]{cursor:pointer;}svg [data-edge-from]{transition:opacity 0.18s;}svg [data-node-id]:focus-visible{outline:none;}svg [data-node-id]:hover,svg [data-node-id]:focus-visible{filter:url(#glow-frontend-7);}svg[data-focus-active] [data-node-id],svg[data-focus-active] [data-edge-from]{opacity:0.25;}svg[data-focus-active] [data-focus-match]{opacity:1;}svg[data-focus-active] [data-focus-selected]{filter:url(#glow-frontend-10);}svg [data-node-id]:hover > g[class^="css-"],svg [data-node-id]:focus-visible > g[class^="css-"],svg[data-focus-active] [data-focus-selected] > g[class^="css-"],svg[data-relationship-preview-active] [data-relationship-preview-node] > g[class^="css-"]{filter:none;}svg [data-frame-id],svg [data-frame-outline]{transition:opacity 0.18s;}svg [data-frame-title]{transition:opacity 0.18s;}svg[data-focus-active] [data-frame-id]:not([data-frame-bright]),svg[data-focus-active] [data-frame-outline]:not([data-frame-bright]),svg[data-focus-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}svg[data-relationship-direct-active] [data-frame-id]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-outline]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-frame-title]:not([data-frame-bright]){opacity:0.25;}.semantic-lens-overlay{pointer-events:none;}.semantic-lens-flow{fill:none;stroke-width:3.05;stroke-linecap:round;stroke-dasharray:0.075 0.925;stroke-dashoffset:0;vector-effect:non-scaling-stroke;opacity:0.9;animation:genetic-semantic-lens-flow 1.35s linear infinite both;}.semantic-lens-flow[data-direction="out"]{stroke:#0891b2;stroke:var(--glow-out);}.semantic-lens-flow[data-direction="in"]{stroke:#7c3aed;stroke:var(--glow-in);}@keyframes genetic-semantic-lens-flow{0%{opacity:0.2;stroke-dashoffset:0;}12%,78%{opacity:0.9;}100%{opacity:0;stroke-dashoffset:-1;}}.relationship-hit-overlay{pointer-events:none;}.relationship-hit-rail{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default;}g[data-edge-id]{cursor:default;user-select:none;}.relationship-hit-rail[data-has-link],g[data-edge-id][data-has-link]{cursor:pointer;}svg[data-relationship-direct-active] [data-node-id],svg[data-relationship-direct-active] [data-edge-from]{opacity:0.25;}svg[data-relationship-direct-active] [data-relationship-preview],svg[data-relationship-direct-active] [data-relationship-preview-node]{opacity:1;}svg[data-relationship-preview-active] g[data-relationship-preview]{filter:url(#glow-emphasis-5);}svg[data-relationship-preview-active] [data-relationship-preview-source]{filter:url(#glow-frontend-7);}svg[data-relationship-preview-active] [data-relationship-preview-target]{filter:url(#glow-database-7);}@media (prefers-reduced-motion:reduce){.semantic-lens-flow{animation:none;stroke-dasharray:none;stroke-width:2.2;opacity:0.34;}.signal-layer{display:none;}svg [data-node-id],svg [data-edge-from],svg [data-frame-id],svg [data-frame-outline],svg [data-frame-title],svg .node-shadow{transition:none;}}svg,svg[data-theme="light"]{--condition-fill:rgba(15,23,42,0.03);--condition-stroke:#334155;--crates-fill:#dbeafe;--crates-stroke:#2563eb;--crates-line:var(--crates-stroke);--crates-band:var(--crates-fill);--database-fill:rgba(167,139,250,0.2);--database-stroke:#7c3aed;--exception-fill:rgba(239,68,68,0.12);--exception-stroke:#dc2626;--grid-fill:#f8fafc;--grid-stroke:#64748b;--security-fill:rgba(251,113,133,0.15);--security-stroke:#e11d48;--step-fill:rgba(15,23,42,0.03);--step-stroke:#334155;--subscenario-fill:rgba(15,23,42,0.03);--subscenario-stroke:#334155;}svg[data-theme="dark"]{--condition-fill:rgba(248,250,252,0.05);--condition-stroke:#cbd5e1;--crates-fill:#1e3a5f;--crates-stroke:#60a5fa;--crates-line:var(--crates-stroke);--crates-band:var(--crates-fill);--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--exception-fill:rgba(127,29,29,0.45);--exception-stroke:#f87171;--grid-fill:rgba(30,41,59,0.35);--grid-stroke:#94a3b8;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;--step-fill:rgba(248,250,252,0.05);--step-stroke:#cbd5e1;--subscenario-fill:rgba(248,250,252,0.05);--subscenario-stroke:#cbd5e1;}@media (prefers-color-scheme:dark){svg:not([data-theme]){--condition-fill:rgba(248,250,252,0.05);--condition-stroke:#cbd5e1;--crates-fill:#1e3a5f;--crates-stroke:#60a5fa;--crates-line:var(--crates-stroke);--crates-band:var(--crates-fill);--database-fill:rgba(76,29,149,0.4);--database-stroke:#a78bfa;--exception-fill:rgba(127,29,29,0.45);--exception-stroke:#f87171;--grid-fill:rgba(30,41,59,0.35);--grid-stroke:#94a3b8;--security-fill:rgba(136,19,55,0.4);--security-stroke:#fb7185;--step-fill:rgba(248,250,252,0.05);--step-stroke:#cbd5e1;--subscenario-fill:rgba(248,250,252,0.05);--subscenario-stroke:#cbd5e1;}}.c-condition{fill:rgba(15,23,42,0.03);fill:var(--condition-fill);stroke:#334155;stroke:var(--condition-stroke);}.t-condition{fill:#334155;fill:var(--condition-stroke);}svg .s-condition{color:#334155;color:var(--condition-stroke);}.c-crates{fill:#dbeafe;fill:var(--crates-fill);stroke:#2563eb;stroke:var(--crates-stroke);}.t-crates{fill:#2563eb;fill:var(--crates-stroke);}svg .s-crates{color:#2563eb;color:var(--crates-stroke);}.c-database{fill:rgba(167,139,250,0.2);fill:var(--database-fill);stroke:#7c3aed;stroke:var(--database-stroke);}.t-database{fill:#7c3aed;fill:var(--database-stroke);}svg .s-database{color:#7c3aed;color:var(--database-stroke);}.c-exception{fill:rgba(239,68,68,0.12);fill:var(--exception-fill);stroke:#dc2626;stroke:var(--exception-stroke);}.t-exception{fill:#dc2626;fill:var(--exception-stroke);}svg .s-exception{color:#dc2626;color:var(--exception-stroke);}.c-grid{fill:#f8fafc;fill:var(--grid-fill);stroke:#64748b;stroke:var(--grid-stroke);}.t-grid{fill:#64748b;fill:var(--grid-stroke);}svg .s-grid{color:#64748b;color:var(--grid-stroke);}.c-security{fill:rgba(251,113,133,0.15);fill:var(--security-fill);stroke:#e11d48;stroke:var(--security-stroke);}.t-security{fill:#e11d48;fill:var(--security-stroke);}svg .s-security{color:#e11d48;color:var(--security-stroke);}.c-step{fill:rgba(15,23,42,0.03);fill:var(--step-fill);stroke:#334155;stroke:var(--step-stroke);}.t-step{fill:#334155;fill:var(--step-stroke);}svg .s-step{color:#334155;color:var(--step-stroke);}.c-subscenario{fill:rgba(15,23,42,0.03);fill:var(--subscenario-fill);stroke:#334155;stroke:var(--subscenario-stroke);}.t-subscenario{fill:#334155;fill:var(--subscenario-stroke);}svg .s-subscenario{color:#334155;color:var(--subscenario-stroke);}.l-crates{stroke:#2563eb;stroke:var(--crates-line);fill:none;}.hf-crates{fill:#2563eb;fill:var(--crates-line);stroke:none;}.hs-crates{fill:none;stroke:#2563eb;stroke:var(--crates-line);}.bh-crates{fill:#2563eb;fill:var(--crates-line);stroke:#2563eb;stroke:var(--crates-line);}.bf-crates{stroke:#dbeafe;stroke:var(--crates-band);fill:none;}.bhf-crates{fill:#dbeafe;fill:var(--crates-band);stroke:none;}svg .band path{stroke-linejoin:round;}svg .band polygon,svg .band-shadow polygon{stroke-linejoin:round;}svg .band .bu{stroke:#ffffff;stroke:var(--bg);fill:none;}svg .band .buh{fill:#ffffff;fill:var(--bg);stroke:none;}.band-shadow{pointer-events:none;}.band-shadow path{fill:none;stroke:#000;}.band-shadow polygon{fill:#000;stroke:#000;}svg[data-theme="dark"] .band-shadow{display:none;}@media (prefers-color-scheme:dark){svg:not([data-theme]) .band-shadow{display:none;}}svg{--focus-ring:var(--text);}svg [data-legend] > g{cursor:pointer;}svg[data-kind-focus] [data-legend] > g:not([data-kind-match]):not([data-tag-match]){opacity:0.35;}svg[data-kind-focus] [data-kind-match] > rect{stroke:var(--focus-ring);stroke-width:1.5px;}.grid-band{fill:#f8fafc;fill:var(--grid-fill);stroke:#64748b;stroke:var(--grid-stroke);}.grid-line,.grid-separator,.grid-rule{fill:none;stroke:#64748b;stroke:var(--grid-stroke);}.grid-fill{fill:#f8fafc;fill:var(--grid-fill);stroke:none;}.grid-cell{fill:none;stroke:none;}svg [data-grid-cells]{cursor:default;user-select:none;transition:opacity 0.18s,filter 0.18s;}svg [data-grid-cells][data-has-link]{cursor:pointer;}svg [data-grid-cells][data-has-link]:hover,svg a.diagram-link:focus-visible > [data-grid-cells]{filter:url(#glow-frontend-3);}svg[data-focus-active] [data-grid-cells]:not([data-frame-bright]),svg[data-relationship-direct-active] [data-grid-cells]:not([data-frame-bright]){opacity:0.25;}@media (prefers-reduced-motion:reduce){svg [data-grid-cells]{transition:none;}}.genetic-hint-underline{fill:none;stroke:#64748b;stroke:var(--text-muted);stroke-width:0.8;stroke-linecap:round;stroke-dasharray:0.01 1.8;pointer-events:none;}.genetic-hint-holder{overflow:visible;pointer-events:none;visibility:hidden;opacity:0;}.genetic-hint-holder[data-hint-open]{visibility:visible;opacity:1;transition:opacity 0.12s;}.genetic-hint{--hint-face:var(--genetic-hint-background,var(--mask));--hint-ink:var(--genetic-hint-color,var(--text));--hint-edge:var(--genetic-hint-border,1px solid var(--panel-border));--hint-shadow:var(--genetic-hint-shadow,0 3px 12px #0f172a2e);box-sizing:border-box;width:max-content;max-width:300px;max-width:var(--genetic-hint-max-width,300px);margin:12px;padding:6px 9px;padding:var(--genetic-hint-padding,6px 9px);border-radius:6px;border-radius:var(--genetic-hint-radius,6px);background:var(--hint-face);color:var(--hint-ink);border:var(--hint-edge);box-shadow:var(--hint-shadow);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:11px;font-size:var(--genetic-hint-font-size,11px);font-weight:400;line-height:1.4;text-align:left;overflow-wrap:break-word;}.genetic-hint{--hint-muted:var(--genetic-hint-muted,var(--text-muted));--hint-rule:var(--genetic-hint-rule,var(--panel-border));--hint-tint:var(--genetic-hint-tint,color-mix(in srgb,var(--hint-ink) 8%,transparent));}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin:0;}.genetic-hint :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details) + :is(p,div,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,blockquote,pre,hr,figure,details){margin-top:0.5em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6){font-size:1em;font-weight:650;line-height:1.3;}.genetic-hint h1{font-size:1.2em;}.genetic-hint h2{font-size:1.1em;}.genetic-hint :is(h1,h2,h3,h4,h5,h6) + *{margin-top:0.2em;}.genetic-hint th{font-weight:650;}.genetic-hint :is(b,strong){font-weight:600;color:currentcolor;color:var(--genetic-hint-accent,var(--hint-accent,currentcolor));}.genetic-hint ul{padding-left:1.3em;}.genetic-hint ol{padding-left:2.2em;}.genetic-hint dl{display:grid;grid-template-columns:max-content auto;gap:0.15em 0.75em;}.genetic-hint dt{grid-column:1;color:var(--hint-muted);}.genetic-hint dd{grid-column:2;margin:0;}.genetic-hint table{border-collapse:collapse;font-size:inherit;}.genetic-hint :is(th,td){padding:1px 0.6em 1px 0;border-bottom:1px solid var(--hint-rule);text-align:left;vertical-align:top;}.genetic-hint :is(th,td):last-child{padding-right:0;}.genetic-hint hr{border:0;border-top:1px solid var(--hint-rule);}.genetic-hint blockquote{padding-left:0.6em;border-left:2px solid var(--hint-rule);color:var(--hint-muted);}.genetic-hint :is(code,pre){font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace;font-family:var(--genetic-hint-code-font-family,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Noto Sans Mono CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',monospace);font-size:0.92em;}.genetic-hint code{padding:0 0.25em;border-radius:3px;background:var(--hint-tint);}.genetic-hint pre{padding:0.3em 0.5em;border-radius:4px;background:var(--hint-tint);white-space:pre-wrap;}.genetic-hint pre code{padding:0;background:none;}.genetic-hint small{font-size:0.85em;color:var(--hint-muted);}.genetic-hint mark{color:inherit;background:#facc1559;background:var(--genetic-hint-mark,#facc1559);}.genetic-hint :is(sub,sup){line-height:0;}.genetic-hint img{max-width:100%;height:auto;vertical-align:middle;}@media (prefers-reduced-motion:reduce){.genetic-hint-holder[data-hint-open]{transition:none;}}@media print{.genetic-hint-holder,.genetic-hint-underline{display:none;}}
+  ]]></style>
+  <defs>
+    <marker id="arrowhead" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-default"/></marker>
+    <marker id="arrowhead-emphasis" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-emphasis"/></marker>
+    <marker id="arrowhead-security" markerWidth="5" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="0 0, 5 3.5, 0 7" class="m-security"/></marker>
+    <filter id="glow-frontend-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-frontend-10" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feFlood class="glow-frontend"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-3" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-database-7" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/><feFlood class="glow-database"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-emphasis-5" filterUnits="objectBoundingBox" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feFlood class="glow-emphasis"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="node-shadow" filterUnits="objectBoundingBox" x="-13%" y="-19%" width="130%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0.5" dy="2" result="cast0"/><feFlood class="node-shadow-paint" flood-opacity="0.22"/><feComposite in2="cast0" operator="in" result="layer0"/><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/><feComposite in2="cast1" operator="in" result="layer1"/><feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter>
+  </defs>
+  <rect class="c-canvas" width="100%" height="100%"/>
+  <!-- Frames -->
+  <g>
+  <path d="M 63.2 44 L 1448.8 44 C 1464.16 44 1468 47.84 1468 63.2 L 1468 740.8 C 1468 756.16 1464.16 760 1448.8 760 L 63.2 760 C 47.84 760 44 756.16 44 740.8 L 44 63.2 C 44 47.84 47.84 44 63.2 44 Z" class="grid-band" stroke-width="1"/>
+  <path data-grid-cells="4" d="M 44 305 L 1468 305 C 1468 305 1468 305 1468 305 L 1468 533 C 1468 533 1468 533 1468 533 L 44 533 C 44 533 44 533 44 533 L 44 305 C 44 305 44 305 44 305 Z" class="c-security" fill-opacity="0.3" stroke-width="0"/>
+  <path d="M 44 176 H 1468 M 44 305 H 1468 M 44 533 H 1468 M 536 44 V 760 M 884 44 V 760 M 1205 44 V 760" class="grid-separator line-dashed" stroke-width="1"/>
+  <path d="M 224 44 V 760 M 44 68 H 1468" class="grid-rule" stroke-width="1"/>
+  <g data-grid-cells="0 1" data-grid-title="ship"><g aria-hidden="true" data-node-picture="freighter-quiet" class="node-picture" transform="translate(56 100) scale(0.9167)"><style>
+    .pic-freighter-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-freighter-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-freighter-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-freighter-quiet-burn { fill: var(--text-dim, #94a3b8); stroke: none; transform-box: fill-box; transform-origin: 100% 50%; animation: pic-freighter-quiet-smoulder 2s ease-in-out infinite; }
+    .pic-freighter-quiet-core { fill: var(--bg, #ffffff); opacity: 0.7; }
+    .pic-freighter-quiet-late { animation-delay: -0.7s; }
+    @keyframes pic-freighter-quiet-smoulder {
+      0%, 100% { opacity: 0.55; transform: scaleX(0.55); }
+      40% { opacity: 1; transform: scaleX(1); }
+      70% { opacity: 0.75; transform: scaleX(0.72); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-freighter-quiet-burn { animation: none; }
+    }
+  </style>
+  <g transform="translate(4 4.4) scale(0.92)">
+    <g class="pic-freighter-quiet-burn">
+      <path d="M6.6 17.4L-4 20.8L6.6 24.2Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 19.4L1 20.8L6.6 22.2Z"/>
+    </g>
+    <g class="pic-freighter-quiet-burn pic-freighter-quiet-late">
+      <path d="M6.6 26.8L-3 30.2L6.6 33.6Z"/>
+      <path class="pic-freighter-quiet-core" d="M6.6 28.8L1.6 30.2L6.6 31.6Z"/>
+    </g>
+    <path class="pic-freighter-quiet-line" d="M25.5 12V7.5M23 7.5a2.5 2.5 0 0 0 5 0M33.5 18V8.5"/>
+    <path class="pic-freighter-quiet-hull" d="M20 18V14L22 12H29L31.5 18Z"/>
+    <path class="pic-freighter-quiet-load" d="M19 28H37V38.5H19ZM25 28v10.5M31 28v10.5"/>
+    <path class="pic-freighter-quiet-hull" d="M18 18H37V28H18Z"/>
+    <path class="pic-freighter-quiet-hull" d="M37 16H42L47.3 23V27.5L42 31H37Z"/>
+    <path class="pic-freighter-quiet-hull" d="M10.5 17L18 15V36L10.5 34Z"/>
+    <path class="pic-freighter-quiet-main" d="M10.5 19.5L7 18V23.6L10.5 22.1M10.5 28.9L7 27.4V33L10.5 31.5"/>
+    <path class="pic-freighter-quiet-line" d="M41.2 18.8L44.6 23.2H39.6V18.8ZM14.2 16.1v18.8M28 18v10M22.5 15h4.5M39.5 27.5h3M12 26.3l1.2-1"/>
+    <path class="pic-freighter-quiet-rivet" d="M20.3 22.3h1.4v1.4h-1.4zM23.8 22.3h1.4v1.4h-1.4zM30.3 22.3h1.4v1.4h-1.4zM33.8 22.3h1.4v1.4h-1.4z"/>
+    <circle class="pic-freighter-quiet-lamp" cx="33.5" cy="8" r="1.1"/>
+  </g></g><text x="114" y="113.6" class="t-grid" font-size="10" font-weight="600">Freighter</text><text x="114" y="127.65" class="t-muted" font-size="9">the crew and the</text><text x="114" y="137.65" class="t-muted" font-size="9">hold</text></g>
+  <g data-grid-cells="2 3" data-grid-title="dock"><g aria-hidden="true" data-node-picture="dock-crane-quiet" class="node-picture" transform="translate(56 218.5) scale(0.9167)"><style>
+    .pic-dock-crane-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-dock-crane-quiet-load { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-dock-crane-quiet-move { transform-box: fill-box; transform-origin: 50% 0; animation: pic-dock-crane-quiet-sway 1.7s ease-in-out infinite alternate; }
+    @keyframes pic-dock-crane-quiet-sway {
+      from { transform: rotate(-8deg); }
+      to { transform: rotate(8deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-dock-crane-quiet-move { animation: none; }
+    }
+  </style>
+  <path class="pic-dock-crane-quiet-line" d="M17 7.5L21 12L25 7.5L29 12L33 7.5L37 12L41 7.5M15 24L26 12M10.5 4V1"/>
+  <path class="pic-dock-crane-quiet-hull" d="M7 15H15V43H7Z"/>
+  <path class="pic-dock-crane-quiet-hull" d="M5 5H16L18 7.5V15H5Z"/>
+  <path class="pic-dock-crane-quiet-main" d="M18 7.5H45.5L43 12H18M3 43.5H21"/>
+  <path class="pic-dock-crane-quiet-hull" d="M30.5 12H37.5V14.6H30.5Z"/>
+  <path class="pic-dock-crane-quiet-line" d="M8 8H13V11.5H8ZM7 24H15M7 34H15M9.5 27.5h3M9.5 30h3M9.2 39.2l1.6-1.4"/>
+  <path class="pic-dock-crane-quiet-rivet" d="M8.6 17.3h1.3v1.3H8.6zM12.1 17.3h1.3v1.3h-1.3zM8.6 20.3h1.3v1.3H8.6zM12.1 20.3h1.3v1.3h-1.3z"/>
+  <circle class="pic-dock-crane-quiet-lamp" cx="10.5" cy="1.6" r="1.1"/>
+  <g class="pic-dock-crane-quiet-move">
+    <path class="pic-dock-crane-quiet-line" d="M34 14.6V25"/>
+    <path class="pic-dock-crane-quiet-main" d="M28.5 29.5V26.5L31 25H37L39.5 26.5V29.5"/>
+    <path class="pic-dock-crane-quiet-load" d="M27.5 29.5H40.5V38.5H27.5ZM31.8 29.5v9M36.2 29.5v9"/>
+  </g></g><text x="114" y="232.1" class="t-grid" font-size="10" font-weight="600">Dock</text><text x="114" y="246.15" class="t-muted" font-size="9">berths, cranes and</text><text x="114" y="256.15" class="t-muted" font-size="9">droids</text></g>
+  <g class="type-security" data-grid-cells="4" data-grid-title="customs"><g aria-hidden="true" data-node-picture="customs-gate-quiet" class="node-picture" transform="translate(56 397) scale(0.9167)"><style>
+    .pic-customs-gate-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-customs-gate-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-customs-gate-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-customs-gate-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-customs-gate-quiet-lamp { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-customs-gate-quiet-boom { fill: var(--text-dim, #94a3b8); fill-opacity: 0.2; stroke: var(--text-dim, #94a3b8); stroke-width: 1.4; stroke-linejoin: round; }
+    .pic-customs-gate-quiet-scan { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.6; stroke-linecap: round; opacity: 0.25; animation: pic-customs-gate-quiet-sweep 3s ease-in-out infinite; }
+    @keyframes pic-customs-gate-quiet-sweep {
+      0%, 100% { opacity: 0.25; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(14px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-customs-gate-quiet-scan { animation: none; opacity: 0.85; }
+    }
+  </style>
+  <path class="pic-customs-gate-quiet-line" d="M9.5 6V2.5M38.5 6V2.5"/>
+  <path class="pic-customs-gate-quiet-hull" d="M2 6H46L43.5 12H4.5Z"/>
+  <path class="pic-customs-gate-quiet-hull" d="M5 12H14V45.5H5Z"/>
+  <path class="pic-customs-gate-quiet-hull" d="M34 12H43V45.5H34Z"/>
+  <path class="pic-customs-gate-quiet-main" d="M1 45.5H47"/>
+  <path class="pic-customs-gate-quiet-line" d="M5 20.5H14M34 20.5H43M5 40H14M34 40H43M9.5 24.5v6M38.5 24.5v6"/>
+  <path class="pic-customs-gate-quiet-rivet" d="M16.3 8.3h1.4v1.4h-1.4zM23.3 8.3h1.4v1.4h-1.4zM30.3 8.3h1.4v1.4h-1.4z"/>
+  <path class="pic-customs-gate-quiet-boom" d="M14 34.5H34V38H14ZM19 34.5v3.5M24 34.5v3.5M29 34.5v3.5"/>
+  <circle class="pic-customs-gate-quiet-lamp" cx="9.5" cy="16.2" r="1.3"/>
+  <circle class="pic-customs-gate-quiet-lamp" cx="38.5" cy="16.2" r="1.3"/>
+  <path class="pic-customs-gate-quiet-scan" d="M16 16H32"/></g><text x="114" y="415.6" class="t-security" font-size="10" font-weight="600">Customs</text><text x="114" y="429.65" class="t-muted" font-size="9">papers and seals</text></g>
+  <g data-grid-cells="5" data-grid-title="store"><g aria-hidden="true" data-node-picture="ledger-quiet" class="node-picture" transform="translate(56 624.5) scale(0.9167)"><style>
+    .pic-ledger-quiet-main { fill: none; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-quiet-hull { fill: var(--text-dim, #94a3b8); fill-opacity: 0.16; stroke: var(--text-muted, #64748b); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-quiet-line { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .pic-ledger-quiet-rivet { fill: var(--text-dim, #94a3b8); stroke: none; }
+    .pic-ledger-quiet-head { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 1.5; stroke-linecap: round; }
+    .pic-ledger-quiet-box { fill: none; stroke: var(--text-dim, #94a3b8); stroke-width: 0.9; stroke-linejoin: round; }
+    .pic-ledger-quiet-tick { fill: var(--text-dim, #94a3b8); stroke: none; opacity: 0.1; animation: pic-ledger-quiet-check 3.2s ease-in-out infinite; }
+    .pic-ledger-quiet-b { animation-delay: 0.45s; }
+    .pic-ledger-quiet-c { animation-delay: 0.9s; }
+    .pic-ledger-quiet-d { animation-delay: 1.35s; }
+    @keyframes pic-ledger-quiet-check {
+      0%, 6%, 72%, 100% { opacity: 0.1; }
+      14%, 56% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pic-ledger-quiet-tick { animation: none; opacity: 0.85; }
+    }
+  </style>
+  <path class="pic-ledger-quiet-line" d="M33.5 3V0.8"/>
+  <path class="pic-ledger-quiet-hull" d="M11 3H37L40.5 6.5V42L37.5 45H10.5L7.5 42V6.5Z"/>
+  <path class="pic-ledger-quiet-main" d="M11.5 7.5H36.5V37.5H11.5Z"/>
+  <path class="pic-ledger-quiet-head" d="M14.5 11.5h8.5"/>
+  <path class="pic-ledger-quiet-line" d="M29 11.5h4.5M11.5 14H36.5M20 17.7h13M20 22.9h10M20 28.1h12.5M20 33.3h8M19 41.3h10M7.5 20v8M40.5 20v8"/>
+  <path class="pic-ledger-quiet-box" d="M14.2 16.2h3v3h-3zM14.2 21.4h3v3h-3zM14.2 26.6h3v3h-3zM14.2 31.8h3v3h-3z"/>
+  <path class="pic-ledger-quiet-rivet" d="M12.4 40.6h1.4V42h-1.4zM34.2 40.6h1.4V42h-1.4zM32.9 0.2h1.2v1.2h-1.2z"/>
+  <rect class="pic-ledger-quiet-tick" x="14.2" y="16.2" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-quiet-tick pic-ledger-quiet-b" x="14.2" y="21.4" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-quiet-tick pic-ledger-quiet-c" x="14.2" y="26.6" width="3" height="3" rx="0.6"/>
+  <rect class="pic-ledger-quiet-tick pic-ledger-quiet-d" x="14.2" y="31.8" width="3" height="3" rx="0.6"/></g><text x="114" y="638.1" class="t-grid" font-size="10" font-weight="600">Warehouse</text><text x="114" y="652.15" class="t-muted" font-size="9">the bonded hold and</text><text x="114" y="662.15" class="t-muted" font-size="9">its books</text></g>
+  <g data-grid-cells="0 2" data-grid-title="arrive"><rect x="356" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="360.5" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">1</text><text x="368" y="59.5" class="t-grid" font-size="10" font-weight="600">Arrive</text></g>
+  <g data-grid-cells="1 3" data-grid-title="unload"><rect x="686" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="690.5" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">2</text><text x="698" y="59.5" class="t-grid" font-size="10" font-weight="600">Unload</text></g>
+  <g data-grid-cells="4" data-grid-title="clear"><rect x="1023.5" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="1028" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">3</text><text x="1035.5" y="59.5" class="t-grid" font-size="10" font-weight="600">Clear</text></g>
+  <g data-grid-cells="5" data-grid-title="keep"><rect x="1315.5" y="51.8" width="9" height="9" rx="2.5" class="t-grid"/><text x="1320" y="59.08" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">4</text><text x="1327.5" y="59.5" class="t-grid" font-size="10" font-weight="600">Store</text></g>
+  <path data-frame-id="ship/arrive" d="M224 68h312v108h-312z" class="grid-cell"/>
+  <path data-frame-id="ship/unload" d="M536 68h348v108h-348z" class="grid-cell"/>
+  <path data-frame-id="dock/arrive" d="M224 176h312v129h-312z" class="grid-cell"/>
+  <path data-frame-id="dock/unload" d="M536 176h348v129h-348z" class="grid-cell"/>
+  <path data-frame-id="customs/clear" d="M884 305h321v228h-321z" class="grid-cell"/>
+  <path data-frame-id="store/keep" d="M1205 533h263v227h-263z" class="grid-cell"/>
+  </g>
+  <!-- Relations -->
+  <g>
+  <g class="band"><filter id="band-shadow-0" filterUnits="userSpaceOnUse" x="649.9" y="109.9" width="92.2" height="152.2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0.5" dy="2" result="cast0"/><feFlood class="node-shadow-paint" flood-opacity="0.22"/><feComposite in2="cast0" operator="in" result="layer0"/><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/><feComposite in2="cast1" operator="in" result="layer1"/><feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter><g class="band-shadow" filter="url(#band-shadow-0)"><path d="M 696 156 L 696 202.75" style="stroke-width:15"/><polygon points="711.6,201.75 696,213.75 680.4,201.75" style="stroke-width:3"/></g><path data-edge-from="open" data-edge-to="lift" data-edge-id="r2" data-edge-kind="crates" data-edge-label="3. hands the crates over" d="M 696 156 L 696 202.75" class="l-crates type-crates" style="stroke-width:15"/><polygon data-edge-from="open" data-edge-to="lift" data-edge-id="r2" data-edge-kind="crates" data-edge-label="3. hands the crates over" points="711.6,201.75 696,213.75 680.4,201.75" class="bh-crates" style="stroke-width:3"/><path d="M 696 156 L 696 202.75" class="bu" style="stroke-width:12"/><path data-edge-from="open" data-edge-to="lift" data-edge-id="r2" data-edge-kind="crates" data-edge-label="3. hands the crates over" d="M 696 156 L 696 202.75" class="bf-crates" style="stroke-width:12"/><polygon points="711.6,201.75 696,213.75 680.4,201.75" class="buh"/><polygon data-edge-from="open" data-edge-to="lift" data-edge-id="r2" data-edge-kind="crates" data-edge-label="3. hands the crates over" points="711.6,201.75 696,213.75 680.4,201.75" class="bhf-crates"/></g>
+  <g class="band"><filter id="band-shadow-1" filterUnits="userSpaceOnUse" x="649.9" y="241.9" width="320.2" height="284.2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0.5" dy="2" result="cast0"/><feFlood class="node-shadow-paint" flood-opacity="0.22"/><feComposite in2="cast0" operator="in" result="layer0"/><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/><feComposite in2="cast1" operator="in" result="layer1"/><feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter><g class="band-shadow" filter="url(#band-shadow-1)"><path d="M 696 288 L 696 458.4 C 696 475.68 700.32 480 717.6 480 L 910.75 480" style="stroke-width:15"/><polygon points="909.75,464.4 921.75,480 909.75,495.6" style="stroke-width:3"/></g><path data-edge-from="lift" data-edge-to="papers" data-edge-id="r3" data-edge-kind="crates" data-edge-label="4. brings them to customs" d="M 696 288 L 696 458.4 C 696 475.68 700.32 480 717.6 480 L 910.75 480" class="l-crates type-crates" style="stroke-width:15"/><polygon data-edge-from="lift" data-edge-to="papers" data-edge-id="r3" data-edge-kind="crates" data-edge-label="4. brings them to customs" points="909.75,464.4 921.75,480 909.75,495.6" class="bh-crates" style="stroke-width:3"/><path d="M 696 288 L 696 458.4 C 696 475.68 700.32 480 717.6 480 L 910.75 480" class="bu" style="stroke-width:12"/><path data-edge-from="lift" data-edge-to="papers" data-edge-id="r3" data-edge-kind="crates" data-edge-label="4. brings them to customs" d="M 696 288 L 696 458.4 C 696 475.68 700.32 480 717.6 480 L 910.75 480" class="bf-crates" style="stroke-width:12"/><polygon points="909.75,464.4 921.75,480 909.75,495.6" class="buh"/><polygon data-edge-from="lift" data-edge-to="papers" data-edge-id="r3" data-edge-kind="crates" data-edge-label="4. brings them to customs" points="909.75,464.4 921.75,480 909.75,495.6" class="bhf-crates"/></g>
+  <g class="band"><filter id="band-shadow-2" filterUnits="userSpaceOnUse" x="1093.9" y="433.9" width="296.2" height="164.2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0.5" dy="2" result="cast0"/><feFlood class="node-shadow-paint" flood-opacity="0.22"/><feComposite in2="cast0" operator="in" result="layer0"/><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="8" result="cast1"/><feFlood class="node-shadow-paint" flood-opacity="0.2"/><feComposite in2="cast1" operator="in" result="layer1"/><feMerge><feMergeNode in="layer0"/><feMergeNode in="layer1"/></feMerge></filter><g class="band-shadow" filter="url(#band-shadow-2)"><path d="M 1140 480 L 1322.4 480 C 1339.68 480 1344 484.32 1344 501.6 L 1344 538.75" style="stroke-width:15"/><polygon points="1359.6,537.75 1344,549.75 1328.4,537.75" style="stroke-width:3"/></g><path data-edge-from="papers" data-edge-to="bond" data-edge-id="r4" data-edge-kind="crates" data-edge-label="5. cleared" d="M 1140 480 L 1322.4 480 C 1339.68 480 1344 484.32 1344 501.6 L 1344 538.75" class="l-crates type-crates" style="stroke-width:15"/><polygon data-edge-from="papers" data-edge-to="bond" data-edge-id="r4" data-edge-kind="crates" data-edge-label="5. cleared" points="1359.6,537.75 1344,549.75 1328.4,537.75" class="bh-crates" style="stroke-width:3"/><path d="M 1140 480 L 1322.4 480 C 1339.68 480 1344 484.32 1344 501.6 L 1344 538.75" class="bu" style="stroke-width:12"/><path data-edge-from="papers" data-edge-to="bond" data-edge-id="r4" data-edge-kind="crates" data-edge-label="5. cleared" d="M 1140 480 L 1322.4 480 C 1339.68 480 1344 484.32 1344 501.6 L 1344 538.75" class="bf-crates" style="stroke-width:12"/><polygon points="1359.6,537.75 1344,549.75 1328.4,537.75" class="buh"/><polygon data-edge-from="papers" data-edge-to="bond" data-edge-id="r4" data-edge-kind="crates" data-edge-label="5. cleared" points="1359.6,537.75 1344,549.75 1328.4,537.75" class="bhf-crates"/></g>
+  <path data-edge-from="hail" data-edge-to="berth" data-edge-id="r0" data-edge-label="1. asks for a berth" d="M 348 156 L 348 209.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="berth" data-edge-to="open" data-edge-id="r1" data-edge-label="2. clears the ship to land" d="M 456 252 L 539.2 252 C 549.44 252 552 249.44 552 239.2 L 552 132.8 C 552 122.56 554.56 120 564.8 120 L 581.25 120" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="papers" data-edge-to="seize" data-edge-id="r5" data-edge-label="no papers" d="M 1032 444 L 1032 402.75" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path data-edge-from="bond" data-edge-to="ledger" data-edge-id="r6" data-edge-label="records every crate [SQL]" d="M 1344 624 L 1344 665.25" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  </g>
+  <g class="signal-layer" aria-hidden="true">
+  <g class="s-step" style="--signal-period: 4.42s"><path class="signal signal-glow" d="M 348 156 L 348 216" pathLength="0.71" style="animation-delay: -0s"/><path class="signal" d="M 348 156 L 348 216" pathLength="0.71" style="animation-delay: -0s"/></g>
+  <g class="s-step" style="--signal-period: 9.47s"><path class="signal signal-glow" d="M 456 252 L 539.2 252 C 549.44 252 552 249.44 552 239.2 L 552 132.8 C 552 122.56 554.56 120 564.8 120 L 588 120" pathLength="1.47" style="animation-delay: -5.86s"/><path class="signal" d="M 456 252 L 539.2 252 C 549.44 252 552 249.44 552 239.2 L 552 132.8 C 552 122.56 554.56 120 564.8 120 L 588 120" pathLength="1.47" style="animation-delay: -5.86s"/></g>
+  <g class="signal-word s-step" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="4.42s" begin="-1.04s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7143;1" path="M 696 156 L 696 216"/><animate attributeName="opacity" dur="4.42s" begin="-1.04s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.1905;0.5238;0.7143;1"/></g>
+  <g class="signal-word s-subscenario" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="28.42s" begin="-8.09s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-8.09s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g><g class="signal-word s-subscenario" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="28.42s" begin="-17.57s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-17.57s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g><g class="signal-word s-subscenario" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="28.42s" begin="-27.04s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-27.04s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g>
+  <g class="signal-word s-condition" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="18.95s" begin="-4.47s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7667;1" path="M 1140 480 L 1331.2 480 C 1341.44 480 1344 482.56 1344 492.8 L 1344 552"/><animate attributeName="opacity" dur="18.95s" begin="-4.47s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0444;0.7222;0.7667;1"/></g><g class="signal-word s-condition" opacity="0"><circle r="4.5" class="signal-glow"/><circle r="1.5"/><animateMotion dur="18.95s" begin="-13.95s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7667;1" path="M 1140 480 L 1331.2 480 C 1341.44 480 1344 482.56 1344 492.8 L 1344 552"/><animate attributeName="opacity" dur="18.95s" begin="-13.95s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0444;0.7222;0.7667;1"/></g>
+  <g class="s-condition" style="--signal-period: 3.79s"><path class="signal signal-glow" d="M 1032 444 L 1032 396" pathLength="0.67" style="animation-delay: -0.34s"/><path class="signal" d="M 1032 444 L 1032 396" pathLength="0.67" style="animation-delay: -0.34s"/></g>
+  <g class="s-step" style="--signal-period: 3.79s"><path class="signal signal-glow" d="M 1344 624 L 1344 672" pathLength="0.67" style="animation-delay: -2.68s"/><path class="signal" d="M 1344 624 L 1344 672" pathLength="0.67" style="animation-delay: -2.68s"/></g>
+  </g>
+  <g class="relationship-hit-overlay">
+  <path class="relationship-hit-rail" data-hit-edge="r0" d="M 348 156 L 348 216"/>
+  <path class="relationship-hit-rail" data-hit-edge="r1" d="M 456 252 L 539.2 252 C 549.44 252 552 249.44 552 239.2 L 552 132.8 C 552 122.56 554.56 120 564.8 120 L 588 120"/>
+  <path class="relationship-hit-rail" data-hit-edge="r2" style="stroke-width:15" d="M 696 156 L 696 216"/>
+  <path class="relationship-hit-rail" data-hit-edge="r3" style="stroke-width:15" d="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/>
+  <path class="relationship-hit-rail" data-hit-edge="r4" style="stroke-width:15" d="M 1140 480 L 1331.2 480 C 1341.44 480 1344 482.56 1344 492.8 L 1344 552"/>
+  <path class="relationship-hit-rail" data-hit-edge="r5" data-hint="&lt;p&gt;A crate without a &lt;b&gt;signed manifest&lt;/b&gt; stays in customs.&lt;/p&gt;&lt;p&gt;The captain has a day to bring the papers; after that the crate is &lt;b&gt;seized&lt;/b&gt; and sold at the port auction.&lt;/p&gt;" d="M 1032 444 L 1032 396"/>
+  <path class="relationship-hit-rail" data-hit-edge="r6" d="M 1344 624 L 1344 672"/>
+  </g>
+  <!-- Nodes -->
+  <g>
+  <g id="node-hail" class="type-step" data-node-id="hail" data-node-label="Hail the port" data-node-kind="step" data-node-frames="0" aria-label="Hail the port" tabindex="0">
+    <rect x="240" y="84" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 249.6 84 L 446.4 84 C 454.08 84 456 85.92 456 93.6 L 456 146.4 C 456 154.08 454.08 156 446.4 156 L 249.6 156 C 241.92 156 240 154.08 240 146.4 L 240 93.6 C 240 85.92 241.92 84 249.6 84 Z" class="c-mask"/>
+    <path d="M 249.6 84 L 446.4 84 C 454.08 84 456 85.92 456 93.6 L 456 146.4 C 456 154.08 454.08 156 446.4 156 L 249.6 156 C 241.92 156 240 154.08 240 146.4 L 240 93.6 C 240 85.92 241.92 84 249.6 84 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(246 90) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="348" y="124" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Hail the port</text>
+  </g>
+  <g id="node-berth" class="type-step" data-node-id="berth" data-node-label="Assign a berth" data-node-kind="step" data-node-frames="2" aria-label="Assign a berth" tabindex="0">
+    <rect x="240" y="216" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 249.6 216 L 446.4 216 C 454.08 216 456 217.92 456 225.6 L 456 278.4 C 456 286.08 454.08 288 446.4 288 L 249.6 288 C 241.92 288 240 286.08 240 278.4 L 240 225.6 C 240 217.92 241.92 216 249.6 216 Z" class="c-mask"/>
+    <path d="M 249.6 216 L 446.4 216 C 454.08 216 456 217.92 456 225.6 L 456 278.4 C 456 286.08 454.08 288 446.4 288 L 249.6 288 C 241.92 288 240 286.08 240 278.4 L 240 225.6 C 240 217.92 241.92 216 249.6 216 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(246 222) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="348" y="256" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Assign a berth</text>
+  </g>
+  <g id="node-open" class="type-step" data-node-id="open" data-node-label="Open the hold" data-node-kind="step" data-node-frames="1" aria-label="Open the hold" tabindex="0">
+    <rect x="588" y="84" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 597.6 84 L 794.4 84 C 802.08 84 804 85.92 804 93.6 L 804 146.4 C 804 154.08 802.08 156 794.4 156 L 597.6 156 C 589.92 156 588 154.08 588 146.4 L 588 93.6 C 588 85.92 589.92 84 597.6 84 Z" class="c-mask"/>
+    <path d="M 597.6 84 L 794.4 84 C 802.08 84 804 85.92 804 93.6 L 804 146.4 C 804 154.08 802.08 156 794.4 156 L 597.6 156 C 589.92 156 588 154.08 588 146.4 L 588 93.6 C 588 85.92 589.92 84 597.6 84 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(594 90) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="696" y="124" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Open the hold</text>
+  </g>
+  <g id="node-lift" class="type-subscenario" data-node-id="lift" data-node-label="Lift the crates" data-node-kind="subscenario" data-node-frames="3" aria-label="Lift the crates" tabindex="0">
+    <rect x="588" y="216" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 597.6 216 L 794.4 216 C 802.08 216 804 217.92 804 225.6 L 804 278.4 C 804 286.08 802.08 288 794.4 288 L 597.6 288 C 589.92 288 588 286.08 588 278.4 L 588 225.6 C 588 217.92 589.92 216 597.6 216 Z" class="c-mask"/>
+    <path d="M 597.6 216 L 794.4 216 C 802.08 216 804 217.92 804 225.6 L 804 278.4 C 804 286.08 802.08 288 794.4 288 L 597.6 288 C 589.92 288 588 286.08 588 278.4 L 588 225.6 C 588 217.92 589.92 216 597.6 216 Z" class="c-subscenario" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-subscenario" transform="translate(594 222) scale(0.69)"><path d="M11.8 10.6V3.6A1.6 1.6 0 0 0 10.2 2H3.6a1.6 1.6 0 0 0-1.6 1.6v1.6h3.2V3.6A1.6 1.6 0 0 0 3.6 2M5.2 5.2v7.2a1.6 1.6 0 0 0 3.2 0v-1.8H14v1.8a1.6 1.6 0 0 1-1.6 1.6H6.8M7.6 5.2h1.8M7.6 7.8h1.8"/></g>
+    <text x="696" y="256" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Lift the crates</text>
+  </g>
+  <g id="node-papers" class="type-condition" data-node-id="papers" data-node-label="Papers in order?" data-node-kind="condition" data-node-frames="4" aria-label="Papers in order?" tabindex="0">
+    <rect x="924" y="444" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 933.6 444 L 1130.4 444 C 1138.08 444 1140 445.92 1140 453.6 L 1140 506.4 C 1140 514.08 1138.08 516 1130.4 516 L 933.6 516 C 925.92 516 924 514.08 924 506.4 L 924 453.6 C 924 445.92 925.92 444 933.6 444 Z" class="c-mask"/>
+    <path d="M 933.6 444 L 1130.4 444 C 1138.08 444 1140 445.92 1140 453.6 L 1140 506.4 C 1140 514.08 1138.08 516 1130.4 516 L 933.6 516 C 925.92 516 924 514.08 924 506.4 L 924 453.6 C 924 445.92 925.92 444 933.6 444 Z" class="c-condition" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-condition" transform="translate(930 450) scale(0.69)"><path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/></g>
+    <text x="1032" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Papers in order?</text>
+  </g>
+  <g id="node-seize" class="type-exception" data-node-id="seize" data-node-label="Seize the crates" data-node-kind="exception" data-node-frames="4" aria-label="Seize the crates" tabindex="0">
+    <rect x="924" y="324" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 933.6 324 L 1130.4 324 C 1138.08 324 1140 325.92 1140 333.6 L 1140 386.4 C 1140 394.08 1138.08 396 1130.4 396 L 933.6 396 C 925.92 396 924 394.08 924 386.4 L 924 333.6 C 924 325.92 925.92 324 933.6 324 Z" class="c-mask"/>
+    <path d="M 933.6 324 L 1130.4 324 C 1138.08 324 1140 325.92 1140 333.6 L 1140 386.4 C 1140 394.08 1138.08 396 1130.4 396 L 933.6 396 C 925.92 396 924 394.08 924 386.4 L 924 333.6 C 924 325.92 925.92 324 933.6 324 Z" class="c-exception" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-exception" transform="translate(930 330) scale(0.69)"><path d="M8 2.5 14 13.2H2Z"/><path d="M8 6.5v3.2"/><circle cx="8" cy="11.5" r=".8" class="sigil-fill"/></g>
+    <text x="1032" y="364" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Seize the crates</text>
+  </g>
+  <g id="node-bond" class="type-step" data-node-id="bond" data-node-label="Store in the bonded hold" data-node-kind="step" data-node-frames="5" aria-label="Store in the bonded hold" tabindex="0">
+    <rect x="1236" y="552" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 1245.6 552 L 1442.4 552 C 1450.08 552 1452 553.92 1452 561.6 L 1452 614.4 C 1452 622.08 1450.08 624 1442.4 624 L 1245.6 624 C 1237.92 624 1236 622.08 1236 614.4 L 1236 561.6 C 1236 553.92 1237.92 552 1245.6 552 Z" class="c-mask"/>
+    <path d="M 1245.6 552 L 1442.4 552 C 1450.08 552 1452 553.92 1452 561.6 L 1452 614.4 C 1452 622.08 1450.08 624 1442.4 624 L 1245.6 624 C 1237.92 624 1236 622.08 1236 614.4 L 1236 561.6 C 1236 553.92 1237.92 552 1245.6 552 Z" class="c-step" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-step" transform="translate(1242 558) scale(0.69)"><path d="M2.5 8h8M8 5l3 3-3 3M13.5 3v10"/></g>
+    <text x="1344" y="592" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Store in the bonded hold</text>
+  </g>
+  <g id="node-ledger" class="type-database" data-node-id="ledger" data-node-label="Freight ledger" data-node-kind="database" data-node-frames="5" aria-label="Freight ledger" tabindex="0">
+    <rect x="1236" y="672" width="216" height="72" rx="6" class="node-shadow"/>
+    <path d="M 1245.6 672 L 1442.4 672 C 1450.08 672 1452 673.92 1452 681.6 L 1452 734.4 C 1452 742.08 1450.08 744 1442.4 744 L 1245.6 744 C 1237.92 744 1236 742.08 1236 734.4 L 1236 681.6 C 1236 673.92 1237.92 672 1245.6 672 Z" class="c-mask"/>
+    <path d="M 1245.6 672 L 1442.4 672 C 1450.08 672 1452 673.92 1452 681.6 L 1452 734.4 C 1452 742.08 1450.08 744 1442.4 744 L 1245.6 744 C 1237.92 744 1236 742.08 1236 734.4 L 1236 681.6 C 1236 673.92 1237.92 672 1245.6 672 Z" class="c-database" stroke-width="1.5"/>
+    <g aria-hidden="true" class="semantic-sigil s-database" transform="translate(1242 678) scale(0.69)"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+    <text x="1344" y="712" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Freight ledger</text>
+  </g>
+  </g>
+  <!-- Relation labels -->
+  <g>
+  <g data-edge-from="hail" data-edge-to="berth" data-edge-id="r0" data-edge-label="1. asks for a berth"><rect x="244.7" y="189" width="98.8" height="14" rx="3" fill="none" pointer-events="all"/><rect x="249.7" y="191.73" width="9" height="9" rx="2.5" class="step-plate"/><text x="254.2" y="199" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">1</text><text x="261.7" y="199" class="t-muted" font-size="8">asks for a berth</text></g>
+  <g data-edge-from="berth" data-edge-to="open" data-edge-id="r1" data-edge-label="2. clears the ship to land"><rect x="461" y="223.5" width="70" height="24" rx="3" fill="none" pointer-events="all"/><rect x="466" y="226.23" width="9" height="9" rx="2.5" class="step-plate"/><text x="470.5" y="233.5" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">2</text><text x="478" y="233.5" class="t-muted" font-size="8">clears the</text><text x="496" y="243.5" class="t-muted" font-size="8" text-anchor="middle">ship to land</text></g>
+  <g class="type-crates" data-edge-from="open" data-edge-to="lift" data-edge-id="r2" data-edge-kind="crates" data-edge-label="3. hands the crates over"><rect x="708" y="181" width="122.8" height="14" rx="3" fill="none" pointer-events="all"/><rect x="713" y="183.73" width="9" height="9" rx="2.5" class="step-plate"/><text x="717.5" y="191" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">3</text><text x="725" y="191" class="t-muted" font-size="8">hands the crates over</text></g>
+  <g class="type-crates" data-edge-from="lift" data-edge-to="papers" data-edge-id="r3" data-edge-kind="crates" data-edge-label="4. brings them to customs"><rect x="745.08" y="473" width="127.6" height="14" rx="3" fill="none" pointer-events="all"/><rect x="750.08" y="475.73" width="9" height="9" rx="2.5" class="step-plate"/><text x="754.58" y="483" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">4</text><text x="762.08" y="483" class="t-muted" font-size="8">brings them to customs</text></g>
+  <g class="type-crates" data-edge-from="papers" data-edge-to="bond" data-edge-id="r4" data-edge-kind="crates" data-edge-label="5. cleared"><rect x="1208.45" y="473" width="55.6" height="14" rx="3" fill="none" pointer-events="all"/><rect x="1213.45" y="475.73" width="9" height="9" rx="2.5" class="step-plate"/><text x="1217.95" y="483" class="step-number" font-size="7.5" font-weight="700" text-anchor="middle">5</text><text x="1225.45" y="483" class="t-muted" font-size="8">cleared</text></g>
+  <g data-edge-from="papers" data-edge-to="seize" data-edge-id="r5" data-edge-label="no papers"><rect x="974.3" y="413" width="53.2" height="14" rx="3" fill="none" pointer-events="all"/><text x="1000.9" y="423" class="t-muted" font-size="8" text-anchor="middle">no papers</text><path d="M 979.3 425.4 h 43.2" class="genetic-hint-underline"/></g>
+  <g data-edge-from="bond" data-edge-to="ledger" data-edge-id="r6" data-edge-label="records every crate [SQL]"><rect x="1238.3" y="636.5" width="101.2" height="23" rx="3" fill="none" pointer-events="all"/><text x="1288.9" y="646.5" class="t-muted" font-size="8" text-anchor="middle">records every crate</text><text x="1288.9" y="655.5" class="t-edge-technology" font-size="7" text-anchor="middle">[SQL]</text></g>
+  </g>
+  <!-- Frame titles -->
+  <g>
+  
+  </g>
+  <g class="signal-layer" aria-hidden="true">
+  <g class="signal-word s-step" opacity="0"><text x="25" y="2.2">crate</text><animateMotion dur="4.42s" begin="-1.04s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7143;1" path="M 696 156 L 696 216"/><animate attributeName="opacity" dur="4.42s" begin="-1.04s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.1905;0.5238;0.7143;1"/></g>
+  <g class="signal-word s-subscenario" opacity="0"><text>crate<animateTransform attributeName="transform" type="translate" dur="28.42s" begin="-8.09s" repeatCount="indefinite" values="25,2.2;25,2.2;0,19;0,19" keyTimes="0;0.3365;0.3739;1"/></text><animateMotion dur="28.42s" begin="-8.09s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-8.09s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g><g class="signal-word s-subscenario" opacity="0"><text>crate<animateTransform attributeName="transform" type="translate" dur="28.42s" begin="-17.57s" repeatCount="indefinite" values="25,2.2;25,2.2;0,19;0,19" keyTimes="0;0.3365;0.3739;1"/></text><animateMotion dur="28.42s" begin="-17.57s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-17.57s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g><g class="signal-word s-subscenario" opacity="0"><text>crate<animateTransform attributeName="transform" type="translate" dur="28.42s" begin="-27.04s" repeatCount="indefinite" values="25,2.2;25,2.2;0,19;0,19" keyTimes="0;0.3365;0.3739;1"/></text><animateMotion dur="28.42s" begin="-27.04s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7778;1" path="M 696 288 L 696 467.2 C 696 477.44 698.56 480 708.8 480 L 924 480"/><animate attributeName="opacity" dur="28.42s" begin="-27.04s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0296;0.7481;0.7778;1"/></g>
+  <g class="signal-word s-condition" opacity="0"><text>crate<animateTransform attributeName="transform" type="translate" dur="18.95s" begin="-4.47s" repeatCount="indefinite" values="0,19;0,19;25,2.2;25,2.2" keyTimes="0;0.5412;0.5975;1"/></text><animateMotion dur="18.95s" begin="-4.47s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7667;1" path="M 1140 480 L 1331.2 480 C 1341.44 480 1344 482.56 1344 492.8 L 1344 552"/><animate attributeName="opacity" dur="18.95s" begin="-4.47s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0444;0.7222;0.7667;1"/></g><g class="signal-word s-condition" opacity="0"><text>crate<animateTransform attributeName="transform" type="translate" dur="18.95s" begin="-13.95s" repeatCount="indefinite" values="0,19;0,19;25,2.2;25,2.2" keyTimes="0;0.5412;0.5975;1"/></text><animateMotion dur="18.95s" begin="-13.95s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7667;1" path="M 1140 480 L 1331.2 480 C 1341.44 480 1344 482.56 1344 492.8 L 1344 552"/><animate attributeName="opacity" dur="18.95s" begin="-13.95s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.0444;0.7222;0.7667;1"/></g>
+  </g>
+  <g data-legend="">
+    <text x="24" y="800" class="t-primary" font-size="12" font-weight="600">Legend</text>
+    <g class="type-database" data-legend-semantic-kind="database"><rect x="24" y="811" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/><text x="48" y="820" class="t-muted" font-size="10" font-weight="600">Storage</text></g>
+    <g class="type-security" data-legend-semantic-kind="security"><rect x="108" y="811" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/><text x="132" y="820" class="t-muted" font-size="10" font-weight="600">Security</text></g>
+    <g class="type-step" data-legend-semantic-kind="step"><rect x="198" y="811" width="16" height="10" rx="2.5" class="c-step" stroke-width="1"/><text x="222" y="820" class="t-muted" font-size="10" font-weight="600">Step</text></g>
+    <g class="type-condition" data-legend-semantic-kind="condition"><rect x="263" y="811" width="16" height="10" rx="2.5" class="c-condition" stroke-width="1"/><text x="287" y="820" class="t-muted" font-size="10" font-weight="600">Condition</text></g>
+    <g class="type-subscenario" data-legend-semantic-kind="subscenario"><rect x="359" y="811" width="16" height="10" rx="2.5" class="c-subscenario" stroke-width="1"/><text x="383" y="820" class="t-muted" font-size="10" font-weight="600">Subscenario</text></g>
+    <g class="type-exception" data-legend-semantic-kind="exception"><rect x="468" y="811" width="16" height="10" rx="2.5" class="c-exception" stroke-width="1"/><text x="492" y="820" class="t-muted" font-size="10" font-weight="600">Exception</text></g>
+    <g class="type-crates" data-legend-semantic-kind="crates"><g class="band"><path d="M 564 816 L 586.9 816" class="l-crates" style="stroke-width:6.85"/><polygon points="585.9,811 589.75,816 585.9,821" class="bh-crates" style="stroke-width:3"/><path d="M 564 816 L 586.9 816" class="bu" style="stroke-width:3.85"/><path d="M 564 816 L 586.9 816" class="bf-crates" style="stroke-width:3.85"/><polygon points="585.9,811 589.75,816 585.9,821" class="buh"/><polygon points="585.9,811 589.75,816 585.9,821" class="bhf-crates"/></g><text x="600" y="820" class="t-muted" font-size="10" font-weight="600">Way of the crates</text></g>
+  </g>
+  <a href="https://github.com/shadrenkov/genetic" target="_blank" class="genetic-credit"><title>shadrenkov/genetic</title><path d="M1367.79 811.26c0 2.56 5.75 2.56 5.75 5.13s-5.75 2.56-5.75 5.13h5.75c0-2.56-5.75-2.56-5.75-5.13s5.75-2.56 5.75-5.13h-5.75m0 5.13h5.75" fill="none" stroke="currentColor" stroke-width="0.9"/><path transform="matrix(0.1148 0 0 0.1148 1377.19 820)" stroke="currentColor" stroke-width="1.74" d="M11-37c-2 5-3 10-8 14q2-4 3-9 1-4 3-9c-2-4-3-5-2-8 1-4 4-6 5-5 4 3 0 11 0 12 3 7 15 15 15 26q0 5-1 7-1 3-3 4c8-3 14-17 18-27h2c-6 16-13 31-27 31-3 0-7-1-10-4l3-2q0 1 1 2 2 1 4 1c5 0 8-5 8-11 0-12-8-16-11-22zm51-37c0 11-8 27-17 48q-1 3-1 6 0 3 0 7c3-9 11-28 22-28 6 0 9 6 7 14-2 7-6 15-3 20q1 1 4 1c7 0 14-20 17-26h2c-4 12-9 30-20 30-10 0-10-9-7-21 2-5 4-11 2-14q-1-1-3-1c-10 0-19 25-22 35l-3-1q0 0 0-1c0-3-1-20 2-48 2-28 11-30 14-30q3 0 5 2 1 3 1 7zm-6-6c-7 0-9 21-11 47 8-16 15-32 15-41 0-3-1-6-4-6zm85 48c-7 20-11 26-17 26q-3 0-6-2-2-2-2-6-2 4-6 7c-7 6-22 3-22-14 0-17 14-28 23-28 5 0 9 2 9 9 0 8-7 11-10 12v-2c0 0 8-3 8-10q0-3-2-5-2-2-5-2c-5 0-16 8-16 26q0 7 2 11 2 3 7 3c5 0 9-6 12-14q0-2 0-4 1-3 2-6l4 1c-1 2-2 8-2 12q0 5 1 7 1 2 4 2c3 0 7-5 14-23zm17-15q3 0 5 1 2 1 4 2c2-35 11-45 16-45q3 0 5 2 2 3 2 8c0 10-7 39-18 59 0 10 3 11 6 11 5 0 10-6 16-23h2c-5 14-10 27-18 27q-5 0-7-2-2-3-3-7-4 5-9 9c-9 7-23 3-23-15 0-13 9-27 22-27zm-5 41q3 0 7-3 4-3 7-9c-1-6-1-16 0-23-2-1-6-5-13-2-6 3-11 9-11 22 0 9 4 15 10 15zm34-73c0-3 0-7-3-7-7 0-13 25-13 58v3c9-18 16-43 16-54zm11 44c-2 6-4 8-7 12h-1q2-4 3-7 1-4 2-7-1-2-2-4 0-2 0-5 0-3 0-5c2-4 7 0 6 8 0 3-2 6 3 6 5 0 8-3 9-5 2-3 2-2 3-1 0 0 1 0 0 2q-3 4-5 9-1 5-1 11 0 7 2 10 2 3 6 3c6 0 11-7 17-24h2c-7 23-12 28-20 28-6 0-12-4-12-15 0-6 2-12 4-16-3 1-7 1-9 0zm49 34c-9 0-17-6-17-19 0-21 19-30 25-23 5 5 2 15-2 19-5 5-13 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h2c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm22 11c2-7 6-13 11-13 2 0 7 2 6 15q0 3 0 5c5-12 11-16 16-16 2 0 6 2 6 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c8 0 14-20 15-23h2c-4 10-8 26-18 26-9 0-9-12-7-20 1-9 1-12-2-12-10 0-19 32-20 35l-3-1c2-14 4-33 3-37q-1-2-2-2c-3 0-6 5-8 11zm80-49c0 12-10 30-19 50q0 5-1 9 0 4-1 8c4-9 12-29 23-29 5 0 9 5 9 10 0 9-9 13-16 15 0 3 4 10 11 10q5 0 10-6 4-6 9-18h2c-6 16-12 28-22 28-4 0-10-2-15-12-1-3 0-4 2-5 4-1 9-3 11-6q2-4 2-8c0-7-6-6-9-3-11 11-17 35-17 35l-3-1q0-1 0-2c-1-6 0-29 3-58 4-30 18-28 20-20q1 1 1 3zm-6-6c-7 0-10 25-12 47 6-13 15-32 15-41 0-2 0-6-3-6zm47 81q4 0 7-3 4-2 6-7h-1c-12 0-22-11-18-24q0-2 2-4c4-6 16-8 20 6 1 5 2 12 0 19 7-2 11-7 13-13h3c-4 10-10 14-16 15-3 9-9 16-18 16-8 0-17-7-17-21 0-9 5-18 11-23l1 2c-4 3-8 11-8 18 0 14 8 19 15 19zm4-40c-5 0-8 4-8 10 0 11 7 17 16 17h2q0-2 0-4 0-3 0-5c0-14-4-18-10-18zm72 14c-6 13-10 19-16 19q-3 0-5-2-2-2-2-5c-5 12-11 19-15 19-4 0-10-5-10-20 0-8 1-13 3-17l2 1c-2 20 2 33 5 33 3 0 10-8 14-19q0-1 0-3-1-2-1-3c0-9 3-12 5-13 9-4-3 15 0 22 2 6 7 6 11 0q3-4 6-12zm-8 35q12-24 23-47 11-22 22-46l2 2q-12 25-23 48-11 23-21 44zm64 28c-10 0-16-6-16-14 0-11 13-18 21-9l-2 2c-7-8-16-2-16 6 0 7 4 13 13 13 12 0 16-13 16-25v-10-5q-2 4-7 7-4 2-10 2c-6 0-14-4-14-17 0-14 12-30 26-30 5 0 9 4 10 7q1-2 2-4 1-2 1-3l3 1c-1 1-5 13-5 33 0 5 0 11 0 16 0 24-12 30-22 30zm4-37c6 0 10-4 13-9q0-8 1-14 1-5 2-9c-1-5-4-9-9-9-7 0-20 9-20 26 0 9 4 15 13 15zm44 5c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-16 4 1 15 11 19 18 15 9-5 14-20 16-27h3c-3 9-10 31-26 31zm2-42c-7 0-13 9-13 20 2 1 10 2 15-3q2-1 3-4c2-5 1-13-5-13zm21 11c3-7 6-13 11-13 3 0 8 2 7 15q0 3 0 5c5-12 10-16 15-16 3 0 7 2 7 9 0 6-2 12-2 16q0 3 1 5 1 2 4 2c7 0 13-20 14-23h3c-4 10-9 26-19 26-9 0-9-12-7-20 2-9 2-12-1-12-11 0-19 32-20 35l-4-1c3-14 5-33 3-37q0-2-2-2c-3 0-5 5-7 11zm72 31c-9 0-17-6-17-19 0-21 18-30 25-23 4 5 2 15-3 19-4 5-12 5-17 4 2 15 12 19 19 15 8-5 13-20 16-27h3c-4 9-10 31-26 31zm1-42c-6 0-13 9-13 20 3 1 10 2 15-3q2-1 3-4c3-5 1-13-5-13zm8-13c3 2 8 5 15 6 2-16 8-26 13-26 6 0 3 13-2 26q7-1 13-3 5-1 9-3l2 3q-6 2-12 3-5 2-13 2-1 5-3 8-2 4-3 7c0 10 1 25 10 25 7 0 12-14 16-24h3c-4 10-10 28-20 28-8 0-14-6-14-30q0-8 1-14-6-1-10-2-4-2-6-3zm28-17c-2 0-7 6-9 23h2 3c4-12 6-23 4-23zm-9 35q1-2 2-5 1-2 2-5h-3-1q0 3 0 5 0 2 0 5zm34 31q-4 0-7-3c-4-5-5-17 5-38l3 1c-1 5-6 17-6 27 0 8 3 10 6 10 8 0 13-16 16-22h2c-3 8-8 25-19 25zm10-61c0 5-10 6-12 1-2-3 1-7 5-7 5 0 7 3 7 6zm-3 0c0-2-5-3-5-1 0 2 5 2 5 1zm25 34q0-4 2-7 2-3 5-6c-5-3-13-1-17 11q-1 4-1 10c0 15 7 21 16 21 11 0 17-12 23-27h2c-5 13-11 30-27 30-11 0-20-7-20-22 0-15 11-26 20-26q3 0 6 1 1 0 1 0 1-1 1-1l2 2q-1 0-1 0-1 1-1 1 1 2 2 4 1 2 1 4c0 7-4 11-8 11-2 0-6-2-6-6zm11-5q0-2-1-3 0-2-1-3-2 2-4 5c-3 3-2 10 1 10 4 0 5-6 5-9z"/></a>
+  <foreignObject class="genetic-hint-holder" width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="genetic-hint"></div></foreignObject>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function themeFromAddress() {
+var theme = location.hash.slice(1);
+if (theme === 'dark' || theme === 'light') svg.setAttribute('data-theme', theme);
+}
+if (svg === document.documentElement) {
+themeFromAddress();
+window.addEventListener('hashchange', themeFromAddress);
+}
+var NS = 'http://www.w3.org/2000/svg';
+var current = null;
+function all(selector) { return [].slice.call(svg.querySelectorAll(selector)); }
+function nodeEl(id) { return svg.querySelector('[data-node-id="' + id + '"]'); }
+function edgePath(id) { return svg.querySelector('path[data-edge-id="' + id + '"]'); }
+function get(el, name) { return el.getAttribute(name); }
+function mark(el, name) { if (el) el.setAttribute(name, ''); }
+var GLOW_MARGIN = 16;
+var GLOW_PIXELS = 12e6;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var glows = 0;
+function glow(el, name) {
+var base = svg.querySelector('#' + name);
+if (!base || !el || !el.getBBox) return;
+var box = el.getBBox();
+var ctm = el.getScreenCTM && el.getScreenCTM();
+var scale = (ctm ? Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) : 1) * (window.devicePixelRatio || 1);
+var width = box.width + 2 * GLOW_MARGIN;
+var height = box.height + 2 * GLOW_MARGIN;
+if (width * scale * height * scale > GLOW_PIXELS) return;
+var filter = base.cloneNode(true);
+filter.setAttribute('id', name + '-line-' + (++glows));
+filter.setAttribute('data-hover-glow', '');
+filter.setAttribute('filterUnits', 'userSpaceOnUse');
+filter.setAttribute('x', box.x - GLOW_MARGIN);
+filter.setAttribute('y', box.y - GLOW_MARGIN);
+filter.setAttribute('width', width);
+filter.setAttribute('height', height);
+base.parentNode.appendChild(filter);
+el.style.filter = 'url(#' + get(filter, 'id') + ')';
+}
+function flow(layer, cls, edgeId, direction, glowName) {
+var path = edgePath(edgeId);
+if (!path) return;
+var copy = document.createElementNS(NS, 'path');
+copy.setAttribute('d', get(path, 'data-flow-d') || get(path, 'd'));
+copy.setAttribute('pathLength', '1');
+copy.setAttribute('class', cls);
+if (direction) copy.setAttribute('data-direction', direction);
+if (path.hasAttribute('data-has-link')) copy.setAttribute('data-has-link', '');
+layer.appendChild(copy);
+if (glowName && !still) glow(copy, glowName);
+}
+function overlay(cls) {
+var g = document.createElementNS(NS, 'g');
+g.setAttribute('class', cls);
+g.setAttribute('data-hover-overlay', '');
+svg.appendChild(g);
+return g;
+}
+var copied = [];
+function lightBands() {
+all('g.band').forEach(function (group) {
+var parts = [], lit = {}, count = 0, bright = 0;
+Array.prototype.forEach.call(group.children, function (el) {
+var kind = get(el, 'class');
+var fill = kind === 'bu' || kind === 'buh' ? el.nextElementSibling : el;
+var edge = fill && get(fill, 'data-edge-id');
+if (!edge) return;
+parts.push([el, edge]);
+if (lit[edge] === undefined) { lit[edge] = false; count++; }
+if (!lit[edge] && (fill.hasAttribute('data-focus-match') || fill.hasAttribute('data-relationship-preview'))) { lit[edge] = true; bright++; }
+});
+if (bright === 0 || bright === count) return;
+var layer = overlay('band');
+layer.style.pointerEvents = 'none';
+group.parentNode.insertBefore(layer, group.nextSibling);
+parts.forEach(function (part) {
+if (!lit[part[1]]) return;
+var copy = part[0].cloneNode(true);
+if (copy.hasAttribute('data-flow-d')) copy.setAttribute('d', get(copy, 'data-flow-d'));
+layer.appendChild(copy);
+copied.push(part[0]);
+});
+});
+}
+var SAME = 0.5;
+function same(a, b) { return Math.abs(a - b) <= SAME; }
+function numbers(d) { return (d.match(/-?\d*\.?\d+/g) || []).map(Number); }
+function endOf(d, end) { var n = numbers(d); return end ? n.slice(-2) : n.slice(0, 2); }
+function inBand(el) { return el.parentNode.classList.contains('band'); }
+function routeOf(el) { var rail = svg.querySelector('[data-hit-edge="' + get(el, 'data-edge-id') + '"]'); return rail ? get(rail, 'd') : ''; }
+function lightWhole(lit) {
+return all('path[data-flow-d][' + lit + ']').filter(function (p) { return !inBand(p); }).map(function (p) {
+var copy = p.cloneNode(false), d = get(p, 'data-flow-d');
+[].slice.call(copy.attributes).forEach(function (a) { if (/^data-(?!has-link)/.test(a.name)) copy.removeAttribute(a.name); });
+['marker-start', 'marker-end'].forEach(function (name, end) {
+var at = endOf(routeOf(p), end);
+var owner = p.hasAttribute(name) ? p : all('path[' + name + ']').filter(function (o) {
+var there = endOf(routeOf(o), end);
+return get(o, 'class') === get(p, 'class') && !inBand(o) && same(there[0], at[0]) && same(there[1], at[1]);
+})[0];
+if (!owner) return;
+copy.setAttribute(name, get(owner, name));
+var point = endOf(get(owner, 'd'), end).join(' ');
+d = end ? d.replace(/[-\d.]+[ ,]+[-\d.]+\s*$/, point) : d.replace(/[-\d.]+[ ,]+[-\d.]+/, point);
+});
+copy.setAttribute('d', d);
+copy.setAttribute('data-hover-overlay', '');
+copy.style.pointerEvents = 'none';
+p.parentNode.insertBefore(copy, p.nextSibling);
+copied.push(p);
+return copy;
+});
+}
+function steps(rail) {
+if (!rail.$steps) {
+var n = numbers(get(rail, 'd'));
+rail.$steps = [];
+for (var i = 2; i + 1 < n.length; i += 2) rail.$steps.push(n.slice(i - 2, i + 2));
+}
+return rail.$steps;
+}
+function off(s, p) {
+var dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+return Math.abs(p[0] - s[0] - t * dx) + Math.abs(p[1] - s[1] - t * dy);
+}
+function sharers(rail, e) {
+var m = e && e.clientX !== undefined && rail.getScreenCTM();
+if (!m) return get(rail, 'data-hit-edge');
+m = m.inverse();
+var p = [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f];
+var own = steps(rail).slice().sort(function (s, t) { return off(s, p) - off(t, p); })[0] || [], k = same(own[1], own[3]) ? 0 : 1;
+return all('.relationship-hit-rail').filter(function (o) {
+return o === rail || steps(o).some(function (s) {
+return s.every(function (v, i) { return same(v, own[i]); }) || same(s[1 - k], own[1 - k]) && same(s[3 - k], own[1 - k])
+&& Math.min(s[k], s[2 + k]) - SAME <= p[k] && p[k] <= Math.max(s[k], s[2 + k]) + SAME;
+});
+}).map(function (o) { return get(o, 'data-hit-edge'); }).sort().join(' ');
+}
+function lightFrames(nodes) {
+var lines = all('path[data-frame-id]');
+var titles = all('[data-frame-title]');
+nodes.forEach(function (node) {
+if (!node) return;
+(get(node, 'data-node-frames') || '').split(' ').forEach(function (index) {
+if (index === '') return;
+mark(lines[index], 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+});
+lightOutlines();
+}
+function lightOutlines() {
+var bright = {};
+all('path[data-frame-id][data-frame-bright]').forEach(function (frame) { bright[get(frame, 'data-frame-id')] = true; });
+all('[data-frame-outline], rect[data-frame-id]').forEach(function (el) {
+var ids = (get(el, 'data-frame-outline') || get(el, 'data-frame-id')).split(' ');
+if (ids.some(function (id) { return bright[id] === true; })) mark(el, 'data-frame-bright');
+});
+}
+function clear() {
+current = null;
+copied = [];
+['data-focus-active', 'data-tag-focus', 'data-kind-focus', 'data-relationship-direct-active', 'data-relationship-preview-active'].forEach(function (a) { svg.removeAttribute(a); });
+all('path[data-relationship-preview]').forEach(function (el) { el.style.removeProperty('filter'); });
+['data-focus-match', 'data-focus-selected', 'data-tag-match', 'data-kind-match', 'data-frame-bright', 'data-relationship-preview', 'data-relationship-preview-node',
+'data-relationship-preview-source', 'data-relationship-preview-target'].forEach(function (a) {
+all('[' + a + ']').forEach(function (el) { el.removeAttribute(a); });
+});
+all('[data-hover-overlay], [data-hover-glow]').forEach(function (el) {
+if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (run) { run.cancel(); });
+el.remove();
+});
+}
+function focusNode(id) {
+mark(svg, 'data-focus-active');
+var node = nodeEl(id);
+mark(node, 'data-focus-selected');
+mark(node, 'data-focus-match');
+var layer = overlay('semantic-lens-overlay');
+var seen = {};
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+var from = get(el, 'data-edge-from');
+var to = get(el, 'data-edge-to');
+if (from !== id && to !== id) return;
+mark(el, 'data-focus-match');
+mark(nodeEl(from === id ? to : from), 'data-focus-match');
+var edgeId = get(el, 'data-edge-id');
+if (seen[edgeId]) return;
+seen[edgeId] = true;
+var out = from === id;
+flow(layer, 'semantic-lens-flow', edgeId, out ? 'out' : 'in', out ? 'glow-frontend-3' : 'glow-database-3');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusEdge(ids) {
+mark(svg, 'data-relationship-direct-active');
+mark(svg, 'data-relationship-preview-active');
+var nodes = [];
+ids.forEach(function (id) {
+var path = edgePath(id);
+if (!path) return;
+all('[data-edge-id="' + id + '"]').forEach(function (el) { mark(el, 'data-relationship-preview'); });
+[['from', 'source'], ['to', 'target']].forEach(function (end) {
+var node = nodeEl(get(path, 'data-edge-' + end[0]));
+mark(node, 'data-relationship-preview-node');
+mark(node, 'data-relationship-preview-' + end[1]);
+nodes.push(node);
+});
+});
+lightBands();
+var whole = lightWhole('data-relationship-preview');
+all('[data-relationship-preview]').forEach(function (el) {
+if (copied.indexOf(el) >= 0) return;
+if (inBand(el) ? /(^| )(l|bh)-/.test(get(el, 'class') || '') : el.nodeName === 'path') glow(el, 'glow-emphasis-5');
+});
+whole.forEach(function (copy) { glow(copy, 'glow-emphasis-5'); });
+lightFrames(nodes);
+}
+function words(el, name) { return (get(el, name) || '').split(' '); }
+function focusSet(holds, frames) {
+mark(svg, 'data-focus-active');
+var lit = {};
+all('[data-node-kind]').forEach(function (node) {
+if (!holds(node)) return;
+mark(node, 'data-focus-match');
+lit[get(node, 'data-node-id')] = true;
+});
+all('[data-edge-from][data-edge-to]').forEach(function (el) {
+if (lit[get(el, 'data-edge-from')] && lit[get(el, 'data-edge-to')]) mark(el, 'data-focus-match');
+});
+lightFrames(all('[data-node-id][data-focus-match]'));
+var titles = all('[data-frame-title]');
+all('path[data-frame-id]').forEach(function (frame, index) {
+if (!frames || !frames(frame)) return;
+mark(frame, 'data-frame-bright');
+mark(titles[index], 'data-frame-bright');
+});
+lightOutlines();
+lightBands();
+lightWhole('data-focus-match');
+}
+function focusLegend(tags, kinds) {
+var tagList = tags ? tags.split(' ') : [], kindList = kinds ? kinds.split(' ') : [];
+function tagged(id) { return tagList.indexOf(id) >= 0; }
+function of(kind) { return kindList.indexOf(kind) >= 0; }
+focusSet(function (node) {
+return words(node, 'data-node-tags').some(tagged) || of(get(node, 'data-node-kind')) || words(node, 'data-node-child-kinds').some(of);
+}, function (frame) { return kindList.some(function (kind) { return frame.classList.contains('c-' + kind); }); });
+if (tagList.length) {
+mark(svg, 'data-tag-focus');
+all('[data-tag-id]').forEach(function (el) { if (tagged(get(el, 'data-tag-id'))) mark(el, 'data-tag-match'); });
+}
+if (kindList.length) {
+mark(svg, 'data-kind-focus');
+all('[data-legend-semantic-kind]').forEach(function (el) { if (of(get(el, 'data-legend-semantic-kind'))) mark(el, 'data-kind-match'); });
+}
+}
+function target(el, e) {
+var caption = el.closest && el.closest('[data-legend-tags]');
+if (caption) return 'legend:' + get(caption, 'data-legend-tags') + '|' + (get(caption, 'data-legend-kinds') || '');
+var tag = el.closest && el.closest('[data-tag-id]');
+if (tag) return 'legend:' + get(tag, 'data-tag-id') + '|';
+var group = el.closest && el.closest('[data-legend-kinds]');
+if (group) return 'legend:|' + get(group, 'data-legend-kinds');
+var kind = el.closest && el.closest('[data-legend-semantic-kind]');
+if (kind) return 'legend:|' + get(kind, 'data-legend-semantic-kind');
+var node = el.closest && el.closest('[data-node-id]');
+if (node) return 'node:' + get(node, 'data-node-id');
+var rail = el.closest && el.closest('.relationship-hit-rail');
+if (rail) return 'edge:' + sharers(rail, e);
+var label = el.closest && el.closest('g[data-edge-id]');
+if (label) return 'edge:' + get(label, 'data-edge-id');
+return null;
+}
+function show(key) {
+if (key === current) return;
+clear();
+if (!key) return;
+current = key;
+var kind = key.slice(0, key.indexOf(':'));
+var id = key.slice(kind.length + 1);
+if (kind === 'node') focusNode(id);
+else if (kind === 'legend') focusLegend(id.slice(0, id.lastIndexOf('|')), id.slice(id.lastIndexOf('|') + 1));
+else focusEdge(id.split(' '));
+}
+svg.addEventListener('pointerover', function (e) { show(target(e.target, e)); });
+svg.addEventListener('pointermove', function (e) { if (e.target.closest && e.target.closest('.relationship-hit-rail')) show(target(e.target, e)); });
+svg.addEventListener('pointerleave', function () { show(null); });
+svg.addEventListener('focusin', function (e) { show(target(e.target)); });
+svg.addEventListener('focusout', function () { show(null); });
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+var holder = svg && svg.querySelector('.genetic-hint-holder');
+var block = holder && holder.firstElementChild;
+if (!block || !svg.getScreenCTM || !svg.createSVGPoint) return;
+var DELAY = 500;
+var AFTER = [12, 20];
+var BEFORE = [8, 8];
+var ROOM = 12;
+var MEASURE = 4096;
+var current = null, open = false, timer = 0, closed = -Infinity, pointer = [0, 0];
+function hinted(el) {
+var at = el && el.closest ? el.closest('[data-hint], g[data-edge-id], [data-frame-title]') : null;
+if (at && !at.hasAttribute('data-hint')) {
+var edge = at.getAttribute('data-edge-id');
+at = svg.querySelector(edge !== null ? '.relationship-hit-rail[data-hit-edge="' + CSS.escape(edge) + '"]' : '[data-hint][data-frame-id="' + CSS.escape(at.getAttribute('data-frame-title')) + '"], [data-frame-border="' + CSS.escape(at.getAttribute('data-frame-title')) + '"]');
+}
+return at && at.hasAttribute('data-hint') ? at : null;
+}
+function fill(text) {
+block.replaceChildren.apply(block, new DOMParser().parseFromString(text, 'text/html').body.childNodes);
+holder.setAttribute('width', MEASURE);
+holder.setAttribute('height', MEASURE);
+holder.setAttribute('width', block.offsetWidth + 2 * ROOM);
+holder.setAttribute('height', block.offsetHeight + 2 * ROOM);
+}
+function place() {
+var ctm = svg.getScreenCTM();
+if (!ctm) return;
+var box = svg.getBoundingClientRect();
+var low = [Math.max(box.left, 0), Math.max(box.top, 0)];
+var high = [Math.min(box.right, window.innerWidth), Math.min(box.bottom, window.innerHeight)];
+var w = block.offsetWidth, h = block.offsetHeight, x = pointer[0], y = pointer[1];
+var right = x + AFTER[0], left = x - BEFORE[0] - w, below = y + AFTER[1], above = y - BEFORE[1] - h;
+function fits(start, size, axis) { return start >= low[axis] && start + size <= high[axis]; }
+var top = fits(below, h, 1) ? below : fits(above, h, 1) ? above : null;
+var spot = top === null ? [high[0] - x > x - low[0] ? right : left, y - h / 2] : [fits(right, w, 0) ? right : left, top];
+var at = svg.createSVGPoint();
+at.x = Math.max(low[0], Math.min(spot[0], high[0] - w)) - ROOM;
+at.y = Math.max(low[1], Math.min(spot[1], high[1] - h)) - ROOM;
+at = at.matrixTransform(ctm.inverse());
+holder.setAttribute('transform', 'translate(' + at.x + ' ' + at.y + ') scale(' + 1 / Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c)) + ')');
+}
+function accent(at) {
+var edge = at.getAttribute('data-hit-edge');
+var line = edge !== null ? svg.querySelector('g[data-edge-id="' + CSS.escape(edge) + '"]') : null;
+var node = line ? svg.querySelector('[data-node-id="' + CSS.escape(line.getAttribute('data-edge-from') || '') + '"]') : at.closest('[data-node-kind]');
+var kind = node && node.getAttribute('data-node-kind');
+return kind ? 'var(--' + CSS.escape(kind) + '-stroke)' : '';
+}
+function show() {
+open = true;
+holder.parentNode.appendChild(holder);
+block.style.setProperty('--hint-accent', accent(current));
+fill(current.getAttribute('data-hint'));
+place();
+holder.setAttribute('data-hint-open', '');
+}
+function close() {
+clearTimeout(timer);
+if (!open) return;
+open = false;
+closed = Date.now();
+holder.removeAttribute('data-hint-open');
+}
+svg.addEventListener('pointerover', function (e) {
+pointer = [e.clientX, e.clientY];
+var at = hinted(e.target);
+if (at === current) return;
+var soon = open || Date.now() - closed < DELAY;
+close();
+current = at;
+if (at) {
+if (soon) show();
+else timer = setTimeout(show, DELAY);
+}
+});
+svg.addEventListener('pointermove', function (e) {
+pointer = [e.clientX, e.clientY];
+if (open) place();
+});
+svg.addEventListener('pointerleave', function () {
+close();
+current = null;
+});
+svg.addEventListener('pointerdown', function () {
+close();
+closed = -Infinity;
+});
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function all(selector) { return Array.prototype.slice.call(svg.querySelectorAll(selector)); }
+function light() {
+var frames = all('path[data-frame-id]');
+all('[data-grid-cells]').forEach(function (title) {
+var bright = title.getAttribute('data-grid-cells').split(' ').some(function (index) {
+return index !== '' && frames[index] && frames[index].hasAttribute('data-frame-bright');
+});
+if (bright) title.setAttribute('data-frame-bright', '');
+});
+}
+svg.addEventListener('pointerover', light);
+svg.addEventListener('focusin', light);
+})();
+  ]]></script>
+  <script><![CDATA[
+(function () {
+var script = document.currentScript;
+var svg = script && script.closest ? script.closest('svg') : document.documentElement;
+if (!svg) return;
+function light(e) {
+var item = e.target && e.target.closest && (e.target.closest('[data-legend-kinds]') || e.target.closest('[data-legend-semantic-kind]'));
+if (!item) return;
+var kinds = (item.getAttribute('data-legend-kinds') || item.getAttribute('data-legend-semantic-kind')).split(' ');
+svg.querySelectorAll('[data-edge-kind]').forEach(function (el) {
+if (kinds.some(function (kind) { return el.getAttribute('data-edge-kind') === kind; })) el.setAttribute('data-focus-match', '');
+});
+}
+svg.addEventListener('pointerover', light);
+svg.addEventListener('focusin', light);
+})();
+  ]]></script>
+  <metadata id="genetic-spec"><![CDATA[{
+  "style": { "animation": "on", "shadow": "on" },
+  "types": {
+    "crates": { "legend": "Way of the crates", "band": 12, "light": { "fill": "#dbeafe", "stroke": "#2563eb" }, "dark": { "fill": "#1e3a5f", "stroke": "#60a5fa" } }
+  },
+  "grid": {
+    "rows": [
+      { "id": "ship", "label": "Freighter", "description": "the crew and the hold", "picture": "freighter-quiet" },
+      { "id": "dock", "label": "Dock", "description": "berths, cranes and droids", "picture": "dock-crane-quiet" },
+      { "id": "customs", "label": "Customs", "description": "papers and seals", "type": "security", "picture": "customs-gate-quiet" },
+      { "id": "store", "label": "Warehouse", "description": "the bonded hold and its books", "picture": "ledger-quiet" }
+    ],
+    "columns": [
+      { "id": "arrive", "label": "1. Arrive" },
+      { "id": "unload", "label": "2. Unload" },
+      { "id": "clear", "label": "3. Clear" },
+      { "id": "keep", "label": "4. Store" }
+    ]
+  },
+  "nodes": [
+    { "id": "hail", "name": "Hail the port", "type": "step", "row": "ship", "column": "arrive" },
+    { "id": "berth", "name": "Assign a berth", "type": "step", "row": "dock", "column": "arrive" },
+    { "id": "open", "name": "Open the hold", "type": "step", "row": "ship", "column": "unload" },
+    { "id": "lift", "name": "Lift the crates", "type": "subscenario", "row": "dock", "column": "unload" },
+    { "id": "papers", "name": "Papers in order?", "type": "condition", "row": "customs", "column": "clear" },
+    { "id": "seize", "name": "Seize the crates", "type": "exception", "row": "customs", "column": "clear" },
+    { "id": "bond", "name": "Store in the bonded hold", "type": "step", "row": "store", "column": "keep" },
+    { "id": "ledger", "name": "Freight ledger", "type": "database", "row": "store", "column": "keep" }
+  ],
+  "relations": [
+    { "from": "hail", "to": "berth", "label": "1. asks for a berth", "role": "main" },
+    { "from": "berth", "to": "open", "label": "2. clears the ship to land", "role": "main" },
+    { "from": "open", "to": "lift", "label": "3. hands the crates over", "type": "crates", "role": "main", "signal": "crate" },
+    { "from": "lift", "to": "papers", "label": "4. brings them to customs", "type": "crates", "role": "main", "signal": "crate" },
+    { "from": "papers", "to": "bond", "label": "5. cleared", "type": "crates", "role": "main", "signal": "crate" },
+    { "from": "papers", "to": "seize", "label": "no papers", "hint": "A crate without a <b>signed manifest</b> stays in customs.\n\nThe captain has a day to bring the papers; after that the crate is <b>seized</b> and sold at the port auction." },
+    { "from": "bond", "to": "ledger", "label": "records every crate", "technology": "SQL" }
+  ]
+}
+]]></metadata>
+  <metadata id="genetic-layout"><![CDATA[{"format_version":1,"engine_version":"0.1.0","spec_hash":"fc9db921449e","structure_hash":"95a527fcca47","random_seed":1,"score":{"total":891.3888888888889,"parts":{"length":314.00000000000006,"bends":88.0,"direction":145.0,"labels":29.5,"sparseLine":32.0,"frameAlign":160.0,"area":32.888888888888886,"rows":90.0}},"stats":{"evaluations":3432,"generations":25,"milliseconds":597,"cpu_milliseconds":1309,"threads":4,"stopped_because":"every lineage unchanged for 15 generations"},"genes":{"row":[0,1,0,1,3,2,4,5],"column":[0,0,1,1,2,2,3,3],"extra_column_rails":[],"extra_row_rails":[],"routing_order":"long-first","routing_seed":574339202,"avoided_sides":{"4":{"outgoing":[1]}},"split_fans":[]},"routing":{"width_rails":128,"height_rails":70,"column_starts":[19,48,77,105],"row_starts":[6,17,28,38,49,59],"routes":[{"edge":"r0","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[28,12],[28,17]]},{"edge":"r1","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"points":[[37,20],[45,20],[45,9],[48,9]]},{"edge":"r2","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[57,12],[57,17]]},{"edge":"r3","source_side":1,"source_offset":9,"target_side":2,"target_offset":3,"points":[[57,23],[57,41],[77,41]]},{"edge":"r4","source_side":0,"source_offset":3,"target_side":3,"target_offset":9,"points":[[95,41],[114,41],[114,49]]},{"edge":"r5","source_side":3,"source_offset":9,"target_side":1,"target_offset":9,"points":[[86,38],[86,34]]},{"edge":"r6","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"points":[[114,55],[114,59]]}],"hub_paths":[{"edge":"r0","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[19,1]]},{"edge":"r1","source_side":0,"source_offset":3,"target_side":2,"target_offset":3,"steps":[[29,0],[20,3],[11,3]]},{"edge":"r2","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[21,1]]},{"edge":"r3","source_side":1,"source_offset":9,"target_side":2,"target_offset":3,"steps":[[39,1],[48,1],[57,1],[66,1],[67,0]]},{"edge":"r4","source_side":0,"source_offset":3,"target_side":3,"target_offset":9,"steps":[[69,0],[70,0],[79,1]]},{"edge":"r5","source_side":3,"source_offset":9,"target_side":1,"target_offset":9,"steps":[[59,3]]},{"edge":"r6","source_side":1,"source_offset":9,"target_side":3,"target_offset":9,"steps":[[97,1]]}]},"ids":{"nodes":["hail","berth","open","lift","papers","seize","bond","ledger"],"edges":["hail>berth#1","berth>open#1","open>lift#1","lift>papers#1","papers>bond#1","papers>seize#1","bond>ledger#1"]}}]]></metadata>
+</svg>

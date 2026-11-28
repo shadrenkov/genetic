@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    { "id": "web", "name": "Captain's console", "description": "asks for a berth", "type": "frontend" },
+    { "id": "gate", "name": "Shield gate", "description": "checks the pilot licence", "type": "security", "hint": "The gate stands at the edge of the port: every ship that asks for a berth passes it, and it holds the list of <b>revoked licences</b>." },
+    { "id": "api", "name": "Dock control", "description": "assigns berths and orders unloading", "type": "backend",
+      "hint": "<h4>Dock control</h4><dl><dt>Owner</dt><dd>Harbour office</dd><dt>Berths</dt><dd>48 on four piers</dd><dt>Call</dt><dd><code>POST /berths</code></dd></dl><hr><ul><li>assigns a berth for the arrival window;</li><li>orders the unloading.</li></ul>" },
+    { "id": "db", "name": "Freight ledger", "description": "bookings and manifests", "type": "database" }
+  ],
+  "relations": [
+    { "from": "web", "to": "gate", "label": "1. sends a landing request", "role": "main", "hint": "The console sends the class of the ship and its arrival window.\n\nA request without a valid <b>pilot licence</b> stops at the gate and never reaches the dock." },
+    { "from": "gate", "to": "api", "label": "2. passes the checked request", "role": "main" },
+    { "from": "api", "to": "db", "label": "3. books a berth", "role": "main", "hint": "One row per berth and per ship. Two captains who ask for the same berth in the same second get one booking and one refusal." }
+  ]
+}
