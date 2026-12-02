@@ -23,7 +23,7 @@
 //! Repair moves an offending item into the nearest valid band, inserting empty rows or columns; a band of the grid out
 //! of order moves with all its nodes.
 
-use crate::genes::Genes;
+use crate::genes::{Genes, Laying};
 use crate::graph::DiagramGraph;
 use crate::hashing::{HashMap, HashSet};
 use crate::sizes::SlotRect;
@@ -679,7 +679,7 @@ pub fn strict_branch_rooms(graph: &DiagramGraph, sizes: &crate::sizes::RailSizes
         let longest = fan
             .edges
             .iter()
-            .filter_map(|&edge| crate::bundles::branch_label_rails(graph, edge, horizontal, sizes, settings))
+            .filter_map(|&edge| crate::blocks::branch_label_rails(graph, edge, horizontal, sizes, settings))
             .max()
             .unwrap_or(0);
         if longest <= sizes.port_straight {
@@ -1264,9 +1264,9 @@ fn repair_direction(kind: FlowKind, a: &SlotRect, b: &SlotRect) -> Axis {
 /// Empty rows and columns are removed; this keeps the order. Returns a valid placement or None.
 pub fn repair(
     graph: &DiagramGraph,
-    genes: &Genes,
+    genes: &Laying,
     is_valid: impl Fn(&DiagramGraph, &Genes) -> bool,
-) -> Option<Genes> {
+) -> Option<Laying> {
     if graph.flows.is_empty() && graph.grid_bindings.is_empty() {
         return None;
     }
@@ -1330,8 +1330,8 @@ pub fn repair(
             repair_direction(kind, &a, &b),
         );
     }
-    child.row = crate::placement::squeeze_empty_lines(&child.row);
-    child.column = crate::placement::squeeze_empty_lines(&child.column);
+    child.row = crate::genes::squeeze_empty_lines(&child.row);
+    child.column = crate::genes::squeeze_empty_lines(&child.column);
     child.extra_row_rails.clear();
     child.extra_column_rails.clear();
     child.normalize();
@@ -1544,7 +1544,7 @@ mod tests {
         );
         let graph = DiagramGraph::from_spec(&spec).unwrap();
         assert_eq!(graph.strict_fans.len(), 2);
-        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        let mut genes = crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
         let sides_of = |genes: &Genes, node: &str| {
             let fan = graph.strict_fans.iter().find(|fan| graph.nodes[fan.node].id == node).unwrap();
             strict_fan_sides(&graph, genes, fan)
@@ -1563,7 +1563,7 @@ mod tests {
                "flows":[{"id":"line","kind":"row","items":["a","b"]}]}"#,
         );
         let graph = DiagramGraph::from_spec(&row).unwrap();
-        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        let mut genes = crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
         let line = genes.row[1];
         for (place, sides) in [(line - 1, (1, 3)), (line, (3, 3)), (line + 1, (3, 1))] {
             genes.row[0] = place;
@@ -1584,7 +1584,7 @@ mod tests {
                         {"id":"to-c","kind":"top-to-bottom","items":["top","c"]}]}"#,
         );
         let graph = DiagramGraph::from_spec(&spec).unwrap();
-        let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        let mut genes = crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
         for (node, column) in [(1, 0), (2, 1), (3, 2)] {
             (genes.row[node], genes.column[node]) = (1, column);
         }
@@ -1612,7 +1612,7 @@ mod tests {
         let graph = DiagramGraph::from_spec(&spec).unwrap();
         let settings = crate::settings::Settings::for_tests();
         let sizes = crate::sizes::RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
-        let genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
+        let genes = crate::placement::seeding::initial_placement(&graph, 1, &settings.placement);
         let rooms = strict_branch_rooms(&graph, &sizes, &settings);
         // The label stands at the item, the target; the bare relation takes the same branch, so the trunk is one line.
         assert!(rooms[0][1] > sizes.port_straight && rooms[0][0] == 0, "{rooms:?}");
@@ -1659,7 +1659,7 @@ mod tests {
         };
         let placed = vec![true; 4];
         let at = |graph: &DiagramGraph, b: (i32, i32)| {
-            let mut genes = crate::placement::initial_placement(graph, 1, &crate::settings::Settings::for_tests().placement);
+            let mut genes = crate::placement::seeding::initial_placement(graph, 1, &crate::settings::Settings::for_tests().placement);
             (genes.row[0], genes.column[0], genes.row[1], genes.column[1]) = (0, 0, b.0, b.1);
             graph.restore_covered(&mut genes);
             genes
@@ -1739,7 +1739,7 @@ mod tests {
             let graph = DiagramGraph::from_spec(&spec).unwrap();
             assert_eq!(graph.flows[0].items, vec![FlowItem::Node(1), FlowItem::Node(0)]);
             let placed = vec![true; 2];
-            let mut genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+            let mut genes = crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
             let at = |genes: &mut Genes, b: (i32, i32)| {
                 (genes.row[0], genes.column[0]) = (1, 1);
                 (genes.row[1], genes.column[1]) = (1 + b.0, 1 + b.1);
@@ -1859,7 +1859,7 @@ mod tests {
         );
         let mut graph = DiagramGraph::from_spec(&spec).unwrap();
         let mut genes =
-            crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+            crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
         (genes.row, genes.column) = (vec![0, 0, 2], vec![0, 1, 1]);
         let index = |id: &str| graph.containers.iter().position(|container| container.id == id).unwrap();
         let (inner, tall) = (index("inner"), index("tall"));

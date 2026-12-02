@@ -1,0 +1,39 @@
+{
+  "title": "The shapes of the catalogue",
+  "types": {
+    "s-box": { "legend": "box", "type": "backend" },
+    "s-cylinder": { "legend": "cylinder", "type": "database", "shape": "cylinder" },
+    "s-tube": { "legend": "tube", "type": "messagebus", "shape": "tube" },
+    "s-document": { "legend": "document", "type": "file", "shape": "document" },
+    "s-folder": { "legend": "folder", "type": "file", "shape": "folder" },
+    "s-window": { "legend": "window", "type": "frontend", "shape": "window" },
+    "s-cube": { "legend": "cube", "type": "backend", "shape": "cube" },
+    "s-component": { "legend": "component", "type": "backend", "shape": "component" },
+    "s-pill": { "legend": "pill", "type": "step", "shape": "pill" },
+    "s-hexagon": { "legend": "hexagon", "type": "api", "shape": "hexagon" },
+    "s-cloud": { "legend": "cloud", "type": "cloud", "shape": "cloud" },
+    "s-person": { "legend": "person", "type": "person", "shape": "person" },
+    "s-diamond": { "legend": "diamond", "type": "condition", "shape": "diamond" },
+    "s-circle": { "legend": "circle", "type": "step", "shape": "circle" }
+  },
+  "grid": {
+    "columns": [{ "id": "a" }, { "id": "b" }, { "id": "c" }, { "id": "d" }, { "id": "e" }, { "id": "f" }, { "id": "g" }],
+    "rows": [{ "id": "one" }, { "id": "two" }]
+  },
+  "nodes": [
+    { "id": "box", "name": "box", "type": "s-box", "row": "one", "column": "a" },
+    { "id": "cylinder", "name": "cylinder", "type": "s-cylinder", "row": "one", "column": "b" },
+    { "id": "tube", "name": "tube", "type": "s-tube", "row": "one", "column": "c" },
+    { "id": "document", "name": "document", "type": "s-document", "row": "one", "column": "d" },
+    { "id": "folder", "name": "folder", "type": "s-folder", "row": "one", "column": "e" },
+    { "id": "window", "name": "window", "type": "s-window", "row": "one", "column": "f" },
+    { "id": "cube", "name": "cube", "type": "s-cube", "row": "one", "column": "g" },
+    { "id": "component", "name": "component", "type": "s-component", "row": "two", "column": "a" },
+    { "id": "pill", "name": "pill", "type": "s-pill", "row": "two", "column": "b" },
+    { "id": "hexagon", "name": "hexagon", "type": "s-hexagon", "row": "two", "column": "c" },
+    { "id": "cloud", "name": "cloud", "type": "s-cloud", "row": "two", "column": "d" },
+    { "id": "person", "name": "person", "type": "s-person", "row": "two", "column": "e" },
+    { "id": "diamond", "name": "diamond", "type": "s-diamond", "row": "two", "column": "f" },
+    { "id": "circle", "name": "circle", "type": "s-circle", "row": "two", "column": "g" }
+  ]
+}

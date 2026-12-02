@@ -41,6 +41,10 @@ use Kind::{Band, Child, Container, Fan, Flow, Node, Relation, Tag};
 
 const BOXES: &[Kind] = &[Node, Child, Container, Band];
 const LOOKED: &[Kind] = &[Node, Child, Container, Relation, Band];
+/// The kinds that take a shape: a node and a container.
+const SHAPED: &[Kind] = &[Node, Container];
+/// The fields of a shape (`shapes.rs`).
+const SHAPE_FIELDS: [&str; 3] = ["shape", "padding", "text"];
 
 /// An attribute: its name, the kinds that have it, and the kinds for which it is a part of the look — kept in the
 /// type the element names, not written into the element.
@@ -69,6 +73,9 @@ pub const ATTRIBUTES: &[Attribute] = &[
     attribute("start", &[Node, Relation], &[Relation]),
     attribute("end", &[Node, Relation], &[Relation]),
     attribute("band", &[Relation], &[Relation]),
+    attribute("shape", SHAPED, SHAPED),
+    attribute("padding", SHAPED, SHAPED),
+    attribute("text", &[Node], &[Node]),
     attribute("css", LOOKED, LOOKED),
     attribute("id", &[Node, Container, Relation, Band, Tag, Fan, Flow], &[]),
     attribute("name", &[Node, Child], &[]),
@@ -147,6 +154,8 @@ pub enum Origin {
     Element,
     /// A type.
     Type,
+    /// A type of the engine's own layer, `node.types.toml`: the first a book takes.
+    Engine,
 }
 
 /// A value with its origin.
@@ -327,6 +336,11 @@ pub(crate) fn check_fields(id: &str, fields: &Map<String, Value>, source: &str) 
         let known: Vec<&str> = ATTRIBUTES.iter().map(|attribute| attribute.name).collect();
         return Err(format!("type \"{id}\": unknown field \"{field}\"; fields: {}, type", known.join(", ")));
     }
+    // A shape is read where it is written, so its error names the file of the layer.
+    if SHAPE_FIELDS.iter().any(|name| fields.contains_key(*name)) {
+        let own = |name: &str| fields.get(name).filter(|value| !is_reset(value));
+        crate::shapes::resolve(own("shape"), own("padding"), own("text")).map_err(|error| format!("type \"{id}\": {error}"))?;
+    }
     match fields.get(TYPE_FIELD) {
         None | Some(Value::String(_)) => Ok(()),
         Some(Value::Array(ids)) if ids.iter().all(Value::is_string) => Ok(()),
@@ -369,7 +383,7 @@ impl Book {
                     ("icon", Value::String(icon), Some(folder)) if !icon.is_empty() => Value::String(folder.join(icon).to_string_lossy().into_owned()),
                     _ => item.clone(),
                 };
-                lay(laid, name, &item, &Origin::Type, true, false);
+                lay(laid, name, &item, if first { &Origin::Engine } else { &Origin::Type }, true, false);
             }
         }
         Ok(())
@@ -507,6 +521,9 @@ impl Book {
             object.insert("legend".into(), Value::from(""));
         }
         let mut style: NodeTypeStyle = serde_json::from_value(Value::Object(object)).map_err(|error| format!("type \"{id}\": {error}"))?;
+        // An icon an author names — in a type of the project or the spec, or on the element — and not the engine's.
+        style.icon_named = fields.get("icon").is_some_and(|field| field.origin != Origin::Engine && field.value.as_str().is_some_and(|icon| !icon.is_empty()));
+        style.resolved_shape().map_err(|error| format!("type \"{id}\": {error}"))?;
         if !style.icon.is_empty() {
             if let Some(markup) = icons.get(&style.icon) {
                 style.icon_svg = markup.clone();
@@ -550,6 +567,8 @@ pub struct Cascade {
     /// The ids of the types some element reaches through its chain.
     pub used: std::collections::BTreeSet<String>,
     pub advice: Vec<String>,
+    /// The fields of a shape written on an element that takes none: a relation, a band, a tag, a fan, a flow.
+    pub left_out: Vec<String>,
 }
 
 impl Cascade {
@@ -560,7 +579,7 @@ impl Cascade {
             let name = resolved.element.split(", child").next().unwrap_or_default();
             error.strip_prefix(name).is_some_and(|rest| rest.starts_with([':', ' ']) || rest.is_empty())
         };
-        let typed = |resolved: &&Resolved| resolved.fields.iter().any(|(name, field)| field.origin == Origin::Type && !is_look(resolved.kind, name));
+        let typed = |resolved: &&Resolved| resolved.fields.iter().any(|(name, field)| field.origin != Origin::Element && !is_look(resolved.kind, name));
         // Two elements may share a name, as two nodes of one id do: the one that took values from types is meant.
         let Some(resolved) = self.elements.iter().filter(named).filter(typed).max_by_key(|resolved| resolved.element.len()) else { return error };
         let chains: Vec<String> = resolved.types.iter().map(|id| book.chain(id).join(" → ")).collect();
@@ -600,7 +619,8 @@ pub fn attributes_table() -> String {
 /// Returns the book with the spec's types, and what the cascade made.
 pub fn resolve_spec(value: &mut Value, book: &Book, folder: Option<&Path>) -> Result<(Book, Cascade), String> {
     let book = book.with_spec(value, folder)?;
-    let mut pass = Pass { book: &book, cascade: Cascade::default(), gantt: value.get("kind").and_then(Value::as_str) == Some("gantt"), look_only: false, folder };
+    let kind = value.get("kind").and_then(Value::as_str);
+    let mut pass = Pass { book: &book, cascade: Cascade::default(), gantt: kind == Some("gantt"), sequence: kind == Some("sequence"), look_only: false, folder };
     let Some(spec) = value.as_object_mut() else { return Ok((book.clone(), pass.cascade)) };
     let default = if pass.gantt { GANTT_DEFAULT } else { NODE_DEFAULT };
     // The types each node names, before nodes are rewritten: a relation without a type takes them.
@@ -688,6 +708,8 @@ struct Pass<'a> {
     book: &'a Book,
     cascade: Cascade,
     gantt: bool,
+    /// The spec is a sequence: its blocks draw no shape.
+    sequence: bool,
     /// The element takes only the look of its types: a relation named by the types of its source.
     look_only: bool,
     /// The folder of the spec: an element's own `icon` starts there.
@@ -740,6 +762,21 @@ impl Pass<'_> {
             let icon = folder.join(icon).to_string_lossy().into_owned();
             object.insert("icon".into(), Value::from(icon));
         }
+        let drawn_without = match kind {
+            Relation | Band | Tag | Fan | Flow => Some("takes"),
+            Node | Container if gantt => Some("a Gantt chart draws"),
+            Container if self.sequence => Some("a block of a sequence takes"),
+            _ => None,
+        };
+        if let Some(says) = drawn_without {
+            for name in SHAPE_FIELDS.iter().filter(|name| object.contains_key(**name)) {
+                self.cascade.left_out.push(format!("{element}: {says} no {name}; left out"));
+            }
+        }
+        if SHAPE_FIELDS.iter().any(|name| has(kind, name, gantt) && object.contains_key(*name)) {
+            let own = |name: &str| object.get(name).filter(|value| !is_reset(value));
+            crate::shapes::resolve(own("shape"), own("padding"), own("text")).map_err(|error| format!("{element}: {error}"))?;
+        }
         let mut fields: Fields =
             chain.iter().filter(|(name, _)| has(kind, name, gantt) && (!look_only || is_look(kind, name))).map(|(name, field)| (name.clone(), field.clone())).collect();
         for (name, value) in object.iter().filter(|(name, _)| has(kind, name, gantt)) {
@@ -768,13 +805,17 @@ impl Pass<'_> {
             None => None,
         };
         for attribute in ATTRIBUTES.iter().filter(|attribute| is_look(kind, attribute.name) && attribute.name != "line") {
+            // A container of no type keeps the shape written on it: no type carries it.
+            if kind == Container && written.is_none() && types.is_empty() && SHAPE_FIELDS.contains(&attribute.name) {
+                continue;
+            }
             object.shift_remove(attribute.name);
         }
         if kind == Relation && is_reset(object.get("line").unwrap_or(&Value::from(""))) {
             object.shift_remove("line");
         }
         if let (true, Node, Some(drawn)) = (gantt, kind, &written)
-            && !crate::gantt::STATUSES.contains(&drawn.as_str())
+            && !crate::spec::STATUSES.contains(&drawn.as_str())
             && let Some(status) = types.iter().rev().find_map(|id| self.status(id))
         {
             object.insert(STATUS_FIELD.into(), Value::from(status));
@@ -811,7 +852,7 @@ impl Pass<'_> {
 
     /// The nearest status of a Gantt chart a type is made of: itself, else the nearest of its types, the last first.
     fn status(&self, id: &str) -> Option<String> {
-        if crate::gantt::STATUSES.contains(&id) {
+        if crate::spec::STATUSES.contains(&id) {
             return Some(id.to_string());
         }
         let bases = self.book.types.get(id)?.get(TYPE_FIELD).map(|field| names(Some(&field.value))).unwrap_or_default();
@@ -852,6 +893,10 @@ impl Pass<'_> {
                     continue;
                 }
             }
+            // A box is the shape of a node without one: over a type with no shape it changes nothing.
+            if name == "shape" && value.as_str() == Some("box") && !look.contains_key("shape") {
+                continue;
+            }
             lay(&mut look, name, value, &Origin::Element, false, true);
         }
         let values = |fields: &Fields| -> BTreeMap<String, Value> { fields.iter().map(|(name, field)| (name.clone(), field.value.clone())).collect() };
@@ -888,7 +933,7 @@ pub fn with_spec(settings: &mut crate::settings::Settings, spec_file: &Path) -> 
 
 /// A type of the spec no element uses; a band in a sequence.
 fn warnings(spec: &crate::spec::DiagramSpec, cascade: &Cascade, types: &NodeTypes) -> Vec<String> {
-    let mut warnings = Vec::new();
+    let mut warnings = cascade.left_out.clone();
     for id in spec.types.keys() {
         if !cascade.used.contains(id) {
             warnings.push(format!("type \"{id}\" is used by no element"));
@@ -1095,6 +1140,22 @@ mod tests {
             "node b: \"icon\" names a logo — write \"brand\": \"postgresql\"",
             "node b, child \"C\": \"icon\" names a logo — write \"brand\": \"go\"",
         ]);
+    }
+
+    /// A shape shows the icon of its type only when an author named it: the engine's own types name theirs for the
+    /// legend; a type of the spec, or the element, names one on purpose.
+    #[test]
+    fn an_icon_is_named_by_an_author_not_by_the_engine() {
+        let spec = json!({
+            "types": {"ledger": {"type": "database", "shape": "cylinder"}, "signed": {"type": "actor", "icon": "assets/icons/cloud.svg"}},
+            "nodes": [{"id": "a", "name": "A", "type": "actor", "icon": "assets/icons/cloud.svg"}]
+        });
+        let (_, cascade) = resolved(spec.clone()).unwrap();
+        let book = engine_book().with_spec(&spec, None).unwrap();
+        let types = book.node_types(&cascade.made).unwrap();
+        assert!(!types["actor"].icon_named && !types["database"].icon_named && !types["ledger"].icon_named);
+        assert!(types["signed"].icon_named && types["actor__1"].icon_named);
+        assert!(!types["actor"].shows_type_mark(true) && types["actor"].shows_type_mark(false) && types["signed"].shows_type_mark(true));
     }
 
     #[test]

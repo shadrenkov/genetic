@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 #[cfg(test)]
 use std::path::Path;
 use std::sync::OnceLock;
+use crate::pixels::{Area, piece_area};
 
 pub type NodeTypes = BTreeMap<String, NodeTypeStyle>;
 
@@ -235,6 +236,18 @@ impl BandShape {
     pub fn outer_width(&self) -> f64 {
         self.width + 2.0 * BAND_OUTLINE
     }
+}
+
+/// The share of its reach the curve of a corner may run under a head: where the line ends on the flat tail of the
+/// curve, the head turns from its last piece by two degrees at most.
+pub(crate) const HEAD_TILT: f64 = 0.15;
+
+/// How long the last piece of a band must be past a turn, pixels, for the corner before it to turn on the band's
+/// radius and end its curve at the back of its head, the tail of the curve aside: a curve that ran on under the head
+/// would meet its back off its middle and aslant. A band without a head turns on its last piece alone.
+pub(crate) fn band_turn_room(band: &BandShape) -> f64 {
+    let reach = band.turn_radius() * SMOOTH_EXTENT;
+    reach + (band_head_back(band) - HEAD_TILT * reach).max(0.0)
 }
 
 /// How far back from the end of a band's line the outline of the back of its head reaches, pixels.
@@ -532,7 +545,7 @@ impl Head {
     /// the line at the end and against it at the start. A solid head takes the class `hf-<kind>`, strokes the class
     /// `hs-<kind>`.
     pub fn marker(&self, kind: &str) -> String {
-        let number = crate::svg::number;
+        let number = crate::text::number;
         let paint = match self.filled {
             true => format!(r#"class="hf-{kind}""#),
             false => format!(r#"class="hs-{kind}" stroke-width="{}" stroke-linejoin="round""#, number(HEAD_STROKE)),
@@ -586,12 +599,42 @@ pub fn head_names() -> Vec<String> {
         .collect()
 }
 
+/// Node box: the radius of its smooth corners and the width of its border.
+pub(crate) const NODE_CORNER_RADIUS: f64 = 6.0;
+
+/// How far from each end of a side of a box `width` by `height` its smooth corner of `radius` reaches along the side,
+/// pixels: the straight part of the side lies between. Of a corner of a line, the two pieces it joins.
+pub(crate) fn corner_extent(radius: f64, width: f64, height: f64) -> f64 {
+    (radius * SMOOTH_EXTENT).min(width / 2.0).min(height / 2.0)
+}
+
+/// The head of the arrow of a step, as the renderer draws it: its length along the line and its height across
+/// it. It grows with the line, more slowly than the line; it is half as long as it is high.
+pub fn arrow_head(model: &crate::settings::SequenceSettings) -> [f64; 2] {
+    let size = (15.0 * (model.step_width_pixels / 1.5).sqrt()).round();
+    [(size / 2.0).round(), (size * 0.7).round()]
+}
+
+/// Smooth corner: the curve starts SMOOTH_EXTENT radii from the vertex and its handles reach SMOOTH_HANDLE of that
+/// distance from the vertex — the straight side flows into the turn without a jump in curvature.
+pub(crate) const SMOOTH_EXTENT: f64 = 1.6;
+
+pub(crate) const SMOOTH_HANDLE: f64 = 0.2;
+
+/// A straight line piece as a rectangle half a stroke wide on each side.
+pub(crate) fn line_rect(start: [f64; 2], end: [f64; 2]) -> Area {
+    piece_area(start, end, HALF_STROKE)
+}
+
+/// Half the stroke of a plain line, pixels.
+pub(crate) const HALF_STROKE: f64 = 0.75;
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::spec::tests::spec_from_json;
-    use crate::styles::STYLE_CSS;
-    use crate::svg::number;
+    use crate::drawing::styles::STYLE_CSS;
+    use crate::text::number;
 
     fn types() -> NodeTypes {
         crate::project::tests::home().node_types(None).unwrap()
@@ -661,7 +704,7 @@ mod tests {
         assert_eq!(error(r#"{"flow":{"legend":"Flow","band":0}}"#), r#"type "flow": width 0 is not a positive number of pixels"#);
         // The look of the relations stands in the type itself: an unknown field is an error.
         assert!(error(r#"{"backend":{"colour":"red"}}"#)
-            .starts_with(r#"type "backend": unknown field "colour"; fields: legend, order, icon, light, dark, color, color_dark, width, line, start, end, band, css, id, name"#));
+            .starts_with(r#"type "backend": unknown field "colour"; fields: legend, order, icon, light, dark, color, color_dark, width, line, start, end, band, shape, padding, text, css, id, name"#));
         assert_eq!(error(r#"{"backend":{"icon_svg":"<g/>"}}"#), r#"type "backend": a type names its icon by "icon", a file beside the spec"#);
         let unknown = spec_from_json(&format!(r#"{{{NODES},"relations":[{{"from":"a","to":"b","type":"money"}}]}}"#));
         assert_eq!(check_relations(&unknown, &types()).unwrap_err(), r#"relation a → b: unknown type "money""#);

@@ -348,6 +348,9 @@ pub struct SpecNode {
     /// cascade, never by the spec.
     #[serde(default, rename = "_status")]
     pub status: Option<String>,
+    /// The shape of the node, from its type: set after the cascade (`DiagramSpec::attach_shapes`), never by the spec.
+    #[serde(skip)]
+    pub shape: Option<crate::shapes::Shape>,
 }
 
 impl SpecNode {
@@ -396,7 +399,7 @@ pub struct SpecChild {
 }
 
 /// The fields of a node a child does not draw: given on a child, they are ignored with a warning.
-const NODE_FIELDS_OF_NO_CHILD: [&str; 6] = ["technology", "picture", "table", "children", "tags", "style"];
+const NODE_FIELDS_OF_NO_CHILD: [&str; 9] = ["technology", "picture", "table", "children", "tags", "style", "shape", "padding", "text"];
 
 /// What the spec asks for and is not drawn, or draws once, as warnings: the node fields given on a child, a tag
 /// listed twice on a node, a tag no node carries, tags on a container, a grid that adds nothing or has an empty
@@ -404,6 +407,7 @@ const NODE_FIELDS_OF_NO_CHILD: [&str; 6] = ["technology", "picture", "table", "c
 pub fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
     let mut warnings = Vec::new();
     for node in &spec.nodes {
+        warnings.extend(shape_warnings(node));
         let fields = NODE_FIELDS_OF_NO_CHILD
             .into_iter()
             .filter(|field| node.children.iter().any(|child| child.rest.contains_key(*field)));
@@ -424,6 +428,40 @@ pub fn field_warnings(spec: &DiagramSpec) -> Vec<String> {
         warnings.push(format!("container {}: a container does not draw tags", container.id));
     }
     warnings.extend(crate::grid::warnings(spec));
+    warnings
+}
+
+/// What the shape of a node leaves out: a figure shows its name alone; an outline draws no tile and no cut corner,
+/// which follow the box alone.
+fn shape_warnings(node: &SpecNode) -> Vec<String> {
+    let Some(shape) = &node.shape else { return Vec::new() };
+    let mut warnings = Vec::new();
+    if shape.text.is_figure() {
+        let left_out: Vec<&str> = [
+            ("description", node.description.is_some()),
+            ("technology", node.technology.is_some()),
+            ("brand", node.brand.is_some() || node.logo.is_some()),
+            ("picture", node.picture.is_some()),
+            ("table", !node.table.is_empty()),
+            ("children", !node.children.is_empty()),
+            ("tags", !node.tags.is_empty()),
+        ]
+        .into_iter()
+        .filter_map(|(field, set)| set.then_some(field))
+        .collect();
+        if !left_out.is_empty() {
+            warnings.push(format!("node {}: a figure shows its name alone; left out: {}", node.id, left_out.join(", ")));
+        }
+    }
+    if shape.outline.is_some() {
+        match node.style.volume {
+            Volume::Thin | Volume::Thick => warnings.push(format!("node {}: a shape draws no {} volume; left out", node.id, if node.style.volume == Volume::Thin { "thin" } else { "thick" })),
+            _ => {}
+        }
+        if node.corner.is_some() {
+            warnings.push(format!("node {}: a shape draws no cut corner; left out", node.id));
+        }
+    }
     warnings
 }
 
@@ -517,6 +555,14 @@ pub struct SpecContainer {
     /// Container frame line; dashed by default.
     #[serde(default)]
     pub line: Option<LineStyle>,
+    /// The shape of a container of no type as written on it; a typed container takes it from its type.
+    #[serde(default, rename = "shape", skip_serializing)]
+    pub own_shape: Option<serde_json::Value>,
+    #[serde(default, rename = "padding", skip_serializing)]
+    pub own_padding: Option<serde_json::Value>,
+    /// The shape of the frame: set after the cascade (`DiagramSpec::attach_shapes`), never by the spec.
+    #[serde(skip)]
+    pub shape: Option<crate::shapes::Shape>,
     /// Tags are carried by nodes only: given on a container, they are kept to warn about them.
     #[serde(default)]
     pub tags: Option<serde_json::Value>,
@@ -725,6 +771,21 @@ pub fn short_hash(bytes: &[u8]) -> String {
 }
 
 impl DiagramSpec {
+    /// Every node and container takes the shape of the type it is drawn as, a container of no type its own: once,
+    /// after the cascade, so the sizes and the drawing read it from the element. A shape checked when it was read.
+    pub fn attach_shapes(&mut self, types: &crate::project::NodeTypes) {
+        let of_type = |id: &str| types.get(id).and_then(|style| style.shape());
+        for node in &mut self.nodes {
+            node.shape = of_type(&node.node_type);
+        }
+        for container in &mut self.containers {
+            container.shape = match &container.container_type {
+                Some(id) => of_type(id),
+                None => crate::shapes::resolve(container.own_shape.as_ref(), container.own_padding.as_ref(), None).ok().flatten().filter(|shape| !shape.is_plain()),
+            };
+        }
+    }
+
     /// The tags of the project, in their order, then the spec's own tags the project does not define: one tag keeps
     /// its place, and so its palette colour, in every diagram of the project. A spec's tag of a project id names the
     /// fields it changes. A Gantt chart draws no tags and takes none.
@@ -876,7 +937,7 @@ pub fn validate_spec(spec: &DiagramSpec) -> Result<(), String> {
         ));
     }
     if spec.is_gantt() {
-        crate::gantt::validate(spec)?;
+        crate::kinds::gantt::validate(spec)?;
     }
     let sequence = spec.is_sequence();
     if sequence && !spec.fans.is_empty() {
@@ -1196,6 +1257,9 @@ pub(crate) fn block_steps(spec: &DiagramSpec, id: &str, depth: usize) -> Vec<usi
     }
     steps
 }
+
+/// The node types a Gantt node takes: its status.
+pub(crate) const STATUSES: [&str; 4] = ["done", "planned", "on-track", "off-track"];
 
 #[cfg(test)]
 pub mod tests {
@@ -1600,7 +1664,7 @@ pub mod tests {
     #[test]
     fn a_band_type_and_picture_are_checked() {
         let spec = spec_from_json(&gridded(r#"{"rows":[{"id":"crew","type":"boat"}]}"#, r#"{"id":"a","name":"A","row":"crew"}"#, ""));
-        let error = crate::geometry::check_types(&spec, &crate::settings::Settings::for_tests().render).unwrap_err();
+        let error = crate::drawing::geometry::check_types(&spec, &crate::settings::Settings::for_tests().render).unwrap_err();
         assert!(error.starts_with("row crew: type \"boat\" is not defined in node.types.toml; known types: "), "{error}");
         let spec = spec_from_json(&gridded(r#"{"columns":[{"id":"load","picture":"harbour"}]}"#, r#"{"id":"a","name":"A","column":"load"}"#, ""));
         let error = crate::project::IconFolder::new(None).check_pictures(&spec).unwrap_err();

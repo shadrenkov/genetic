@@ -291,7 +291,7 @@ Works on a time scale: what is done when, and its status.
 | Field   | Required | Meaning |
 | ------- | -------- | ------- |
 | `scale` | no       | A list of segments back to back, each with `start`, `end` and `unit` — `years`, `halves`, `quarters`, `months`, `weeks`, `days` or `hours`. A segment starts at the start of a period of its unit and ends at the end of one; the next segment starts right after it. Every period has one width, so a coarser segment compresses time. Without `scale` the engine takes the days of the nodes, from the earliest to the latest, in the unit that gives about ten periods. |
-| `today` | no       | A day `YYYY-MM-DD` or a time `YYYY-MM-DDTHH:MM` for the red today line: the line stays there. Without it the line stands on the day of drawing, and a picture that runs its scripts moves it to the reader's day. |
+| `today` | no       | A day `YYYY-MM-DD` or a time `YYYY-MM-DDTHH:MM` for the red today line: the line stays there. Without it the line stands on the day of drawing, and a picture that runs its scripts moves it to the reader's day. Wherever it stands, the line never shows through a text: it runs under the bars and milestones, and a label of a period, or one beside a bar or a milestone, stands on a plate over it. |
 
 | Element | In a Gantt chart |
 | ------- | ---------------- |
@@ -360,6 +360,9 @@ A node is one box: a service, a store, an interface, a person, an entity. In a s
 | `corner`      | no       | A cut lower right corner of the box: `auto` — filled with the colour of the border, `empty` — with the colour of the canvas, or a colour `#rgb` / `#rrggbb`. None by default. The engine gives it no meaning. |
 | `hint`        | no       | A few explaining paragraphs shown when the pointer rests on the node — [Hints](#223-hints). |
 | `line`        | no       | The border: `solid` (default), `dashed` or `dotted`. By custom a dashed node is planned; the engine draws a dashed or dotted node without the lit face and the shadow. Usually from a type. |
+| `shape`       | no       | The outline of the box: a shape of the catalogue — `cylinder`, `document`, `diamond` … — or an outline of one's own — [Shapes](#224-shapes). `box`, the rounded rectangle, by default. Usually from a type. |
+| `padding`     | no       | The room the shape keeps between the box and the content, pixels: one number, or four — top, right, bottom, left. The shape's own by default — [Shapes](#224-shapes). |
+| `text`        | no       | Where the texts stand: `inside` (default), `beside` — a small figure with its name at its upper right —, or `none` — [Shapes](#224-shapes). |
 | `style`       | no       | The volume of the node — not the top-level [`style`](#210-style): `{"volume": "thin"}`. `flat` (default): the box alone; `thin` or `thick`: a tile with shaded sides; `stack`: two more cards of the box behind it, down and to the right. |
 | `row`, `column`, `area` | no | The cell or the area of the [grid](#27-grid) the node lies in: the ids of a row and a column, or of an area. |
 | `start`       | in a Gantt chart | The first day of a work, `YYYY-MM-DD`, or its first moment, `YYYY-MM-DDTHH:MM`; the day of a milestone — [Gantt chart](#213-gantt-chart). |
@@ -487,6 +490,79 @@ A hint is a few explaining paragraphs shown when the pointer rests on an element
 - **Two or three short paragraphs,** 150 to 350 characters: a short hint fits a picture shown small too.
 - **Give hints only to the elements that need them.**
 
+#### 2.2.4 Shapes
+
+A shape marks the kind of a thing by its usual outline: a database as a barrel, a queue as a lying cylinder, a document with its corner folded, a person in the manner of C4, a BPMN gateway as a small diamond. The shape lives inside the box: the node keeps its place among the slots, and the lines are drawn on until they meet the outline.
+
+*An item of `nodes`, and a type of `genetic.toml` or of the spec's `types`:*
+
+```json
+{ "id": "registry", "name": "Parcel registry", "type": "database", "shape": "cylinder" }
+```
+
+```toml
+[types.ledger]
+type = "database"
+shape = "cylinder"
+```
+
+| Shape | Outline | Ports | Text |
+| ----- | ------- | ----- | ---- |
+| `box` | The rounded rectangle of every node. The default. | all | inside |
+| `cylinder` | A standing barrel with a cap: a database. | all | inside |
+| `tube` | A lying cylinder, its caps left and right: a queue. | all | inside |
+| `document` | A sheet with its top right corner folded. | all | inside |
+| `folder` | A folder with a tab at its top left; also a UML package. | all | inside |
+| `window` | An application window: a title bar with three dots. | all | inside |
+| `cube` | A 3D box, its top and right faces showing the depth: an ArchiMate node or device. | all | inside |
+| `component` | A UML component: two small tabs on its left side. | all | inside |
+| `pill` | A rectangle with round ends: a process step, a BPMN task. | all | inside |
+| `hexagon` | A hexagon. | all | inside |
+| `cloud` | A cloud. | middle | inside |
+| `person` | A head over a body with round shoulders: a C4 person. | all | inside |
+| `diamond` | A small diamond: a BPMN gateway. | middle | beside |
+| `circle` | A small circle: a BPMN event. | middle | beside |
+
+**What the reader sees**
+
+- The outline is filled and stroked in the colours of the type and dashed by its `line`; the rim of a cap, the bar of a window and the fold of a sheet are drawn in its border colour.
+- The content — the name, the description, a picture, a brand, a table, children, tags — stands in the box less the padding: under the cap of a barrel, under the tab of a folder, under the bar of a window. No text stands in the tab or in the bar.
+- A shape other than `box` shows no icon of its type: the outline already tells what the thing is. An icon an author names — `icon` in a type of `genetic.toml` or of the spec's `types`, or on the node itself — shows at the top left of the content, as on a box. The legend keeps the icons of the types either way.
+- Every line ends where it meets the outline: the head of an arrow into a barrel touches its cap.
+- A shape with **middle** ports takes its lines at the middle of each side alone: they meet the vertices of a diamond, the top, the bottom and the sides of a circle and a cloud.
+- A **figure** — `text` `beside`, the default of `diamond` and `circle` — is a small outline in the middle of its slot, its name at its upper right in up to two short lines, above the line through its middle: no line into its sides runs through the name. With `none` it shows no text; its name shows under the pointer. A figure shows its name alone.
+- The shadow, the lit face, the glow under the pointer and the cards of a `stack` follow the outline. The `thin` and `thick` volumes and the cut corner follow the rounded rectangle alone: on another shape they are left out, with a warning.
+- The legend shows the outline of a shaped type in small.
+- A container takes a shape too — [Containers](#24-containers).
+
+**An outline of one's own**
+
+`shape` may hold an outline as an SVG fragment, with its padding, its ports and its text:
+
+```toml
+[types.manual]
+legend = "Manual step"
+shape = { outline = '<path d="M0 0 H{w} L{w-14} {h} H14 Z"/>', padding = [0, 14, 0, 14] }
+```
+
+- The outline is drawn in a box whose top left corner is `0 0`. A number may be an expression in braces of the box's width `w` and height `h`: numbers, `w`, `h`, `+`, `-`, `*`, `/` and parentheses — `{w}`, `{h/2}`, `{w-14}`. A plain number is a fixed detail and keeps its size on every box.
+- The elements are `path`, `rect`, `circle`, `ellipse`, `polygon`, `polyline` and `line`, with their geometric attributes. A part without a class is the body: filled, stroked and what the lines are drawn on to. `class="line"` is stroked only; `class="mark"` is filled with the border colour.
+- `ports`: `all` (default) or `middle`; `text`: as on a node.
+- Each body part is stroked whole: two body parts that overlap show the edge of one through the other. Draw a silhouette — a head on a body, tabs on a side — as one path around them all, and a detail inside it as a `line`.
+
+**Rules**
+
+- An unknown shape, a field of the table that is not `outline`, `padding`, `ports` or `text`, an element or an attribute beyond the list, an expression beyond its grammar and an outline without a body are errors that name the type or the node. So is an outline that reaches out of its box, and a padding that leaves the texts no room in the common width.
+- A padding that makes the content taller than a slot gives the node more rows, as a table does; the catalogue's paddings keep a node of a name and a line of description in one slot.
+- A change of shape that keeps every node's slots is drawn at once, without a search, as a change of colour is.
+- A shape on a child, a tag, a relation, a fan, a flow, a band of the grid, a block of a sequence or a work of a Gantt chart is left out: written on the element, with a warning; from a type, without a word.
+
+**Advice**
+
+- **Give the shape through a type,** as the colour: `[types.ledger]` with `type = "database"` and `shape = "cylinder"`. The standard types of the notations carry their shapes — [Standard types](#251-standard-types).
+- **Keep one shape for one kind of thing** across the diagrams of a project, a sequence among them.
+- **A figure takes a question or a short name:** "Fragile?", "Parcel handed in".
+
 ### 2.3 Relations
 
 A relation is an arrow from one node to another. In a sequence it is one step of the exchange, in a Gantt chart a dependency.
@@ -524,7 +600,8 @@ A relation is an arrow from one node to another. In a sequence it is one step of
 - Both ends are existing nodes. A relation from a node to itself is drawn in a sequence only; elsewhere it is an error.
 - A label wraps by words. In a sequence a single word wider than its arrow is not broken, and the command prints a warning that names the relation.
 - On a crowded architecture diagram a label may find no clear place. It is still drawn beside its own line, with lines of other relations beside it or under it, and the command prints `no clear room for label`; the search avoids such places when it can. A label is not drawn, with `no room for label`, only when no piece of its line has room for it at all: give the diagram room, or fewer relations at those nodes.
-- Every corner of every line in a picture has one radius; a band's corners have the radius of its width. A short jog turns as an S of two such curves, and the gap where a line passes under another is cut out of the curve, not drawn as a sharper corner.
+- Every corner of every line in a picture has one radius; a band's corners have the radius of its width. A short jog turns as an S of two such curves.
+- Where two lines cross, one passes under the other: a secondary line under a main one, else the horizontal one. The line under stays whole almost up to the line over it and fades sharply to a faint trace within a pixel or two of it, then comes back the same way, so it reads as passing under; it never fades within a few pixels of its head — the other line passes under instead. A line always passes over a band.
 - On an architecture diagram the lines at one side of a node stand evenly along it, in the order of where they go, so none crosses another as they leave; the ends of two relations never touch, and a line that bends more than the plain way between its nodes takes that way where it is free.
 - A label stands beside its own line, in the middle of the free stretch it lies along — between two nodes, two frame borders, or a node and a border —, on whichever side of the line is clear. Wherever its line has such a place, it reads as its own: no other relation's line runs nearer it or along more of it, and beside a stretch its line shares with another relation it stands mostly by the part its own line runs alone.
 - Two labels never cover each other, and a label keeps off the borders of frames. A labelled line that would leave or enter a node on one track with another relation's line, with no stretch of its own long enough for its label, takes a port of its own where one is free: beside the shared track its label would read as the other relation's.
@@ -684,6 +761,7 @@ A container is a frame with a title. Around nodes it shows what belongs together
 | `label`    | no       | The title of the frame: the name of the group. |
 | `type`     | no       | A [type](#25-types): the group *is* a thing of that type, and the frame takes its colour, icon and line. Without it the frame is neutral: a plain group. |
 | `line`     | no       | The line of the frame: `dashed` (default; `solid` in a sequence), `solid` or `dotted`. A dashed frame means nothing more. |
+| `shape`, `padding` | no | The outline of the frame and the room it keeps inside the frame: a `folder` for a package, a `cube` for a device holding its parts, a `cloud` for a network — [Shapes](#224-shapes). The outline covers the whole frame, its title stands in the room inside the padding. Not in a sequence. |
 | `href`, `hint` | no   | The title becomes a link; a [hint](#223-hints) shows on the title and the frame's own empty area, of a block of steps on its title and its border. |
 | `description`, `picture` | no | A Gantt chart only: a paragraph under the label of a group that holds no groups, and a picture left of the label. |
 | `row`, `column`, `area` | no | A top-level container only: the cell or the area of the [grid](#27-grid) it lies in with all its nodes. |
@@ -866,6 +944,17 @@ The engine's types, in `node.types.toml`: one for each common sort of thing, wit
 | `loop`, `par`, `critical` | Loop, Parallel, Critical | Blocks of steps of a sequence — [Blocks of steps](#241-blocks-of-steps). |
 | `done`, `planned`, `on-track`, `off-track` | Done, Planned, On track, Off track | The statuses of a work of a Gantt chart — [Gantt chart](#213-gantt-chart). |
 | `grid` | Grid | The rows and columns of a grid without a type of their own — [Grid](#27-grid). |
+| `task` | Task | A step of work in a process: a BPMN task, a `pill`. |
+| `gateway` | Gateway | A decision of a process: a BPMN gateway, a `diamond` with its question beside it. |
+| `process-event` | Event | What starts or ends a process, or happens in it: a BPMN event, a `circle` with its name beside it. |
+| `actor` | Actor | Who acts in a process or uses a system: a C4 `person`. |
+| `application` | Application | An application a person works in: a `window`. |
+| `component` | Component | A part of an application built and deployed as a whole: a UML `component`. |
+| `device` | Device | A machine software runs on: an ArchiMate node or device, a `cube`. |
+| `network` | Network | A network or the outside world reached through it: a `cloud`. |
+| `queue` | Queue | A queue of messages or of work: a `tube`. |
+| `document` | Document | A document a process makes or reads: a `document`. |
+| `folder` | Folder | A collection of documents or a package of a model: a `folder`. |
 | `er-1-1` … `er-0n-0n` | One to one … Many to many | Relations of a data model by their cardinality — [ER relation types](#232-er-relation-types). |
 
 **Advice**
@@ -1450,7 +1539,7 @@ A picture is put into a page in one of three ways. Choose by what the page needs
 | [Inline](#42-inline) | The `<svg>` markup is put into the HTML of the page. | work when its scripts run: in the HTML the browser loads, not added through `innerHTML` | move | the system one, or the `data-theme` attribute |
 | [Image](#43-image) | `<img>` or a Markdown image: a README, a wiki that sanitizes HTML. | none | move | the system one |
 
-Hover: the pointer on a node, a relation, a tag or a type of the legend picks out what belongs to it and dims the rest. A relation lights whole, with the trunk it shares with relations of its look; the pointer on a trunk lights every relation that runs on it. A relative `href` of the spec starts at the address of the SVG in Object, at the address of the page in Inline; an Image opens no link.
+Hover: the pointer on a node, a relation, a tag or a type of the legend picks out what belongs to it and dims the rest. A relation lights whole, with the trunk it shares with relations of its look; the pointer on a trunk lights every relation that runs on it. The pointer on a label that stands for several relations — a fan's shared label, or one label shown once for lines that run on as one — lights every one of them, whole. A relative `href` of the spec starts at the address of the SVG in Object, at the address of the page in Inline; an Image opens no link.
 
 **Advice**
 

@@ -48,19 +48,12 @@ pub struct SearchSettings {
     /// Stop after this many generations in which the best score of the search did not improve, whatever the lineages
     /// behind it do; 0 — never.
     pub stop_after_best_stagnant_generations: usize,
-    /// The routing of a placement without routing genes: main first, ties by spec order, no seed; the search moves the
-    /// nodes only, and the correction loop mends the routing. False — the routing genes of the search.
-    #[serde(default)]
-    pub gene_free_routing: bool,
-    /// With `gene_free_routing`: the rounds of the correction loop at most.
+    /// In every laying of a placement: the rounds of the correction loop at most; 0 — no loop.
     #[serde(default)]
     pub correction_depth: usize,
-    /// With `gene_free_routing`: the rails the correction `reroute trunk` moves a fan tree's trunk over, at most.
+    /// The rails the correction `reroute trunk` moves a fan tree's trunk over, at most.
     #[serde(default)]
     pub trunk_offset_max: i32,
-    /// A child that changed the slots of its parent, and a seed of the search, is routed in this many orders — its
-    /// genes' own and others derived from its genes — and judged by the cheapest; it keeps that order. 1 — its own.
-    pub composition_orders: usize,
     pub random_seed: u32,
     pub threads: usize,
     pub initial_population: usize,
@@ -71,6 +64,9 @@ pub struct SearchSettings {
     pub lineages: usize,
     pub members_per_lineage: usize,
     pub lineage_grace_generations: usize,
+    /// The generation at which the best member's band chains, folded in line at each turn, start a lineage of their own
+    /// (`mutations::fold_children`); 0 — never.
+    pub fold_generation: usize,
     pub improvement_window_generations: usize,
     pub min_improvement_share: f64,
     pub leaders: usize,
@@ -100,7 +96,7 @@ pub struct SearchSettings {
     /// and meet, a child each; the best child that lowers the score is the new winner and the next round starts from
     /// it. 0 — no such pass.
     pub final_swap_ports: usize,
-    /// The layouts the chains evaluated, kept by their genes so that a chain meeting one again takes it from there:
+    /// The layouts the chains evaluated, kept by their layings so that a chain meeting one again takes it from there:
     /// at most this many, the cache emptied when full. 0 — a chain evaluates every layout it meets.
     pub chain_cache_size: usize,
     /// The chains of a generation in lockstep: before them the main random sequence gives each leader a seed of its
@@ -110,12 +106,12 @@ pub struct SearchSettings {
     /// This share of the initial layouts is built by the quick placement with its forks drawn at random — its variant,
     /// cycles in story order or not, the weight of a chain's row, noise in the sweeps of the rows. 0 — none.
     pub quick_drawn_share: f64,
-    /// During the search a fan tree is laid in the one shape its genes keep; without one, or when it does not fit, a
+    /// During the search a fan tree is laid in the one shape its laying keeps; without one, or when it does not fit, a
     /// few shapes are measured — the side facing its ends and any side, both ways each, the lines one by one —
     /// (`routing.first_tree_shape`). False — every shape is laid and measured in every evaluation, as in the picture
     /// drawn.
     pub one_tree_shape: bool,
-    /// With `one_tree_shape`: a fan tree, not loose, whose genes keep no shape that fits has its shapes measured in the
+    /// With `one_tree_shape`: a fan tree, not loose, whose laying keeps no shape that fits has its shapes measured in the
     /// order that lays the cheapest first most often — its first side nearest end first, any side both ways, its first
     /// side farthest end first, the lines one by one — until this many fit (`routing.tree_shapes_measured`); not in
     /// the quick mode. 0 — the few shapes all measured, in the order of the sides.
@@ -132,11 +128,33 @@ pub struct SearchSettings {
     /// (`mutations::compaction_children`); the best child that lowers the score is the new winner and the next round
     /// starts from it. 0 — no such pass.
     pub final_compactions: usize,
+    /// The obvious moves of the flow on the winner after the compactions (`mutations::flow_children`), at most this
+    /// many, join the picture's candidates, laid afresh; 0 — none.
+    pub final_flow_moves: usize,
+    /// The price of a container lower than a sibling beside it, judged only between the picture's chosen placement and
+    /// the lifts of its lower containers (`mutations::lift_children`); the score keeps none. 0 — no lifts.
+    pub final_frame_top: f64,
+    /// The final passes' best children no better than their round's winner by the search's estimate, this many, join
+    /// the picture's candidates, laid afresh like the winner's. 0 — none.
+    pub final_candidates: usize,
+    /// The compaction pass: the nodes of a zone of the author's grid move within every slot of the bands it spans, out
+    /// to the frames of the bands beside it; false — within the rectangle of the zone's nodes.
+    pub compaction_zone_room: bool,
     /// The compaction pass: an outermost row or column of a region is sparse when less than this share of its slots is
     /// taken.
     pub compaction_sparse_share: f64,
     /// The compaction pass: a lone node's new place lies within this many slots of one of its neighbours.
     pub compaction_near_slots: i32,
+    /// The compaction pass packs holes: an outer line of a container is pulled whatever its share, and a pulled node
+    /// with no relations may take any free place of its own region, the nearest first; false — only sparse lines, and
+    /// a node with no neighbour to land near is never pulled.
+    pub compaction_pack_holes: bool,
+    /// The compaction pass takes a child as cheap as its winner, within the rounding, when no child is cheaper and the
+    /// child shrinks the picture's extent — its rows that hold a box and its columns —; false — only a cheaper child.
+    pub compaction_tie_shrinks: bool,
+    /// The compaction pass slides a container's whole content up to `compaction_slide_slots` slots up or left into
+    /// free cells of its parent's room; false — containers move only with the search.
+    pub compaction_container_slide: bool,
     /// The compaction pass: a node slides into a gap of at most this many slots.
     pub compaction_slide_slots: i32,
     /// The compaction pass: a node of more relations than this does not slide — its place is the search's.
@@ -188,6 +206,9 @@ pub struct PlacementSettings {
     pub fan_below_chance: f64,
     pub temporary_fan_chance: f64,
     pub main_path_chance: f64,
+    /// Share of random placements whose cycles run in the order of their story (`story_back_edges`); above 0 a cycle
+    /// through an item of a flow is laid so too, in quick's placements as well. 0 — the layers before it.
+    pub story_cycle_share: f64,
     pub uniform_frames_chance: f64,
 }
 
@@ -234,9 +255,9 @@ pub struct QuickSettings {
     /// The descent moves every culprit node of a defect in turn after the round's own children; off — the one drawn.
     pub every_target: bool,
     /// With the rough score, the most children that move a node — the cheapest by the rough score — and the most that
-    /// only route anew a round of the descent or of the refolds scores in full, beside its leading ones; 0 — all.
+    /// keep the slots a round of the descent or of the refolds scores in full, beside its leading ones; 0 — all.
     pub round_cap: usize,
-    /// The most children that move a node — the cheapest by the rough score — and the most that only route anew a full
+    /// The most children that move a node — the cheapest by the rough score — and the most that keep the slots a full
     /// round after the descent scores; 0 — all of them.
     pub full_cap: usize,
     /// A start placement of a variant the descent carried down, whose rough score is no worse than its end's, is laid
@@ -285,6 +306,9 @@ pub struct ScoreSettings {
     pub costs: ScoreCosts,
 }
 
+/// The relaxed tiers of a label: 1 — clear in the hover of both ends of the relation, 2 — of one, 3 — of neither.
+pub const RELAXED_TIERS: usize = 3;
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScoreCosts {
@@ -319,7 +343,7 @@ pub struct ScoreCosts {
     pub label: f64,
     pub label_missing: f64,
     /// A label a relaxed tier placed, per label, by tier: below `label_missing`.
-    pub label_relaxed: [f64; crate::labels::RELAXED_TIERS],
+    pub label_relaxed: [f64; RELAXED_TIERS],
     /// A fan's shared label off the trunk of the fan, per label; 0 — free, and the label takes its best piece.
     pub fan_label_off_trunk: f64,
     pub frame_crossing: f64,
@@ -559,7 +583,12 @@ pub struct RoutingSettings {
     /// plan (`Settings::for_search`).
     #[serde(skip)]
     pub search_port_plan: bool,
-    /// Not a key: a fan tree is laid in its genes' shape, or the cheapest of a few, not the cheapest of all — the
+    /// The laying of a placement chooses among its routings by the score less this
+    /// much for every band that runs straight, and the port plan's last step lets a band of an implicit bundle take a
+    /// straight line free between its nodes, fitted by its drawn half-width. 0 — neither, the pictures before it.
+    #[serde(default)]
+    pub straight_band_bonus: f64,
+    /// Not a key: a fan tree is laid in its laying's shape, or the cheapest of a few, not the cheapest of all — the
     /// search evaluates so with `search.one_tree_shape` (`Settings::for_search`).
     #[serde(skip)]
     pub first_tree_shape: bool,
@@ -574,6 +603,9 @@ pub struct RoutingSettings {
 pub struct LabelSettings {
     pub shared_port_zone: f64,
     pub ambiguity_distance: f64,
+    /// As the picture and `genetic check` read a label (`labels::LabelRoom::along`): a line of another relation that
+    /// runs beside more of it than its own line reads as its line while nearer than its own line and this, rails.
+    pub read_along_distance: f64,
     pub max_candidates: usize,
     pub min_run_for_label: f64,
     pub end_inset: f64,
@@ -593,10 +625,10 @@ pub struct LabelSettings {
     /// the rule either way. No score reads it.
     pub picture_relaxed: bool,
     /// A label with no clean place in its own wrap in the picture's last pass tries the other wraps of its text
-    /// (`geometry::best_wrapped_place`); false — it keeps its wrap. `genetic check` judges by the rule either way. No
+    /// (`pixel_labels::best_wrapped_place`); false — it keeps its wrap. `genetic check` judges by the rule either way. No
     /// score reads it.
     pub picture_wraps: bool,
-    /// The other wraps of a label (`geometry::label_wraps`) that leave a word of this many letters or fewer alone on a
+    /// The other wraps of a label (`pixel_labels::label_wraps`) that leave a word of this many letters or fewer alone on a
     /// line among others are tried last: taken only when no other wrap gives a clean place. 0 — every wrap in its
     /// order, the pictures before it. `genetic check` judges by the same. No score reads it.
     pub lone_word_letters: usize,
@@ -635,6 +667,8 @@ pub struct SizeSettings {
     pub content_gap_pixels: f64,
     /// Room under the last block of a node's content, pixels.
     pub content_bottom_pixels: f64,
+    /// The side of the square a figure is drawn in, in the middle of its slot, pixels: a shape with its text beside it.
+    pub figure_size_pixels: f64,
     /// The children of a node, pixels: the font of a child's name and of its description, the step from the name's
     /// baseline to the description's, the room above and below the text inside a frame and left and right of it,
     /// the gap between two frames, the side of the type mark and of the brand icon and the gap after them, the legs
@@ -727,6 +761,10 @@ pub struct RenderSettings {
     /// each card of a stack lies down and right of the one in front of it, in pixels.
     pub node_volume_depths: [f64; 2],
     pub node_stack_step: f64,
+    /// The shapes of nodes: how far a flattened piece of an outline may stand from its curve; the box an outline is
+    /// drawn in for a legend swatch, width and height. Pixels.
+    pub outline_flatness_pixels: f64,
+    pub swatch_reference_pixels: [f64; 2],
     /// The tones of the sides of a tile, each `[rim, right, bottom]`: in the light theme the share of the type
     /// stroke mixed with white; in the dark theme the share of the lightness of the face, in OKLCH, with
     /// `node_side_dark_chroma` of the chroma and the hue of the type stroke.
@@ -751,6 +789,18 @@ pub struct RenderSettings {
     /// The least stem of its own line a crossing gap leaves before a line's head, or before an end with none, in
     /// pixels: a gap nearer moves into the other line of the crossing.
     pub crossing_stem: f64,
+    /// How far, in pixels, a line passing under a crossing fades on each side of the crossing point — the radius of
+    /// the disc of its mask; 0 — the plain gap cut out of the line.
+    pub crossing_fade: f64,
+    /// The opacity a line passing under a crossing keeps at the crossing point: the floor of its fade.
+    pub crossing_fade_least: f64,
+    /// How near the crossing point, in pixels, a line passing under it stays at its floor, `crossing_fade_least`.
+    pub crossing_fade_clear: f64,
+    /// The length, in pixels, of the exponential along which a line passing under a crossing comes back from its
+    /// floor at `crossing_fade_clear` to whole at `crossing_fade`.
+    pub crossing_fade_fall: f64,
+    /// The stops of that exponential in the picture, dense where it bends most, drawn as straight pieces between them.
+    pub crossing_fade_steps: usize,
     /// The font a picture carries cut to exactly the characters it draws; false — the Unicode blocks its text
     /// touches. With it, the Brotli quality of its WOFF2.
     pub font_optimization: bool,
@@ -772,14 +822,15 @@ pub struct RenderSettings {
     #[serde(skip)]
     pub labels_lone_word: usize,
     /// What a label keeps from each end of the straight piece it stands along, rails (`labels.end_inset`): a bundle's
-    /// shared stretch holds one label only with it (`geometry::label_bundles`). Copied when the settings are loaded.
+    /// shared stretch holds one label only with it (`pixel_labels::label_bundles`). Copied when the settings are loaded.
     #[serde(skip)]
     pub labels_end_inset: f64,
-    /// The ambiguity distance, the gap between labels and the step a label slides by, rails
-    /// (`labels.ambiguity_distance`, `labels.label_gap`, `labels.picture_slide`): what a label of the picture keeps
-    /// and how it seeks a place (`geometry::settle_clean_labels`). Copied when the settings are loaded.
+    /// The ambiguity distance, the gap between labels, the step a label slides by and the reach of a line along it,
+    /// rails (`labels.ambiguity_distance`, `labels.label_gap`, `labels.picture_slide`, `labels.read_along_distance`):
+    /// what a label of the picture keeps
+    /// and how it seeks a place (`pixel_labels::settle_clean_labels`). Copied when the settings are loaded.
     #[serde(skip)]
-    pub label_room_rails: [f64; 3],
+    pub label_room_rails: [f64; 4],
     pub font_brotli_quality: u8,
     /// Node types by the spec's `type`: legend order, label, icon, theme colours. They are read by
     /// the engine folder (`project.rs`) from `node.types.toml`, not by this file.
@@ -957,6 +1008,10 @@ pub struct NodeTypeStyle {
     /// Icon markup inside the root `<svg>`: read from `icon` by the engine folder (`project.rs`).
     #[serde(default)]
     pub icon_svg: String,
+    /// The icon is an author's: named by a type of the project or the spec, or by the element, not by the engine's
+    /// own types. A shaped node shows the icon of its type only so (`shows_type_mark`). Set by the book.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub icon_named: bool,
     pub light: ThemeColors,
     pub dark: ThemeColors,
     /// How the relations of this type look: its fields stand in the type beside the fields of its nodes. None named —
@@ -969,9 +1024,36 @@ pub struct NodeTypeStyle {
     /// The types this one is made of, itself first: the classes `type-<id>` of its legend item. Set by the book.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lineage: Vec<String>,
+    /// The shape of the type's nodes and frames as written: a name of the catalogue or an outline of one's own, the
+    /// room it takes from the content and where the text stands (`shapes.rs`). None — today's box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub padding: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<serde_json::Value>,
 }
 
 impl NodeTypeStyle {
+    /// The shape of the type, resolved against the catalogue; None — today's box with nothing changed. The error says
+    /// what is wrong with it.
+    pub fn resolved_shape(&self) -> Result<Option<crate::shapes::Shape>, String> {
+        let set = |value: &Option<serde_json::Value>| value.clone().filter(|value| value.as_str() != Some(crate::cascade::RESET) && !value.is_null());
+        let (shape, padding, text) = (set(&self.shape), set(&self.padding), set(&self.text));
+        Ok(crate::shapes::resolve(shape.as_ref(), padding.as_ref(), text.as_ref())?.filter(|shape| !shape.is_plain()))
+    }
+
+    /// Whether a node of the type shows its small icon: on the plain box always; on another shape only an icon an
+    /// author named (`icon_named`) — the outline already tells the kind of the thing.
+    pub fn shows_type_mark(&self, shaped: bool) -> bool {
+        !shaped || self.icon_named
+    }
+
+    /// The shape of the type, checked when the type was read.
+    pub fn shape(&self) -> Option<crate::shapes::Shape> {
+        self.resolved_shape().ok().flatten()
+    }
+
     /// The relation look of the type; none when the type names no field of it.
     pub fn relation(&self) -> Option<&RelationLook> {
         (self.look != RelationLook::default()).then_some(&self.look)
@@ -1019,6 +1101,8 @@ impl Settings {
         settings.labels.strict_only = true;
         settings.routing.first_tree_shape = settings.search.one_tree_shape;
         settings.routing.search_port_plan = true;
+        // The straight-band bonus chooses among the routings of the picture's placement only: the search never sees it.
+        settings.routing.straight_band_bonus = 0.0;
         // The quick mode measures every shape: its few evaluations gain nothing from fewer, and it judges by them.
         settings.routing.tree_shapes_measured = if settings.quick.on { 0 } else { settings.search.tree_shapes_measured };
         settings
@@ -1054,7 +1138,7 @@ impl Settings {
         settings.render.labels_wrap = settings.labels.picture_wraps;
         settings.render.labels_lone_word = settings.labels.lone_word_letters;
         settings.render.labels_end_inset = settings.labels.end_inset;
-        settings.render.label_room_rails = [settings.labels.ambiguity_distance, settings.labels.label_gap, settings.labels.picture_slide];
+        settings.render.label_room_rails = [settings.labels.ambiguity_distance, settings.labels.label_gap, settings.labels.picture_slide, settings.labels.read_along_distance];
         Ok(settings)
     }
 

@@ -154,6 +154,109 @@ icon = "assets/icons/story.svg"
 light = { fill = "rgba(217, 70, 239, 0.12)", stroke = "#c026d3" }
 dark = { fill = "rgba(112, 26, 117, 0.45)", stroke = "#f0abfc" }
 
+# Notation types — BPMN and ArchiMate, each drawn in the shape of its notation (assets/shapes.toml): the process in
+# yellow, applications in sky, technology in stone, documents in pink. They mix freely with the types above.
+
+# A step of work in a process: a BPMN task.
+[task]
+order = 28
+legend = "Task"
+icon = "assets/icons/task.svg"
+shape = "pill"
+light = { fill = "rgba(234, 179, 8, 0.16)", stroke = "#ca8a04" }
+dark = { fill = "rgba(66, 32, 6, 0.45)", stroke = "#facc15" }
+
+# A decision of a process: a BPMN gateway, a small diamond with its question beside it.
+[gateway]
+order = 29
+legend = "Gateway"
+icon = "assets/icons/gateway.svg"
+shape = "diamond"
+light = { fill = "rgba(234, 179, 8, 0.16)", stroke = "#ca8a04" }
+dark = { fill = "rgba(66, 32, 6, 0.45)", stroke = "#facc15" }
+
+# What starts or ends a process, or happens in it: a BPMN event, a small circle with its name beside it. Not `event`:
+# diagrams name types of their own so, and a standard type of that id would lay itself over theirs.
+[process-event]
+order = 30
+legend = "Event"
+icon = "assets/icons/process-event.svg"
+shape = "circle"
+light = { fill = "rgba(234, 179, 8, 0.16)", stroke = "#ca8a04" }
+dark = { fill = "rgba(66, 32, 6, 0.45)", stroke = "#facc15" }
+
+# Who acts in a process or uses a system: a C4 person.
+[actor]
+order = 31
+legend = "Actor"
+icon = "assets/icons/actor.svg"
+shape = "person"
+light = { fill = "rgba(234, 179, 8, 0.16)", stroke = "#ca8a04" }
+dark = { fill = "rgba(66, 32, 6, 0.45)", stroke = "#facc15" }
+
+# An application a person works in: a window.
+[application]
+order = 32
+legend = "Application"
+icon = "assets/icons/application.svg"
+shape = "window"
+light = { fill = "rgba(14, 165, 233, 0.14)", stroke = "#0284c7" }
+dark = { fill = "rgba(8, 47, 73, 0.45)", stroke = "#38bdf8" }
+
+# A part of an application that is built and deployed as a whole: a UML component.
+[component]
+order = 33
+legend = "Component"
+icon = "assets/icons/component.svg"
+shape = "component"
+light = { fill = "rgba(14, 165, 233, 0.14)", stroke = "#0284c7" }
+dark = { fill = "rgba(8, 47, 73, 0.45)", stroke = "#38bdf8" }
+
+# A machine software runs on: an ArchiMate node or device, a 3D box.
+[device]
+order = 34
+legend = "Device"
+icon = "assets/icons/device.svg"
+shape = "cube"
+light = { fill = "rgba(168, 162, 158, 0.2)", stroke = "#78716c" }
+dark = { fill = "rgba(41, 37, 36, 0.5)", stroke = "#a8a29e" }
+
+# A network or the outside world reached through it: a cloud.
+[network]
+order = 35
+legend = "Network"
+icon = "assets/icons/network.svg"
+shape = "cloud"
+light = { fill = "rgba(168, 162, 158, 0.2)", stroke = "#78716c" }
+dark = { fill = "rgba(41, 37, 36, 0.5)", stroke = "#a8a29e" }
+
+# A queue of messages or of work: a lying cylinder.
+[queue]
+order = 36
+legend = "Queue"
+icon = "assets/icons/queue.svg"
+shape = "tube"
+light = { fill = "rgba(168, 162, 158, 0.2)", stroke = "#78716c" }
+dark = { fill = "rgba(41, 37, 36, 0.5)", stroke = "#a8a29e" }
+
+# A document a process makes or reads: a sheet with its corner folded.
+[document]
+order = 37
+legend = "Document"
+icon = "assets/icons/document.svg"
+shape = "document"
+light = { fill = "rgba(236, 72, 153, 0.12)", stroke = "#db2777" }
+dark = { fill = "rgba(80, 7, 36, 0.45)", stroke = "#f472b6" }
+
+# A collection of documents or a package of a model: a folder.
+[folder]
+order = 38
+legend = "Folder"
+icon = "assets/icons/folder.svg"
+shape = "folder"
+light = { fill = "rgba(236, 72, 153, 0.12)", stroke = "#db2777" }
+dark = { fill = "rgba(80, 7, 36, 0.45)", stroke = "#f472b6" }
+
 # Data model types: what a system keeps and hands over, drawn as boxes with tables of fields. They mix freely with
 # the architecture types: `database` stays the store as a whole, `table` is one entity in it.
 
@@ -260,7 +363,7 @@ dark = { fill = "rgba(30, 41, 59, 0.35)", stroke = "#94a3b8" }
 # keep the colour of every relation; the fields of their nodes are those of a table and serve no node.
 
 [er-1-1]
-order = 28
+order = 39
 legend = "One to one"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -269,7 +372,7 @@ start = "er-mandatory-one"
 end = "er-mandatory-one"
 
 [er-1-01]
-order = 29
+order = 40
 legend = "One to zero or one"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -278,7 +381,7 @@ start = "er-mandatory-one"
 end = "er-zero-one"
 
 [er-1-1n]
-order = 30
+order = 41
 legend = "One to one or more"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -287,7 +390,7 @@ start = "er-mandatory-one"
 end = "er-one-many"
 
 [er-1-0n]
-order = 31
+order = 42
 legend = "One to many"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -296,7 +399,7 @@ start = "er-mandatory-one"
 end = "er-zero-many"
 
 [er-01-01]
-order = 32
+order = 43
 legend = "Zero or one to zero or one"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -305,7 +408,7 @@ start = "er-zero-one"
 end = "er-zero-one"
 
 [er-01-1n]
-order = 33
+order = 44
 legend = "Zero or one to one or more"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -314,7 +417,7 @@ start = "er-zero-one"
 end = "er-one-many"
 
 [er-01-0n]
-order = 34
+order = 45
 legend = "Zero or one to many"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -323,7 +426,7 @@ start = "er-zero-one"
 end = "er-zero-many"
 
 [er-1n-1n]
-order = 35
+order = 46
 legend = "One or more to one or more"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -332,7 +435,7 @@ start = "er-one-many"
 end = "er-one-many"
 
 [er-1n-0n]
-order = 36
+order = 47
 legend = "One or more to many"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }
@@ -341,7 +444,7 @@ start = "er-one-many"
 end = "er-zero-many"
 
 [er-0n-0n]
-order = 37
+order = 48
 legend = "Many to many"
 icon = "assets/icons/table.svg"
 light = { fill = "rgba(167, 139, 250, 0.09)", stroke = "#9f8be8" }

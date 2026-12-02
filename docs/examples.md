@@ -234,6 +234,27 @@ A type, or an element, may carry CSS declarations for a look the attributes do n
 
 Spec: [`34-css.json`](examples/34-css.json).
 
+#### Shapes
+
+`shape` draws a node in the usual outline of its kind: a barrel for a database, a sheet with a folded corner for a document, a small diamond with its question beside it for a BPMN gateway. The node keeps its place; the lines end on the outline. The standard types of the notations carry their shapes — `document`, `gateway`, `task` and the others —, and a type of the project gives any type one.
+
+```json
+"types": { "ledger": { "type": "database", "shape": "cylinder" } },
+"nodes": [
+  { "id": "manifest", "name": "Cargo manifest", "type": "document" },
+  { "id": "cleared", "name": "Cleared?", "type": "gateway" },
+  { "id": "ledger", "name": "Freight ledger", "type": "ledger" }
+]
+```
+
+![Shapes](examples/38-shapes.svg)
+
+Spec: [`38-shapes.json`](examples/38-shapes.json). Every shape of the catalogue:
+
+![The shapes of the catalogue](examples/39-shape-catalogue.svg)
+
+Spec: [`39-shape-catalogue.json`](examples/39-shape-catalogue.json). An outline of one's own and the rules — [`reference.md`](reference.md#224-shapes).
+
 #### Bands
 
 A type with a `band` — its width in pixels — draws its relations as wide arrows with an outline and a block head: the main flow, louder than any line. The band takes the fill and the border of its type, `light` and `dark`; with `"shadow": "on"` it casts the shadow of a node. Two kinds of bands here: the main flow of the crates and the way to an inspection.

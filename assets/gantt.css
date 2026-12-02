@@ -1,14 +1,15 @@
 /* Gantt chart: written only into the picture of a Gantt chart. The bands of the groups alternate two tints; the
       borders of the periods are thin lines of the grid colour, darker at the edges of the scale and of the periods
       of the next order; the today line is red and dashed, under the bars
-      and the labels, with a red triangle at each end; a label outside its bar keeps a halo of its band, so the lines under it do not cross it. */
+      and the labels, with a red triangle at each end; a label outside its bar keeps a halo of its band, so the lines under it do not cross it,
+      and stands with the label of every period on a plate over the today line: a plate of its band, a period's of the page. */
 svg, svg[data-theme="light"] { --band-0: #f8fafc; --band-1: #eef2f7; --today: #dc2626; --grid-minor: #d3dbe6; --grid-major: #a3b1c4; }
 svg[data-theme="dark"] { --band-0: #0b1222; --band-1: #131c31; --today: #ef4444; --grid-minor: #26324a; --grid-major: #3d4c66; }
 @media (prefers-color-scheme: dark) {
   svg:not([data-theme]) { --band-0: #0b1222; --band-1: #131c31; --today: #ef4444; --grid-minor: #26324a; --grid-major: #3d4c66; }
 }
-.g-band-0 { fill: var(--band-0); }
-.g-band-1 { fill: var(--band-1); }
+.g-band-0, .g-plate-0 { fill: var(--band-0); }
+.g-band-1, .g-plate-1 { fill: var(--band-1); }
 /* A screen pixel wide at any size of the picture: a smaller picture does not fade the lines away. */
 .g-grid { stroke: var(--grid-minor); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
 .g-major { stroke: var(--grid-major); }

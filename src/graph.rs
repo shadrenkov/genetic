@@ -787,6 +787,19 @@ impl DiagramGraph {
         self.trunk_of(self.edges[edge].group)
     }
 
+    /// Whether another relation of `edge`'s declared fan into a shared node must cross the frame of `container` — the
+    /// frame holds exactly one of its ends: the fan's trunk crosses that border on its way to the shared node, and
+    /// `edge`, entering the frame to join its own trunk and leaving it with the trunk, pays no crossing of its own
+    /// there. The routing prices no such step, and the score counts no such crossing. A
+    /// fan out of a shared node gets no such pass: a member that has left its trunk crosses a frame on its own.
+    pub fn fan_crosses(&self, edge: usize, container: usize) -> bool {
+        let Some(fan) = self.edges[edge].fan.filter(|&fan| self.fans[fan].direction == FanDirection::Incoming) else { return false };
+        self.fans[fan].edges.iter().any(|&other| {
+            let data = &self.edges[other];
+            other != edge && self.nodes[data.source].container_chain.contains(&container) != self.nodes[data.target].container_chain.contains(&container)
+        })
+    }
+
     /// The trunk group of a line group.
     pub fn trunk_of(&self, group: u32) -> u32 {
         self.trunk_groups.get(group as usize).copied().unwrap_or(group)

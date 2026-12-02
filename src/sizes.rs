@@ -81,6 +81,8 @@ pub struct TooLong {
     pub children: Vec<(String, String)>,
     /// A tag whose plate is wider than the room of the widest node: an error.
     pub plates: Vec<String>,
+    /// A node whose shape's padding leaves its texts no room in the common width, by its node and its type: an error.
+    pub paddings: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -127,6 +129,11 @@ pub struct RailSizes {
     /// The wraps of every relation and fan label of the spec in rails, by the text and the technology, "" for none:
     /// they depend on the spec alone. Sorted by the texts.
     label_shapes: Vec<((String, String), Vec<text::EdgeLabelShape>)>,
+    /// The nodes whose shape opens the middle port of each side alone, by node index; empty when none does.
+    pub middle_ports: Vec<bool>,
+    /// The paddings of the shapes of frames, by container id: top, right, bottom, left, pixels; empty when no frame
+    /// has a shape with one.
+    pub frame_paddings: Vec<(String, [f64; 4])>,
 }
 
 /// The room of a cell of the grid drawn as a frame around what it holds, pixels: its title near the top border and
@@ -390,11 +397,32 @@ impl RailSizes {
                 }
             }
         }
+        // A padding leaves the texts of a node of its shape some room: past both insets of the icons of a node.
+        for node in spec.nodes.iter().filter(|node| node.shape.as_ref().is_some_and(|shape| !shape.text.is_figure())) {
+            let padding = node.shape.as_ref().map_or(0.0, |shape| shape.padding[1] + shape.padding[3]);
+            if node_width_pixels - padding <= 2.0 * text::NODE_ICON_INSET {
+                too_long.paddings.push((node.id.clone(), node.node_type.clone()));
+            }
+        }
+        // A figure's name stands beside it, in the room the figure leaves of the common width.
+        for node in spec.nodes.iter().filter(|node| node.shape.as_ref().is_some_and(|shape| shape.text == crate::shapes::TextPlace::Beside)) {
+            let figure = settings.figure_size_pixels.min(node_width_pixels).min(node_height_pixels);
+            if text::figure_lines(&node.name, (node_width_pixels - figure) / 2.0).name_cut && !too_long.names.contains(&node.id) {
+                too_long.names.push(node.id.clone());
+            }
+        }
         let gap = settings.row_gap_rails as f64 * rail;
         // Every node in a slot this high: its content laid out in the common width.
         let lay_out = |slot: f64| -> Vec<ContentLayout> {
             let node_height = (slot / rail).round() as i32;
-            blocks.iter().map(|blocks| content::layout(blocks, node_width_pixels, slot, gap, rail, node_height, settings)).collect()
+            blocks
+                .iter()
+                .zip(&spec.nodes)
+                .map(|(blocks, node)| {
+                    let padding = node.shape.as_ref().filter(|shape| !shape.text.is_figure()).map_or([0.0; 2], |shape| [shape.padding[0], shape.padding[2]]);
+                    content::padded_layout(blocks, node_width_pixels, slot, gap, rail, node_height, settings, padding)
+                })
+                .collect()
         };
         let base = lay_out(node_height_pixels);
         let slot = grown_slot(&base, node_height_pixels, SLOT_STEP_RAILS * rail, settings);
@@ -454,6 +482,16 @@ impl RailSizes {
             },
             table: TableSizes::of(spec, grid, node_width_pixels + 2.0 * grid.side_pixels, node_height_pixels),
             label_shapes,
+            frame_paddings: spec
+                .containers
+                .iter()
+                .filter_map(|container| Some((container.id.clone(), container.shape.as_ref()?.padding)))
+                .filter(|(_, padding)| *padding != [0.0; 4])
+                .collect(),
+            middle_ports: match spec.nodes.iter().any(|node| node.shape.as_ref().is_some_and(crate::shapes::Shape::middle_ports)) {
+                true => spec.nodes.iter().map(|node| node.shape.as_ref().is_some_and(crate::shapes::Shape::middle_ports)).collect(),
+                false => Vec::new(),
+            },
         }
     }
 
@@ -496,6 +534,16 @@ impl RailSizes {
             .iter()
             .map(|container| self.frame_offsets_of(container.nesting_height, &container.label, container.typed, pad_step_pixels))
             .collect();
+        // A shaped frame keeps the room of its shape's padding inside its own; its title stands in that room.
+        for (id, [top, right, bottom, left]) in &self.frame_paddings {
+            if let Some(container) = graph.containers.iter().position(|container| &container.id == id && container.area.is_none()) {
+                let rail = self.rail_pixels;
+                let offsets = &mut offsets[container];
+                (offsets.top, offsets.right, offsets.bottom, offsets.left) =
+                    (offsets.top + top / rail, offsets.right + right / rail, offsets.bottom + bottom / rail, offsets.left + left / rail);
+                (offsets.title_dy, offsets.title_dx) = (offsets.title_dy + top / rail, offsets.title_dx + left / rail);
+            }
+        }
         // A cell holds frames of the author, never another cell: their paddings are known by now.
         for cell in (0..graph.containers.len()).filter(|&container| graph.containers[container].area.is_some()) {
             offsets[cell] = self.cell_offsets(graph, cell, rects, &offsets);
@@ -737,6 +785,9 @@ fn wrap_label(label: Option<&str>, technology: Option<&str>, rail: f64) -> Vec<t
         .collect()
 }
 
+/// The grid keeps two parallel lines of different relations at least one rail apart: a rail holds one line.
+pub(crate) const LINE_GAP_RAILS: f64 = 1.0;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -750,6 +801,23 @@ mod tests {
             format!(r#"{{"id":"t{index}","name":"Quay {index}","description":"berths ships","technology":"Rust","tags":["pub"]}}"#)
         }));
         spec_from_json(&format!(r#"{{"tags":[{{"id":"pub","label":"public"}}],"nodes":[{}]}}"#, nodes.join(",")))
+    }
+
+    /// Every shape of the catalogue keeps a standard node — a name and a line of description, the icon of its type —
+    /// in one slot, and so keeps its slots: a padding adds rows only to a node that needs them; a padding that does
+    /// not hold the texts in the slot adds a row, as a table does.
+    #[test]
+    fn a_shape_keeps_a_standard_node_in_one_slot() {
+        let settings = Settings::load(None).unwrap();
+        for name in crate::shapes::shape_names() {
+            let mut spec = spec_from_json(r#"{"nodes":[{"id":"a","name":"Parcel registry","description":"Every parcel and its way"}]}"#);
+            spec.nodes[0].shape = crate::shapes::shape(name).cloned();
+            let sizes = RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
+            assert_eq!(sizes.node_span, [1], "{name}");
+        }
+        let mut spec = spec_from_json(r#"{"nodes":[{"id":"a","name":"Parcel registry","description":"Every parcel and its way"}]}"#);
+        spec.nodes[0].shape = crate::shapes::resolve(None, Some(&serde_json::json!([40, 0, 40, 0])), None).unwrap();
+        assert_eq!(RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid).node_span, [2]);
     }
 
     /// The slot grows by one step when nodes a little taller than it are common, and every node stands in one slot
@@ -776,7 +844,7 @@ mod tests {
             let sizes = RailSizes::new(&spec(0, 3), &never, &settings.tags, &settings.grid);
             assert_eq!((sizes.node_height, sizes.node_span.clone()), (base, vec![2; 3]), "share {share}, {steps} steps");
         }
-        let sequence = crate::sequence::sequence_sizes(&spec(0, 3), &settings);
+        let sequence = crate::kinds::sequence::sequence_sizes(&spec(0, 3), &settings);
         assert_eq!(sequence.node_height, base);
     }
 }

@@ -41,6 +41,7 @@ Everything an author of a diagram can use, by groups. Each row names the fields 
 | 2.9 | Children: the parts of a node as framed rows | `children` | [Children](reference.md#222-children) | [12](examples.md#12-children) |
 | 2.10 | Tags: coloured plates explained in the legend | `tags` of the spec and of a node | [Tags](reference.md#29-tags) | [13](examples.md#13-tags) |
 | 2.11 | A brand icon found by the product name | `brand` of a node or a child | [5.2](reference.md#52-brands) | — |
+| 2.12 | A shape: the usual outline of a kind of thing — a barrel, a document, a gateway —, or an outline of one's own | `shape`, `padding`, `text` | [Shapes](reference.md#224-shapes) | [8](examples.md#shapes) |
 
 ## 3. Relations
 
@@ -59,6 +60,7 @@ Everything an author of a diagram can use, by groups. Each row names the fields 
 | 4.1 | A frame with a title around nodes | `containers`: `id`, `label`, `contains` | [2.4](reference.md#24-containers) | [6](examples.md#6-containers) |
 | 4.2 | Frames inside frames | a container in `contains` | [2.4](reference.md#24-containers) | [7](examples.md#7-nested-and-typed-containers) |
 | 4.3 | A frame of a type: its colour, icon and tint | `type` | [2.4](reference.md#24-containers) | [7](examples.md#7-nested-and-typed-containers) |
+| 4.4 | A frame of a shape: a folder, a cube, a cloud | `shape`, `padding` | [2.4](reference.md#24-containers) | — |
 
 ## 5. Layout: fans, flows and the grid
 

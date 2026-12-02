@@ -3,7 +3,8 @@ Hover highlighting of the diagram. The renderer embeds the script into the SVG; 
     * Cursor on a node: the node is selected, its neighbours and relations are bright, the rest is dimmed; dots run along the relations.
     * Cursor on a relation or its label: the relation glows, keeping its width, and both its nodes are bright; the rest is
       dimmed; nothing runs along it. A line on a trunk — the stretch lines of one look share, drawn once — lights whole,
-      its trunk and its head with it; the cursor on a trunk lights every line that runs on it there, each whole.
+      its trunk and its head with it; the cursor on a trunk lights every line that runs on it there, each whole, and the
+      cursor on a label that stands for several relations — a fan's shared label — lights every one of them, each whole.
     * Cursor on a tag, on a node or in the legend: the nodes that carry it and the relations between them are bright, the rest is dimmed; nothing runs.
       Every plate of the tag is marked, the other plates and legend items fade.
     * Cursor on a type in the legend: the nodes of the type, the nodes holding a child of it, the frames of it and the relations between
@@ -342,8 +343,10 @@ Attributes and classes follow the Archify viewer (Archify.focus), styles are in 
     if (node) return 'node:' + get(node, 'data-node-id');
     var rail = el.closest && el.closest('.relationship-hit-rail');
     if (rail) return 'edge:' + sharers(rail, e);
+    // A label that stands for several relations — a fan's shared label, the one label of lines that run on as one —
+    // names the others in data-label-for: it lights them all, as a trunk does.
     var label = el.closest && el.closest('g[data-edge-id]');
-    if (label) return 'edge:' + get(label, 'data-edge-id');
+    if (label) return 'edge:' + [get(label, 'data-edge-id')].concat(words(label, 'data-label-for')).filter(Boolean).sort().join(' ');
     return null;
   }
   function show(key) {

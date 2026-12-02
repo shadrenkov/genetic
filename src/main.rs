@@ -6,54 +6,40 @@
 //! pixel geometry (geometry) → SVG (svg; its relations in lines, its style sheet in styles; the draw.io diagram it may
 //! carry in drawio). File formats — files. Node types, their icons and brands live in the engine folder (project). The
 //! engine knows nothing about where diagrams live or how they link: links, icons and texts come in the spec and settings.
-mod bundles;
+mod placement;
+mod routing;
+mod drawing;
+mod kinds;
+mod commands;
+mod blocks;
 mod cascade;
-mod check;
-mod compaction;
 mod content;
-mod defects;
-mod dev;
-mod drawio;
-mod evaluation;
-mod evolution;
-mod files;
-mod finish;
 mod flows;
-mod gantt;
 mod genes;
-mod geometry;
+mod picture;
+mod pixels;
 mod graph;
 mod grid;
 mod hashing;
-mod lines;
 mod looks;
-mod multiport;
+mod notes;
 mod slots;
 mod hints;
-mod hubs;
-mod labels;
-mod messages;
-mod mutations;
-mod pipeline;
-mod placement;
-mod port_plan;
-mod previous;
-mod proxy;
+mod parallel;
 mod project;
 mod random;
-mod router;
+mod contract;
 mod score;
-mod sequence;
 mod settings;
+mod shapes;
 mod sizes;
 mod spec;
-mod styles;
-mod svg;
+mod stats;
 mod text;
 
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use project::Home;
-use pipeline::{LayoutRequest, OutputNames, run_layout, run_redraw};
+use commands::pipeline::{LayoutRequest, OutputNames, run_layout, run_redraw};
 use settings::Settings;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
@@ -153,10 +139,11 @@ enum Command {
         /// `move-unit` takes the unit kind — node, fan or container — then its id, then for a node the goals: slots
         /// or trade.
         /// `reroute` without targets routes every relation anew; with targets the first one is the restriction —
-        /// edges, near, sides, other-port, swap-ports, chain-ports, fan-side, rails+, rails- or orders — and the second
+        /// edges, near, sides, other-port, swap-ports, chain-ports, fan-side, rails+ or rails- — and the second
         /// its relation, fan or node; swap-ports takes two relations, or none: every two lines of one side that meet;
         /// chain-ports takes none: every band chain off one level, a band on the port level with the other, and the
-        /// whole chain on each level its bands stand on.
+        /// whole chain on each level its bands stand on. `compaction` takes none: the children of one round of the pass
+        /// after the search. `flow` takes none: the obvious moves of the flow on the layout.
         #[arg(long, conflicts_with = "put")]
         op: Option<String>,
         /// Target of --op; repeat for a second target.
@@ -315,7 +302,7 @@ impl CommonOptions {
 }
 
 /// The last resort of `genetic check` under `title`: each kind with its count and its first example.
-fn print_last_resort(title: &str, last_resort: &check::LastResorts) {
+fn print_last_resort(title: &str, last_resort: &commands::check::LastResorts) {
     if last_resort.is_empty() {
         return;
     }
@@ -328,7 +315,7 @@ fn print_last_resort(title: &str, last_resort: &check::LastResorts) {
 /// The types of the spec over the node types of the settings; their warnings are printed.
 fn with_spec_types(settings: &mut Settings, spec: &Path) -> Result<(), String> {
     for warning in cascade::with_spec(settings, spec).map_err(|error| format!("{}: {error}", spec.display()))? {
-        messages::say(format!("warning: {warning}"));
+        crate::notes::say(format!("warning: {warning}"));
     }
     Ok(())
 }
@@ -375,12 +362,12 @@ impl DrawArgs {
                 }
                 Ok(true) => {
                     // The messages of a spec stand under its result line, or above the error that stopped it.
-                    messages::hold();
+                    crate::notes::hold();
                     self.draw(spec, quiet)
                 }
                 Err(error) => Err(error),
             };
-            messages::release();
+            crate::notes::release();
             match outcome {
                 Ok(searched) => {
                     drawn += 1;
@@ -438,13 +425,13 @@ impl DrawArgs {
             relayout: self.relayout,
         };
         let outcome = match run_layout(&request)? {
-            pipeline::Drawn::Kept(score) => {
+            commands::pipeline::Drawn::Kept(score) => {
                 println!("{} → {}", spec.display(), request.outputs.svg.display());
                 println!("  layout fits, no search");
                 println!("  score {}", score.summary());
                 return Ok(false);
             }
-            pipeline::Drawn::Searched(outcome) => outcome,
+            commands::pipeline::Drawn::Searched(outcome) => outcome,
         };
         println!("{} → {}", spec.display(), request.outputs.svg.display());
         println!("  score {}", outcome.best.summary.score.summary());
@@ -467,21 +454,21 @@ impl DrawArgs {
 /// cannot be read is not.
 /// Says the advice of a spec: about the project's part laid over it, then about the spec itself.
 fn give_advice(spec: &Path, settings: &Settings) -> Result<(), String> {
-    let (loaded, brands) = pipeline::project_spec(spec, settings)?;
-    for advice in brands.into_iter().chain(messages::advice(&loaded.spec)) {
-        messages::say(format!("advice: {advice}"));
+    let (loaded, brands) = commands::pipeline::project_spec(spec, settings)?;
+    for advice in brands.into_iter().chain(commands::messages::advice(&loaded.spec)) {
+        crate::notes::say(format!("advice: {advice}"));
     }
     Ok(())
 }
 
 fn saved_by_drawio(picture: &Path) -> bool {
-    std::fs::read_to_string(picture).is_ok_and(|svg| drawio::saved_by_drawio(&svg))
+    std::fs::read_to_string(picture).is_ok_and(|svg| drawing::drawio::saved_by_drawio(&svg))
 }
 
 /// The error of a picture that carries no spec or no layout: `what` names it. A block draw.io saved compressed carries
 /// them unread, and the message says how to save it so they can be read.
 fn carries_none(picture: &Path, svg: &str, what: &str) -> String {
-    let compressed = match drawio::compressed(svg) {
+    let compressed = match drawing::drawio::compressed(svg) {
         true => "; saved compressed by draw.io: turn off File › Properties › Compressed and save again",
         false => "",
     };
@@ -511,7 +498,7 @@ fn run(command: Command) -> Result<(), String> {
             if draw_direct(&spec, &settings, &outputs)? {
                 return Ok(());
             }
-            let found = pipeline::found_layout(layout.as_deref(), &outputs)?.ok_or_else(|| {
+            let found = commands::pipeline::found_layout(layout.as_deref(), &outputs)?.ok_or_else(|| {
                 let picture = outputs.svg.display();
                 match outputs.svg.exists() {
                     true => format!("redraw: no layout — {picture} carries none; run genetic draw"),
@@ -536,7 +523,7 @@ fn run(command: Command) -> Result<(), String> {
                     .iter()
                     .map(|(name, value)| (name.to_string(), serde_json::json!(value)))
                     .collect();
-                files::write_json(&json, &serde_json::json!({"total": score.total, "parts": parts}))?;
+                commands::files::write_json(&json, &serde_json::json!({"total": score.total, "parts": parts}))?;
             }
             Ok(())
         }
@@ -546,7 +533,7 @@ fn run(command: Command) -> Result<(), String> {
         }
         Command::Spec { picture, out } => {
             let svg = std::fs::read_to_string(&picture).map_err(|error| format!("{}: {error}", picture.display()))?;
-            let text = files::spec_in(&svg).ok_or_else(|| carries_none(&picture, &svg, "spec"))?;
+            let text = commands::files::spec_in(&svg).ok_or_else(|| carries_none(&picture, &svg, "spec"))?;
             match out {
                 Some(out) => std::fs::write(&out, text).map_err(|error| format!("{}: {error}", out.display()))?,
                 None => print!("{text}"),
@@ -555,13 +542,13 @@ fn run(command: Command) -> Result<(), String> {
         }
         Command::Layout { picture, out, routes, settings, home } => {
             let svg = std::fs::read_to_string(&picture).map_err(|error| format!("{}: {error}", picture.display()))?;
-            let text = files::layout_in(&svg).ok_or_else(|| carries_none(&picture, &svg, "layout"))?;
+            let text = commands::files::layout_in(&svg).ok_or_else(|| carries_none(&picture, &svg, "layout"))?;
             // Every field as the picture carries it, pretty: a person reads and edits it, --layout takes it back.
             let mut value: serde_json::Value =
                 serde_json::from_str(&text).map_err(|error| format!("{}: {error}", picture.display()))?;
             if let Some(spec) = routes {
                 let common = CommonOptions { settings, out: None, name: None, home, node_types: None };
-                let record = pipeline::laid_routes(&spec, &picture, &common.load(&spec)?)?;
+                let record = commands::pipeline::laid_routes(&spec, &picture, &common.load(&spec)?)?;
                 value["routing"] = serde_json::to_value(record).map_err(|error| error.to_string())?;
             }
             let pretty = serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?;
@@ -587,9 +574,9 @@ fn run(command: Command) -> Result<(), String> {
             prepare_output(common.out.as_deref())?;
             let outputs = OutputNames::new(&spec, common.out.as_deref(), common.name.as_deref());
             let moves = match op {
-                _ if defects => dev::TryMove::Defects(variant),
-                Some(op) => dev::TryMove::Op(op, target, variant),
-                None => dev::TryMove::Put(
+                _ if defects => commands::dev::TryMove::Defects(variant),
+                Some(op) => commands::dev::TryMove::Op(op, target, variant),
+                None => commands::dev::TryMove::Put(
                     put.iter()
                         .map(|item| {
                             let (id, slot) = item.split_once('=').ok_or_else(|| format!("--put {item}: id=row,column"))?;
@@ -604,7 +591,7 @@ fn run(command: Command) -> Result<(), String> {
                     fresh,
                 ),
             };
-            let (_, score, operation) = dev::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &settings.project.icons())?;
+            let (_, score, operation) = commands::dev::run_try(&spec, layout.as_deref(), &split, &moves, &settings, &outputs, &settings.project.icons())?;
             println!("{operation} → {}", outputs.svg.display());
             println!("  score {}", score.summary());
             Ok(())
@@ -613,9 +600,9 @@ fn run(command: Command) -> Result<(), String> {
             // The rows as the built-in settings leave them.
             let search = Settings::load(None)?.search;
             if json {
-                println!("{}", serde_json::to_string_pretty(&defects::table_json(&search)).map_err(|error| error.to_string())?);
+                println!("{}", serde_json::to_string_pretty(&commands::dev::defects_table_json(&search)).map_err(|error| error.to_string())?);
             } else {
-                print!("{}", defects::table_text(&search));
+                print!("{}", commands::dev::defects_table_text(&search));
             }
             Ok(())
         }
@@ -634,7 +621,7 @@ fn run(command: Command) -> Result<(), String> {
                 spec_settings.project = project::Project::find(&home, spec_folder, spec_folder)?;
                 spec_settings.book = home.book(spec_settings.project.types(), None)?;
                 with_spec_types(&mut spec_settings, spec)?;
-                let report = check::run_check(&check::CheckRequest {
+                let report = commands::check::run_check(&commands::check::CheckRequest {
                     spec_file: spec,
                     settings: &spec_settings,
                     placements,
@@ -657,10 +644,10 @@ fn run(command: Command) -> Result<(), String> {
                 reports.push(report);
             }
             if !json && reports.len() > 1 {
-                let mut total = check::LastResorts::new();
+                let mut total = commands::check::LastResorts::new();
                 for report in &reports {
                     for (kind, last) in &report.last_resort {
-                        check::add_last_resort(&mut total, kind, last.count, || format!("{}, {}", report.spec, last.example));
+                        commands::check::add_last_resort(&mut total, kind, last.count, || format!("{}, {}", report.spec, last.example));
                     }
                 }
                 print_last_resort(&format!("last resort over the {} specs, no defect:", reports.len()), &total);
@@ -689,9 +676,9 @@ fn run(command: Command) -> Result<(), String> {
                 search.apply(&mut spec_settings);
                 runs.push((spec.as_path(), spec_settings));
             }
-            let rows = dev::run_bench(&runs, &seeds)?;
+            let rows = commands::dev::run_bench(&runs, &seeds)?;
             if let Some(json) = json {
-                files::write_json(&json, &rows)?;
+                commands::files::write_json(&json, &rows)?;
             }
             Ok(())
         }
@@ -702,17 +689,17 @@ fn run(command: Command) -> Result<(), String> {
 fn draw_direct(
     spec: &Path,
     settings: &Settings,
-    outputs: &pipeline::OutputNames,
+    outputs: &commands::pipeline::OutputNames,
 ) -> Result<bool, String> {
     let icons = settings.project.icons();
-    let Some(geometry) = pipeline::run_direct(spec, settings, outputs, &icons)?
+    let Some(geometry) = commands::pipeline::run_direct(spec, settings, outputs, &icons)?
     else {
         return Ok(false);
     };
     println!("{} → {}", spec.display(), outputs.svg.display());
     match &geometry.gantt {
         Some(_) => {
-            let counts = gantt::Counts::of(&geometry);
+            let counts = kinds::gantt::Counts::of(&geometry);
             println!(
                 "  gantt: {} works, {} milestones, {} rows, {} periods, no search",
                 counts.works, counts.milestones, counts.rows, counts.periods

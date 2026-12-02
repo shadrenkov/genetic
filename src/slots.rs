@@ -11,8 +11,8 @@
 //!     the cells and the empty bands of the author's grid, whose borders a line crosses for free.
 
 use crate::flows::Extent;
-use crate::geometry::Rect;
-use crate::genes::Genes;
+use crate::pixels::Rect;
+use crate::genes::Laying;
 use crate::graph::DiagramGraph;
 use crate::sizes::{SlotRect, FrameOffsets, RailSizes};
 use crate::hashing::HashMap;
@@ -182,7 +182,12 @@ pub struct SlotLayout {
     pub ports_by_node: Vec<[Vec<usize>; 4]>,
     /// The ports the port plan opened (`port_at`), not among `ports_by_node`.
     pub opened: Vec<usize>,
+    /// By crossing: the port of `ports_by_node` whose straight piece holds it, its id + 1; 0 — none.
+    pub port_pieces: Vec<u32>,
     port_by_key: HashMap<(usize, usize, i32), usize>,
+    /// The middle port of each side of a node whose shape opens it alone (`RailSizes::middle_ports`), by node index:
+    /// no other port opens there. Empty when no node's shape asks it.
+    middles: Vec<Option<[i32; 4]>>,
 }
 
 impl SlotLayout {
@@ -273,6 +278,9 @@ impl SlotLayout {
         if let Some(&id) = self.port_by_key.get(&(node, side, offset)) {
             return Some(id);
         }
+        if !self.opens(node, side, offset) {
+            return None;
+        }
         let (x, y, exit_crossing, stub) = self.port_piece(self.node_boxes[node], side, offset, straight)?;
         let id = self.ports.len();
         self.port_by_key.insert((node, side, offset), id);
@@ -283,7 +291,17 @@ impl SlotLayout {
 
     /// Whether a port stands `offset` rails from the start of a side of a node, or one may open there (`port_at`).
     pub fn port_fits(&self, node: usize, side: Side, offset: i32, straight: i32) -> bool {
-        self.port_by_key.contains_key(&(node, side, offset)) || self.port_piece(self.node_boxes[node], side, offset, straight).is_some()
+        self.port_by_key.contains_key(&(node, side, offset))
+            || (self.opens(node, side, offset) && self.port_piece(self.node_boxes[node], side, offset, straight).is_some())
+    }
+
+    /// Whether a port may open `offset` rails from the start of a side of a node: anywhere, but on a node whose
+    /// shape opens the middle of each side alone.
+    fn opens(&self, node: usize, side: Side, offset: i32) -> bool {
+        match self.middles.get(node) {
+            Some(Some(middles)) => middles[side] == offset,
+            _ => true,
+        }
     }
 
     /// Slot layouts match in size and column and row lines: routes of one are valid for the other.
@@ -488,7 +506,7 @@ const MIN_PORT_SPACING_RAILS: i32 = 2;
 /// Builds the slot layout for genes: column and row coordinates, flags, frames, ports.
 pub fn build_slot_layout(
     graph: &DiagramGraph,
-    genes: &Genes,
+    genes: &Laying,
     needs: &CorridorNeeds,
     sizes: &RailSizes,
 ) -> SlotLayout {
@@ -659,7 +677,9 @@ pub fn build_slot_layout(
         ports: Vec::new(),
         ports_by_node: Vec::new(),
         opened: Vec::new(),
+        port_pieces: Vec::new(),
         port_by_key: HashMap::default(),
+        middles: Vec::new(),
     };
     build_ports(&mut slots, sizes, &side_offsets, &row_offsets, needs.ports);
     slots
@@ -940,16 +960,27 @@ fn build_ports(slots: &mut SlotLayout, sizes: &RailSizes, side_offsets: &[i32], 
     let mut ports = Vec::new();
     let mut ports_by_node = Vec::with_capacity(slots.node_boxes.len());
     let pairs = places.facing_pairs(&slots.node_boxes, row_offsets);
+    let mut middles = Vec::new();
     for node in 0..slots.node_boxes.len() {
         let node_box = slots.node_boxes[node];
         let mut by_side: [Vec<usize>; 4] = Default::default();
+        // A shape that opens the middle of each side alone keeps the first offset of a side, its middle, and no pair.
+        let middle_only = sizes.middle_ports.get(node).copied().unwrap_or(false);
+        let mut middle = [0; 4];
         for side in 0..4 {
             let mut offsets = if side_axis(side) == Axis::Down {
                 places.offsets(sizes.node_width / 2, sizes.node_width, &[])
             } else {
                 places.offsets(side_offsets[node], (node_box.y1 - node_box.y0) as i32, &row_offsets[node])
             };
-            let paired: Vec<i32> = pairs.get(&(node, side)).into_iter().flatten().copied().filter(|offset| !offsets.contains(offset)).collect();
+            if middle_only {
+                offsets.truncate(1);
+                middle[side] = offsets[0];
+            }
+            let paired: Vec<i32> = match middle_only {
+                true => Vec::new(),
+                false => pairs.get(&(node, side)).into_iter().flatten().copied().filter(|offset| !offsets.contains(offset)).collect(),
+            };
             offsets.extend(paired.iter().copied());
             for (place, offset) in offsets.into_iter().enumerate() {
                 let Some((port_x, port_y, exit_crossing, stub)) = slots.port_piece(node_box, side, offset, sizes.port_straight) else {
@@ -980,9 +1011,20 @@ fn build_ports(slots: &mut SlotLayout, sizes: &RailSizes, side_offsets: &[i32], 
             }
         }
         ports_by_node.push(by_side);
+        if !sizes.middle_ports.is_empty() {
+            middles.push(middle_only.then_some(middle));
+        }
     }
+    let mut port_pieces = vec![0; slots.crossing_count()];
+    for port in &ports {
+        for &crossing in &port.stub {
+            port_pieces[crossing] = port.id as u32 + 1;
+        }
+    }
+    slots.port_pieces = port_pieces;
     slots.ports = ports;
     slots.ports_by_node = ports_by_node;
+    slots.middles = middles;
 }
 
 /// Occupied area: outermost lines of nodes, frames, frame titles and routes.
@@ -1040,7 +1082,7 @@ pub(crate) mod tests {
         let settings = Settings::for_tests();
         let graph = DiagramGraph::from_spec(&spec).unwrap();
         let sizes = RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
-        let mut genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
+        let mut genes = crate::genes::Laying::from(crate::placement::seeding::initial_placement(&graph, 1, &settings.placement));
         genes.row = slots.iter().map(|slot| slot.0).collect();
         genes.column = slots.iter().map(|slot| slot.1).collect();
         let empty = HashMap::default();
@@ -1062,6 +1104,40 @@ pub(crate) mod tests {
     /// The rails between the first row of slots and the second.
     fn corridor(slots: &SlotLayout, sizes: &RailSizes) -> i32 {
         slots.row_starts[1] - slots.row_starts[0] - sizes.node_height
+    }
+
+    /// A node whose shape opens the middle of each side alone has one port on each side, at its middle; no other
+    /// opens there, while its neighbour keeps every port.
+    #[test]
+    fn a_middle_ports_shape_opens_the_middles_alone() {
+        let json = r#"{"nodes":[{"id":"ask","name":"Fragile?"},{"id":"pack","name":"Pack"}],"relations":[{"from":"ask","to":"pack"}]}"#;
+        let mut spec = spec_from_json(json);
+        spec.nodes[0].shape = crate::shapes::shape("diamond").cloned();
+        let settings = Settings::for_tests();
+        let graph = DiagramGraph::from_spec(&spec).unwrap();
+        let sizes = RailSizes::new(&spec, &settings.sizes, &settings.tags, &settings.grid);
+        assert_eq!(sizes.middle_ports, [true, false]);
+        let mut genes = crate::genes::Laying::from(crate::placement::seeding::initial_placement(&graph, 1, &settings.placement));
+        (genes.row, genes.column) = (vec![0, 0], vec![0, 1]);
+        let empty = HashMap::default();
+        let needs = CorridorNeeds {
+            fan_rails: &[HashMap::default(), HashMap::default()],
+            label_column_rails: &empty,
+            trunk_rails: &[HashMap::default(), HashMap::default()],
+            empty_band_rails: settings.grid.empty_band_pixels / sizes.rail_pixels,
+            ports: PortPlaces::of(&settings.routing),
+        };
+        let mut slots = build_slot_layout(&graph, &genes, &needs, &sizes);
+        for side in 0..4 {
+            assert_eq!(slots.ports_by_node[0][side].len(), 1, "side {side}");
+            assert!(slots.ports_by_node[1][side].len() > 1, "side {side}");
+            let middle = slots.ports[slots.ports_by_node[0][side][0]].offset;
+            assert!(!slots.port_fits(0, side, middle + 1, sizes.port_straight));
+            assert!(slots.port_at(0, side, middle + 1, sizes.port_straight, true).is_none());
+            assert_eq!(slots.port_at(0, side, middle, sizes.port_straight, true), Some(slots.ports_by_node[0][side][0]));
+        }
+        let plain = RailSizes::new(&spec_from_json(json), &settings.sizes, &settings.tags, &settings.grid);
+        assert!(plain.middle_ports.is_empty());
     }
 
     const LANES: &str = r#"{"grid":{"rows":[{"id":"crew","label":"Crew"},{"id":"port","label":"Port"}]},

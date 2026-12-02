@@ -1083,6 +1083,30 @@ pub fn legend_mark_item_width(mark: f64, text: &str) -> f64 {
     }
 }
 
+/// The room between a figure and its name, and between its name and the side of its box, pixels.
+pub const FIGURE_TEXT_GAP: f64 = 6.0;
+/// The lines a figure's name may take.
+const FIGURE_NAME_LINES: usize = 2;
+
+/// The lines of the name of a figure, `beside` pixels between the figure's right and the side of its node: shrunk,
+/// wrapped on two lines and cut by the rule of names, in the room less a gap on each side.
+pub fn figure_lines(name: &str, beside: f64) -> NodeLines {
+    let named = NodeText { name, description: None, technology: None, has_icon: false, has_picture: false };
+    // The rule of names measures a name in a node less the insets of its icons: the room is given as such a node.
+    let room = beside - 2.0 * FIGURE_TEXT_GAP + 2.0 * NODE_ICON_INSET;
+    node_lines(&named, room, NameFit { lines: FIGURE_NAME_LINES, smallest_font: NODE_NAME_FONT.minimum })
+}
+
+/// Number for markup: rounded to hundredths, without trailing zeros.
+pub(crate) fn number(value: f64) -> String {
+    let rounded = (value * 100.0).round() / 100.0;
+    if rounded == rounded.trunc() {
+        format!("{}", rounded as i64)
+    } else {
+        format!("{rounded}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

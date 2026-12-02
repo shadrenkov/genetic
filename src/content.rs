@@ -66,6 +66,8 @@ pub struct ContentLayout {
     gap: f64,
     bottom: f64,
     box_pixels: f64,
+    /// The room a shape's padding keeps above the first block, pixels: the blocks stand under it.
+    top: f64,
 }
 
 impl ContentLayout {
@@ -87,14 +89,14 @@ impl ContentLayout {
             return self;
         }
         let box_pixels = self.box_pixels / self.box_height as f64 * box_height as f64;
-        let tops = stack(0.0, &self.heights, &self.anchors, box_pixels, [self.gap, self.bottom]);
+        let tops = stack(self.top, &self.heights, &self.anchors, box_pixels - self.top, [self.gap, self.bottom]);
         ContentLayout { tops, box_height, box_pixels, ..self }
     }
 
     /// The top of every block of a node whose top is at `origin`, pixels: `tops` moved there, summed from the
     /// origin in the order of the rule, so a top is the same number however far down the node stands.
     pub fn tops_from(&self, origin: f64) -> Vec<f64> {
-        stack(origin, &self.heights, &self.anchors, self.box_pixels, [self.gap, self.bottom])
+        stack(origin + self.top, &self.heights, &self.anchors, self.box_pixels - self.top, [self.gap, self.bottom])
     }
 
     /// The height of the room the first block stands in, from the top of the node, pixels. In a node of one slot
@@ -105,7 +107,7 @@ impl ContentLayout {
     pub fn head_room(&self) -> f64 {
         let on_bottom = self.anchors.len() > 1 && self.anchors[1..].iter().all(|anchor| *anchor == Anchor::Bottom);
         match (self.span, on_bottom) {
-            (1, true) if self.centred => self.tops[1] - self.gap,
+            (1, true) if self.centred => self.tops[1] - self.gap - self.top,
             _ if self.anchors.len() == 1 && !self.plain => self.box_pixels - self.bottom - self.tops[0],
             _ => self.heights.first().copied().unwrap_or(0.0),
         }
@@ -140,6 +142,7 @@ fn stack(origin: f64, heights: &[f64], anchors: &[Anchor], box_height: f64, [gap
 /// gap between two, the bottom room closes the sum, and the node spans the fewest slots, with the corridors between
 /// them, that hold it; its box ends where its content ends. Top blocks run down from the top of the node, bottom
 /// blocks up from the bottom room of the box, so the room the rails round up lies between the two.
+#[cfg(test)]
 pub fn layout(
     blocks: &[Box<dyn Block + '_>],
     width: f64,
@@ -149,7 +152,26 @@ pub fn layout(
     node_height: i32,
     sizes: &SizeSettings,
 ) -> ContentLayout {
-    if is_plain(blocks) {
+    padded_layout(blocks, width, slot, gap_rows, rail, node_height, sizes, [0.0; 2])
+}
+
+/// `layout` of a node in a shape whose padding keeps `[top, bottom]` pixels above and under the content: a plain
+/// node stays plain while its texts hold in the slot less that room; otherwise the room adds to the content's
+/// height, as a block would.
+#[allow(clippy::too_many_arguments)]
+pub fn padded_layout(
+    blocks: &[Box<dyn Block + '_>],
+    width: f64,
+    slot: f64,
+    gap_rows: f64,
+    rail: f64,
+    node_height: i32,
+    sizes: &SizeSettings,
+    [top, bottom]: [f64; 2],
+) -> ContentLayout {
+    let padded = top + bottom > 0.0;
+    let holds = || blocks.iter().map(|block| block.height(width)).sum::<f64>() + top + bottom <= slot;
+    if is_plain(blocks) && (!padded || holds()) {
         return ContentLayout {
             tops: vec![0.0; blocks.len()],
             height: slot,
@@ -162,16 +184,17 @@ pub fn layout(
             gap: sizes.content_gap_pixels,
             bottom: sizes.content_bottom_pixels,
             box_pixels: node_height as f64 * rail,
+            top: 0.0,
         };
     }
     let heights: Vec<f64> = blocks.iter().map(|block| block.height(width)).collect();
-    let height = stacked_height(&heights, sizes.content_gap_pixels) + sizes.content_bottom_pixels;
+    let height = top + stacked_height(&heights, sizes.content_gap_pixels) + sizes.content_bottom_pixels + bottom;
     let span = (((height + gap_rows) / (slot + gap_rows)).ceil() as i32).max(1);
     let box_height = if span == 1 { node_height } else { ((height / rail).ceil() as i32).max(node_height) };
     let anchors: Vec<Anchor> = blocks.iter().map(|block| block.anchor()).collect();
-    let (room, box_pixels) = ([sizes.content_gap_pixels, sizes.content_bottom_pixels], box_height as f64 * rail);
+    let (room, box_pixels) = ([sizes.content_gap_pixels, sizes.content_bottom_pixels + bottom], box_height as f64 * rail);
     ContentLayout {
-        tops: stack(0.0, &heights, &anchors, box_pixels, room),
+        tops: stack(top, &heights, &anchors, box_pixels - top, room),
         height,
         span,
         box_height,
@@ -182,6 +205,7 @@ pub fn layout(
         gap: room[0],
         bottom: room[1],
         box_pixels,
+        top,
     }
 }
 
@@ -281,6 +305,48 @@ impl Block for BesidePicture<'_> {
     fn height(&self, width: f64) -> f64 {
         let heights: Vec<f64> = self.column.iter().map(|block| block.height(width)).collect();
         self.picture.max(stacked_height(&heights, self.gap))
+    }
+}
+
+/// A block of a node in a shape: measured in the width the shape's padding leaves it, `by` pixels less.
+struct Narrowed<'a> {
+    inner: Box<dyn Block + 'a>,
+    by: f64,
+}
+
+impl Block for Narrowed<'_> {
+    fn fits(&self, width: f64) -> bool {
+        self.inner.fits(width - self.by)
+    }
+
+    fn height(&self, width: f64) -> f64 {
+        self.inner.height(width - self.by)
+    }
+
+    fn anchor(&self) -> Anchor {
+        self.inner.anchor()
+    }
+
+    fn plain(&self) -> bool {
+        self.inner.plain()
+    }
+}
+
+/// The content of a figure — a shape with its text beside it or none: a plain node of one slot whose name asks for
+/// no width; it is fitted into the room beside the figure when drawn.
+struct Figure;
+
+impl Block for Figure {
+    fn fits(&self, _width: f64) -> bool {
+        true
+    }
+
+    fn height(&self, _width: f64) -> f64 {
+        0.0
+    }
+
+    fn plain(&self) -> bool {
+        true
     }
 }
 
@@ -539,11 +605,13 @@ pub struct ContentSizes {
     pub children: ChildSizes,
     pub tags: TagSizes,
     pub gap: f64,
+    /// The side of the square of a figure, pixels.
+    pub figure: f64,
 }
 
 impl ContentSizes {
     pub fn of(sizes: &SizeSettings, tags: &TagSettings) -> ContentSizes {
-        ContentSizes { children: ChildSizes::of(sizes), tags: TagSizes::of(tags), gap: sizes.content_gap_pixels }
+        ContentSizes { children: ChildSizes::of(sizes), tags: TagSizes::of(tags), gap: sizes.content_gap_pixels, figure: sizes.figure_size_pixels }
     }
 }
 
@@ -552,6 +620,24 @@ impl ContentSizes {
 /// `defined` — the tags of the diagram, `slot` the height of the slot the picture stands in, `name_fit` the rule of
 /// names.
 pub fn node_blocks<'a>(
+    node: &'a SpecNode,
+    defined: &'a [SpecTag],
+    slot: f64,
+    name_fit: NameFit,
+    sizes: ContentSizes,
+) -> Vec<Box<dyn Block + 'a>> {
+    if node.shape.as_ref().is_some_and(|shape| shape.text.is_figure()) {
+        return vec![Box::new(Figure)];
+    }
+    let blocks = unshaped_blocks(node, defined, slot, name_fit, sizes);
+    match node.shape.as_ref().map(|shape| shape.padding[1] + shape.padding[3]).filter(|by| *by > 0.0) {
+        Some(by) => blocks.into_iter().map(|inner| Box::new(Narrowed { inner, by }) as Box<dyn Block + 'a>).collect(),
+        None => blocks,
+    }
+}
+
+/// The blocks of a node as a node of no shape has them.
+fn unshaped_blocks<'a>(
     node: &'a SpecNode,
     defined: &'a [SpecTag],
     slot: f64,

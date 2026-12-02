@@ -62,8 +62,8 @@ The hover script finds what to light by these attributes; a tool may read them t
 
 | Element | Attributes |
 |---|---|
-| Node: `<g id="node-<id>">` | `data-node-id`, `data-node-label`, `data-node-kind` (its type), `data-node-tags`, `data-node-child-kinds` (the types of its children), `data-node-frames` (the containers around it), `aria-label` (its texts), `tabindex`. |
-| Relation: `<path>` | `data-edge-id`, `data-edge-from`, `data-edge-to`, `data-edge-kind` (its type, when the type has a look), `data-edge-label`; `data-flow-d`, the whole line of a path drawn in parts — cut by crossing gaps, or cut where a line of its look drawn before it runs: a trunk the lines share is drawn once, by the first, which also draws the head at an end they share. An invisible wide `relationship-hit-rail` with `data-hit-edge` takes the pointer; it runs the relation's whole route. The hover draws a lit line whole by `data-flow-d`, its trunk and its shared head with it, and the pointer on a trunk lights every line whose rail runs there. |
+| Node: `<g id="node-<id>">` | `data-node-id`, `data-node-label`, `data-node-kind` (its type), `data-node-tags`, `data-node-child-kinds` (the types of its children), `data-node-frames` (the containers around it), `data-box` (a node of a shape: its box, `x y width height`, which its outline lies inside), `aria-label` (its texts), `tabindex`. The line and mark parts of a shape's outline carry the classes `shape-line` and `shape-mark`. |
+| Relation: `<path>` | `data-edge-id`, `data-edge-from`, `data-edge-to`, `data-edge-kind` (its type, when the type has a look), `data-edge-label`; `data-flow-d`, the whole line of a path drawn in parts — cut by crossing gaps, or cut where a line of its look drawn before it runs: a trunk the lines share is drawn once, by the first, which also draws the head at an end they share. An invisible wide `relationship-hit-rail` with `data-hit-edge` takes the pointer; it runs the relation's whole route. The hover draws a lit line whole by `data-flow-d`, its trunk and its shared head with it, and the pointer on a trunk lights every line whose rail runs there. A label that stands for several relations — a fan's shared label, the one label lines that run on as one show — names the others in `data-label-for`, their ids separated by spaces; the pointer on it lights them all with its own. |
 | Frame | `data-frame-id` on its outline, `data-frame-title` on its title; a block of steps adds `data-frame-steps`. |
 | Grid table | `data-grid-cells` on the tints and the title cells, `data-grid-title` on a title cell; its cells are frames that are not seen. |
 | Tag plate | `data-tag-id`, on a node and in the legend. |
@@ -97,19 +97,18 @@ A picture drawn with `--drawio` has no such element: the spec is `genetic_spec` 
 <metadata id="genetic-layout"><![CDATA[ {"format_version":1, …} ]]></metadata>
 ```
 
-One line of JSON — with `--drawio`, `genetic_layout` of the root cell of the draw.io diagram in base64 instead (§8) —, written by `genetic draw` after a search and read by the next `draw`: while it fits the spec the picture is drawn from it without a search; otherwise it is the previous layout, carried onto the edited spec. A picture drawn without a search carries the placement of its layout, written anew: the routes and routing genes an older layout carried are dropped, and the score is that of this drawing, so a layout written by another engine or by hand does not pass on a score its picture no longer has. The commands for tools that read it are in [`algorithm.md`](algorithm.md#10-developer-commands).
+One line of JSON — with `--drawio`, `genetic_layout` of the root cell of the draw.io diagram in base64 instead (§8) —, written by `genetic draw` after a search and read by the next `draw`: while it fits the spec the picture is drawn from it without a search; otherwise it is the previous layout, carried onto the edited spec. A picture drawn without a search carries the placement of its layout, written anew, and the score of this drawing, so a layout written by another engine or by hand does not pass on a score its picture no longer has. The commands for tools that read it are in [`algorithm.md`](algorithm.md#10-developer-commands).
 
 | Field | Meaning |
 |---|---|
 | `format_version` | 1. |
 | `engine_version` | The version of the engine that wrote it. |
 | `spec_hash` | The hash of the spec without its `style`. |
-| `structure_hash` | The hash of the structure the search worked on: nodes with the slots they span, containers, relations and their ends, fans, flows, the grid, the room of heads and bands. While the spec gives the same hash the layout fits and `draw` makes no search — [`algorithm.md`](algorithm.md#5-after-the-search-pipeliners). A layout without it never fits: `draw` searches anew; optional. |
+| `structure_hash` | The hash of the structure the search worked on: nodes with the slots they span, containers, relations and their ends, fans, flows, the grid, the room of heads and bands. While the spec gives the same hash the layout fits and `draw` makes no search — [`algorithm/drawing.md`](algorithm/drawing.md#5-after-the-search-pipeliners). A layout without it never fits: `draw` searches anew; optional. |
 | `random_seed` | The seed of the search, 1 by default. |
 | `score` | `total` and `parts`: the score and its terms; lower is better. |
 | `stats` | The search: `evaluations`, `generations`, `milliseconds`, `cpu_milliseconds`, `threads`, `stopped_because`; optional. |
-| `genes` | What the search found — below. |
-| `routing` | The routes an older engine drew the picture with — below; read and not used: a picture's routes are its placement laid afresh ([`algorithm.md`](algorithm.md#5-after-the-search-pipeliners), §5). |
+| `genes` | The placement the search found — below. A picture's routes are its placement laid afresh, and the layout keeps none ([`algorithm/drawing.md`](algorithm/drawing.md#5-after-the-search-pipeliners), §5). |
 | `ids` | Names of what the genes count by index — below; optional. |
 
 `genes` — every list is by the index of a node, a relation, a fan or a flow in the spec:
@@ -117,29 +116,20 @@ One line of JSON — with `--drawio`, `genetic_layout` of the root cell of the d
 | Field | Meaning |
 |---|---|
 | `row`, `column` | The slot of every node: the top slot of a tall one. Frames have no genes: a frame is drawn around the slots of its nodes. |
-| `extra_column_rails`, `extra_row_rails` | Extra rails of the corridor before a column or a row. |
-| `routing_order`, `routing_seed` | The order the relations are routed in: `primary-first`, `fans-first`, `long-first`, `degree-first` or `random`, and its seed. Written at their defaults and not read: every routing takes one fixed order, main relations first, with no seed — [`algorithm.md`](algorithm.md#3-search-evolutionrs), step 9. |
-| `avoided_sides` | By relation: the sides it may not leave by (`outgoing`) or enter by (`incoming`), 0 right, 1 bottom, 2 left, 3 top. |
 | `split_fans` | The fans routed line by line instead of as a block. |
 | `loose_fans` | The fans that could be blocks and are not: routed as one tree, without the price of a split; optional. |
 | `flow_kinds` | The kind of every flow, the one the search chose for `auto`; optional. |
-| `split_at_source` | The relations whose first turn takes the rail nearer to their source; optional. |
-| `fan_hub_sides` | By fan: the side of the shared node a fan routed as one tree leaves by — 0 to 3 as above, or a code for each line by its own side or line by line; optional. |
-| `avoided_ports` | By relation: the port offsets it may not take at its `source` and at its `target`, with more ports a side, or the one port it must take there, by side and offset (`source_pin`, `target_pin`); optional. |
-| `routed_before` | Pairs of relations: the first is routed just before the second where the routing order puts it after; optional. |
-| `trunk_offsets` | By fan routed as one tree: how many rails the members' turn onto its trunk stands at least from their side of its corridor, the trunk moved over so the pieces before it hold their labels; optional. |
+| `avoided_ports` | By relation: the one port it must take at its source (`source_pin`) and at its target (`target_pin`), by side and offset — a given end held at its port; optional. |
 
-The routing fields of `genes` — `extra_column_rails`, `extra_row_rails`, `routing_order`, `routing_seed`, `avoided_sides`, `split_at_source`, `fan_hub_sides`, `avoided_ports` but its pins, `routed_before`, `trunk_offsets` — are written at their empty defaults and not read: an older layout's are ignored. The pins of `avoided_ports` stay: a given end held at its port.
+A layout an older engine wrote may hold more: its routes and the routing choices of its genes. They are read and ignored.
 
-`routing` — written by older engines: the slot layout and the routes in rails. It is read and not used.
-
-`ids` — `nodes`, the node ids in the order of `row` and `column`; `edges`, every relation as `from>to#n`, n counting the relations of one pair; `split_fans` and `loose_fans`, the fans of the genes by the names of their relations (`hub_fans`, of older layouts, is read and not used). By these names `draw` carries an old layout onto an edited spec: kept nodes keep their slots, new ones are fitted in, a renamed id is a new node.
+`ids` — `nodes`, the node ids in the order of `row` and `column`; `edges`, every relation as `from>to#n`, n counting the relations of one pair; `split_fans` and `loose_fans`, the fans of the genes by the names of their relations. By these names `draw` carries an old layout onto an edited spec: kept nodes keep their slots, new ones are fitted in, a renamed id is a new node.
 
 An optional field that is missing reads as empty, so a layout written by an older engine is drawn as before. A layout of another set of nodes does not fit: `draw` searches, carrying the kept nodes by their ids.
 
 ## 8. The draw.io diagram
 
-A picture drawn with `--drawio` also carries a draw.io diagram — [`reference.md`](reference.md#45-drawio). How the engine builds it — [`algorithm.md`](algorithm.md#13-drawio-drawiors).
+A picture drawn with `--drawio` also carries a draw.io diagram — [`reference.md`](reference.md#45-drawio). How the engine builds it — [`algorithm/drawing.md`](algorithm/drawing.md#13-drawio-drawiors).
 
 ```html
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="…" … data-generator="…" content="&lt;mxfile host=&quot;genetic&quot; …&gt;…&lt;/mxfile&gt;">

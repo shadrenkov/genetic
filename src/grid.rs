@@ -677,6 +677,9 @@ pub fn expand(spec: &mut DiagramSpec) {
                 Some(band) => band.line.unwrap_or(grid.border),
                 None => grid.border,
             }),
+            own_shape: None,
+            own_padding: None,
+            shape: None,
             tags: None,
             row: None,
             column: None,
@@ -864,8 +867,8 @@ mod tests {
         let index = |id: &str| graph.containers.iter().position(|container| container.id == id).unwrap();
         assert!(graph.containers[index("far")].children == [index("net")]);
         assert!(["column:net", "column:store", "far"].iter().all(|id| graph.containers[index(id)].parent.is_none()));
-        let genes = crate::placement::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
-        assert!(crate::placement::placement_is_valid(&graph, &genes));
+        let genes = crate::placement::seeding::initial_placement(&graph, 1, &crate::settings::Settings::for_tests().placement);
+        assert!(crate::placement::seeding::placement_is_valid(&graph, &genes));
     }
 
     /// A cell id taken by a node and by its marked form too gets a number.
@@ -926,14 +929,14 @@ mod tests {
             graph.grid_bindings.iter().all(|binding| crate::flows::first_violation(binding, &rects).is_none())
         };
         for seed in 0..20 {
-            let genes = crate::placement::initial_placement(&graph, seed, &settings.placement);
-            assert!(crate::placement::placement_is_valid(&graph, &genes) && in_order(&genes), "seed {seed}");
+            let genes = crate::placement::seeding::initial_placement(&graph, seed, &settings.placement);
+            assert!(crate::placement::seeding::placement_is_valid(&graph, &genes) && in_order(&genes), "seed {seed}");
         }
-        let mut genes = crate::placement::initial_placement(&graph, 1, &settings.placement);
+        let mut genes = crate::genes::Laying::from(crate::placement::seeding::initial_placement(&graph, 1, &settings.placement));
         // The row of crew goes under the row of yard.
         (genes.row, genes.column) = (vec![5, 1, 2, 2], vec![0, 1, 0, 1]);
-        assert!(!crate::placement::placement_is_valid(&graph, &genes));
-        let repaired = crate::flows::repair(&graph, &genes, crate::placement::placement_is_valid).expect("repaired");
+        assert!(!crate::placement::seeding::placement_is_valid(&graph, &genes));
+        let repaired = crate::flows::repair(&graph, &genes, crate::placement::seeding::placement_is_valid).expect("repaired");
         assert!(in_order(&repaired));
         assert!(repaired.row[0] < repaired.row[1] && repaired.row[1] < repaired.row[2]);
     }

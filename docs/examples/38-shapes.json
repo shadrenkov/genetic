@@ -1,0 +1,14 @@
+{
+  "types": {
+    "ledger": { "type": "database", "shape": "cylinder" }
+  },
+  "nodes": [
+    { "id": "manifest", "name": "Cargo manifest", "type": "document" },
+    { "id": "cleared", "name": "Cleared?", "type": "gateway" },
+    { "id": "ledger", "name": "Freight ledger", "type": "ledger" }
+  ],
+  "relations": [
+    { "from": "manifest", "to": "cleared" },
+    { "from": "cleared", "to": "ledger", "label": "yes" }
+  ]
+}
